@@ -4617,6 +4617,7 @@ renderer.toneMappingExposure = 1.3;
 stageEl.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 3;

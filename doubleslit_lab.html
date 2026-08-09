@@ -386,6 +386,7 @@ async function init(){
     (renderer.backend && renderer.backend.isWebGPUBackend) ? 'WebGPU' : 'WebGL (fallback)';
 
   controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
   controls.target.set(0, 0.3, SCREEN_Z*0.4);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -942,6 +943,7 @@ document.getElementById('btnReset').addEventListener('click', ()=>{
   controls.dispose();
   camera.position.set(-7.2, 6.4, -6.5);
   controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
   controls.target.set(0, 0.3, SCREEN_Z*0.4);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;

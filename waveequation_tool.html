@@ -1494,6 +1494,7 @@ function makeThreeBase(mount){
   renderer.setSize(w,h); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   mount.innerHTML=''; mount.appendChild(renderer.domElement);
   const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
   controls.enableDamping=true; controls.dampingFactor=0.08;
   return {scene,camera,renderer,controls,mount,inited:true};
 }

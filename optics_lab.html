@@ -724,6 +724,7 @@ function updateMirrorReflection(){
 }
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
+renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0,0,0);

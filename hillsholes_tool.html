@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hills & Holes 3D — Integer Adder</title>
+<style>
+  html,body{margin:0; padding:0; overflow:hidden; height:100%; font-family:'Segoe UI',system-ui,sans-serif; background:#bfe4ff;}
+  #canvasHolder{position:fixed; inset:0;}
+  canvas{display:block;}
+
+  #ui{
+    position:fixed; top:10px; left:50%; transform:translateX(-50%);
+    background:rgba(255,255,255,0.92); border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.18);
+    padding:12px 16px; z-index:10; width:92%; max-width:520px; text-align:center;
+  }
+  h1{margin:0 0 8px; font-size:1.05rem; color:#2c3e50;}
+  .row{display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap;}
+  input[type=number]{
+    width:80px; padding:7px 9px; font-size:1rem; border:2px solid #cfd8dc; border-radius:9px; text-align:center;
+  }
+  button{border:none; padding:8px 14px; border-radius:9px; font-size:0.9rem; font-weight:600; cursor:pointer;}
+  button:active{transform:scale(0.95);}
+  #addBtn{background:#ff7043; color:#fff;}
+  #resetBtn{background:#eceff1; color:#37474f;}
+  .presets{display:flex; gap:5px; flex-wrap:wrap; justify-content:center; margin-top:7px;}
+  .presets button{background:#e3f2fd; color:#1565c0; padding:4px 10px; font-size:0.78rem;}
+  .legend{display:flex; gap:16px; justify-content:center; margin-top:6px; font-size:0.75rem; color:#546e7a;}
+  .legend span{display:flex; align-items:center; gap:5px;}
+  .swatch{width:12px; height:12px; border-radius:3px;}
+  .sw-hill{background:#4caf50;}
+  .sw-hole{background:#3b2415;}
+
+  #hud{
+    position:fixed; top:14px; right:14px; z-index:10;
+    background:rgba(255,255,255,0.9); padding:8px 16px; border-radius:14px;
+    font-weight:700; font-size:1.1rem; color:#2c3e50; box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  }
+  #log{
+    position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+    background:rgba(255,255,255,0.88); padding:6px 16px; border-radius:12px;
+    font-size:0.8rem; color:#546e7a; z-index:10; max-width:90%; text-align:center;
+  }
+  #hint{
+    position:fixed; bottom:14px; right:14px; z-index:10; font-size:0.7rem; color:#5a6b78;
+    background:rgba(255,255,255,0.7); padding:4px 8px; border-radius:8px;
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.35);">&larr; Home</a>
+
+<div id="canvasHolder"></div>
+
+<div id="ui">
+  <h1>⛰️ Hills & Holes 3D — Integer Adder ⛳</h1>
+  <div class="row">
+    <input type="number" id="numA" placeholder="e.g. 5" value="3">
+    <span style="font-size:1.3rem; font-weight:700; color:#546e7a;">+</span>
+    <input type="number" id="numB" placeholder="e.g. -4" value="-5">
+    <button id="addBtn">Show sum ➕</button>
+    <button id="resetBtn">Reset 🔄</button>
+  </div>
+  <div class="legend">
+    <span><i class="swatch sw-hill"></i> Hill = +1</span>
+    <span><i class="swatch sw-hole"></i> Hole = −1</span>
+  </div>
+</div>
+
+<div id="hud">Total: 0</div>
+<div id="log"></div>
+<div id="hint">drag to orbit · scroll to zoom</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- basic scene setup ----------
+const holder = document.getElementById('canvasHolder');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe4ff);
+scene.fog = new THREE.Fog(0xbfe4ff, 20, 45);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(0, 8, 13);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+holder.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI*0.49;
+controls.minDistance = 5;
+controls.maxDistance = 30;
+controls.target.set(0,0,0);
+
+// lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+sun.position.set(8, 14, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left = -15; sun.shadow.camera.right = 15;
+sun.shadow.camera.top = 15; sun.shadow.camera.bottom = -15;
+scene.add(sun);
+
+// ground
+const groundW = 60, groundD = 30;
+const groundMat = new THREE.MeshStandardMaterial({color:0x9ccc65, roughness:0.95, side: THREE.DoubleSide});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(groundW, groundD), groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Cuts real circular holes into the ground mesh itself at every hole-unit's
+// current position, so a pit is genuine empty space (no coincident green
+// ground plane sitting at the same spot to z-fight or peek through).
+function rebuildGround(){
+  const shape = new THREE.Shape();
+  const hw = groundW/2, hd = groundD/2;
+  shape.moveTo(-hw, -hd);
+  shape.lineTo(hw, -hd);
+  shape.lineTo(hw, hd);
+  shape.lineTo(-hw, hd);
+  shape.lineTo(-hw, -hd);
+
+  // ground local (shapeX, shapeY) maps to world (x, -z) given the mesh's -90° X rotation
+  yard.forEach(e=>{
+    if(e.value < 0){
+      const cx = e.mesh.position.x;
+      const cz = e.mesh.position.z || 0;
+      const hole = new THREE.Path();
+      hole.absellipse(cx, -cz, 0.62, 0.62, 0, Math.PI*2, false, 0);
+      shape.holes.push(hole);
+    }
+  });
+
+  const newGeo = new THREE.ShapeGeometry(shape, 32);
+  ground.geometry.dispose();
+  ground.geometry = newGeo;
+}
+
+// ---------- materials ----------
+const hillMat = new THREE.MeshStandardMaterial({color:0x4caf50, roughness:0.7});
+// unlit (Basic) materials for the pit — Standard/Lambert materials react to
+// the sun's direction, so one wall of the pit ends up bright and the other
+// shadowed, fighting the baked-in depth gradient and making it look like a
+// two-tone pac-man instead of a bowl. Unlit keeps the gradient consistent
+// from any camera or light angle.
+const holeMat = new THREE.MeshBasicMaterial({color:0xffffff, side: THREE.DoubleSide, vertexColors:true});
+const holeFloorMat = new THREE.MeshBasicMaterial({color:0x150b04});
+const rimMat = new THREE.MeshStandardMaterial({color:0x8a5a34, roughness:1});
+
+// paints a light-to-dark gradient along a geometry's local Y axis directly
+// into its vertex colors, so a pit reads as "deep" from any camera angle —
+// not just ones where the lighting happens to shade it convincingly
+function paintDepthGradient(geo, colorAtMinY, colorAtMaxY){
+  const pos = geo.attributes.position;
+  let minY = Infinity, maxY = -Infinity;
+  for(let i=0;i<pos.count;i++){ const y = pos.getY(i); if(y<minY) minY=y; if(y>maxY) maxY=y; }
+  const span = (maxY-minY) || 1;
+  const cLow = new THREE.Color(colorAtMinY), cHigh = new THREE.Color(colorAtMaxY);
+  const colors = new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){
+    const t = (pos.getY(i)-minY)/span;
+    const c = cLow.clone().lerp(cHigh, t);
+    colors[i*3]=c.r; colors[i*3+1]=c.g; colors[i*3+2]=c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+}
+
+// must exceed 2x the ground cutout radius (0.62) or adjacent pits' cutouts
+// overlap and the triangulator leaves a sliver of the old green ground
+// showing through in the overlap region
+const SPACING = 1.4;
+const HILL_H = 1.0;
+const HOLE_D = 0.95;
+const SPAWN_Y = 6;
+
+// ---------- state ----------
+// yard entries: {value, mesh, state} state: 'dropping' | 'settled' | 'filling'
+let yard = [];
+let busy = false;
+rebuildGround();
+
+function targetXFor(index, total){
+  return (index - (total-1)/2) * SPACING;
+}
+
+function makeHillMesh(){
+  const geo = new THREE.ConeGeometry(0.55, HILL_H, 20);
+  const mat = hillMat.clone();
+  mat.transparent = true;
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function makeHoleMesh(){
+  // Tapered cylinder (not a sharp point) so there's real wall surface
+  // visible from above, open at both ends — the mouth is capless so you
+  // look straight into it, and we add our own flat floor below.
+  const radiusWide = 0.6, radiusNarrow = 0.22;
+  const geo = new THREE.CylinderGeometry(radiusNarrow, radiusWide, HOLE_D, 24, 1, true);
+  paintDepthGradient(geo, 0x9c6b41, 0x150b04); // local bottom (mouth after flip) light -> local top (floor after flip) near-black
+  const mat = holeMat.clone();
+  mat.transparent = true;
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.x = Math.PI; // flips so the wide end faces up (the mouth) and narrow end is the pit floor
+  m.receiveShadow = true;
+
+  // flat floor cap so the pit reads as a real bottom, not a void into nothing
+  const floorGeo = new THREE.CircleGeometry(radiusNarrow, 20);
+  const floorMatInst = holeFloorMat.clone();
+  floorMatInst.transparent = true;
+  const floor = new THREE.Mesh(floorGeo, floorMatInst);
+  floor.rotation.x = Math.PI/2; // combined with parent's flip, ends up facing upward toward the camera
+  floor.position.y = HOLE_D/2;  // local narrow/top end -> world bottom-of-pit after the flip
+  floor.receiveShadow = true;
+  m.add(floor);
+
+  // raised dirt rim around the mouth of the pit so the opening reads clearly
+  const rimGeo = new THREE.TorusGeometry(radiusWide+0.02, 0.1, 10, 24);
+  const rimMatInst = rimMat.clone();
+  rimMatInst.transparent = true;
+  const rim = new THREE.Mesh(rimGeo, rimMatInst);
+  rim.rotation.x = Math.PI/2; // lies flat, matches the (already-flipped) parent's local frame
+  rim.position.y = -HOLE_D/2; // this is the cylinder's local *base* — after the parent's 180° flip it lands at the ground-level mouth of the pit
+  rim.castShadow = true;
+  rim.receiveShadow = true;
+  m.add(rim);
+
+  return m;
+}
+
+function restY(value){
+  return value>0 ? HILL_H/2 : -HOLE_D/2;
+}
+
+// simple promise-based tween over multiple targets at once
+function tween(duration, updater){
+  return new Promise(resolve=>{
+    const start = performance.now();
+    function frame(now){
+      const t = Math.min(1, (now-start)/duration);
+      const eased = 1 - Math.pow(1-t, 3); // ease-out cubic
+      updater(eased);
+      if(t<1){ requestAnimationFrame(frame); } else { resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+function relayout(duration=500){
+  const total = yard.length;
+  const starts = yard.map(e=>({x:e.mesh.position.x}));
+  const ends = yard.map((e,i)=>targetXFor(i,total));
+  return tween(duration, t=>{
+    yard.forEach((e,i)=>{
+      e.mesh.position.x = starts[i].x + (ends[i]-starts[i].x)*t;
+    });
+  });
+}
+
+async function addNumber(n){
+  if(busy) return;
+  if(!n || isNaN(n)){ return; }
+  n = Math.round(n);
+  if(n===0){ setLog('Adding 0 changes nothing.'); return; }
+  busy = true;
+
+  const sign = n>0 ? 1 : -1;
+  const count = Math.abs(n);
+  const newEntries = [];
+  for(let i=0;i<count;i++){
+    const mesh = sign>0 ? makeHillMesh() : makeHoleMesh();
+    mesh.position.set(0, SPAWN_Y, 0);
+    mesh.scale.set(1,1,1);
+    scene.add(mesh);
+    newEntries.push({value:sign, mesh, state:'dropping'});
+  }
+  yard = yard.concat(newEntries);
+  const total = yard.length;
+  const startX = yard.map(e=>e.mesh.position.x);
+  const startY = yard.map(e=>e.mesh.position.y);
+  const endX = yard.map((e,i)=>targetXFor(i,total));
+  const endY = yard.map(e=>restY(e.value));
+
+  setLog(`Dropping ${n>0?'+':''}${n} onto the yard...`);
+  await tween(550, t=>{
+    yard.forEach((e,i)=>{
+      e.mesh.position.x = startX[i] + (endX[i]-startX[i])*t;
+      e.mesh.position.y = startY[i] + (endY[i]-startY[i])*t;
+    });
+  });
+  yard.forEach(e=> e.state='settled');
+  rebuildGround();
+  updateHud();
+  await fillPairs();
+  busy = false;
+}
+
+function spawnDirtFlash(x, z){
+  const patch = new THREE.Mesh(
+    new THREE.CircleGeometry(0.6, 20),
+    new THREE.MeshStandardMaterial({color:0x6d4c28, transparent:true, opacity:0.85, roughness:1})
+  );
+  patch.rotation.x = -Math.PI/2;
+  patch.position.set(x, 0.02, z);
+  scene.add(patch);
+  tween(700, t=>{ patch.material.opacity = 0.85*(1-t); patch.scale.setScalar(1+t*0.4); }).then(()=>{
+    scene.remove(patch); patch.geometry.dispose(); patch.material.dispose();
+  });
+}
+
+async function fillPairs(){
+  let plusIdx=[], minusIdx=[];
+  yard.forEach((e,i)=> e.value>0 ? plusIdx.push(i) : minusIdx.push(i));
+  const pairs = Math.min(plusIdx.length, minusIdx.length);
+  if(pairs===0){ finalize(); return; }
+
+  const toFill = new Set();
+  for(let k=0;k<pairs;k++){ toFill.add(plusIdx[k]); toFill.add(minusIdx[k]); }
+
+  setLog(`${pairs} hill${pairs>1?'s':''} lifting off to plug ${pairs} hole${pairs>1?'s':''} exactly...`);
+
+  // build explicit hill->hole pairings — hill geometry is an exact congruent
+  // match for the hole's cavity (same cone, flipped), so it can slot in like a puzzle piece
+  const pairData = [];
+  for(let k=0;k<pairs;k++){
+    const hillEntry = yard[plusIdx[k]];
+    const holeEntry = yard[minusIdx[k]];
+    pairData.push({
+      hillEntry, holeEntry,
+      hillStartX: hillEntry.mesh.position.x,
+      hillStartY: hillEntry.mesh.position.y,
+      holeX: holeEntry.mesh.position.x,
+      holeY: holeEntry.mesh.position.y,
+      z: hillEntry.mesh.position.z
+    });
+  }
+
+  // phase 1: each hill is picked up (arcs upward), flips 180°, carries over
+  // to its hole's exact position, and lands flipped so it is perfectly
+  // congruent with the hole's cavity — a literal jigsaw fit
+  await tween(900, t=>{
+    const ease = t; // linear carry reads clearer for the flip+drop than eased
+    const arc = Math.sin(Math.PI*ease) * 0.9; // lift clear of the ground mid-flight
+    pairData.forEach(p=>{
+      const m = p.hillEntry.mesh;
+      m.position.x = p.hillStartX + (p.holeX - p.hillStartX)*ease;
+      m.position.y = p.hillStartY + (p.holeY - p.hillStartY)*ease + arc;
+      m.position.z = p.z;
+      m.rotation.x = Math.PI * ease; // flips to match the hole's orientation exactly
+    });
+  });
+
+  // phase 2: snap-settle bounce right as it locks into place, confirming the fit
+  await tween(180, t=>{
+    const s = 1 + Math.sin(Math.PI*t) * 0.18;
+    pairData.forEach(p=> p.hillEntry.mesh.scale.set(s,s,s));
+  });
+
+  // little patch of fresh dirt marks each spot that's now perfectly level
+  pairData.forEach(p=> spawnDirtFlash(p.holeX, p.z));
+
+  // phase 3: the now-merged hill+hole pair fades away together, leaving flat ground
+  await tween(320, t=>{
+    const s = Math.max(0, 1-t);
+    pairData.forEach(p=>{
+      p.hillEntry.mesh.scale.set(s,s,s);
+      p.hillEntry.mesh.material.opacity = s;
+      p.holeEntry.mesh.scale.set(s,s,s);
+      p.holeEntry.mesh.material.opacity = s;
+      p.holeEntry.mesh.children.forEach(c=> c.material.opacity = s);
+    });
+  });
+
+  // remove filled meshes
+  const survivors = [];
+  yard.forEach((e,i)=>{
+    if(toFill.has(i)){
+      e.mesh.children.forEach(c=>{ c.geometry.dispose(); c.material.dispose(); });
+      scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
+    }
+    else survivors.push(e);
+  });
+  yard = survivors;
+  rebuildGround();
+  await relayout(450);
+  rebuildGround();
+  finalize();
+}
+
+function finalize(){
+  const total = yard.reduce((a,e)=>a+e.value,0);
+  updateHud();
+  if(yard.length===0){
+    setLog('Yard is flat — everything canceled out!');
+  } else if(yard.every(e=>e.value>0)){
+    setLog(`${yard.length} hill(s) remain, unmatched. Result: +${yard.length}`);
+  } else {
+    setLog(`${yard.length} hole(s) remain, unmatched. Result: -${yard.length}`);
+  }
+}
+
+function updateHud(){
+  const total = yard.reduce((a,e)=>a+e.value,0);
+  document.getElementById('hud').textContent = 'Total: ' + total;
+}
+function setLog(msg){ document.getElementById('log').textContent = msg; }
+
+function resetYard(){
+  yard.forEach(e=>{
+    e.mesh.children.forEach(c=>{ c.geometry.dispose(); c.material.dispose(); });
+    scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
+  });
+  yard = [];
+  rebuildGround();
+  updateHud();
+  setLog('Yard reset.');
+}
+
+// ---------- UI wiring ----------
+const numA = document.getElementById('numA');
+const numB = document.getElementById('numB');
+
+async function runSum(){
+  if(busy) return;
+  resetYard();
+  const a = parseInt(numA.value,10);
+  const b = parseInt(numB.value,10);
+  await addNumber(a);
+  await addNumber(b);
+}
+
+document.getElementById('addBtn').addEventListener('click', runSum);
+[numA,numB].forEach(inp=>{
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') runSum(); });
+});
+document.getElementById('resetBtn').addEventListener('click', resetYard);
+
+// ---------- render loop ----------
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

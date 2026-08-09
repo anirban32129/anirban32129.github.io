@@ -768,6 +768,7 @@ renderer.toneMappingExposure = 1.05;
 stageEl.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 3;
@@ -1174,6 +1175,7 @@ const distRenderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
 distRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
 distStageEl.appendChild(distRenderer.domElement);
 const distControls = new OrbitControls(distCamera, distRenderer.domElement);
+distRenderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 distControls.enableDamping = true;
 distControls.target.set(0,1,0);
 distControls.maxPolarAngle = Math.PI*0.49;
@@ -1384,6 +1386,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stageEl.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 2;
