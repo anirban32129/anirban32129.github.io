@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/density_tool.html">
+<style id="ad-reserve-style">
+:root{--vh-adj:1vh}
+body{display:flex !important;flex-direction:column !important;min-height:100% !important}
+.viz-content-wrap{flex:1 1 auto;position:relative;overflow:visible}
+.ad-reserve-bar{flex:0 0 50px;display:flex;align-items:center;justify-content:center;font:11px sans-serif;color:#8892a0;background:rgba(255,255,255,.02);border-top:1px solid rgba(120,130,150,.15);pointer-events:none}
+@media (max-width:700px){.ad-reserve-bar{display:none}}
+</style>
+<script>
+(function(){
+function setVhAdj(){
+  var bar = document.querySelector('.ad-reserve-bar');
+  var reserve = (bar && getComputedStyle(bar).display !== 'none') ? bar.offsetHeight : 0;
+  document.documentElement.style.setProperty('--vh-adj', ((window.innerHeight-reserve)/100)+'px');
+}
+window.addEventListener('resize', setVhAdj);
+window.addEventListener('orientationchange', setVhAdj);
+document.addEventListener('DOMContentLoaded', setVhAdj);
+setVhAdj();
+})();
+</script>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2305070a'/%3E%3Cg transform='translate(50,50)'%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%237c5cff' stroke-width='3' transform='rotate(-20)'/%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%23ffb92e' stroke-width='2.5' stroke-opacity='0.6' transform='rotate(40)'/%3E%3Cpath d='M-31,6 Q-16,-17 0,6 T31,6' fill='none' stroke='%23e8edf4' stroke-width='2.5' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle r='6' fill='%23ffb92e'/%3E%3Ccircle cx='27' cy='-5' r='3.5' fill='%23ff3d81'/%3E%3Ccircle cx='-24' cy='8' r='3' fill='%237c5cff'/%3E%3C/g%3E%3C/svg%3E">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-adsense-account" content="ca-pub-8974374653448358">
+<title>Density Explorer — Uniform vs Graded Mass</title>
+<meta name="description" content="Drag a probe through 11 3D shapes with uniform or graded density. See local density, mass and centre of mass — and what makes a body mass-symmetric. For Class 11–12 and JEE physics.">
+<meta name="keywords" content="density explorer, density physics, centre of mass, mass symmetric, graded density, JEE physics, class 11 physics, interactive 3D simulation">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Interactive Math &amp; Physics Lab">
+<meta property="og:title" content="Density Explorer — Uniform vs Graded Mass">
+<meta property="og:description" content="Drag a probe through 11 3D shapes with uniform or graded density. See local density, mass and centre of mass — and what makes a body mass-symmetric. For Class 11–12 and JEE physics.">
+<meta property="og:url" content="https://mathintphys.com/density_tool.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Density Explorer — Uniform vs Graded Mass">
+<meta name="twitter:description" content="Drag a probe through 11 3D shapes with uniform or graded density. See local density, mass and centre of mass — and what makes a body mass-symmetric. For Class 11–12 and JEE physics.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Density Explorer",
+  "description": "Drag a probe through 11 3D shapes with uniform or graded density. See local density, mass and centre of mass — and what makes a body mass-symmetric. For Class 11–12 and JEE physics.",
+  "url": "https://mathintphys.com/density_tool.html",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "audience": { "@type": "EducationalAudience", "educationalRole": "student" }
+}
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#05070a;
+    --bg-soft:#0b1016;
+    --panel-bg:#12181f;
+    --panel-border:#1c2530;
+    --text:#e8edf4;
+    --text-dim:#7c8a9c;
+    --text-faint:#566176;
+    --torch:#ffb92e;
+    --accent:#7c5cff;
+    --accent-strong:#b8a8ff;
+    --accent-soft:rgba(124,92,255,0.16);
+    --radius:8px;
+    --font-head:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  }
+  html{color-scheme:dark;}
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--bg); color:var(--text);
+    font-family:var(--font-body);
+    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;
+  }
+  h1,h2{font-family:var(--font-head); margin:0; font-weight:600;}
+  p{margin:0;}
+  button{font-family:var(--font-body);}
+
+  .app{display:grid; grid-template-rows:auto auto minmax(0,1fr); height:calc(var(--vh-adj, 1vh) * 100);}
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px 16px; flex-wrap:wrap;
+    padding:12px 20px;
+    border-bottom:1px solid var(--panel-border);
+    background:var(--bg-soft);
+  }
+  .brand{padding-left:84px; min-height:30px;}   /* clear the fixed Home badge */
+  .brand h1{font-size:1.25rem; letter-spacing:0.5px;}
+  .brand h1 span{color:var(--torch);}
+  .brand .tagline{font-size:0.8rem; color:var(--text-dim); margin-top:2px;}
+
+  .mode-toggle{display:flex; gap:8px;}
+  .toggle-btn{
+    display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+    background:transparent; border:1px solid var(--panel-border);
+    color:var(--text-dim); border-radius:var(--radius);
+    padding:6px 12px; cursor:pointer; min-width:150px; min-height:44px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .toggle-btn .toggle-title{font-size:0.85rem; font-weight:600; color:var(--text);}
+  .toggle-btn .toggle-sub{font-size:0.72rem; color:var(--text-faint);}
+  .toggle-btn:hover{border-color:var(--accent);}
+  .toggle-btn.active{background:var(--accent-soft); border-color:var(--accent);}
+  .toggle-btn.active .toggle-sub{color:var(--accent-strong);}
+
+  .shapebar{
+    display:flex; gap:8px; padding:8px 20px;
+    overflow-x:auto; overflow-y:hidden;
+    border-bottom:1px solid var(--panel-border);
+    background:var(--bg);
+    scrollbar-width:none;
+  }
+  .shapebar::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; display:flex; align-items:center; gap:7px;
+    min-height:40px; padding:6px 13px 6px 10px;
+    background:transparent; border:1px solid var(--panel-border); border-radius:999px;
+    color:var(--text-dim); font-size:0.8rem; font-weight:500; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .chip svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
+  .chip:hover{border-color:var(--accent); color:var(--text);}
+  .chip.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong);}
+
+  .main{display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-rows:minmax(0,1fr); min-height:0;}
+
+  .viewport{position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--bg);}
+  .viewport canvas{position:absolute; inset:0; display:block; touch-action:none; z-index:0;}
+
+  .badge, .viewport-hint, .com-label{z-index:2; pointer-events:none;}
+  .badge{
+    position:absolute; left:12px; top:12px;
+    font-size:0.7rem; color:var(--text-dim);
+    background:rgba(5,7,10,0.7);
+    border:1px solid var(--panel-border); border-radius:999px;
+    padding:3px 9px;
+  }
+  .viewport-hint{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
+    max-width:calc(100% - 24px);
+    font-size:0.78rem; color:var(--text-dim); text-align:center;
+    background:rgba(5,7,10,0.7);
+    padding:6px 14px; border-radius:999px;
+    border:1px solid var(--panel-border);
+    transition:opacity .4s ease;
+  }
+  .viewport-hint.hidden{opacity:0;}
+  .com-label{
+    position:absolute; left:0; top:0; opacity:0;
+    font-size:0.68rem; letter-spacing:0.03em; color:#1a1408;
+    background:#ffb92e; padding:2px 6px; border-radius:4px;
+    font-weight:600; white-space:nowrap;
+  }
+
+  .panel{
+    overflow-y:auto; min-height:0;
+    background:var(--panel-bg);
+    border-left:1px solid var(--panel-border);
+    padding:18px 18px 96px;
+  }
+  .panel-section{padding:16px 0; border-top:1px solid var(--panel-border);}
+  .panel-section:first-child{border-top:none; padding-top:0;}
+  .panel-section h2{font-size:0.92rem; margin-bottom:10px;}
+
+  .readout-grid{display:flex; flex-direction:column; gap:8px; margin-bottom:12px;}
+  .readout-item{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 8px; border-radius:6px;}
+  .readout-item .readout-label{font-size:0.76rem; color:var(--text-dim);}
+  .readout-item .readout-value{font-size:0.86rem; font-variant-numeric:tabular-nums; font-weight:600; text-align:right;}
+  .readout-item.highlight{background:rgba(255,185,46,0.08);}
+  .readout-item.highlight .readout-value{color:var(--torch); font-size:0.98rem;}
+
+  .sliders{display:flex; flex-direction:column; gap:6px;}
+  .sliders label{display:grid; grid-template-columns:14px minmax(0,1fr) 46px; align-items:center; gap:8px; font-size:0.76rem; color:var(--text-dim);}
+  .sliders input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:26px; margin:0; outline:none;
+    background:linear-gradient(var(--panel-border), var(--panel-border)) center / 100% 4px no-repeat;
+  }
+  .sliders input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent-strong); cursor:pointer; border:3px solid var(--panel-bg);}
+  .sliders input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent-strong); cursor:pointer; border:3px solid var(--panel-bg);}
+  .sliders span{font-variant-numeric:tabular-nums; text-align:right; color:var(--text);}
+
+  .probebar{display:flex; gap:4px; margin-bottom:8px;}
+  .pbtn{
+    flex:1 1 0; min-width:34px; max-width:52px; height:42px; padding:0;
+    display:grid; place-items:center;
+    background:transparent; border:1px solid var(--panel-border); border-radius:var(--radius);
+    color:var(--text-dim); cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .pbtn svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
+  .pbtn:hover{border-color:var(--accent); color:var(--text);}
+  .pbtn.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong);}
+  .probe-info{font-size:0.76rem; color:var(--text-dim); margin:0 0 10px; padding-left:2px;}
+
+  .scale-bar{height:14px; border-radius:4px; margin-bottom:6px; border:1px solid var(--panel-border);}
+  .scale-labels{display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-faint); margin-bottom:8px;}
+  .scale-refs{font-size:0.7rem; color:var(--text-faint); line-height:1.5;}
+
+  .mass-compare{display:flex; gap:10px; margin-bottom:8px;}
+  .mass-compare > div{flex:1; background:var(--bg-soft); border:1px solid var(--panel-border); border-radius:var(--radius); padding:8px 10px;}
+  .mass-compare > div.active{border-color:var(--accent);}
+  .mass-compare span{display:block; font-size:0.72rem; color:var(--text-dim);}
+  .mass-compare strong{font-size:0.92rem; font-variant-numeric:tabular-nums; font-weight:600;}
+
+  .kv{display:flex; justify-content:space-between; gap:10px; font-size:0.76rem; color:var(--text-dim); padding:5px 0 0;}
+  .kv strong{color:var(--text); font-weight:600; font-variant-numeric:tabular-nums;}
+
+  .note{font-size:0.74rem; color:var(--text-dim); line-height:1.5; margin-top:6px;}
+
+  .btn{
+    width:100%; padding:12px; margin-top:10px;
+    background:var(--accent); border:none;
+    color:#fff; border-radius:var(--radius);
+    font-size:0.82rem; font-weight:600; cursor:pointer;
+    transition:background .15s ease;
+  }
+  .btn:hover{background:#8d70ff;}
+
+  .mc-readout{display:flex; gap:8px; margin-top:10px;}
+  .mc-readout > div{flex:1; text-align:center;}
+  .mc-readout span{display:block; font-size:0.68rem; color:var(--text-faint);}
+  .mc-readout strong{font-size:0.82rem; font-variant-numeric:tabular-nums;}
+
+  .checkbox-row{display:flex; align-items:center; gap:10px; font-size:0.82rem; color:var(--text-dim); cursor:pointer; min-height:32px;}
+  .checkbox-row input{width:20px; height:20px; accent-color:var(--accent);}
+
+  .fatal{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:0.9rem; text-align:center; padding:40px;}
+
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  @media (max-width:860px){
+    .main{grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) minmax(210px,42vh);}
+    .panel{border-left:none; border-top:1px solid var(--panel-border);}
+  }
+  @media (max-width:520px){
+    .tagline{display:none;}
+    .topbar{padding:10px 14px;}
+    .shapebar{padding:8px 14px;}
+    .mode-toggle{width:100%;}
+    .toggle-btn{flex:1; min-width:0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .viewport-hint{transition:none;}
+  }
+</style>
+<link rel="stylesheet" href="ask-question.css">
+</head>
+<body>
+<div class="viz-content-wrap">
+<a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.35);">&larr; Home</a>
+<noscript><div class="fatal" style="position:fixed;inset:0;">This tool needs JavaScript enabled to run.</div></noscript>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Density <span>Explorer</span></h1>
+      <p class="tagline">Pick a shape, then drag the small probe to sample density anywhere inside it.</p>
+    </div>
+    <div class="mode-toggle" role="group" aria-label="Density distribution">
+      <button class="toggle-btn active" id="btnUniform" type="button" aria-pressed="true">
+        <span class="toggle-title">Uniform density</span>
+        <span class="toggle-sub" id="subUniform">mass-symmetric</span>
+      </button>
+      <button class="toggle-btn" id="btnGraded" type="button" aria-pressed="false">
+        <span class="toggle-title">Graded density</span>
+        <span class="toggle-sub" id="subGraded">not mass-symmetric</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="shapebar" id="shapeBar" aria-label="Shape"></nav>
+
+  <main class="main">
+    <div class="viewport" id="viewport">
+      <div class="badge" id="rendererBadge">Starting&hellip;</div>
+      <div class="viewport-hint" id="viewportHint">Drag the probe to move it. Drag elsewhere to orbit.</div>
+      <div class="com-label" id="comLabel">COM</div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <section class="panel-section">
+        <h2>Probe</h2>
+        <div class="probebar" id="probeBar" role="group" aria-label="Probe shape"></div>
+        <p class="probe-info" id="probeInfo"></p>
+        <div class="readout-grid">
+          <div class="readout-item">
+            <span class="readout-label">Position (m)</span>
+            <span class="readout-value" id="readoutPos">0.00, 0.00, 0.00</span>
+          </div>
+          <div class="readout-item highlight">
+            <span class="readout-label">Local density &rho;</span>
+            <span class="readout-value" id="readoutDensity">&mdash;</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Mass in probe (216 cm&sup3;)</span>
+            <span class="readout-value" id="readoutMass">&mdash;</span>
+          </div>
+        </div>
+        <div class="sliders">
+          <label>x <input type="range" id="sliderX" aria-label="Probe x position"> <span id="sliderXVal">0.00</span></label>
+          <label>y <input type="range" id="sliderY" aria-label="Probe y position"> <span id="sliderYVal">0.00</span></label>
+          <label>z <input type="range" id="sliderZ" aria-label="Probe z position"> <span id="sliderZVal">0.00</span></label>
+        </div>
+        <p class="note">Every probe shape holds the same 216 cm&sup3;, so the mass inside depends only on the density there &mdash; never on the shape.</p>
+      </section>
+
+      <section class="panel-section">
+        <h2>Density scale</h2>
+        <div class="scale-bar" id="scaleBar"></div>
+        <div class="scale-labels"><span>0</span><span>6000</span><span>12000 kg/m&sup3;</span></div>
+        <div class="scale-refs">Reference points &mdash; cork &asymp;240, water 1000, aluminium 2700, iron 7870, lead 11340 (all kg/m&sup3;)</div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Total mass</h2>
+        <div class="mass-compare">
+          <div id="cardUniform"><span>Uniform density</span><strong id="massU">&mdash;</strong></div>
+          <div id="cardGraded"><span>Graded density</span><strong id="massG">&mdash;</strong></div>
+        </div>
+        <p class="note">Same size, same shape &mdash; different mass, because density differs. Uniform is aluminium throughout; graded runs from cork at the top to lead at the bottom.</p>
+        <div class="kv"><span>Volume</span><strong id="volVal">&mdash;</strong></div>
+        <div class="kv"><span>Mass &divide; volume</span><strong id="avgRho">&mdash;</strong></div>
+        <p class="note" id="comNote"></p>
+      </section>
+
+      <section class="panel-section">
+        <h2>Verify by sampling</h2>
+        <p class="note">Average the density at many random points around the shape (empty space counts as zero), times the volume sampled &mdash; that estimates the total mass.</p>
+        <button class="btn" id="btnSample" type="button">Sample 2,000 points</button>
+        <div class="mc-readout">
+          <div><span>Samples</span><strong id="mcCount">0</strong></div>
+          <div><span>Estimate</span><strong id="mcEstimate">&mdash;</strong></div>
+          <div><span>Error</span><strong id="mcError">&mdash;</strong></div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <label class="checkbox-row"><input type="checkbox" id="cutawayToggle" checked> Show cutaway (see inside)</label>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- constants ---------------- */
+const EPS = 1e-6;
+const PROBE_SIZE = 0.06;       // m: a 6 cm cube, i.e. the 216 cm^3 that every probe shape holds
+const PROBE_VOLUME = PROBE_SIZE ** 3;
+const LIMIT = 0.625;           // how far the probe may stray from the centre, per axis
+
+const RHO_UNIFORM = 2700;      // aluminium, kg/m^3
+const RHO_TOP = 240;           // cork
+const RHO_BOTTOM = 11340;      // lead
+
+const SCALE_MIN = 0;
+const SCALE_MAX = 12000;
+const SYMMETRY_TOL = 0.002;    // m: a centre of mass this close to the centre counts as mass-symmetric
+const CELL = 0.0125;           // m: grid cell for the integration and for the cut-face mesh
+const CUT_OFF = 1000;          // plane constant that clips nothing
+
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);    // keeps z <= 0: the solid half
+const ghostPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);   // keeps z >= 0: the faint removed half
+
+/* ---------------- helpers ---------------- */
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function fmtKg(kg) { return `${Math.round(kg).toLocaleString()} kg`; }
+function fmtDensity(rho) { return rho == null ? 'no material here' : `${Math.round(rho).toLocaleString()} kg/m\u00B3`; }
+function fmtProbeMass(rho) {
+  if (rho == null) return '\u2014';
+  const grams = rho * PROBE_VOLUME * 1000;
+  return grams >= 1000 ? `${(grams / 1000).toFixed(2)} kg` : `${grams.toFixed(grams < 10 ? 1 : 0)} g`;
+}
+// Colours in the legend are sRGB; three.js lights in linear space, so convert on the way in.
+function setSRGB(color, rgb, scale = 1) {
+  return color.setRGB(rgb[0] / 255 * scale, rgb[1] / 255 * scale, rgb[2] / 255 * scale, THREE.SRGBColorSpace);
+}
+
+/* ---------------- shapes ----------------
+   Every shape is centred on its bounding box (the origin) and fits inside +/-0.65 m.
+     inside(x, y, z)  true where there is material
+     volume           exact, m^3
+     bounds           half-extents of the bounding box
+     halfH            half the height: graded density runs cork (top) to lead (bottom) across it
+     probe            where the cube starts (inside the material)
+     build()          three.js surface geometries, already positioned                          */
+const SHAPES = [
+  {
+    id: 'sphere', name: 'Sphere',
+    icon: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/>',
+    bounds: [0.5, 0.5, 0.5], halfH: 0.5, volume: (4 / 3) * Math.PI * 0.5 ** 3,
+    inside: (x, y, z) => x * x + y * y + z * z <= 0.25 + EPS,
+    probe: [0.15, 0.08, -0.22],
+    build: () => [new THREE.SphereGeometry(0.5, 96, 64)]
+  },
+  {
+    id: 'shell', name: 'Hollow sphere',
+    icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+    bounds: [0.5, 0.5, 0.5], halfH: 0.5, volume: (4 / 3) * Math.PI * (0.5 ** 3 - 0.32 ** 3),
+    inside: (x, y, z) => { const q = x * x + y * y + z * z; return q <= 0.25 + EPS && q >= 0.1024 - EPS; },
+    probe: [0.25, 0.12, -0.25],
+    build: () => [new THREE.SphereGeometry(0.5, 96, 64), new THREE.SphereGeometry(0.32, 64, 48)]
+  },
+  {
+    id: 'hemisphere', name: 'Hemisphere',
+    icon: '<path d="M3.5 14a8.5 8.5 0 0 1 17 0"/><ellipse cx="12" cy="14" rx="8.5" ry="3"/>',
+    bounds: [0.6, 0.3, 0.6], halfH: 0.3, volume: (2 / 3) * Math.PI * 0.6 ** 3,
+    inside: (x, y, z) => y >= -0.3 - EPS && x * x + (y + 0.3) * (y + 0.3) + z * z <= 0.36 + EPS,
+    probe: [0.15, -0.05, -0.2],
+    build: () => {
+      const dome = new THREE.SphereGeometry(0.6, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2);
+      dome.translate(0, -0.3, 0);
+      const base = new THREE.CircleGeometry(0.6, 96);
+      base.rotateX(Math.PI / 2);
+      base.translate(0, -0.3, 0);
+      return [dome, base];
+    }
+  },
+  {
+    id: 'ellipsoid', name: 'Ellipsoid',
+    icon: '<ellipse cx="12" cy="12" rx="6" ry="9"/><ellipse cx="12" cy="12" rx="6" ry="2.2"/>',
+    bounds: [0.34, 0.55, 0.34], halfH: 0.55, volume: (4 / 3) * Math.PI * 0.34 * 0.55 * 0.34,
+    inside: (x, y, z) => (x / 0.34) ** 2 + (y / 0.55) ** 2 + (z / 0.34) ** 2 <= 1 + EPS,
+    probe: [0.1, 0.12, -0.15],
+    build: () => { const g = new THREE.SphereGeometry(1, 96, 64); g.scale(0.34, 0.55, 0.34); return [g]; }
+  },
+  {
+    id: 'cube', name: 'Cube',
+    icon: '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    bounds: [0.4, 0.4, 0.4], halfH: 0.4, volume: 0.8 ** 3,
+    inside: (x, y, z) => Math.abs(x) <= 0.4 + EPS && Math.abs(y) <= 0.4 + EPS && Math.abs(z) <= 0.4 + EPS,
+    probe: [0.15, 0.08, -0.22],
+    build: () => [new THREE.BoxGeometry(0.8, 0.8, 0.8, 40, 40, 40)]
+  },
+  {
+    id: 'cuboid', name: 'Cuboid',
+    icon: '<path d="M3 10h13v9H3z"/><path d="M3 10 7 6h13l-4 4M20 6v9l-4 4"/>',
+    bounds: [0.5, 0.25, 0.3], halfH: 0.25, volume: 1.0 * 0.5 * 0.6,
+    inside: (x, y, z) => Math.abs(x) <= 0.5 + EPS && Math.abs(y) <= 0.25 + EPS && Math.abs(z) <= 0.3 + EPS,
+    probe: [0.15, 0.05, -0.15],
+    build: () => [new THREE.BoxGeometry(1.0, 0.5, 0.6, 50, 28, 30)]
+  },
+  {
+    id: 'cylinder', name: 'Cylinder',
+    icon: '<ellipse cx="12" cy="6" rx="6.5" ry="2.6"/><path d="M5.5 6v12c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6V6"/>',
+    bounds: [0.38, 0.5, 0.38], halfH: 0.5, volume: Math.PI * 0.38 ** 2 * 1.0,
+    inside: (x, y, z) => Math.abs(y) <= 0.5 + EPS && x * x + z * z <= 0.1444 + EPS,
+    probe: [0.15, 0.08, -0.22],
+    build: () => [new THREE.CylinderGeometry(0.38, 0.38, 1.0, 72, 48, false)]
+  },
+  {
+    id: 'cone', name: 'Cone',
+    icon: '<path d="M12 3 4.5 17M12 3l7.5 14"/><ellipse cx="12" cy="17" rx="7.5" ry="3"/>',
+    bounds: [0.45, 0.5, 0.45], halfH: 0.5, volume: Math.PI * 0.45 ** 2 * 1.0 / 3,
+    inside: (x, y, z) => {
+      if (Math.abs(y) > 0.5 + EPS) return false;
+      const r = 0.45 * (0.5 - y);
+      return r >= 0 && x * x + z * z <= r * r + EPS;
+    },
+    probe: [0.08, -0.1, -0.12],
+    build: () => [new THREE.ConeGeometry(0.45, 1.0, 72, 48, false)]
+  },
+  {
+    id: 'frustum', name: 'Frustum',
+    icon: '<ellipse cx="12" cy="6.5" rx="4" ry="1.8"/><path d="M8 6.5 4.5 18M16 6.5l3.5 11.5"/><path d="M4.5 18c0 1.4 3.4 2.6 7.5 2.6s7.5-1.2 7.5-2.6"/>',
+    bounds: [0.48, 0.5, 0.48], halfH: 0.5, volume: (Math.PI / 3) * (0.48 ** 2 + 0.48 * 0.25 + 0.25 ** 2),
+    inside: (x, y, z) => {
+      if (Math.abs(y) > 0.5 + EPS) return false;
+      const r = 0.25 + 0.23 * (0.5 - y);
+      return x * x + z * z <= r * r + EPS;
+    },
+    probe: [0.12, 0, -0.2],
+    build: () => [new THREE.CylinderGeometry(0.25, 0.48, 1.0, 72, 48, false)]
+  },
+  {
+    id: 'pyramid', name: 'Pyramid',
+    icon: '<path d="M12 3 3.5 16.5 12 21l8.5-4.5z"/><path d="M12 3v18M3.5 16.5 12 12l8.5 4.5"/>',
+    bounds: [0.42, 0.5, 0.42], halfH: 0.5, volume: (1 / 3) * 0.84 ** 2 * 1.0,
+    inside: (x, y, z) => {
+      if (Math.abs(y) > 0.5 + EPS) return false;
+      const a = 0.42 * (0.5 - y);
+      return a >= 0 && Math.abs(x) <= a + EPS && Math.abs(z) <= a + EPS;
+    },
+    probe: [0.1, -0.1, -0.15],
+    build: () => {
+      const g = new THREE.CylinderGeometry(0, 0.42 * Math.SQRT2, 1.0, 4, 48, false);
+      g.rotateY(Math.PI / 4);
+      const flat = g.toNonIndexed();      // unshared vertices, so each face gets its own flat normal
+      g.dispose();
+      flat.computeVertexNormals();
+      return [flat];
+    }
+  },
+  {
+    id: 'torus', name: 'Torus',
+    icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>',
+    bounds: [0.51, 0.51, 0.15], halfH: 0.51, volume: 2 * Math.PI ** 2 * 0.36 * 0.15 ** 2,
+    inside: (x, y, z) => { const q = Math.hypot(x, y) - 0.36; return q * q + z * z <= 0.0225 + EPS; },
+    probe: [0.26, 0.24, -0.06],
+    build: () => [new THREE.TorusGeometry(0.36, 0.15, 48, 120)]
+  }
+];
+
+/* ---------------- probe shapes ----------------
+   Every probe holds the same volume (216 cm^3), so the mass inside depends on the density
+   at its centre and never on its shape. Each geometry is centred on its centroid, because
+   the density is read at that point.
+     volume  from the same dimensions the geometry is built with
+     extent  largest dimension, m: sizes the invisible grab box                               */
+const cm = (m) => `${(m * 100).toFixed(1)} cm`;
+const PD = {
+  cube: Math.cbrt(PROBE_VOLUME),                                  // side
+  sphere: Math.cbrt(3 * PROBE_VOLUME / (4 * Math.PI)),            // radius
+  cylinder: Math.cbrt(PROBE_VOLUME / (2 * Math.PI)),              // radius; height = diameter
+  cone: Math.cbrt(3 * PROBE_VOLUME / (2 * Math.PI)),              // base radius; height = diameter
+  pyramid: Math.cbrt(3 * PROBE_VOLUME),                           // base side = height
+  tetrahedron: Math.cbrt(6 * Math.SQRT2 * PROBE_VOLUME),          // edge
+  octahedron: Math.cbrt(3 * PROBE_VOLUME / Math.SQRT2)            // edge
+};
+const PROBES = [
+  {
+    id: 'cube', name: 'Cube',
+    icon: '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    volume: PD.cube ** 3, extent: PD.cube, dims: `side ${cm(PD.cube)}`,
+    build: () => new THREE.BoxGeometry(PD.cube, PD.cube, PD.cube)
+  },
+  {
+    id: 'sphere', name: 'Sphere', rings: true,
+    icon: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/>',
+    volume: (4 / 3) * Math.PI * PD.sphere ** 3, extent: 2 * PD.sphere, dims: `radius ${cm(PD.sphere)}`,
+    build: () => new THREE.SphereGeometry(PD.sphere, 40, 28)
+  },
+  {
+    id: 'cylinder', name: 'Cylinder',
+    icon: '<ellipse cx="12" cy="6" rx="6.5" ry="2.6"/><path d="M5.5 6v12c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6V6"/>',
+    volume: Math.PI * PD.cylinder ** 2 * (2 * PD.cylinder), extent: 2 * PD.cylinder,
+    dims: `radius ${cm(PD.cylinder)}, height ${cm(2 * PD.cylinder)}`,
+    build: () => new THREE.CylinderGeometry(PD.cylinder, PD.cylinder, 2 * PD.cylinder, 40, 1, false)
+  },
+  {
+    id: 'cone', name: 'Cone',
+    icon: '<path d="M12 3 4.5 17M12 3l7.5 14"/><ellipse cx="12" cy="17" rx="7.5" ry="3"/>',
+    volume: (Math.PI / 3) * PD.cone ** 2 * (2 * PD.cone), extent: 2 * PD.cone,
+    dims: `radius ${cm(PD.cone)}, height ${cm(2 * PD.cone)}`,
+    build: () => {
+      const g = new THREE.ConeGeometry(PD.cone, 2 * PD.cone, 40, 1, false);
+      g.translate(0, PD.cone / 2, 0);                  // centroid sits a quarter of the height above the base
+      return g;
+    }
+  },
+  {
+    id: 'pyramid', name: 'Pyramid',
+    icon: '<path d="M12 3 3.5 16.5 12 21l8.5-4.5z"/><path d="M12 3v18M3.5 16.5 12 12l8.5 4.5"/>',
+    volume: PD.pyramid ** 3 / 3, extent: PD.pyramid, dims: `base ${cm(PD.pyramid)}, height ${cm(PD.pyramid)}`,
+    build: () => {
+      const a = PD.pyramid;
+      const g = new THREE.CylinderGeometry(0, a / Math.SQRT2, a, 4, 1, false);
+      g.rotateY(Math.PI / 4);
+      const flat = g.toNonIndexed();                   // unshared vertices, so each face gets its own flat normal
+      g.dispose();
+      flat.computeVertexNormals();
+      flat.translate(0, a / 4, 0);
+      return flat;
+    }
+  },
+  {
+    id: 'tetrahedron', name: 'Tetrahedron',
+    icon: '<path d="M12 3 3.5 17l8.5 4.5 8.5-4.5z"/><path d="M12 3v18.5M3.5 17h17"/>',
+    volume: PD.tetrahedron ** 3 / (6 * Math.SQRT2), extent: PD.tetrahedron / Math.SQRT2, dims: `edge ${cm(PD.tetrahedron)}`,
+    build: () => new THREE.TetrahedronGeometry(PD.tetrahedron * Math.sqrt(6) / 4, 0)    // radius = circumradius
+  },
+  {
+    id: 'octahedron', name: 'Octahedron',
+    icon: '<path d="M12 2.5 4 12l8 9.5 8-9.5z"/><path d="M4 12l8 3 8-3M12 2.5v19"/>',
+    volume: (Math.SQRT2 / 3) * PD.octahedron ** 3, extent: PD.octahedron * Math.SQRT2, dims: `edge ${cm(PD.octahedron)}`,
+    build: () => new THREE.OctahedronGeometry(PD.octahedron / Math.SQRT2, 0)
+  }
+];
+
+// Three great circles: a see-through outline for the sphere probe.
+function ringGeometry(r) {
+  const seg = 48, pts = [];
+  const at = (k, a) => {
+    const c = Math.cos(a) * r, s = Math.sin(a) * r;
+    return k === 0 ? [c, s, 0] : k === 1 ? [0, c, s] : [s, 0, c];
+  };
+  for (let k = 0; k < 3; k++) {
+    for (let i = 0; i < seg; i++) {
+      pts.push(...at(k, (i / seg) * Math.PI * 2), ...at(k, ((i + 1) / seg) * Math.PI * 2));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+  return g;
+}
+
+/* ---------------- density fields ---------------- */
+function gradedRho(shape, y) {
+  const t = clamp((shape.halfH - y) / (2 * shape.halfH), 0, 1);
+  return RHO_TOP + (RHO_BOTTOM - RHO_TOP) * t;
+}
+function rhoField(mode, shape, y) { return mode === 'U' ? RHO_UNIFORM : gradedRho(shape, y); }
+function densityAt(mode, shape, x, y, z) { return shape.inside(x, y, z) ? rhoField(mode, shape, y) : null; }
+
+// Mass and centre of mass for both density modes, from one pass over a fine grid.
+// The volume is exact; the grid only supplies the average density and the centre of mass.
+const propsCache = new Map();
+function shapeProps(shape) {
+  const cached = propsCache.get(shape.id);
+  if (cached) return cached;
+  const [hx, hy, hz] = shape.bounds;
+  const nx = Math.ceil(2 * hx / CELL), ny = Math.ceil(2 * hy / CELL), nz = Math.ceil(2 * hz / CELL);
+  const dx = 2 * hx / nx, dy = 2 * hy / ny, dz = 2 * hz / nz;
+  let n = 0, ux = 0, uy = 0, uz = 0;
+  let gm = 0, gx = 0, gy = 0, gz = 0;
+  for (let i = 0; i < nx; i++) {
+    const x = -hx + (i + 0.5) * dx;
+    for (let j = 0; j < ny; j++) {
+      const y = -hy + (j + 0.5) * dy;
+      const rg = gradedRho(shape, y);
+      for (let k = 0; k < nz; k++) {
+        const z = -hz + (k + 0.5) * dz;
+        if (!shape.inside(x, y, z)) continue;
+        n++; ux += x; uy += y; uz += z;
+        gm += rg; gx += rg * x; gy += rg * y; gz += rg * z;
+      }
+    }
+  }
+  const V = shape.volume;
+  const props = {
+    V,
+    uniform: { mass: RHO_UNIFORM * V, com: [ux / n, uy / n, uz / n] },
+    graded: { mass: (gm / n) * V, com: [gx / gm, gy / gm, gz / gm] }
+  };
+  propsCache.set(shape.id, props);
+  return props;
+}
+
+/* ---------------- colour mapping ---------------- */
+const STOPS = [
+  { t: 0, c: [216, 232, 242] },    // light: pale ice
+  { t: 0.5, c: [238, 185, 106] },  // medium: amber
+  { t: 1, c: [154, 34, 51] }       // dense: deep crimson
+];
+const OUTSIDE_COLOR = [90, 96, 110];
+
+function densityToColor(rho) {
+  if (rho == null) return OUTSIDE_COLOR;
+  const t = clamp((rho - SCALE_MIN) / (SCALE_MAX - SCALE_MIN), 0, 1);
+  let lo = STOPS[0], hi = STOPS[STOPS.length - 1];
+  for (let i = 0; i < STOPS.length - 1; i++) {
+    if (t >= STOPS[i].t && t <= STOPS[i + 1].t) { lo = STOPS[i]; hi = STOPS[i + 1]; break; }
+  }
+  const f = (t - lo.t) / ((hi.t - lo.t) || 1);
+  return [
+    Math.round(lo.c[0] + (hi.c[0] - lo.c[0]) * f),
+    Math.round(lo.c[1] + (hi.c[1] - lo.c[1]) * f),
+    Math.round(lo.c[2] + (hi.c[2] - lo.c[2]) * f)
+  ];
+}
+
+/* ---------------- cut face ----------------
+   A flat slice at z = 0: a fine grid, clipped cell by cell against shape.inside,
+   so the edge follows the shape (holes and cavities included). */
+function buildCapGeometry(shape) {
+  const hx = shape.bounds[0], hy = shape.bounds[1];
+  const nx = Math.ceil(2 * hx / CELL), ny = Math.ceil(2 * hy / CELL);
+  const sx = 2 * hx / nx, sy = 2 * hy / ny;
+  const inside = shape.inside;
+  const flags = new Uint8Array((nx + 1) * (ny + 1));
+  const at = (i, j) => j * (nx + 1) + i;
+  for (let j = 0; j <= ny; j++) {
+    for (let i = 0; i <= nx; i++) flags[at(i, j)] = inside(-hx + i * sx, -hy + j * sy, 0) ? 1 : 0;
+  }
+
+  const out = [];
+  const tri = (a, b, c) => { out.push(a[0], a[1], 0, b[0], b[1], 0, c[0], c[1], 0); };
+  const edgePoint = (a, b) => {          // a is inside, b is outside: bisect to the boundary
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 14; k++) {
+      const m = (lo + hi) / 2;
+      if (inside(a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, 0)) lo = m; else hi = m;
+    }
+    return [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo];
+  };
+
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const f = [flags[at(i, j)], flags[at(i + 1, j)], flags[at(i + 1, j + 1)], flags[at(i, j + 1)]];
+      const count = f[0] + f[1] + f[2] + f[3];
+      if (count === 0) continue;
+      const p = [
+        [-hx + i * sx, -hy + j * sy], [-hx + (i + 1) * sx, -hy + j * sy],
+        [-hx + (i + 1) * sx, -hy + (j + 1) * sy], [-hx + i * sx, -hy + (j + 1) * sy]
+      ];
+      if (count === 4) { tri(p[0], p[1], p[2]); tri(p[0], p[2], p[3]); continue; }
+      const poly = [];
+      for (let k = 0; k < 4; k++) {
+        const a = p[k], b = p[(k + 1) % 4];
+        if (f[k]) poly.push(a);
+        if (f[k] !== f[(k + 1) % 4]) poly.push(f[k] ? edgePoint(a, b) : edgePoint(b, a));
+      }
+      for (let t = 1; t < poly.length - 1; t++) tri(poly[0], poly[t], poly[t + 1]);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3));
+  return geo;
+}
+
+/* ---------------- DOM refs ---------------- */
+const viewportEl = document.getElementById('viewport');
+const hintEl = document.getElementById('viewportHint');
+const badgeEl = document.getElementById('rendererBadge');
+const comLabelEl = document.getElementById('comLabel');
+const shapeBarEl = document.getElementById('shapeBar');
+const probeBarEl = document.getElementById('probeBar');
+const probeInfoEl = document.getElementById('probeInfo');
+const btnUniform = document.getElementById('btnUniform');
+const btnGraded = document.getElementById('btnGraded');
+const subUniform = document.getElementById('subUniform');
+const subGraded = document.getElementById('subGraded');
+const readoutPos = document.getElementById('readoutPos');
+const readoutDensity = document.getElementById('readoutDensity');
+const readoutMass = document.getElementById('readoutMass');
+const sliderX = document.getElementById('sliderX');
+const sliderY = document.getElementById('sliderY');
+const sliderZ = document.getElementById('sliderZ');
+const sliderXVal = document.getElementById('sliderXVal');
+const sliderYVal = document.getElementById('sliderYVal');
+const sliderZVal = document.getElementById('sliderZVal');
+const scaleBarEl = document.getElementById('scaleBar');
+const massUEl = document.getElementById('massU');
+const massGEl = document.getElementById('massG');
+const cardUniformEl = document.getElementById('cardUniform');
+const cardGradedEl = document.getElementById('cardGraded');
+const volValEl = document.getElementById('volVal');
+const avgRhoEl = document.getElementById('avgRho');
+const comNoteEl = document.getElementById('comNote');
+const cutawayToggleEl = document.getElementById('cutawayToggle');
+const btnSample = document.getElementById('btnSample');
+const mcCountEl = document.getElementById('mcCount');
+const mcEstimateEl = document.getElementById('mcEstimate');
+const mcErrorEl = document.getElementById('mcError');
+
+/* ---------------- state ---------------- */
+let renderer, scene, camera, controls;
+let shapeGroup, shellMat, ghostMat, capMat;
+let shellGeos = [], capGeo = null, capMesh = null, ghostMeshes = [];
+let comMarker, probeGroup, probeMesh, probeGhost, probeGrab;
+let activeShape = SHAPES[0];
+let activeProbe = PROBES[0];
+let activeMode = 'U';          // 'U' uniform, 'G' graded
+let cutawayOn = true;
+
+// WebGPURenderer picks the WebGPU backend when it can and a WebGL 2 backend otherwise.
+// If WebGPU exists but its init fails (no adapter, blocked driver), retry explicitly on WebGL 2.
+async function createRenderer() {
+  let first = null;
+  try {
+    first = new THREE.WebGPURenderer({ antialias: true });
+    await first.init();
+    return first;
+  } catch (err) {
+    console.warn('WebGPU backend failed, retrying on WebGL 2.', err);
+    try { if (first) first.dispose(); } catch (_) { /* ignore */ }
+    const fallback = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true });
+    await fallback.init();
+    return fallback;
+  }
+}
+
+async function init() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05070a);
+  scene.fog = new THREE.FogExp2(0x05070a, 0.1);
+
+  camera = new THREE.PerspectiveCamera(45, 1, 0.05, 50);
+  camera.position.set(1.4, 0.9, 1.7);
+  camera.lookAt(0, 0, 0);
+
+  renderer = await createRenderer();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.localClippingEnabled = true;
+  viewportEl.insertBefore(renderer.domElement, viewportEl.firstChild);
+  badgeEl.textContent = (renderer.backend && renderer.backend.isWebGPUBackend) ? 'WebGPU' : 'WebGL 2 (fallback)';
+
+  // Orbit only while the user drags: no auto-rotation and no coasting afterwards.
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = false;
+  controls.autoRotate = false;
+  controls.minDistance = 0.9;
+  controls.maxDistance = 4;
+  controls.target.set(0, 0, 0);
+
+  // Light intensities are physically based (about pi times the old "legacy" values).
+  scene.add(new THREE.HemisphereLight(0x9fb6cc, 0x14171d, 2.4));
+  const key = new THREE.DirectionalLight(0xfff2e0, 2.8);
+  key.position.set(2, 3, 2);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x88aacc, 1.0);
+  rim.position.set(-2, -1, -2.4);
+  scene.add(rim);
+
+  shellMat = new THREE.MeshStandardMaterial({
+    vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false,
+    roughness: 0.45, metalness: 0.12, side: THREE.DoubleSide,
+    clippingPlanes: [cutPlane]
+  });
+  // The cut face is unlit, so its colours match the legend exactly.
+  capMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+  // Faint ghost of the removed half, so the cutaway still reads as part of one solid.
+  ghostMat = new THREE.MeshBasicMaterial({ color: 0x7c5cff, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [ghostPlane] });
+
+  shapeGroup = new THREE.Group();
+  scene.add(shapeGroup);
+  buildComMarker();
+  buildProbe();
+
+  setupInteractions();
+  setupUI();
+  selectProbe(PROBES[0]);
+  selectShape(SHAPES[0]);
+
+  handleResize();
+  if ('ResizeObserver' in window) new ResizeObserver(handleResize).observe(viewportEl);
+  else window.addEventListener('resize', handleResize);
+
+  renderer.setAnimationLoop(animate);
+}
+
+init().catch((err) => {
+  console.error(err);
+  viewportEl.innerHTML = '<div class="fatal">3D rendering isn\u2019t available on this browser. Try updating it or switching browsers.</div>';
+});
+
+/* ---------------- geometry ---------------- */
+// Writes density colours into a persistent 'color' attribute (created once, then updated in place).
+function computeVertexColors(geometry, rhoFn) {
+  const pos = geometry.attributes.position;
+  let attr = geometry.getAttribute('color');
+  if (!attr) {
+    attr = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    geometry.setAttribute('color', attr);
+  }
+  const arr = attr.array;
+  const v = new THREE.Vector3();
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    setSRGB(c, densityToColor(rhoFn(v.x, v.y, v.z)));
+    arr[i * 3] = c.r;
+    arr[i * 3 + 1] = c.g;
+    arr[i * 3 + 2] = c.b;
+  }
+  attr.needsUpdate = true;
+}
+
+function recolor() {
+  const fn = (x, y, z) => rhoField(activeMode, activeShape, y);
+  shellGeos.forEach((g) => computeVertexColors(g, fn));
+  if (capGeo) computeVertexColors(capGeo, fn);
+}
+
+// New meshes for every shape (rather than swapping geometry on old ones), so the renderer starts clean.
+function rebuildShapeMeshes() {
+  while (shapeGroup.children.length) shapeGroup.remove(shapeGroup.children[0]);
+  shellGeos.forEach((g) => g.dispose());
+  if (capGeo) capGeo.dispose();
+
+  shellGeos = activeShape.build();
+  capGeo = buildCapGeometry(activeShape);
+  recolor();
+
+  ghostMeshes = [];
+  for (const g of shellGeos) {
+    const shell = new THREE.Mesh(g, shellMat);
+    shell.renderOrder = 0;
+    shapeGroup.add(shell);
+    const ghost = new THREE.Mesh(g, ghostMat);
+    ghost.renderOrder = 2;
+    ghost.visible = cutawayOn;
+    shapeGroup.add(ghost);
+    ghostMeshes.push(ghost);
+  }
+  capMesh = new THREE.Mesh(capGeo, capMat);
+  capMesh.renderOrder = 1;
+  capMesh.visible = cutawayOn;
+  shapeGroup.add(capMesh);
+}
+
+function buildComMarker() {
+  const geo = new THREE.SphereGeometry(0.025, 16, 12);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffb92e, transparent: true, opacity: 1, depthTest: false, depthWrite: false });
+  comMarker = new THREE.Mesh(geo, mat);
+  comMarker.renderOrder = 12;
+  scene.add(comMarker);
+}
+
+function buildProbe() {
+  probeGroup = new THREE.Group();
+  probeGroup.position.set(0.15, 0.08, -0.22);
+  scene.add(probeGroup);
+}
+
+// New meshes for every probe shape. The group, and so the position, stays put.
+function buildProbeMeshes() {
+  const geos = new Set(), mats = new Set();
+  probeGroup.children.slice().forEach((c) => {
+    probeGroup.remove(c);
+    if (c.geometry) geos.add(c.geometry);
+    if (c.material) mats.add(c.material);
+  });
+  geos.forEach((g) => g.dispose());
+  mats.forEach((m) => m.dispose());
+
+  const geo = activeProbe.build();
+  const lineGeo = activeProbe.rings ? ringGeometry(PD.sphere) : new THREE.EdgesGeometry(geo, 25);
+
+  probeMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.35, metalness: 0.1, emissive: 0x222222 }));
+  probeGroup.add(probeMesh);
+  probeGroup.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff })));
+
+  // Faint always-on-top copy, so the probe never vanishes behind the shell or the cut face.
+  probeGhost = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x888888, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false }));
+  probeGhost.renderOrder = 10;
+  probeGroup.add(probeGhost);
+  const ghostEdges = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  ghostEdges.renderOrder = 11;
+  probeGroup.add(ghostEdges);
+
+  // Larger invisible box: the only thing the pointer tests against, so it is easy to grab by touch.
+  const grab = activeProbe.extent + 0.09;
+  probeGrab = new THREE.Mesh(
+    new THREE.BoxGeometry(grab, grab, grab),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  probeGroup.add(probeGrab);
+}
+
+/* ---------------- interaction ---------------- */
+function setupInteractions() {
+  const canvas = renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const dragPlane = new THREE.Plane();
+  const planeNormal = new THREE.Vector3();
+  const hitPoint = new THREE.Vector3();
+  let dragId = null;
+
+  function aim(e) {
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+  }
+  function overProbe(e) {
+    aim(e);
+    return raycaster.intersectObject(probeGrab, false).length > 0;
+  }
+
+  // Capture phase on the parent: the probe claims the gesture before OrbitControls sees it.
+  viewportEl.addEventListener('pointerdown', (e) => {
+    if (e.target !== canvas || dragId !== null) return;
+    if (!overProbe(e)) return;
+    dragId = e.pointerId;
+    controls.enabled = false;
+    canvas.setPointerCapture(e.pointerId);
+    camera.getWorldDirection(planeNormal);
+    dragPlane.setFromNormalAndCoplanarPoint(planeNormal, probeGroup.position);
+    canvas.style.cursor = 'grabbing';
+    hintEl.classList.add('hidden');
+    e.preventDefault();
+  }, { capture: true });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (dragId === null) {
+      if (e.pointerType === 'mouse') canvas.style.cursor = overProbe(e) ? 'grab' : '';
+      return;
+    }
+    if (e.pointerId !== dragId) return;
+    aim(e);
+    if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+      probeGroup.position.set(
+        clamp(hitPoint.x, -LIMIT, LIMIT),
+        clamp(hitPoint.y, -LIMIT, LIMIT),
+        clamp(hitPoint.z, -LIMIT, LIMIT)
+      );
+      updateReadout();
+      syncSliders();
+    }
+  });
+
+  function endDrag(e) {
+    if (e.pointerId !== dragId) return;
+    dragId = null;
+    controls.enabled = true;
+    canvas.style.cursor = '';
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+}
+
+/* ---------------- UI wiring ---------------- */
+function setupUI() {
+  [sliderX, sliderY, sliderZ].forEach((s) => { s.min = -LIMIT; s.max = LIMIT; s.step = 0.005; });
+
+  function onSlider() {
+    probeGroup.position.set(parseFloat(sliderX.value), parseFloat(sliderY.value), parseFloat(sliderZ.value));
+    updateReadout();
+    sliderXVal.textContent = parseFloat(sliderX.value).toFixed(2);
+    sliderYVal.textContent = parseFloat(sliderY.value).toFixed(2);
+    sliderZVal.textContent = parseFloat(sliderZ.value).toFixed(2);
+  }
+  [sliderX, sliderY, sliderZ].forEach((s) => s.addEventListener('input', onSlider));
+
+  SHAPES.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.shape = s.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg><span>${s.name}</span>`;
+    b.addEventListener('click', () => selectShape(s));
+    shapeBarEl.appendChild(b);
+  });
+
+  PROBES.forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pbtn';
+    b.dataset.probe = p.id;
+    b.title = p.name;
+    b.setAttribute('aria-label', `${p.name} probe`);
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg>`;
+    b.addEventListener('click', () => selectProbe(p));
+    probeBarEl.appendChild(b);
+  });
+
+  btnUniform.addEventListener('click', () => selectMode('U'));
+  btnGraded.addEventListener('click', () => selectMode('G'));
+  cutawayToggleEl.addEventListener('change', (e) => setCutaway(e.target.checked));
+  btnSample.addEventListener('click', runMonteCarloBatch);
+
+  buildScaleBar();
+  syncSliders();
+}
+
+function syncSliders() {
+  const p = probeGroup.position;
+  sliderX.value = p.x; sliderY.value = p.y; sliderZ.value = p.z;
+  sliderXVal.textContent = p.x.toFixed(2);
+  sliderYVal.textContent = p.y.toFixed(2);
+  sliderZVal.textContent = p.z.toFixed(2);
+}
+
+function buildScaleBar() {
+  const N = 12;
+  const stops = [];
+  for (let i = 0; i <= N; i++) {
+    const rho = SCALE_MIN + (SCALE_MAX - SCALE_MIN) * i / N;
+    const [r, g, b] = densityToColor(rho);
+    stops.push(`rgb(${r},${g},${b}) ${(i / N * 100).toFixed(1)}%`);
+  }
+  scaleBarEl.style.background = `linear-gradient(90deg, ${stops.join(',')})`;
+}
+
+// The plane's constant is changed instead of swapping the clipping array, so no shader rebuild is needed.
+function setCutaway(on) {
+  cutawayOn = on;
+  cutPlane.constant = on ? 0 : CUT_OFF;
+  ghostMeshes.forEach((m) => { m.visible = on; });
+  if (capMesh) capMesh.visible = on;
+}
+
+function selectShape(shape) {
+  activeShape = shape;
+  rebuildShapeMeshes();
+  probeGroup.position.set(shape.probe[0], shape.probe[1], shape.probe[2]);
+  syncSliders();
+  refreshSelection();
+}
+
+function selectMode(mode) {
+  if (mode === activeMode) return;
+  activeMode = mode;
+  recolor();
+  refreshSelection();
+}
+
+function selectProbe(probe) {
+  activeProbe = probe;
+  buildProbeMeshes();
+  probeBarEl.querySelectorAll('.pbtn').forEach((b) => {
+    const on = b.dataset.probe === probe.id;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  probeInfoEl.textContent = `${probe.name} \u2014 ${probe.dims}`;
+  updateReadout();
+}
+
+function symmetryLabel(c) {
+  return Math.hypot(c.com[0], c.com[1], c.com[2]) < SYMMETRY_TOL ? 'mass-symmetric' : 'not mass-symmetric';
+}
+
+function comNoteText(cur, shape) {
+  const [cx, cy, cz] = cur.com;
+  const off = Math.hypot(cx, cy, cz);
+  const inMaterial = shape.inside(cx, cy, cz);
+  if (off < SYMMETRY_TOL) {
+    return inMaterial
+      ? 'Centre of mass: at the geometric centre \u2014 mass-symmetric.'
+      : 'Centre of mass: at the geometric centre, which is empty space here \u2014 mass-symmetric.';
+  }
+  return `Centre of mass: \u2248${(off * 100).toFixed(1)} cm ${cy < 0 ? 'below' : 'above'} the geometric centre \u2014 not mass-symmetric.${inMaterial ? '' : ' It sits in empty space.'}`;
+}
+
+// Everything on screen that depends on the chosen shape and density mode.
+function refreshSelection() {
+  const p = shapeProps(activeShape);
+  const cur = activeMode === 'U' ? p.uniform : p.graded;
+
+  shapeBarEl.querySelectorAll('.chip').forEach((chip) => {
+    const on = chip.dataset.shape === activeShape.id;
+    chip.classList.toggle('active', on);
+    chip.setAttribute('aria-pressed', String(on));
+  });
+  btnUniform.classList.toggle('active', activeMode === 'U');
+  btnGraded.classList.toggle('active', activeMode === 'G');
+  btnUniform.setAttribute('aria-pressed', String(activeMode === 'U'));
+  btnGraded.setAttribute('aria-pressed', String(activeMode === 'G'));
+  subUniform.textContent = symmetryLabel(p.uniform);
+  subGraded.textContent = symmetryLabel(p.graded);
+
+  massUEl.textContent = fmtKg(p.uniform.mass);
+  massGEl.textContent = fmtKg(p.graded.mass);
+  cardUniformEl.classList.toggle('active', activeMode === 'U');
+  cardGradedEl.classList.toggle('active', activeMode === 'G');
+  volValEl.textContent = `${p.V.toFixed(3)} m\u00B3`;
+  avgRhoEl.textContent = `${Math.round(cur.mass / p.V).toLocaleString()} kg/m\u00B3`;
+
+  comMarker.position.set(cur.com[0], cur.com[1], cur.com[2]);
+  comNoteEl.textContent = comNoteText(cur, activeShape);
+
+  resetMonteCarlo();
+  updateReadout();
+}
+
+function updateReadout() {
+  const p = probeGroup.position;
+  const rho = densityAt(activeMode, activeShape, p.x, p.y, p.z);
+  readoutPos.textContent = `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+  readoutDensity.textContent = fmtDensity(rho);
+  readoutMass.textContent = fmtProbeMass(rho);
+
+  const rgb = densityToColor(rho);
+  setSRGB(probeMesh.material.color, rgb);
+  setSRGB(probeMesh.material.emissive, rgb, 0.4);
+  setSRGB(probeGhost.material.color, rgb);
+}
+
+/* ---------------- monte carlo ---------------- */
+let mcCount = 0, mcSum = 0;
+function resetMonteCarlo() {
+  mcCount = 0; mcSum = 0;
+  mcCountEl.textContent = '0';
+  mcEstimateEl.textContent = '\u2014';
+  mcErrorEl.textContent = '\u2014';
+}
+function runMonteCarloBatch() {
+  const N = 2000;
+  const [hx, hy, hz] = activeShape.bounds;
+  const boxVolume = 8 * hx * hy * hz;
+  for (let i = 0; i < N; i++) {
+    const x = (Math.random() * 2 - 1) * hx;
+    const y = (Math.random() * 2 - 1) * hy;
+    const z = (Math.random() * 2 - 1) * hz;
+    const rho = densityAt(activeMode, activeShape, x, y, z);
+    mcSum += rho == null ? 0 : rho;
+  }
+  mcCount += N;
+  const estimate = boxVolume * (mcSum / mcCount);
+  const p = shapeProps(activeShape);
+  const trueMass = (activeMode === 'U' ? p.uniform : p.graded).mass;
+  const errPct = Math.abs(estimate - trueMass) / trueMass * 100;
+  mcCountEl.textContent = mcCount.toLocaleString();
+  mcEstimateEl.textContent = fmtKg(estimate);
+  mcErrorEl.textContent = `${errPct.toFixed(2)}%`;
+}
+
+/* ---------------- render loop ---------------- */
+function updateComLabelPosition() {
+  const v = comMarker.position.clone().project(camera);
+  if (v.z > 1 || v.z < -1) { comLabelEl.style.opacity = 0; return; }
+  const rect = viewportEl.getBoundingClientRect();
+  const x = (v.x * 0.5 + 0.5) * rect.width;
+  const y = (1 - (v.y * 0.5 + 0.5)) * rect.height;
+  comLabelEl.style.opacity = 1;
+  comLabelEl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -160%)`;
+}
+
+function animate() {
+  controls.update();
+  updateComLabelPosition();
+  renderer.render(scene, camera);
+}
+
+function handleResize() {
+  const rect = viewportEl.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+</script>
+</div>
+<div class="ad-reserve-bar"></div>
+<script src="ask-question.js"></script>
+</body>
+</html>
