@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="canonical" href="https://mathintphys.com/optics_interface_tool.html">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<title>Light at an Interface — Reflection · Refraction · Absorption · TIR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050a1c; --ink:#dce8ff; --dim:#8aa0c8; --line:rgba(120,170,255,.18);
+    --glass:rgba(10,18,42,.58); --acc:#5cd6ff; --refl:#ffb36b; --refr:#8dffa8; --abs:#ff6b8f; --tir:#d58cff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .tag{position:absolute;transform:translate(-50%,-50%);font:600 13px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:8px;
+       background:rgba(8,14,34,.6);border:1px solid var(--line);white-space:nowrap;text-shadow:0 0 8px currentColor;display:none}
+  .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);
+         box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);border-radius:18px}
+  #panel{position:fixed;left:14px;top:14px;bottom:14px;width:332px;overflow-y:auto;padding:16px 16px 20px;z-index:5;transition:transform .3s ease,opacity .3s}
+  #panel.hidden{transform:translateX(-120%);opacity:0;pointer-events:none}
+  #panel::-webkit-scrollbar{width:6px}#panel::-webkit-scrollbar-thumb{background:rgba(120,170,255,.3);border-radius:6px}
+  h1{font-size:17px;margin:0 0 2px;letter-spacing:.2px;font-weight:700;background:linear-gradient(90deg,#9be7ff,#d58cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:11.5px;color:var(--dim);margin-bottom:10px;line-height:1.4}
+  h2{font:600 10.5px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1.6px;color:var(--acc);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .row{margin-bottom:9px}
+  .row label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink);margin-bottom:3px}
+  .row label b{font:600 12px 'JetBrains Mono',monospace;color:var(--acc)}
+  input[type=range]{width:100%;accent-color:var(--acc);height:22px;margin:0}
+  .seg{display:flex;gap:4px}
+  .seg button,.btn{flex:1;font:500 12px 'Space Grotesk',sans-serif;color:var(--ink);background:rgba(90,130,220,.12);border:1px solid var(--line);
+       padding:7px 6px;border-radius:10px;cursor:pointer;transition:.15s}
+  .seg button:hover,.btn:hover{background:rgba(90,150,255,.25)}
+  .seg button.on{background:rgba(92,214,255,.22);border-color:var(--acc);color:#fff;box-shadow:0 0 12px rgba(92,214,255,.25)}
+  .btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .btns .btn{flex:1 1 auto;font-size:11.5px;padding:6px 8px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0;cursor:pointer}
+  .chk input{accent-color:var(--acc);width:16px;height:16px}
+  .status{margin:4px 0 10px;padding:8px 10px;border-radius:10px;font:600 12px 'JetBrains Mono',monospace;text-align:center;border:1px solid var(--line);background:rgba(90,130,220,.10)}
+  .status.tir{color:var(--tir);border-color:var(--tir);background:rgba(213,140,255,.12);box-shadow:0 0 16px rgba(213,140,255,.2)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font:12px 'JetBrains Mono',monospace}
+  .kv div{display:flex;justify-content:space-between;color:var(--dim)}.kv b{color:var(--ink);font-weight:600}
+  .bar{margin:7px 0}
+  .bar .t{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+  .bar .t b{font:600 12px 'JetBrains Mono',monospace}
+  .bar .tr{height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar .tr i{display:block;height:100%;width:0;border-radius:6px;transition:width .12s}
+  canvas#fres{width:100%;height:124px;display:block;border-radius:10px;background:rgba(5,10,28,.5);border:1px solid var(--line)}
+  #badge{position:fixed;right:14px;top:14px;z-index:6;padding:7px 12px;font:600 11px 'JetBrains Mono',monospace;border-radius:12px;letter-spacing:.5px}
+  #badge i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#4dff9a;box-shadow:0 0 8px #4dff9a}
+  #toggle{position:fixed;left:14px;bottom:14px;z-index:7;width:44px;height:44px;border-radius:14px;font-size:18px;color:var(--ink);cursor:pointer;display:none}
+  #hint{position:fixed;right:14px;bottom:56px;z-index:4;font-size:11.5px;color:var(--dim);padding:7px 12px;border-radius:12px}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;text-align:center;padding:30px;font-size:15px}
+  @media (max-width:720px){
+    #panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:50vh;padding:12px}
+    #panel.hidden{transform:translateY(120%)}
+    #toggle{display:block;left:auto;right:14px;bottom:auto;top:56px}
+    #hint{display:none}
+  }
+  .home-badge{position:fixed;bottom:14px;right:14px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;
+    padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+  "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a href="index.html" class="home-badge">&larr; Home</a>
+<div id="stage"></div>
+<div id="labels">
+  <div class="tag" id="L_n1" style="color:#9be7ff"></div>
+  <div class="tag" id="L_n2" style="color:#9be7ff"></div>
+  <div class="tag" id="L_ti" style="color:#7fd1ff">θᵢ</div>
+  <div class="tag" id="L_tr" style="color:var(--refl)">θᵣ</div>
+  <div class="tag" id="L_tt" style="color:var(--refr)">θₜ</div>
+  <div class="tag" id="L_tir" style="color:var(--tir)">TIR · evanescent wave</div>
+</div>
+<div id="badge" class="glass"><i></i><span id="badgeText">…</span></div>
+<button id="toggle" class="glass">☰</button>
+<div id="hint" class="glass">Drag to orbit · scroll / pinch to zoom</div>
+<div id="err" class="glass"></div>
+
+<aside id="panel" class="glass">
+  <h1>Light at an Interface</h1>
+  <div class="sub">Reflection · refraction · absorption · total internal reflection — Snell + Fresnel + Beer–Lambert, live in 3D.</div>
+  <div class="status" id="status">—</div>
+
+  <h2>Media</h2>
+  <div id="sec_media"></div>
+  <div class="btns" id="presets"></div>
+
+  <h2>Light</h2>
+  <div id="sec_light"></div>
+  <div class="row"><label>Polarization</label>
+    <div class="seg" id="pol">
+      <button data-v="unpol" class="on">Unpolarized</button><button data-v="s">s (⊥)</button><button data-v="p">p (∥)</button>
+    </div>
+  </div>
+  <label class="chk"><input type="checkbox" id="c_white"> White light (show dispersion)</label>
+  <label class="chk"><input type="checkbox" id="c_sweep"> Auto-sweep incidence angle</label>
+
+  <h2>Dispersion &amp; losses</h2>
+  <div id="sec_loss"></div>
+
+  <h2>Quick jumps</h2>
+  <div class="btns">
+    <button class="btn" id="b_crit">→ Critical angle</button>
+    <button class="btn" id="b_brew">→ Brewster angle</button>
+    <button class="btn" id="b_reset">Reset</button>
+  </div>
+
+  <h2>Readout</h2>
+  <div class="kv">
+    <div>θᵣ <b id="r_tr">—</b></div><div>θₜ <b id="r_tt">—</b></div>
+    <div>θc <b id="r_tc">—</b></div><div>θB <b id="r_tb">—</b></div>
+    <div>n₁(λ) <b id="r_n1">—</b></div><div>n₂(λ) <b id="r_n2">—</b></div>
+    <div style="grid-column:1/3">Evanescent 1/e depth <b id="r_ev">—</b></div>
+  </div>
+
+  <h2>Energy budget</h2>
+  <div class="bar"><div class="t"><span>Reflected</span><b id="e_R">0%</b></div><div class="tr"><i id="eb_R" style="background:var(--refl)"></i></div></div>
+  <div class="bar"><div class="t"><span>Absorbed (surface + bulk)</span><b id="e_A">0%</b></div><div class="tr"><i id="eb_A" style="background:var(--abs)"></i></div></div>
+  <div class="bar"><div class="t"><span>Transmitted (exits slab)</span><b id="e_T">0%</b></div><div class="tr"><i id="eb_T" style="background:var(--refr)"></i></div></div>
+
+  <h2>Fresnel reflectance vs angle</h2>
+  <canvas id="fres"></canvas>
+
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="c_arcs" checked> Show angle arcs &amp; labels</label>
+  <label class="chk"><input type="checkbox" id="c_pulse" checked> Flowing wave pulses (shorter λ in denser medium)</label>
+</aside>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = s => document.querySelector(s);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const D2R=Math.PI/180, R2D=180/Math.PI;
+
+/* ───────────── renderer: WebGPU first, automatic WebGL2 fallback ───────────── */
+const stage = $('#stage');
+async function makeRenderer(forceWebGL){
+  const r = new THREE.WebGPURenderer({antialias:true, forceWebGL});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  r.setSize(innerWidth, innerHeight);
+  stage.appendChild(r.domElement);
+  try{ await r.init(); return r; }
+  catch(e){ r.domElement.remove(); throw e; }
+}
+let renderer;
+try{ renderer = await makeRenderer(!navigator.gpu); }
+catch(e){
+  console.warn('WebGPU init failed, falling back to WebGL2', e);
+  try{ renderer = await makeRenderer(true); }
+  catch(e2){
+    const el=$('#err'); el.style.display='flex'; el.textContent='Could not start a 3D renderer (neither WebGPU nor WebGL2 is available in this browser).';
+    throw e2;
+  }
+}
+const isGPU = !!(renderer.backend && renderer.backend.isWebGPUBackend);
+$('#badgeText').textContent = isGPU ? 'WebGPU' : 'WebGL2 fallback';
+if(!isGPU) $('#badge i').style.background='#ffc94d';
+
+/* ───────────── state ───────────── */
+const DEFAULT = { n1:1.0, n2:1.5, theta:45, lambda:550, disp:0.15, a1:0.0, a2:0.25, surfA:0.0, thick:5,
+                  pol:'unpol', white:false, sweep:false, arcs:true, pulses:true };
+const S = {...DEFAULT};
+
+const SL = {
+  media:[
+    {k:'n1',l:'n₁  upper medium',min:1,max:2.5,step:0.01,f:v=>v.toFixed(2)},
+    {k:'n2',l:'n₂  lower medium',min:1,max:2.5,step:0.01,f:v=>v.toFixed(2)},
+  ],
+  light:[
+    {k:'theta',l:'Incidence angle θᵢ',min:0,max:89.5,step:0.1,f:v=>v.toFixed(1)+'°'},
+    {k:'lambda',l:'Wavelength λ',min:380,max:750,step:1,f:v=>v.toFixed(0)+' nm'},
+  ],
+  loss:[
+    {k:'disp',l:'Dispersion strength',min:0,max:0.6,step:0.01,f:v=>v.toFixed(2)},
+    {k:'a1',l:'Absorption α₁ (upper)',min:0,max:0.5,step:0.01,f:v=>v.toFixed(2)+' /u'},
+    {k:'a2',l:'Absorption α₂ (lower)',min:0,max:1.5,step:0.01,f:v=>v.toFixed(2)+' /u'},
+    {k:'surfA',l:'Surface absorption (coating)',min:0,max:1,step:0.01,f:v=>(v*100).toFixed(0)+'%'},
+    {k:'thick',l:'Lower slab thickness',min:2,max:10,step:0.1,f:v=>v.toFixed(1)+' u'},
+  ]
+};
+const fmt={};
+function buildSliders(id, defs){
+  const host=$(id);
+  defs.forEach(d=>{
+    fmt[d.k]=d.f;
+    const row=document.createElement('div'); row.className='row'; row.id='row_'+d.k;
+    row.innerHTML=`<label><span>${d.l}</span><b id="v_${d.k}"></b></label><input type="range" id="s_${d.k}" min="${d.min}" max="${d.max}" step="${d.step}">`;
+    host.appendChild(row);
+    const inp=row.querySelector('input');
+    inp.value=S[d.k]; $('#v_'+d.k).textContent=d.f(S[d.k]);
+    inp.addEventListener('input',()=>{ S[d.k]=+inp.value; $('#v_'+d.k).textContent=d.f(S[d.k]); if(d.k==='theta') S.sweep=false, $('#c_sweep').checked=false; });
+  });
+}
+buildSliders('#sec_media',SL.media); buildSliders('#sec_light',SL.light); buildSliders('#sec_loss',SL.loss);
+function sync(k){ $('#s_'+k).value=S[k]; $('#v_'+k).textContent=fmt[k](S[k]); }
+function syncAll(){ Object.keys(fmt).forEach(sync); }
+
+const PRESETS=[['Air → Glass',1,1.5],['Glass → Air',1.5,1],['Water → Air',1.33,1],['Diamond → Air',2.42,1],['Air → Water',1,1.33]];
+PRESETS.forEach(([name,a,b])=>{
+  const bt=document.createElement('button'); bt.className='btn'; bt.textContent=name;
+  bt.onclick=()=>{ S.n1=a; S.n2=b; sync('n1'); sync('n2'); }; $('#presets').appendChild(bt);
+});
+document.querySelectorAll('#pol button').forEach(b=>b.onclick=()=>{
+  S.pol=b.dataset.v; document.querySelectorAll('#pol button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('#c_white').onchange=e=>{ S.white=e.target.checked; $('#row_lambda').style.opacity=S.white?.35:1; };
+$('#c_sweep').onchange=e=>S.sweep=e.target.checked;
+$('#c_arcs').onchange=e=>S.arcs=e.target.checked;
+$('#c_pulse').onchange=e=>S.pulses=e.target.checked;
+$('#toggle').onclick=()=>$('#panel').classList.toggle('hidden');
+if(innerWidth<=720) $('#panel').classList.add('hidden');
+
+/* ───────────── physics ───────────── */
+// Cauchy-like dispersion, anchored at 550 nm; vacuum/air (n=1) has none
+const nOf=(n,lam,D)=> n + D*(n-1)*((550/lam)**2-1);
+function fresnel(n1,n2,th,pol){
+  const s=Math.sin(th)*n1/n2;
+  if(s>=1) return {R:1,Rs:1,Rp:1,tir:true,tt:Math.PI/2};
+  const ci=Math.cos(th), tt=Math.asin(s), ct=Math.cos(tt);
+  const rs=(n1*ci-n2*ct)/(n1*ci+n2*ct), rp=(n2*ci-n1*ct)/(n2*ci+n1*ct);
+  const Rs=rs*rs, Rp=rp*rp;
+  return {R: pol==='s'?Rs: pol==='p'?Rp:(Rs+Rp)/2, Rs, Rp, tir:false, tt};
+}
+function wl2rgb(w){
+  let r=0,g=0,b=0;
+  if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+  else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else{r=1}
+  const f = w<420?0.3+0.7*(w-380)/40 : w>700?0.3+0.7*(750-w)/50 : 1;
+  return [Math.pow(r*f,0.8),Math.pow(g*f,0.8),Math.pow(b*f,0.8)];
+}
+const WL=[400,445,490,540,585,625,680];
+const L1=6, HALFW=8;
+
+/* ───────────── scene ───────────── */
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x050a1c);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,300);
+const portrait=innerWidth/innerHeight<1;
+camera.position.set(2,5.5,portrait?26:17); 
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0.6,0); controls.enableDamping=true; controls.minDistance=5; controls.maxDistance=45; controls.maxPolarAngle=Math.PI*0.62;
+controls.update();
+
+// stars
+{ const N=500, p=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const u=Math.random()*2-1,a=Math.random()*6.283,r=90+Math.random()*40,s=Math.sqrt(1-u*u);
+    p[3*i]=r*s*Math.cos(a);p[3*i+1]=r*u;p[3*i+2]=r*s*Math.sin(a);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8fb4ff,size:0.5,transparent:true,opacity:.6,depthWrite:false})));
+}
+
+// media slabs
+const DEPTH=8;
+function slab(){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(HALFW*2,1,DEPTH),
+    new THREE.MeshBasicMaterial({color:0x2266aa,transparent:true,opacity:.1,depthWrite:false}));
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x4a76b8,transparent:true,opacity:.55}));
+  m.add(e); scene.add(m); return m;
+}
+const upper=slab(), lower=slab();
+upper.scale.y=7; upper.position.y=3.5;
+
+// interface plane + grid
+{ const pl=new THREE.Mesh(new THREE.PlaneGeometry(HALFW*2,DEPTH),new THREE.MeshBasicMaterial({color:0x66ccff,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pl.rotation.x=-Math.PI/2; pl.position.y=0.002; scene.add(pl);
+  const pts=[]; for(let x=-HALFW;x<=HALFW;x++) pts.push(x,0.004,-DEPTH/2,x,0.004,DEPTH/2);
+  for(let z=-DEPTH/2;z<=DEPTH/2;z++) pts.push(-HALFW,0.004,z,HALFW,0.004,z);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x4f86d8,transparent:true,opacity:.28})));
+}
+// plane of incidence
+const poi=new THREE.Mesh(new THREE.PlaneGeometry(HALFW*2,1),new THREE.MeshBasicMaterial({color:0x88aaff,transparent:true,opacity:.035,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+scene.add(poi);
+
+// dashed normal
+let normal=null,lastThick=-1;
+function buildNormal(){
+  if(normal){scene.remove(normal);normal.geometry.dispose();}
+  const pts=[]; for(let y=-S.thick;y<6.8;y+=0.45) pts.push(0,y,0,0,Math.min(y+0.25,6.8),0);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  normal=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xcfe0ff,transparent:true,opacity:.6})); scene.add(normal);
+}
+
+// hit point
+const hit=new THREE.Mesh(new THREE.SphereGeometry(0.1,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));
+const hitGlow=new THREE.Mesh(new THREE.SphereGeometry(0.28,16,12),new THREE.MeshBasicMaterial({color:0x88ccff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
+scene.add(hit,hitGlow);
+
+/* ───────────── ray tubes (vertex-colour fade = Beer–Lambert) ───────────── */
+const UP=new THREE.Vector3(0,1,0);
+function tube(radius,gain){
+  const g=new THREE.CylinderGeometry(radius,radius,1,6,48,true);
+  const pos=g.attributes.position, n=pos.count, t=new Float32Array(n);
+  for(let i=0;i<n;i++) t[i]=pos.getY(i)+0.5;
+  const col=new THREE.BufferAttribute(new Float32Array(n*3),3); g.setAttribute('color',col);
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  mesh.position.y=0.5; return {mesh,t,col,gain};
+}
+class Ray{
+  constructor(){
+    this.g=new THREE.Group(); this.g.visible=false;
+    this.parts=[tube(0.032,1),tube(0.11,0.2)]; this.parts.forEach(p=>this.g.add(p.mesh)); scene.add(this.g);
+    this.I0=0;this.alpha=0;this.len=1;this.rgb=[1,1,1];this.gain=1;this.k=1;this.ph0=0;this.ts=false;this.te=false;
+  }
+  set(o,d,len,I0,alpha,rgb,gain,k,ph0,ts,te){
+    this.I0=I0;this.alpha=alpha;this.len=len;this.rgb=rgb;this.gain=gain;this.k=k;this.ph0=ph0;this.ts=ts;this.te=te;
+    this.g.visible = I0>0.003 && len>0.02;
+    this.g.position.copy(o); this.g.quaternion.setFromUnitVectors(UP,d); this.g.scale.set(1,len,1);
+  }
+  hide(){ this.g.visible=false; }
+  update(time){
+    if(!this.g.visible) return;
+    const [r,g,b]=this.rgb;
+    for(const p of this.parts){
+      const a=p.col.array, tt=p.t, n=tt.length;
+      for(let i=0;i<n;i++){
+        const t=tt[i];
+        let v=Math.pow(this.I0*Math.exp(-this.alpha*this.len*t),0.6)*this.gain*p.gain;
+        if(this.te) v*=Math.min(1,(1-t)*7);
+        if(this.ts) v*=Math.min(1,t*7);
+        if(S.pulses) v*=0.68+0.32*Math.sin(6.2832*(this.ph0+this.len*t*this.k-time*0.9));
+        const j=i*3; a[j]=r*v;a[j+1]=g*v;a[j+2]=b*v;
+      }
+      p.col.needsUpdate=true;
+    }
+  }
+}
+const inc=[],refl=[],refr=[];
+for(let i=0;i<WL.length;i++){ inc.push(new Ray()); refl.push(new Ray()); refr.push(new Ray()); }
+
+/* evanescent-wave sheet */
+const evGeo=new THREE.PlaneGeometry(1,1,36,22);
+{ const n=evGeo.attributes.position.count; evGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3)); }
+const evMesh=new THREE.Mesh(evGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+evMesh.visible=false; scene.add(evMesh);
+
+/* angle arcs */
+function arc(color){
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(48*3),3));
+  const l=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9})); scene.add(l); return l;
+}
+const arcI=arc(0x7fd1ff), arcR=arc(0xffb36b), arcT=arc(0x8dffa8);
+function setArc(line,ang,rad,sx,sy){
+  const p=line.geometry.attributes.position.array, N=48;
+  for(let i=0;i<N;i++){ const f=ang*i/(N-1); p[3*i]=sx*rad*Math.sin(f); p[3*i+1]=sy*rad*Math.cos(f); p[3*i+2]=0; }
+  line.geometry.attributes.position.needsUpdate=true; line.geometry.computeBoundingSphere();
+}
+
+/* ───────────── per-frame model ───────────── */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+let frameModel=null;
+function compute(){
+  const th=S.theta*D2R, sn=Math.sin(th), cs=Math.cos(th);
+  const lams=S.white?WL:[S.lambda], w=1/lams.length;
+  const m={th,sets:[],R:0,T:0,A:0};
+  for(const l of lams){
+    const n1e=nOf(S.n1,l,S.disp), n2e=nOf(S.n2,l,S.disp);
+    const F=fresnel(n1e,n2e,th,S.pol);
+    const Iin=Math.exp(-S.a1*L1), Rp=(1-S.surfA)*F.R, Tp=(1-S.surfA)*(1-F.R);
+    let len=0,dir=null,Texit=0;
+    if(!F.tir){
+      const st=Math.sin(F.tt), ct=Math.cos(F.tt); dir=V(st,-ct,0);
+      len=Math.min(S.thick/ct, st>1e-4?HALFW/st:1e9);
+      Texit=Iin*Tp*Math.exp(-S.a2*len);
+    }
+    m.R+=w*Iin*Rp*Math.exp(-S.a1*L1); m.T+=w*Texit;
+    m.sets.push({l,n1e,n2e,F,Iin,Rp,Tp,len,dir,rgb:wl2rgb(l)});
+  }
+  m.A=Math.max(0,1-m.R-m.T);
+  m.c=m.sets[S.white?3:0];
+  return m;
+}
+
+function drawFresnel(c){
+  const cv=$('#fres'), dpr=Math.min(devicePixelRatio,2), W=cv.clientWidth||300, H=cv.clientHeight||124;
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const pl=28,pr=10,pt=10,pb=20,pw=W-pl-pr,ph=H-pt-pb;
+  const X=a=>pl+pw*a/90, Y=r=>pt+ph*(1-r);
+  x.font='10px JetBrains Mono, monospace'; x.fillStyle='#8aa0c8'; x.strokeStyle='rgba(120,170,255,.2)'; x.lineWidth=1;
+  [0,.5,1].forEach(r=>{x.beginPath();x.moveTo(pl,Y(r));x.lineTo(W-pr,Y(r));x.stroke();x.fillText(r.toFixed(1).replace('0.0','0'),4,Y(r)+3);});
+  [0,30,60,90].forEach(a=>{x.fillText(a+'°',X(a)-8,H-5);});
+  const curve=(key,color,dash)=>{
+    x.beginPath(); x.strokeStyle=color; x.lineWidth=1.8; x.setLineDash(dash||[]);
+    for(let a=0;a<=89.5;a+=.5){const F=fresnel(c.n1e,c.n2e,a*D2R,'unpol'); const v=key==='avg'?(F.Rs+F.Rp)/2:F[key];
+      a===0?x.moveTo(X(a),Y(v)):x.lineTo(X(a),Y(v));}
+    x.lineTo(X(90),Y(1)); x.stroke(); x.setLineDash([]);
+  };
+  curve('avg','rgba(255,255,255,.4)',[3,3]); curve('Rs','#ffb36b'); curve('Rp','#5cd6ff');
+  if(c.n1e>c.n2e){ const tc=Math.asin(c.n2e/c.n1e)*R2D; x.strokeStyle='#d58cff'; x.setLineDash([4,3]); x.beginPath();x.moveTo(X(tc),pt);x.lineTo(X(tc),pt+ph);x.stroke();x.setLineDash([]);x.fillStyle='#d58cff';x.fillText('θc',X(tc)+3,pt+10);}
+  const tb=Math.atan(c.n2e/c.n1e)*R2D; x.fillStyle='#5cd6ff'; x.beginPath(); x.arc(X(tb),Y(0),3.2,0,6.283); x.fill(); x.fillText('θB',X(tb)+5,Y(0)-5);
+  const F=fresnel(c.n1e,c.n2e,S.theta*D2R,S.pol); x.strokeStyle='#ffe66b'; x.lineWidth=1.2; x.beginPath();x.moveTo(X(S.theta),pt);x.lineTo(X(S.theta),pt+ph);x.stroke();
+  x.fillStyle='#ffe66b'; x.beginPath();x.arc(X(S.theta),Y(F.R),4,0,6.283);x.fill();
+  x.fillStyle='#ffb36b';x.fillText('Rs',W-52,pt+10); x.fillStyle='#5cd6ff';x.fillText('Rp',W-32,pt+10);
+}
+
+// [n, name, colour, fill opacity, edge opacity]
+const MATS=[[1.00,'Air',0xbcd8ff,0.0,0.10],[1.33,'Water',0x2f9bff,0.18,0.40],[1.52,'Glass',0x6fffc8,0.20,0.55],
+  [1.62,'Flint glass',0xa6e6b0,0.24,0.60],[1.77,'Sapphire',0x3a5cff,0.28,0.70],[2.15,'Cubic zirconia',0xffd2f0,0.30,0.80],
+  [2.42,'Diamond',0xeaf6ff,0.36,1.0],[2.60,'Diamond',0xeaf6ff,0.36,1.0]];
+const _white=new THREE.Color(1,1,1), _ca=new THREE.Color(), _cb=new THREE.Color();
+function matInfo(n){
+  let i=0; while(i<MATS.length-2 && n>MATS[i+1][0]) i++;
+  const a=MATS[i], b=MATS[i+1], f=clamp((n-a[0])/(b[0]-a[0]),0,1);
+  const near=MATS.reduce((p,q)=>Math.abs(q[0]-n)<Math.abs(p[0]-n)?q:p);
+  return { color:_ca.setHex(a[2]).lerp(_cb.setHex(b[2]),f).clone(), op:a[3]+(b[3]-a[3])*f, edge:a[4]+(b[4]-a[4])*f,
+           name:Math.abs(near[0]-n)<=0.05?near[1]:'custom medium' };
+}
+const labelEls={n1:$('#L_n1'),n2:$('#L_n2'),ti:$('#L_ti'),tr:$('#L_tr'),tt:$('#L_tt'),tir:$('#L_tir')};
+const _v=new THREE.Vector3();
+function place(el,x,y,z,show){
+  if(!show){el.style.display='none';return;}
+  _v.set(x,y,z).project(camera);
+  if(_v.z>1||Math.abs(_v.x)>1.1||Math.abs(_v.y)>1.1){el.style.display='none';return;}
+  el.style.display='block'; el.style.left=((_v.x*.5+.5)*innerWidth)+'px'; el.style.top=((-_v.y*.5+.5)*innerHeight)+'px';
+}
+
+const setTxt=(id,t)=>{const e=$(id); if(e.textContent!==t) e.textContent=t;};
+let lastFresKey='', sweepPhase=0, lastT=performance.now();
+
+function frame(now){
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now; const time=now/1000;
+  if(S.sweep){ sweepPhase+=dt; S.theta=3+84*(0.5-0.5*Math.cos(sweepPhase*0.45)); sync('theta'); }
+  controls.update();
+
+  // media look
+  // each refractive index is drawn as the material it corresponds to (air, water, glass, … diamond)
+  const tint=(m,n)=>{
+    const mi=matInfo(n);
+    m.material.color.copy(mi.color); m.material.opacity=mi.op;
+    m.children[0].material.color.copy(mi.color).lerp(_white,0.45); m.children[0].material.opacity=mi.edge;
+  };
+  tint(upper,S.n1); tint(lower,S.n2);
+  lower.scale.y=S.thick; lower.position.y=-S.thick/2;
+  poi.scale.y=7+S.thick; poi.position.y=(7-S.thick)/2;
+  if(S.thick!==lastThick){buildNormal();lastThick=S.thick;}
+
+  const m=compute(); frameModel=m;
+  const th=m.th, sn=Math.sin(th), cs=Math.cos(th), c=m.c;
+  const src=V(-sn*L1,cs*L1,0), O=V(0,0,0), dI=V(sn,-cs,0), dR=V(sn,cs,0);
+  const gain=S.white?0.5:1;
+  for(let k=0;k<WL.length;k++){
+    const s=m.sets[k];
+    if(!s){inc[k].hide();refl[k].hide();refr[k].hide();continue;}
+    const k1=0.6*s.n1e, k2=0.6*s.n2e, ph=L1*k1;
+    inc[k].set(src,dI,L1,1,S.a1,s.rgb,gain,k1,0,true,false);
+    refl[k].set(O,dR,L1,s.Iin*s.Rp,S.a1,s.rgb,gain,k1,ph,false,true);
+    if(s.dir) refr[k].set(O,s.dir,s.len,s.Iin*s.Tp,S.a2,s.rgb,gain,k2,ph,false,true); else refr[k].hide();
+  }
+  for(let k=0;k<WL.length;k++){inc[k].update(time);refl[k].update(time);refr[k].update(time);}
+
+  // hit point glow
+  const pulse=1+0.12*Math.sin(time*5);
+  hitGlow.scale.setScalar((0.8+0.8*S.surfA)*pulse);
+  hitGlow.material.color.setRGB(1,1-0.7*S.surfA,1-0.8*S.surfA);
+
+  // evanescent wave
+  const tirNow=c.F.tir;
+  evMesh.visible=tirNow;
+  let evNm=0;
+  if(tirNow){
+    const root=Math.sqrt(Math.max(1e-9,c.n1e*c.n1e*sn*sn-c.n2e*c.n2e));
+    evNm=c.l/(4*Math.PI*root);
+    const dU=evNm/50, depth=clamp(3*dU,0.5,S.thick);
+    evMesh.scale.set(HALFW,depth,1); evMesh.position.set(0,-depth/2,0);
+    const sx=clamp(0.75/Math.max(cs,0.12),0.75,4), pos=evGeo.attributes.position, col=evGeo.attributes.color.array;
+    const amp=(1-S.surfA)*(0.85+0.15*Math.sin(time*6));
+    for(let i=0;i<pos.count;i++){
+      const lx=pos.getX(i), ly=pos.getY(i), u=0.5-ly, xw=lx*HALFW;
+      const I=Math.exp(-u*depth/dU)*Math.exp(-(xw*xw)/(2*sx*sx))*amp;
+      const v=Math.pow(I,0.7); col[3*i]=0.35*v;col[3*i+1]=0.85*v;col[3*i+2]=1.0*v;
+    }
+    evGeo.attributes.color.needsUpdate=true;
+  }
+
+  // arcs + labels
+  const showArcs=S.arcs;
+  arcI.visible=arcR.visible=showArcs; arcT.visible=showArcs&&!tirNow;
+  if(showArcs){
+    setArc(arcI,th,2.1,-1,1); setArc(arcR,th,2.1,1,1);
+    if(!tirNow) setArc(arcT,c.F.tt,1.7,1,-1);
+  }
+  const mid=th/2;
+  place(labelEls.n1,-HALFW+1.6,5.6,0,showArcs); labelEls.n1.textContent='n₁ = '+c.n1e.toFixed(3)+' · '+matInfo(S.n1).name;
+  place(labelEls.n2,-HALFW+1.6,-1.0,0,showArcs); labelEls.n2.textContent='n₂ = '+c.n2e.toFixed(3)+' · '+matInfo(S.n2).name;
+  place(labelEls.ti,-2.5*Math.sin(mid),2.5*Math.cos(mid),0,showArcs);
+  place(labelEls.tr,2.5*Math.sin(mid),2.5*Math.cos(mid),0,showArcs);
+  place(labelEls.tt,2.05*Math.sin(c.F.tt/2),-2.05*Math.cos(c.F.tt/2),0,showArcs&&!tirNow);
+  place(labelEls.tir,2.6,-0.9,0,tirNow);
+
+  // readouts
+  const st=$('#status');
+  if(tirNow){ st.textContent='TOTAL INTERNAL REFLECTION'; st.className='status tir'; }
+  else if(S.theta<0.3){ st.textContent='NORMAL INCIDENCE · R = '+(c.F.R*100).toFixed(1)+'%'; st.className='status'; }
+  else { st.textContent='REFLECTION + REFRACTION'; st.className='status'; }
+  setTxt('#r_tr',S.theta.toFixed(1)+'°');
+  setTxt('#r_tt',tirNow?'TIR':(c.F.tt*R2D).toFixed(1)+'°');
+  setTxt('#r_tc',c.n1e>c.n2e?(Math.asin(c.n2e/c.n1e)*R2D).toFixed(1)+'°':'none');
+  setTxt('#r_tb',(Math.atan(c.n2e/c.n1e)*R2D).toFixed(1)+'°');
+  setTxt('#r_n1',c.n1e.toFixed(3)); setTxt('#r_n2',c.n2e.toFixed(3));
+  setTxt('#r_ev',tirNow?evNm.toFixed(0)+' nm':'—');
+  const pc=v=>(v*100).toFixed(1)+'%';
+  setTxt('#e_R',pc(m.R)); setTxt('#e_A',pc(m.A)); setTxt('#e_T',pc(m.T));
+  $('#eb_R').style.width=m.R*100+'%'; $('#eb_A').style.width=m.A*100+'%'; $('#eb_T').style.width=m.T*100+'%';
+  const key=[c.n1e.toFixed(3),c.n2e.toFixed(3),S.theta.toFixed(1),S.pol,innerWidth].join('|');
+  if(key!==lastFresKey){ lastFresKey=key; drawFresnel(c); }
+
+  renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(frame);
+
+/* ───────────── buttons & resize ───────────── */
+$('#b_crit').onclick=()=>{
+  const c=frameModel.c; if(c.n1e<=c.n2e){ const s=$('#status'); s.textContent='NO CRITICAL ANGLE (n₁ ≤ n₂)'; return; }
+  S.theta=clamp(Math.asin(c.n2e/c.n1e)*R2D,0,89.5); S.sweep=false; $('#c_sweep').checked=false; sync('theta');
+};
+$('#b_brew').onclick=()=>{
+  const c=frameModel.c; S.theta=clamp(Math.atan(c.n2e/c.n1e)*R2D,0,89.5); S.sweep=false; $('#c_sweep').checked=false; S.pol='p';
+  document.querySelectorAll('#pol button').forEach(x=>x.classList.toggle('on',x.dataset.v==='p')); sync('theta');
+};
+$('#b_reset').onclick=()=>{
+  Object.assign(S,DEFAULT); syncAll();
+  document.querySelectorAll('#pol button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.pol));
+  $('#c_white').checked=false; $('#c_sweep').checked=false; $('#c_arcs').checked=true; $('#c_pulse').checked=true; $('#row_lambda').style.opacity=1;
+  camera.position.set(2,5.5,innerWidth/innerHeight<1?26:17); controls.target.set(0,0.6,0);
+};
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); lastFresKey='';
+});
+</script>
+</body>
+</html>

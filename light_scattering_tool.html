@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Light Scattering 3D — Frequency vs Scattering | Mathinphys</title>
+<link rel="canonical" href="https://mathintphys.com/light_scattering_tool.html">
+<meta name="description" content="3D light scattering lab: see how frequency and wavelength change Rayleigh and Mie scattering, why the sky is blue and sunsets are red.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#05070d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#dfe6f3}
+  canvas{display:block;touch-action:none}
+  #panel{position:fixed;top:10px;left:10px;width:300px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;
+    background:rgba(12,16,28,.82);backdrop-filter:blur(8px);border:1px solid rgba(120,150,220,.25);border-radius:12px;padding:12px 14px;font-size:13px}
+  h1{font-size:15px;margin-bottom:2px}
+  .sub{font-size:11px;color:#8b98b8;margin-bottom:10px}
+  label{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:#aab6d3}
+  input[type=range]{width:100%;accent-color:#6aa6ff;margin-top:3px}
+  .modes{display:flex;gap:6px;margin-top:4px}
+  .modes button{flex:1;padding:7px 4px;border-radius:7px;border:1px solid #33416a;background:#141b30;color:#c9d4ee;font-size:12px;cursor:pointer}
+  .modes button.on{background:#2b4a96;border-color:#6aa6ff;color:#fff}
+  #spec{height:14px;border-radius:7px;margin-top:6px;position:relative;
+    background:linear-gradient(90deg,#7a00ff,#0000ff,#00b4ff,#00ff6a,#d4ff00,#ffb000,#ff2a00,#7a0000)}
+  #spec i{position:absolute;top:-3px;width:3px;height:20px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .sw{flex:1;text-align:center;font-size:11px;color:#8b98b8}
+  .sw div{height:30px;border-radius:7px;border:1px solid #33416a;margin-bottom:3px;background:#000}
+  #info{margin-top:10px;font-size:11px;line-height:1.5;color:#8b98b8}
+  #info b{color:#dfe6f3}
+  #badge{position:fixed;right:10px;bottom:10px;font-size:11px;padding:5px 9px;border-radius:7px;background:rgba(12,16,28,.8);border:1px solid #33416a;color:#9fb3e0}
+  #hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:#6d7a99;pointer-events:none}
+  #tog{position:fixed;top:10px;right:10px;padding:7px 11px;border-radius:8px;border:1px solid #33416a;background:rgba(12,16,28,.85);color:#c9d4ee;font-size:12px;cursor:pointer;display:none}
+  @media(max-width:640px){#tog{display:block}#panel.hide{display:none}#hint{display:none}}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;bottom:10px;left:10px;z-index:99999;background:rgba(10,12,18,.85);color:#ffb92e;font:11px monospace;text-decoration:none;padding:7px 12px;border:1px solid rgba(255,185,46,.4);border-radius:8px">&larr; Home</a>
+<button id="tog">Controls</button>
+<div id="panel">
+  <h1>Light Scattering in a Medium</h1>
+  <div class="sub">Rayleigh → Mie · intensity ∝ 1 / λⁿ</div>
+
+  <div class="modes">
+    <button id="mWhite" class="on">White light</button>
+    <button id="mSingle">Single colour</button>
+  </div>
+
+  <div id="singleBox" style="display:none">
+    <label><span>Wavelength</span><span id="lamTxt"></span></label>
+    <input id="lam" type="range" min="380" max="750" step="1" value="450">
+    <div id="spec"><i id="specI"></i></div>
+  </div>
+
+  <label><span>Particle size (Rayleigh → Mie)</span><span id="sizeTxt"></span></label>
+  <input id="size" type="range" min="0" max="1" step="0.01" value="0">
+
+  <label><span>Medium density</span><span id="denTxt"></span></label>
+  <input id="den" type="range" min="0.05" max="1.5" step="0.01" value="0.5">
+
+  <label><span>Beam intensity</span><span id="intTxt"></span></label>
+  <input id="int" type="range" min="0.2" max="3" step="0.05" value="1">
+
+  <label><span>Distance: source → disc</span><span id="distTxt"></span></label>
+  <input id="dist" type="range" min="2" max="14" step="0.5" value="10">
+
+  <div class="row">
+    <div class="sw"><div id="swSide"></div>Side view<br>(sky)</div>
+    <div class="sw"><div id="swThru"></div>Transmitted<br>(sunset)</div>
+  </div>
+  <div style="margin-top:12px;font-size:12px;color:#aab6d3">Light reaching each colour disc (% of emitted)</div>
+  <div id="disc"></div>
+  <div id="info"></div>
+</div>
+<div id="badge">starting…</div>
+<div id="hint">drag = orbit · scroll / pinch = zoom · right-drag = pan</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+  "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js"
+}}
+</script>
+
+<script type="module">
+/* ---------- Backend selection: WebGPU → (WebGPURenderer's WebGL2 fallback) → plain WebGL ---------- */
+let THREE, renderer, backendName;
+try {
+  if (!navigator.gpu) throw new Error('no WebGPU');
+  THREE = await import('three/webgpu');
+  renderer = new THREE.WebGPURenderer({ antialias: true });
+  await renderer.init();
+  backendName = renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2 (WebGPURenderer fallback)';
+} catch (e) {
+  console.warn('WebGPU unavailable, falling back to WebGL:', e);
+  THREE = await import('three');
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  backendName = 'WebGL';
+}
+document.getElementById('badge').textContent = 'Renderer: ' + backendName;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+
+/* ---------- Scene ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070d);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+
+/* Simple orbit controls (no external dependency) */
+const orb = { th: 0.9, ph: 1.25, r: 17, tx: 0, ty: 0, tz: 0 };
+function placeCam() {
+  const s = Math.sin(orb.ph);
+  camera.position.set(orb.tx + orb.r * s * Math.cos(orb.th), orb.ty + orb.r * Math.cos(orb.ph), orb.tz + orb.r * s * Math.sin(orb.th));
+  camera.lookAt(orb.tx, orb.ty, orb.tz);
+}
+placeCam();
+const ptrs = new Map();
+let lastPinch = 0;
+const cv = renderer.domElement;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); });
+cv.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); lastPinch = 0; });
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); lastPinch = 0; });
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastPinch) orb.r = Math.min(60, Math.max(5, orb.r * lastPinch / d));
+    lastPinch = d;
+  } else if (p.b === 2) {
+    const k = orb.r * 0.0018;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    orb.tx += (-right.x * dx + up.x * dy) * k; orb.ty += (-right.y * dx + up.y * dy) * k; orb.tz += (-right.z * dx + up.z * dy) * k;
+  } else {
+    orb.th -= dx * 0.006;
+    orb.ph = Math.min(Math.PI - 0.05, Math.max(0.05, orb.ph - dy * 0.006));
+  }
+  placeCam();
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); orb.r = Math.min(60, Math.max(5, orb.r * Math.exp(e.deltaY * 0.001))); placeCam(); }, { passive: false });
+
+/* Geometry constants */
+const TANK = { x0: -5, x1: 5, y: 2.2, z: 2.2 };   // x1 moves with the distance slider
+const SRC_X = -9, BEAM_R = 0.22, SPEED = 7;
+let SCREEN_X = 8;
+
+/* Tank outline + screen */
+const tankEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1, TANK.y * 2, TANK.z * 2)),
+  new THREE.LineBasicMaterial({ color: 0x4a6cc0, transparent: true, opacity: 0.55 }));
+scene.add(tankEdges);
+const tankGlass = new THREE.Mesh(
+  new THREE.BoxGeometry(1, TANK.y * 2, TANK.z * 2),
+  new THREE.MeshBasicMaterial({ color: 0x20305a, transparent: true, opacity: 0.06, depthWrite: false }));
+scene.add(tankGlass);
+
+/* One disc per colour band, side by side on a backdrop plate. Brightness = fraction of that colour that arrives. */
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.8), new THREE.MeshBasicMaterial({ color: 0x0a0f1d, side: THREE.DoubleSide }));
+plate.rotation.y = Math.PI / 2;
+scene.add(plate);
+const NB = 3, discs = [], discMats = [], rims = [];
+for (let k = 0; k < NB; k++) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
+  const d = new THREE.Mesh(new THREE.CircleGeometry(0.46, 40), m);
+  d.rotation.y = Math.PI / 2; d.userData.z = ((NB - 1) / 2 - k) * 1.3;   // red, green, blue left to right
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.51, 40), new THREE.MeshBasicMaterial({ color: 0x33416a, side: THREE.DoubleSide }));
+  r.rotation.y = Math.PI / 2; r.userData.z = d.userData.z;
+  scene.add(d, r); discs.push(d); discMats.push(m); rims.push(r);
+}
+
+/* Light source marker */
+const src = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+src.position.x = SRC_X - 0.4;
+scene.add(src);
+
+/* Soft sprite */
+function spriteTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const sprite = spriteTex();
+
+/* Scatterer particles (static, faint) */
+const SC_N = 1600;
+const scPos = new Float32Array(SC_N * 3);
+for (let i = 0; i < SC_N; i++) {
+  scPos[i * 3] = Math.random() - 0.5;   // unit length, scaled by the distance slider
+  scPos[i * 3 + 1] = (Math.random() * 2 - 1) * TANK.y;
+  scPos[i * 3 + 2] = (Math.random() * 2 - 1) * TANK.z;
+}
+const scGeo = new THREE.BufferGeometry();
+scGeo.setAttribute('position', new THREE.BufferAttribute(scPos, 3));
+const scMat = new THREE.PointsMaterial({ color: 0x6f86b8, size: 0.05, map: sprite, transparent: true, opacity: 0.35, depthWrite: false, sizeAttenuation: true });
+const scatterers = new THREE.Points(scGeo, scMat);
+scene.add(scatterers);
+
+/* Photons */
+const N = 14000;
+const pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
+const pDir = new Float32Array(N * 3), pLam = new Float32Array(N);
+const pAlive = new Uint8Array(N), pScat = new Uint8Array(N);
+const phGeo = new THREE.BufferGeometry();
+const posAttr = new THREE.BufferAttribute(pPos, 3), colAttr = new THREE.BufferAttribute(pCol, 3);
+phGeo.setAttribute('position', posAttr);
+phGeo.setAttribute('color', colAttr);
+phGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 100);
+const phMat = new THREE.PointsMaterial({ size: 0.09, map: sprite, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+/* WebGPU node materials look up a "uv" attribute for point sprites (not present on Points geometry),
+   so use the soft sprite texture only on the classic WebGL renderer; WebGPU gets plain additive points. */
+if (backendName !== 'WebGL') {
+  phMat.map = null; scMat.map = null;
+  phMat.size = 0.07; scMat.size = 0.035;
+  phMat.needsUpdate = true; scMat.needsUpdate = true;
+}
+const photons = new THREE.Points(phGeo, phMat);
+photons.frustumCulled = false;
+scene.add(photons);
+
+/* ---------- Colour from wavelength (nm) ---------- */
+function lamToRGB(l) {
+  let r = 0, g = 0, b = 0;
+  if (l >= 380 && l < 440) { r = -(l - 440) / 60; b = 1; }
+  else if (l < 490) { g = (l - 440) / 50; b = 1; }
+  else if (l < 510) { g = 1; b = -(l - 510) / 20; }
+  else if (l < 580) { r = (l - 510) / 70; g = 1; }
+  else if (l < 645) { r = 1; g = -(l - 645) / 65; }
+  else if (l <= 750) { r = 1; }
+  let f = 1;
+  if (l < 420) f = 0.3 + 0.7 * (l - 380) / 40;
+  else if (l > 700) f = 0.3 + 0.7 * (750 - l) / 50;
+  return [Math.pow(r * f, 0.8), Math.pow(g * f, 0.8), Math.pow(b * f, 0.8)];
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const S = { mode: 'white', lam: 450, size: 0, den: 0.5, int: 1 };
+function exponent() { return 4 * (1 - S.size); }
+function refreshUI() {
+  const f = 299792 / S.lam;
+  $('lamTxt').textContent = S.lam + ' nm · ' + f.toFixed(0) + ' THz';
+  $('specI').style.left = ((S.lam - 380) / 370 * 100) + '%';
+  $('sizeTxt').textContent = S.size < 0.15 ? 'Rayleigh' : S.size > 0.85 ? 'Mie (large)' : 'transition';
+  $('denTxt').textContent = S.den.toFixed(2);
+  $('intTxt').textContent = S.int.toFixed(2) + '×';
+  const n = exponent();
+  const ratio = Math.pow(650 / 450, n);
+  $('info').innerHTML =
+    'Scattering ∝ <b>1/λ<sup>' + n.toFixed(1) + '</sup></b><br>' +
+    'Blue (450 nm) scatters <b>' + ratio.toFixed(1) + '×</b> more than red (650 nm).<br>' +
+    (S.mode === 'single'
+      ? 'Relative scattering at ' + S.lam + ' nm: <b>' + Math.pow(550 / S.lam, n).toFixed(2) + '</b> (550 nm = 1)'
+      : 'Try small particles → blue sky, red transmitted beam. Large particles → white/grey (clouds).');
+}
+function setMode(m) {
+  S.mode = m;
+  $('mWhite').classList.toggle('on', m === 'white');
+  $('mSingle').classList.toggle('on', m === 'single');
+  $('singleBox').style.display = m === 'single' ? 'block' : 'none';
+  refreshUI();
+}
+$('mWhite').onclick = () => setMode('white');
+$('mSingle').onclick = () => setMode('single');
+$('lam').oninput = e => { S.lam = +e.target.value; refreshUI(); };
+$('size').oninput = e => { S.size = +e.target.value; scMat.size = 0.04 + S.size * 0.14; refreshUI(); };
+$('den').oninput = e => { S.den = +e.target.value; refreshUI(); };
+$('int').oninput = e => { S.int = +e.target.value; refreshUI(); };
+$('tog').onclick = () => $('panel').classList.toggle('hide');
+S.dist = 10;
+function applyDistance(reset) {
+  const L = S.dist;
+  TANK.x1 = TANK.x0 + L; SCREEN_X = TANK.x1 + 3;
+  const cx = (TANK.x0 + TANK.x1) / 2;
+  for (const m of [tankEdges, tankGlass, scatterers]) { m.scale.x = L; m.position.x = cx; }
+  scatterers.frustumCulled = false;
+  plate.position.x = SCREEN_X + 0.03;
+  discs.forEach((d, k) => { d.position.set(SCREEN_X, 0, d.userData.z); rims[k].position.set(SCREEN_X - 0.005, 0, d.userData.z); });
+  orb.tx = (SRC_X + SCREEN_X) / 2; placeCam();
+  $('distTxt').textContent = (SCREEN_X - SRC_X).toFixed(1) + ' units  (medium ' + L.toFixed(1) + ')';
+  if (reset) for (const b of BANDS) { b.hit = 0; b.fin = 0; }
+}
+$('dist').oninput = e => { S.dist = +e.target.value; applyDistance(true); };
+if (innerWidth <= 640) $('panel').classList.add('hide');
+refreshUI();
+applyDistance(false);
+
+/* ---------- Simulation ---------- */
+let cursor = 0;
+const K = 0.55;                    // scattering strength constant
+const side = [0, 0, 0], thru = [0, 0, 0];
+
+function emit(count) {
+  let tries = 0;
+  while (count > 0 && tries < N) {
+    const i = cursor; cursor = (cursor + 1) % N; tries++;
+    if (pAlive[i]) continue;
+    const a = Math.random() * Math.PI * 2, r = BEAM_R * Math.sqrt(Math.random());
+    pPos[i * 3] = SRC_X; pPos[i * 3 + 1] = Math.cos(a) * r; pPos[i * 3 + 2] = Math.sin(a) * r;
+    pDir[i * 3] = 1; pDir[i * 3 + 1] = 0; pDir[i * 3 + 2] = 0;
+    const lam = S.mode === 'white' ? 400 + Math.random() * 300 : S.lam + (Math.random() - 0.5) * 2;
+    pLam[i] = lam; pScat[i] = 0; pAlive[i] = 1;
+    const c = lamToRGB(lam), k = S.mode === 'white' ? 0.9 : 1.1;
+    pCol[i * 3] = c[0] * k; pCol[i * 3 + 1] = c[1] * k; pCol[i * 3 + 2] = c[2] * k;
+    count--;
+  }
+}
+function kill(i) {
+  pAlive[i] = 0; pCol[i * 3] = pCol[i * 3 + 1] = pCol[i * 3 + 2] = 0;
+  pPos[i * 3] = 1e4;
+}
+function scatterDir(i) {
+  const dx = pDir[i * 3], dy = pDir[i * 3 + 1], dz = pDir[i * 3 + 2];
+  let c;
+  if (Math.random() < S.size * 0.85) {                       // large particle: forward-peaked lobe
+    c = 1 - Math.abs((Math.random() + Math.random() + Math.random() - 1.5)) * 0.35;
+  } else {                                                    // Rayleigh dipole: 1 + cos²θ
+    do { c = Math.random() * 2 - 1; } while (Math.random() * 2 > 1 + c * c);
+  }
+  const s = Math.sqrt(Math.max(0, 1 - c * c)), phi = Math.random() * Math.PI * 2;
+  // orthonormal basis around old direction
+  let ux, uy, uz;
+  if (Math.abs(dx) < 0.9) { ux = 0; uy = -dz; uz = dy; } else { ux = dz; uy = 0; uz = -dx; }
+  let l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
+  const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+  const cp = Math.cos(phi) * s, sp = Math.sin(phi) * s;
+  pDir[i * 3] = dx * c + ux * cp + vx * sp;
+  pDir[i * 3 + 1] = dy * c + uy * cp + vy * sp;
+  pDir[i * 3 + 2] = dz * c + uz * cp + vz * sp;
+}
+
+/* Disc statistics per colour band: finished photons = hit disc + lost elsewhere (decayed running totals) */
+const BANDS = [
+  { name: 'Blue',  lo: 380, hi: 490, c: 450 },
+  { name: 'Green', lo: 490, hi: 580, c: 530 },
+  { name: 'Red',   lo: 580, hi: 751, c: 650 }
+].map(b => {
+  const c = lamToRGB(b.c), m = Math.max(c[0], c[1], c[2], 1e-3);
+  return { ...b, hit: 0, fin: 0, rgb: c.map(v => v / m), css: `rgb(${c.map(v => Math.round(255 * v / m)).join(',')})` };
+});
+const bandOf = l => { for (let k = 0; k < NB - 1; k++) if (l < BANDS[k].hi) return k; return NB - 1; };
+$('disc').innerHTML = BANDS.map((b, k) =>
+  `<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:${b.css}">${b.name} <span style="color:#6d7a99">${b.lo}\u2013${Math.min(b.hi, 750)} nm</span></span><span id="dp${k}">\u2013</span></div>
+   <div style="height:7px;background:#141b30;border-radius:4px;overflow:hidden;margin-top:2px"><div id="db${k}" style="height:100%;width:0;background:${b.css}"></div></div></div>`).join('') +
+  '<div id="dcmp" style="margin-top:7px;font-size:11px;color:#8b98b8"></div>';
+let uiTick = 0;
+function updateDiscUI() {
+  const frac = BANDS.map(b => b.fin > 15 ? b.hit / b.fin : null);
+  BANDS.forEach((b, k) => {
+    const p = frac[k];
+    $('dp' + k).textContent = p === null ? '\u2013' : (100 * p).toFixed(1) + '%';
+    $('db' + k).style.width = (p === null ? 0 : 100 * p) + '%';
+    const br = p === null ? 0 : Math.pow(p, 0.6);   // gentle boost so dim discs stay visible
+    discMats[k].color.setRGB(b.rgb[0] * br, b.rgb[1] * br, b.rgb[2] * br);
+  });
+  const blue = frac[0], red = frac[2];
+  $('dcmp').innerHTML = (blue !== null && red !== null && blue > 0)
+    ? 'Red reaches the disc <b>' + (red / blue).toFixed(1) + '\u00d7</b> more than blue.'
+    : (S.mode === 'single' ? 'Single colour mode \u2014 switch to <b>White light</b> to compare all discs.' : 'Collecting\u2026');
+}
+let prev = performance.now(), emitAcc = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - prev) / 1000); prev = now;
+  emitAcc += dt * 2600 * S.int;
+  const ne = Math.floor(emitAcc); emitAcc -= ne;
+  emit(ne);
+
+  const n = exponent();
+  const decay = Math.exp(-dt * 1.5);
+  side[0] *= decay; side[1] *= decay; side[2] *= decay;
+  thru[0] *= decay; thru[1] *= decay; thru[2] *= decay;
+
+  for (let i = 0; i < N; i++) {
+    if (!pAlive[i]) continue;
+    const ix = i * 3;
+    const wasIn = pPos[ix] > TANK.x0 && pPos[ix] < TANK.x1 && Math.abs(pPos[ix + 1]) < TANK.y && Math.abs(pPos[ix + 2]) < TANK.z;
+    pPos[ix] += pDir[ix] * SPEED * dt;
+    pPos[ix + 1] += pDir[ix + 1] * SPEED * dt;
+    pPos[ix + 2] += pDir[ix + 2] * SPEED * dt;
+    const x = pPos[ix], y = pPos[ix + 1], z = pPos[ix + 2];
+    const isIn = x > TANK.x0 && x < TANK.x1 && Math.abs(y) < TANK.y && Math.abs(z) < TANK.z;
+
+    if (isIn) {
+      const p = 1 - Math.exp(-S.den * K * Math.pow(550 / pLam[i], n) * dt * SPEED);
+      if (Math.random() < p) {
+        scatterDir(i);
+        if (!pScat[i]) { pScat[i] = 1; pCol[ix] *= 1.25; pCol[ix + 1] *= 1.25; pCol[ix + 2] *= 1.25; }
+      }
+    } else if (wasIn) {
+      const c = lamToRGB(pLam[i]);
+      const acc = x >= TANK.x1 ? thru : side;
+      acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2];
+    }
+
+    if (x >= SCREEN_X && Math.abs(y) < 0.9 && Math.abs(z) < 3.6 && pDir[ix] > 0) {
+      const b = BANDS[bandOf(pLam[i])]; b.hit++; b.fin++;
+      kill(i); continue;
+    }
+    if (Math.abs(x) > 16 || Math.abs(y) > 12 || Math.abs(z) > 12) { BANDS[bandOf(pLam[i])].fin++; kill(i); }
+  }
+  for (const b of BANDS) { b.hit *= decay; b.fin *= decay; }
+  if ((uiTick++ & 7) === 0) updateDiscUI();
+  posAttr.needsUpdate = true; colAttr.needsUpdate = true;
+
+  // swatches
+  const norm = v => { const m = Math.max(v[0], v[1], v[2], 1e-4); const k = Math.min(1, Math.max(m, 0) / 6); return v.map(a => Math.round(255 * Math.pow(a / m, 0.9) * (0.15 + 0.85 * k))); };
+  const sc = norm(side), tc = norm(thru);
+  $('swSide').style.background = `rgb(${sc[0]},${sc[1]},${sc[2]})`;
+  $('swThru').style.background = `rgb(${tc[0]},${tc[1]},${tc[2]})`;
+
+  // gentle auto-rotate until user touches
+  if (!ptrs.size && !userMoved) { orb.th += dt * 0.05; placeCam(); }
+  renderer.render(scene, camera);
+}
+let userMoved = false;
+cv.addEventListener('pointerdown', () => userMoved = true);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>

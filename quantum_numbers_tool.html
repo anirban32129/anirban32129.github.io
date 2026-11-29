@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://mathintphys.com/quantum_numbers_tool.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2305070a'/%3E%3Cg transform='translate(50,50)'%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%237c5cff' stroke-width='3' transform='rotate(-20)'/%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%23ffb92e' stroke-width='2.5' stroke-opacity='0.6' transform='rotate(40)'/%3E%3Cpath d='M-31,6 Q-16,-17 0,6 T31,6' fill='none' stroke='%23e8edf4' stroke-width='2.5' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle r='6' fill='%23ffb92e'/%3E%3Ccircle cx='27' cy='-5' r='3.5' fill='%23ff3d81'/%3E%3Ccircle cx='-24' cy='8' r='3' fill='%237c5cff'/%3E%3C/g%3E%3C/svg%3E">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-8974374653448358">
+<meta name="description" content="Interactive 3D hydrogen orbitals for quantum numbers n, l, mₗ and mₛ. Probability clouds, solid lobes, cross-sections, angular and radial probability, Zeeman splitting, electron configurations and practice questions.">
+<title>Quantum Numbers Lab — 3D Orbitals &amp; Spin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Layout concept: a glowing 3D probability cloud on the left, quantum-number pickers on the right,
+   vector-model diagrams and derived values underneath. One committed dark space-navy world. */
+:root {
+  --bg: #060a17;
+  --bg2: #0b1226;
+  --panel: rgba(18, 28, 56, 0.55);
+  --panel-solid: #0f1830;
+  --line: rgba(130, 165, 255, 0.18);
+  --fg: #e8eeff;
+  --dim: #93a1c9;
+  --cyan: #5ee0ff;
+  --amber: #ffb45e;
+  --violet: #a597ff;
+  --font-d: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-m: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgba(94, 224, 255, 0.10), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, rgba(165, 151, 255, 0.10), transparent 60%),
+    var(--bg);
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-d);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 56px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
+.eyebrow { font-family: var(--font-m); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin: 0 0 4px; }
+h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.1; margin: 0; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.ket { font-family: var(--font-m); font-size: clamp(18px, 4vw, 26px); font-weight: 500; color: var(--fg); padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.ket small { color: var(--dim); font-size: 12px; margin-right: 8px; letter-spacing: 0.08em; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 920px) { .main { grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); } }
+
+.glass { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0 40px rgba(94, 224, 255, 0.04); }
+
+.stage { position: relative; overflow: hidden; aspect-ratio: 1 / 1; max-height: 78vh; min-width: 0; background: #050813; }
+@media (min-width: 920px) { .stage { aspect-ratio: auto; max-height: none; min-height: 560px; } }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.tag { position: absolute; left: 14px; top: 12px; pointer-events: none; }
+.tag .orb { font-size: clamp(30px, 6vw, 46px); font-weight: 700; line-height: 1; text-shadow: 0 0 22px rgba(94, 224, 255, 0.45); }
+.tag .orb sub { font-size: 0.5em; font-family: var(--font-m); }
+.tag .sub { font-family: var(--font-m); font-size: 12px; color: var(--dim); margin-top: 6px; max-width: 30ch; }
+.hint { position: absolute; left: 14px; bottom: 12px; font-family: var(--font-m); font-size: 11px; color: var(--dim); pointer-events: none; opacity: 0.85; }
+.legend { position: absolute; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 8px; font-family: var(--font-m); font-size: 11px; color: var(--dim); pointer-events: none; }
+.wheel { width: 34px; height: 34px; border-radius: 50%; background: conic-gradient(from 0deg, hsl(187 85% 62%), hsl(247 85% 62%), hsl(307 85% 62%), hsl(7 85% 62%), hsl(67 85% 62%), hsl(127 85% 62%), hsl(187 85% 62%)); -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.controls { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.rl b { display: block; font-family: var(--font-m); font-size: 22px; font-weight: 500; color: var(--cyan); line-height: 1.1; }
+.rl span { font-size: 12px; color: var(--dim); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: inherit; }
+.pill { min-width: 42px; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-family: var(--font-m); font-size: 14px; cursor: pointer; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.pill:hover { border-color: rgba(94, 224, 255, 0.5); }
+.pill[aria-pressed="true"] { background: rgba(94, 224, 255, 0.16); border-color: var(--cyan); color: #fff; box-shadow: 0 0 16px rgba(94, 224, 255, 0.35); }
+.pill.warm[aria-pressed="true"] { background: rgba(255, 180, 94, 0.16); border-color: var(--amber); box-shadow: 0 0 16px rgba(255, 180, 94, 0.35); }
+button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.rd { grid-column: 2; margin: 0; font-size: 12.5px; color: var(--dim); }
+.rd code { font-family: var(--font-m); color: var(--fg); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.opt > label, .opt > span.k { font-family: var(--font-m); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 7px 12px; font-size: 13px; cursor: pointer; color: var(--dim); }
+.seg button[aria-pressed="true"] { background: rgba(94, 224, 255, 0.16); color: #fff; }
+input[type="range"] { accent-color: var(--cyan); width: 150px; max-width: 100%; }
+.val { font-family: var(--font-m); font-size: 12px; color: var(--fg); min-width: 5ch; text-align: right; display: inline-block; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.chk input { accent-color: var(--cyan); width: 16px; height: 16px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.card { padding: 12px 14px; min-width: 0; }
+.card .k { font-family: var(--font-m); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.card .v { font-family: var(--font-m); font-size: 19px; font-weight: 500; margin-top: 2px; overflow-wrap: anywhere; }
+.card .n { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.cyan { color: var(--cyan); } .amber { color: var(--amber); } .violet { color: var(--violet); }
+
+.vms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 720px) { .vms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.vm { padding: 14px 16px 16px; min-width: 0; }
+.vm h2 { font-size: 16px; margin: 0 0 2px; font-weight: 700; }
+.vm p { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
+.vm svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+.vm .cap { font-family: var(--font-m); font-size: 12.5px; color: var(--fg); text-align: center; margin-top: 4px; }
+svg text { font-family: var(--font-m); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.two > div { min-width: 0; }
+.shell { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+.shell .nm { font-family: var(--font-m); width: 30px; color: var(--dim); font-size: 13px; }
+.box { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 0; font-family: var(--font-m); font-size: 16px; background: rgba(255,255,255,0.03); }
+.box i { font-style: normal; }
+.box .up { color: var(--cyan); } .box .dn { color: var(--amber); }
+.scr { max-height: 250px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tbl { width: 100%; border-collapse: collapse; font-family: var(--font-m); font-size: 12.5px; }
+.tbl th, .tbl td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.tbl th { position: sticky; top: 0; background: var(--panel-solid); color: var(--dim); font-weight: 500; }
+.tbl tr.erow { cursor: pointer; } .tbl tr.erow:hover { background: rgba(94,224,255,0.10); }
+.q { font-family: var(--font-m); font-size: clamp(17px, 4vw, 24px); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.03); overflow-wrap: anywhere; }
+.fb { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); margin-top: 12px; font-size: 13.5px; line-height: 1.55; color: var(--fg); }
+.fb.ok { border-color: #4fe3a0; background: rgba(79,227,160,0.08); } .fb.no { border-color: #ff6673; background: rgba(255,102,115,0.08); }
+.two canvas, .two svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; border-radius: 12px; background: #050813; }
+#svgR { max-width: 100%; }
+select { background: var(--panel-solid); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-family: var(--font-m); font-size: 13px; }
+.rules { padding: 14px 16px; font-size: 13.5px; color: var(--dim); display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 20px; }
+.rules b { color: var(--fg); font-family: var(--font-m); font-weight: 500; }
+.nogl { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .pill, .pill:hover { transition: none; } }
+
+[hidden]{display:none!important}
+.home-badge{position:fixed;top:10px;left:10px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;
+  padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);
+  box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-badge">&larr; Home</a>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Hydrogen atom · wavefunction <span style="text-transform:none">ψ(n, l, mₗ)</span></p>
+      <h1>Quantum Numbers Lab</h1>
+    </div>
+    <div class="ket" id="ket" aria-live="polite"></div>
+  </header>
+
+  <div class="main">
+    <div class="glass stage" id="stage">
+      <canvas id="cv" aria-label="3D probability cloud of the selected orbital"></canvas>
+      <div class="tag"><div class="orb" id="tagOrb"></div><div class="sub" id="tagSub"></div></div>
+      <div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+      <div class="legend" id="legend"></div>
+      <div class="nogl" id="nogl">WebGL is not available in this browser, so the 3D cloud cannot be drawn. The quantum-number panels still work.</div>
+    </div>
+
+    <div class="side">
+      <section class="glass controls" aria-label="Quantum numbers">
+        <div class="row"><div class="rl"><b>n</b><span>principal</span></div><div class="pills" id="pn"></div><p class="rd" id="dn"></p></div>
+        <div class="row"><div class="rl"><b>l</b><span>azimuthal</span></div><div class="pills" id="pl"></div><p class="rd" id="dl"></p></div>
+        <div class="row"><div class="rl"><b>mₗ</b><span>magnetic</span></div><div class="pills" id="pm"></div><p class="rd" id="dm"></p></div>
+        <div class="row"><div class="rl"><b class="amber">mₛ</b><span>spin</span></div><div class="pills" id="ps"></div><p class="rd" id="ds"></p></div>
+        <hr>
+        <div class="opts">
+          <div class="opt"><span class="k">Wavefunction form</span>
+            <div class="seg" id="segForm"><button data-v="eigen" aria-pressed="true">Lz eigenstate</button><button data-v="real" aria-pressed="false">Real orbital</button></div></div>
+          <div class="opt"><span class="k">Colour</span>
+            <div class="seg" id="segColor"><button data-v="phase" aria-pressed="true">Phase of ψ</button><button data-v="single" aria-pressed="false">Density</button></div></div>
+          <div class="opt"><span class="k">3D display</span>
+            <div class="seg" id="segView"><button data-v="points" aria-pressed="true">Points</button><button data-v="surface" aria-pressed="false">Solid lobes</button></div></div>
+          <div class="opt" id="lvlrow" hidden><label for="lvl">Surface level</label><span><input type="range" id="lvl" min="5" max="70" step="1" value="30"> <span class="val" id="lvlv">30%</span></span></div>
+          <div class="opt"><label for="cnt">Points</label><span><input type="range" id="cnt" min="5000" max="60000" step="5000" value="30000"> <span class="val" id="cntv">30000</span></span></div>
+          <div class="opt"><label class="chk"><input type="checkbox" id="auto" checked> Auto-rotate</label><label class="chk"><input type="checkbox" id="axes" checked> Axes</label></div>
+          <div class="opt"><label class="chk"><input type="checkbox" id="anim"> Animate ψ with time</label><div class="seg" id="segPart"><button data-v="re" aria-pressed="true">Re ψ</button><button data-v="im" aria-pressed="false">Im ψ</button></div></div>
+          <div class="opt"><label class="chk"><input type="checkbox" id="sup"> Superposition (ψ₁ + ψ₂)/√2</label></div>
+          <div class="opt" id="supsel" hidden><span class="k">ψ₂ : n, l, mₗ</span><span><select id="n2" aria-label="n of second state"></select> <select id="l2" aria-label="l of second state"></select> <select id="m2" aria-label="ml of second state"></select></span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="glass rules" id="key" aria-live="polite" style="display:block"><b style="color:var(--fg)">How to read the colours</b><div id="keyT" style="margin-top:4px"></div></section>
+
+  <section class="cards" id="cards" aria-label="Values derived from the quantum numbers"></section>
+
+  <section class="glass vm" aria-label="Cross-section and angular shape">
+    <h2>Cross-section and angular shape</h2>
+    <p>Left: a flat cut through the orbital, so nodes show as dark lines. Right: only the angular part Y(θ, φ), in the same plane.</p>
+    <div class="opt" style="margin-bottom:12px"><span class="k">Plane</span>
+      <div class="seg" id="segPlane"><button data-v="xz" aria-pressed="true">xz (through z-axis)</button><button data-v="xy" aria-pressed="false">xy (equator)</button></div>
+      <span class="k">Show</span>
+      <div class="seg" id="segSM"><button data-v="psi" aria-pressed="true">ψ sign</button><button data-v="dens" aria-pressed="false">|ψ|²</button></div></div>
+    <div class="two">
+      <div><canvas id="cvS" width="260" height="260" role="img" aria-label="Cross-section of the orbital"></canvas><div class="cap" id="capSl"></div></div>
+      <div><svg id="svgY" viewBox="0 0 260 260" role="img" aria-label="Polar plot of the angular part"></svg><div class="cap" id="capY"></div></div>
+    </div>
+  </section>
+
+  <section class="glass vm" aria-label="Angular probability">
+    <h2>Angular probability</h2>
+    <p>Where the electron is likely to be found in angle, added up over every radius. Set a θ and φ window to get the probability of that wedge.</p>
+    <div class="two">
+      <div><svg id="svgAT" viewBox="0 0 400 200" role="img" aria-label="Probability density in the polar angle theta"></svg><div class="cap" id="capAT"></div></div>
+      <div><svg id="svgAP" viewBox="0 0 400 200" role="img" aria-label="Probability density in the azimuth angle phi"></svg><div class="cap" id="capAP"></div></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div>
+        <div class="opt"><label for="aT1">θ from</label><span><input type="range" id="aT1" min="0" max="180" step="1" value="0"> <span class="val" id="aT1v">0°</span></span></div>
+        <div class="opt" style="margin-top:6px"><label for="aT2">θ to</label><span><input type="range" id="aT2" min="0" max="180" step="1" value="30"> <span class="val" id="aT2v">30°</span></span></div>
+      </div>
+      <div>
+        <div class="opt"><label for="aP1">φ from</label><span><input type="range" id="aP1" min="0" max="360" step="1" value="0"> <span class="val" id="aP1v">0°</span></span></div>
+        <div class="opt" style="margin-top:6px"><label for="aP2">φ to</label><span><input type="range" id="aP2" min="0" max="360" step="1" value="360"> <span class="val" id="aP2v">360°</span></span></div>
+      </div>
+    </div>
+    <div class="cap" id="capAW" style="text-align:left;margin-top:14px;font-size:13.5px;line-height:1.7"></div>
+  </section>
+
+  <section class="glass vm" aria-label="Complex plane">
+    <h2>ψ in the complex plane</h2>
+    <p>At one point of the cloud, ψ is a number that circles the origin. Its two shadows on the axes are Re ψ and Im ψ.</p>
+    <svg id="svgP" viewBox="0 0 340 240" role="img" aria-label="Phasor of psi in the complex plane">
+      <circle cx="110" cy="120" r="80" fill="none" stroke="rgba(147,161,201,.28)" stroke-dasharray="3 4"/>
+      <line x1="20" y1="120" x2="200" y2="120" stroke="#93a1c9"/>
+      <line x1="110" y1="22" x2="110" y2="218" stroke="#93a1c9"/>
+      <text x="204" y="124" font-size="12" fill="#93a1c9">Re</text>
+      <text x="116" y="20" font-size="12" fill="#93a1c9">Im</text>
+      <line id="pvx" x1="190" y1="120" x2="190" y2="120" stroke="#5ee0ff" stroke-dasharray="3 3"/>
+      <line id="pvy" x1="110" y1="120" x2="190" y2="120" stroke="#ffb45e" stroke-dasharray="3 3"/>
+      <line id="pvec" x1="110" y1="120" x2="190" y2="120" stroke="#e8eeff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle id="ptip" cx="190" cy="120" r="5.5" fill="#e8eeff"/>
+      <circle id="pdx" cx="190" cy="120" r="5" fill="#5ee0ff"/>
+      <circle id="pdy" cx="110" cy="120" r="5" fill="#ffb45e"/>
+      <text id="tRe" x="222" y="96" font-size="13" fill="#5ee0ff"></text>
+      <text id="tIm" x="222" y="120" font-size="13" fill="#ffb45e"></text>
+      <text id="tAb" x="222" y="144" font-size="13" fill="#e8eeff"></text>
+    </svg>
+    <div class="opt" style="margin-top:6px"><label for="phi">Azimuth φ</label><span><input type="range" id="phi" min="0" max="360" step="1" value="0"> <span class="val" id="phiv">0°</span></span></div>
+    <div class="cap" id="capP"></div>
+  </section>
+
+  <section class="glass vm" aria-label="Radial probability">
+    <h2>Radial probability <span class="violet">P(r) = r²R²</span></h2>
+    <p>Where the electron is likely to be found along a radius. Dots on the axis are radial nodes.</p>
+    <svg id="svgR" viewBox="0 0 520 170" role="img" aria-label="Radial probability density"></svg>
+    <div class="cap" id="capR"></div>
+  </section>
+
+  <section class="vms" aria-label="Vector models">
+    <div class="glass vm">
+      <h2>Orbital angular momentum <span class="cyan">L</span></h2>
+      <p>L precesses about z. Only the cone for the chosen mₗ is allowed.</p>
+      <svg id="svgL" viewBox="0 0 260 250" role="img" aria-label="Vector model of orbital angular momentum"></svg>
+      <div class="cap" id="capL"></div>
+    </div>
+    <div class="glass vm">
+      <h2>Spin angular momentum <span class="amber">S</span></h2>
+      <p>Spin ½ has just two allowed projections on z.</p>
+      <svg id="svgS" viewBox="0 0 260 250" role="img" aria-label="Vector model of spin angular momentum"></svg>
+      <div class="cap" id="capS"></div>
+    </div>
+  </section>
+
+  <section class="glass vm" aria-label="Electron configuration">
+    <h2>Electron configuration builder</h2>
+    <p>Pick an element. Every electron gets its own set of four quantum numbers. Click a row to see that orbital in 3D.</p>
+    <div class="opt" style="margin-bottom:10px"><label for="elem">Element</label><select id="elem"></select></div>
+    <div class="cap" id="cfgStr" style="text-align:left;font-size:15px;margin-bottom:10px"></div>
+    <div class="two">
+      <div id="cfgBoxes"></div>
+      <div class="scr"><table class="tbl" id="cfgTbl"></table></div>
+    </div>
+    <div class="cap" id="cfgNote" style="text-align:left;margin-top:12px;color:var(--dim)"></div>
+  </section>
+
+  <section class="glass vm" aria-label="Energy levels and transitions">
+    <h2>Energy levels and transitions</h2>
+    <p>Choose where the electron starts and ends. The page gives the photon energy, wavelength and series, and checks the Δl = ±1 rule. Energy axis is compressed, not to scale.</p>
+    <div class="two">
+      <div><svg id="svgE" viewBox="0 0 360 300" role="img" aria-label="Hydrogen energy levels with a transition arrow"></svg></div>
+      <div>
+        <div class="opt"><span class="k">From</span><span><select id="tn1" aria-label="initial n"></select> <select id="tl1" aria-label="initial l"></select></span></div>
+        <div class="opt" style="margin-top:8px"><span class="k">To</span><span><select id="tn2" aria-label="final n"></select> <select id="tl2" aria-label="final l"></select></span></div>
+        <div id="infoE" style="margin-top:14px;font-size:13.5px;line-height:1.75"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass vm" aria-label="Zeeman effect">
+    <h2>Zeeman splitting</h2>
+    <p>In a magnetic field the 2l + 1 orbitals of a subshell no longer share one energy. Each level moves by mₗ μB B. Click a level to see that orbital in 3D.</p>
+    <div class="opt" style="margin-bottom:12px"><label for="zB">Magnetic field B</label><span><input type="range" id="zB" min="0" max="10" step="0.1" value="3"> <span class="val" id="zBv" style="min-width:6ch">3.0 T</span></span><div class="seg" id="segZm"><button data-v="simple" aria-pressed="true">Simple (mₗ, mₛ)</button><button data-v="weak" aria-pressed="false">Weak field (j, g)</button></div><label class="chk" id="zSpinL"><input type="checkbox" id="zSpin"> Include spin (mₛ)</label></div>
+    <div class="two">
+      <div><svg id="svgZ" viewBox="0 0 400 290" role="img" aria-label="Zeeman splitting of the energy levels"></svg></div>
+      <div><svg id="svgZs" viewBox="0 0 400 150" role="img" aria-label="Spectral lines in a magnetic field"></svg><div id="zInfo" style="margin-top:12px;font-size:13.5px;line-height:1.7"></div></div>
+    </div>
+  </section>
+
+  <section class="glass vm" aria-label="Practice">
+    <h2>Allowed or not?</h2>
+    <p>Can an electron in an atom have this set of quantum numbers?</p>
+    <div class="q" id="qCard"></div>
+    <div class="pills" style="margin-top:12px"><button class="pill" id="qA" type="button">Allowed</button><button class="pill warm" id="qN" type="button">Not allowed</button></div>
+    <div class="fb" id="qFb" hidden></div>
+    <div class="pills" style="margin-top:10px"><button class="pill" id="qNext" type="button" hidden>Next</button><button class="pill" id="qShow" type="button" hidden>Show in 3D</button></div>
+    <div class="cap" id="qScore" style="text-align:left;margin-top:10px;color:var(--dim)"></div>
+  </section>
+
+  <section class="glass rules">
+    <div><b>n</b> = 1, 2, 3, …</div>
+    <div><b>l</b> = 0, 1, …, n − 1 &nbsp;(s, p, d, f)</div>
+    <div><b>mₗ</b> = −l, …, +l &nbsp;(2l + 1 values)</div>
+    <div><b>mₛ</b> = −½ or +½</div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var LETTERS = 'spdfg';
+  var MINUS = '−';
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var S = { n: 3, l: 2, m: 0, s: 1, form: 'eigen', color: 'phase', auto: !reduce, anim: false, part: 're', sup: false, n2: 2, l2: 1, m2: 0, view: 'points', lvl: 30, plane: 'xz', smode: 'psi', axes: true, count: 30000 };
+
+  /* ---------- physics ---------- */
+  function genLaguerre(k, a, x) {
+    if (k === 0) return 1;
+    var l0 = 1, l1 = 1 + a - x;
+    if (k === 1) return l1;
+    for (var j = 1; j < k; j++) {
+      var l2 = ((2 * j + 1 + a - x) * l1 - (j + a) * l0) / (j + 1);
+      l0 = l1; l1 = l2;
+    }
+    return l1;
+  }
+  function radial(n, l, r) {
+    var rho = 2 * r / n;
+    return Math.pow(rho, l) * Math.exp(-rho / 2) * genLaguerre(n - l - 1, 2 * l + 1, rho);
+  }
+  function plm(l, m, x) {
+    var pmm = 1;
+    if (m > 0) {
+      var sx = Math.sqrt((1 - x) * (1 + x)), f = 1;
+      for (var i = 1; i <= m; i++) { pmm *= -f * sx; f += 2; }
+    }
+    if (l === m) return pmm;
+    var pmmp1 = x * (2 * m + 1) * pmm;
+    if (l === m + 1) return pmmp1;
+    var pll = 0;
+    for (var ll = m + 2; ll <= l; ll++) {
+      pll = (x * (2 * ll - 1) * pmmp1 - (ll + m - 1) * pmm) / (ll - m);
+      pmm = pmmp1; pmmp1 = pll;
+    }
+    return pll;
+  }
+  function inv(cdf, u, step) {
+    var lo = 0, hi = cdf.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cdf[mid] <= u) lo = mid; else hi = mid; }
+    var frac = (u - cdf[lo]) / (cdf[lo + 1] - cdf[lo] + 1e-18);
+    return (lo + frac) * step;
+  }
+  function buildCdfs(n, l, m) {
+    var NR = 2400, rmax = n * (n + 16), dr = rmax / NR;
+    var rc = new Float64Array(NR + 1), prev = 0, i;
+    for (i = 1; i <= NR; i++) {
+      var r = i * dr, R = radial(n, l, r), p = r * r * R * R;
+      rc[i] = rc[i - 1] + 0.5 * (prev + p) * dr; prev = p;
+    }
+    var tot = rc[NR], rTot = tot;
+    for (i = 0; i <= NR; i++) rc[i] /= tot;
+    var r99 = inv(rc, 0.99, dr);
+    var NT = 720, dth = Math.PI / NT, tc = new Float64Array(NT + 1), pp = 0, am = Math.abs(m);
+    for (i = 1; i <= NT; i++) {
+      var th = i * dth, P = plm(l, am, Math.cos(th)), q = P * P * Math.sin(th);
+      tc[i] = tc[i - 1] + 0.5 * (pp + q) * dth; pp = q;
+    }
+    var tt = tc[NT];
+    for (i = 0; i <= NT; i++) tc[i] /= tt;
+    return { rc: rc, dr: dr, tc: tc, dth: dth, r99: r99, rTot: rTot };
+  }
+  function hasPhaseWheel() { return S.form === 'eigen' && S.m !== 0; }
+
+  /* ---------- three.js scene ---------- */
+  var cv = document.getElementById('cv'), stage = document.getElementById('stage');
+  var renderer = null, scene, camera, group, pts, geo, mat, mesh, posArr, colArr, axesGroup;
+  var phaseArr = new Float32Array(60000), colBase = new Float32Array(180000), tph = 0;
+  var a1Arr = new Float32Array(60000), a2Arr = new Float32Array(60000), dpArr = new Float32Array(60000), tsup = 0;
+  var MAXPTS = 60000, SCALE_R = 3.0, t0 = performance.now();
+  var lut = [];
+  (function () {
+    for (var i = 0; i < 256; i++) {
+      var c = new (window.THREE ? THREE.Color : function () { this.setHSL = function () { return this; }; })();
+      var h = (0.52 + i / 256) % 1;
+      c.setHSL(h, 0.88, 0.62);
+      lut.push([c.r, c.g, c.b]);
+    }
+  })();
+
+  function dotTexture() {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  function label(text, color) {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d'); g.font = '700 40px monospace'; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 32, 34);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+    sp.scale.set(0.55, 0.55, 1);
+    return sp;
+  }
+  function initGL() {
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    } catch (e) { renderer = null; document.getElementById('nogl').style.display = 'flex'; return; }
+    renderer.setClearColor(0x050813, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    group = new THREE.Group();
+    group.rotation.x = 0.42; group.rotation.y = 0.6;
+    scene.add(group);
+
+    geo = new THREE.BufferGeometry();
+    posArr = new Float32Array(MAXPTS * 3); colArr = new Float32Array(MAXPTS * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+    mat = new THREE.PointsMaterial({ size: 0.075, map: dotTexture(), vertexColors: true, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    group.add(pts);
+    mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: 0.9, side: THREE.DoubleSide, shininess: 45 }));
+    mesh.visible = false; mesh.frustumCulled = false;
+    group.add(mesh);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(3, 5, 6); scene.add(dl);
+
+    axesGroup = new THREE.Group();
+    var L = 3.7, verts = [];
+    function ax(a, b, col) {
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a.concat(b)), 3));
+      axesGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 })));
+    }
+    ax([-L, 0, 0], [L, 0, 0], 0xff7a8a);
+    ax([0, 0, L], [0, 0, -L], 0x7affb0);
+    ax([0, -L, 0], [0, L, 0], 0x7ab8ff);
+    var lx = label('x', '#ff9aa6'); lx.position.set(L + 0.3, 0, 0); axesGroup.add(lx);
+    var ly = label('y', '#9affc4'); ly.position.set(0, 0, -(L + 0.3)); axesGroup.add(ly);
+    var lz = label('z', '#9ac8ff'); lz.position.set(0, L + 0.3, 0); axesGroup.add(lz);
+    group.add(axesGroup);
+
+    var ro = new ResizeObserver(resize); ro.observe(stage);
+    resize();
+    bindPointer();
+  }
+  function resize() {
+    if (!renderer) return;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 1 ? 55 : 45;
+    camera.updateProjectionMatrix();
+  }
+
+  function fact(k) { var f = 1; for (var i = 2; i <= k; i++) f *= i; return f; }
+  function ylmN(l, m) { var am = Math.abs(m); return Math.sqrt((2 * l + 1) / (4 * Math.PI) * fact(l - am) / fact(l + am)); }
+  function buildSup() {
+    if (!renderer) return;
+    var cnt = S.count, TWO = Math.PI * 2;
+    var st = [{ n: S.n, l: S.l, m: S.m }, { n: S.n2, l: S.l2, m: S.m2 }];
+    var d = [buildCdfs(st[0].n, st[0].l, st[0].m), buildCdfs(st[1].n, st[1].l, st[1].m)];
+    var sc = SCALE_R / Math.max(d[0].r99, d[1].r99);
+    var nr = [1 / Math.sqrt(d[0].rTot), 1 / Math.sqrt(d[1].rTot)];
+    for (var i = 0; i < cnt; i++) {
+      var k = i & 1;
+      var r = inv(d[k].rc, Math.random() * 0.99, d[k].dr), th = inv(d[k].tc, Math.random(), d[k].dth), ph = Math.random() * TWO;
+      var ct = Math.cos(th), s_ = Math.sin(th);
+      a1Arr[i] = radial(st[0].n, st[0].l, r) * nr[0] * ylmN(st[0].l, st[0].m) * plm(st[0].l, Math.abs(st[0].m), ct);
+      a2Arr[i] = radial(st[1].n, st[1].l, r) * nr[1] * ylmN(st[1].l, st[1].m) * plm(st[1].l, Math.abs(st[1].m), ct);
+      dpArr[i] = (st[0].m - st[1].m) * ph;
+      posArr[i * 3] = r * s_ * Math.cos(ph) * sc; posArr[i * 3 + 1] = r * ct * sc; posArr[i * 3 + 2] = -r * s_ * Math.sin(ph) * sc;
+      colArr[i * 3] = 0.45; colArr[i * 3 + 1] = 0.82; colArr[i * 3 + 2] = 1.0;
+    }
+    colBase.set(colArr.subarray(0, cnt * 3));
+    geo.setDrawRange(0, cnt);
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    t0 = performance.now(); mat.size = cnt > 40000 ? 0.06 : 0.075;
+  }
+  function rebuild() {
+    if (!renderer) return;
+    applyView();
+    if (S.view === 'surface' && !S.sup) { buildSurface(); return; }
+    if (S.sup) { buildSup(); return; }
+    var n = S.n, l = S.l, m = S.m, am = Math.abs(m), cnt = S.count;
+    var d = buildCdfs(n, l, m), sc = SCALE_R / d.r99;
+    var phaseMode = S.color === 'phase', wheel = hasPhaseWheel(), real = S.form === 'real';
+    var TWO = Math.PI * 2;
+    for (var i = 0; i < cnt; i++) {
+      var r = inv(d.rc, Math.random() * 0.99, d.dr);
+      var th = inv(d.tc, Math.random(), d.dth);
+      var ph = Math.random() * TWO;
+      if (real && m !== 0) {
+        var w;
+        do {
+          ph = Math.random() * TWO;
+          w = m > 0 ? Math.cos(am * ph) : Math.sin(am * ph);
+        } while (Math.random() > w * w);
+      }
+      var ct = Math.cos(th), st = Math.sin(th);
+      var sgn = (radial(n, l, r) < 0 ? -1 : 1) * (plm(l, am, ct) < 0 ? -1 : 1);
+      if (real && m !== 0) sgn *= ((m > 0 ? Math.cos(am * ph) : Math.sin(am * ph)) < 0 ? -1 : 1);
+      phaseArr[i] = (wheel ? m * ph : 0) + (sgn < 0 ? Math.PI : 0);
+      var x = r * st * Math.cos(ph) * sc, y = r * st * Math.sin(ph) * sc, z = r * ct * sc;
+      posArr[i * 3] = x; posArr[i * 3 + 1] = z; posArr[i * 3 + 2] = -y;
+      var cr, cg, cb;
+      if (!phaseMode) { cr = 0.45; cg = 0.82; cb = 1.0; }
+      else {
+        var phase = wheel ? m * ph + (sgn < 0 ? Math.PI : 0) : (sgn < 0 ? Math.PI : 0);
+        phase = ((phase % TWO) + TWO) % TWO;
+        var c = lut[Math.min(255, (phase / TWO * 256) | 0)];
+        cr = c[0]; cg = c[1]; cb = c[2];
+      }
+      var j = 0.75 + 0.25 * Math.random();
+      colArr[i * 3] = cr * j; colArr[i * 3 + 1] = cg * j; colArr[i * 3 + 2] = cb * j;
+    }
+    colBase.set(colArr.subarray(0, cnt * 3));
+    geo.setDrawRange(0, cnt);
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+    t0 = performance.now();
+    mat.size = cnt > 40000 ? 0.06 : 0.075;
+  }
+
+  /* ---------- pointer: rotate + zoom ---------- */
+  var drag = false;
+  function bindPointer() {
+    var ptrs = {}, lastD = 0;
+    cv.addEventListener('pointerdown', function (e) {
+      cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; drag = true;
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var p = ptrs[e.pointerId]; if (!p) return;
+      var keys = Object.keys(ptrs);
+      if (keys.length === 2) {
+        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var a = ptrs[keys[0]], b = ptrs[keys[1]], dd = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastD) zoom((lastD - dd) * 0.02);
+        lastD = dd; return;
+      }
+      group.rotation.y += (e.clientX - p.x) * 0.008;
+      group.rotation.x = Math.max(-1.5, Math.min(1.5, group.rotation.x + (e.clientY - p.y) * 0.008));
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    });
+    function up(e) { delete ptrs[e.pointerId]; lastD = 0; if (!Object.keys(ptrs).length) drag = false; }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY * 0.004); }, { passive: false });
+  }
+  function zoom(dz) { camera.position.z = Math.max(4.5, Math.min(18, camera.position.z + dz)); }
+
+  /* ---------- UI ---------- */
+  function $(id) { return document.getElementById(id); }
+  function fmtM(v) { return v === 0 ? '0' : (v > 0 ? '+' : MINUS) + Math.abs(v); }
+  function fmtHalf(v) { return (v > 0 ? '+' : MINUS) + '½'; }
+  function sup(l) { return LETTERS[l] || '?'; }
+
+  function pills(id, items, cur, onPick, cls) {
+    var el = $(id); el.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill' + (cls ? ' ' + cls : '');
+      b.textContent = it.t; b.setAttribute('aria-pressed', it.v === cur ? 'true' : 'false');
+      b.addEventListener('click', function () { onPick(it.v); });
+      el.appendChild(b);
+    });
+  }
+  function realName() {
+    var l = S.l, m = S.m;
+    if (l === 0) return 's';
+    if (l === 1) return { 0: 'p<sub>z</sub>', 1: 'p<sub>x</sub>', '-1': 'p<sub>y</sub>' }[m];
+    if (l === 2) return { 0: 'd<sub>z²</sub>', 1: 'd<sub>xz</sub>', '-1': 'd<sub>yz</sub>', 2: 'd<sub>x²−y²</sub>', '-2': 'd<sub>xy</sub>' }[m];
+    return sup(l) + '<sub>m=' + fmtM(m) + '</sub>';
+  }
+  function clamp() {
+    if (S.l > S.n - 1) S.l = S.n - 1;
+    if (Math.abs(S.m) > S.l) S.m = Math.max(-S.l, Math.min(S.l, S.m));
+  }
+  function ui() {
+    var n = S.n, l = S.l, m = S.m, s = S.s, i;
+    var ns = [], ls = [], ms = [];
+    for (i = 1; i <= 5; i++) ns.push({ t: String(i), v: i });
+    for (i = 0; i < n; i++) ls.push({ t: i + ' ' + sup(i), v: i });
+    for (i = -l; i <= l; i++) ms.push({ t: fmtM(i), v: i });
+    pills('pn', ns, n, function (v) { S.n = v; clamp(); ui(); rebuild(); });
+    pills('pl', ls, l, function (v) { S.l = v; clamp(); ui(); rebuild(); });
+    pills('pm', ms, m, function (v) { S.m = v; ui(); rebuild(); });
+    pills('ps', [{ t: '↑ +½', v: 1 }, { t: '↓ −½', v: -1 }], s, function (v) { S.s = v; ui(); }, 'warm');
+
+    $('dn').innerHTML = 'Shell n = ' + n + ' · energy <code>E = −13.6 / n² = ' + (-13.6 / (n * n)).toFixed(2) + ' eV</code>';
+    $('dl').innerHTML = 'Subshell <code>' + n + sup(l) + '</code> · shape · <code>|L| = √(l(l+1)) ℏ</code>';
+    $('dm').innerHTML = 'Orientation · <code>L<sub>z</sub> = mₗ ℏ = ' + fmtM(m) + ' ℏ</code>';
+    $('ds').innerHTML = 'Intrinsic spin · <code>S<sub>z</sub> = mₛ ℏ = ' + fmtHalf(s) + ' ℏ</code>';
+
+    var ketS = fmtHalf(s);
+    $('ket').innerHTML = '<small>STATE</small>|' + n + ', ' + l + ', ' + fmtM(m) + ', ' + ketS + '⟩';
+    $('tagOrb').innerHTML = S.form === 'real' ? (n + realName()) : (n + sup(l) + '<sub>' + (l ? 'm=' + fmtM(m) : '') + '</sub>');
+    $('tagSub').textContent = S.form === 'real'
+      ? 'Real orbital: a combination of +m and −m'
+      : (m === 0 ? 'ψ is real; no φ phase winding' : 'Density has no φ dependence; phase winds ' + Math.abs(m) + '× around z');
+
+    var lg = $('legend');
+    if (S.anim) lg.innerHTML = '<span><i class="sw" style="background:hsl(187 88% 62%)"></i>' + (S.part === 'im' ? 'Im' : 'Re') + ' ψ &gt; 0</span><span><i class="sw" style="background:hsl(7 88% 62%)"></i>' + (S.part === 'im' ? 'Im' : 'Re') + ' ψ &lt; 0</span><span>(slowed ~10¹⁵×)</span>';
+    else if (S.color === 'single') lg.innerHTML = '<span>brightness ∝ |ψ|² density</span>';
+    else if (hasPhaseWheel()) lg.innerHTML = '<span>phase of ψ</span><span class="wheel"></span>';
+    else lg.innerHTML = '<span><i class="sw" style="background:hsl(187 88% 62%)"></i>ψ &gt; 0</span><span><i class="sw" style="background:hsl(7 88% 62%)"></i>ψ &lt; 0</span>';
+
+    cards(); buildVM(); drawR(); phasorFrame(); supUI(); keyUI(); sliceUI(); drawZeeman(); drawAngProb();
+  }
+  function cards() {
+    var n = S.n, l = S.l, m = S.m, s = S.s, Lm = Math.sqrt(l * (l + 1));
+    var items = [
+      { k: 'Energy', v: (-13.6 / (n * n)).toFixed(2) + ' eV', c: 'cyan', n: 'Eₙ = −13.6 eV / n²' },
+      { k: '|L|', v: l === 0 ? '0' : '√' + (l * (l + 1)) + ' ℏ', c: 'cyan', n: l === 0 ? 'no orbital motion' : '≈ ' + Lm.toFixed(3) + ' ℏ' },
+      { k: 'L₂', v: fmtM(m) + ' ℏ', c: 'cyan', n: 'projection on z' },
+      { k: 'S₂', v: (s > 0 ? '+' : MINUS) + 'ℏ/2', c: 'amber', n: '|S| = √3/2 ℏ ≈ 0.866 ℏ' },
+      { k: 'Nodes', v: (n - l - 1) + ' radial · ' + l + ' angular', c: 'violet', n: 'total n − 1 = ' + (n - 1) },
+      { k: 'Degeneracy', v: String(2 * (2 * l + 1)), c: 'violet', n: 'states in ' + n + sup(l) + ' · shell holds ' + (2 * n * n) }
+    ];
+    $('cards').innerHTML = items.map(function (it) {
+      return '<div class="glass card"><div class="k">' + it.k.replace('₂', '<sub>z</sub>') + '</div><div class="v ' + it.c + '">' + it.v + '</div><div class="n">' + it.n + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- vector models ---------- */
+  var vmL = null, vmS = null;
+  function vmBuild(svg, j, mj, color, isSpin) {
+    var mag = Math.sqrt(j * (j + 1));
+    var W = 260, cx = 92, cy = 128, k = mag > 0 ? 86 / mag : 0, flat = 0.3, out = '', lv = [], i;
+    if (isSpin) lv = [-0.5, 0.5]; else for (i = -j; i <= j; i++) lv.push(i);
+    if (mag === 0) {
+      svg.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + color + '"/><text x="' + (cx + 14) + '" y="' + (cy + 4) + '" fill="#93a1c9" font-size="12">L = 0, no preferred axis</text>';
+      return null;
+    }
+    var R = mag * k;
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="rgba(147,161,201,.28)" stroke-dasharray="3 4"/>';
+    out += '<line x1="' + cx + '" y1="' + (cy + R + 16) + '" x2="' + cx + '" y2="' + (cy - R - 18) + '" stroke="#93a1c9" stroke-width="1.2"/>';
+    out += '<path d="M' + (cx - 4) + ' ' + (cy - R - 12) + ' L' + cx + ' ' + (cy - R - 20) + ' L' + (cx + 4) + ' ' + (cy - R - 12) + '" fill="none" stroke="#93a1c9" stroke-width="1.2"/>';
+    out += '<text x="' + (cx + 8) + '" y="' + (cy - R - 14) + '" fill="#93a1c9" font-size="12">z</text>';
+    lv.forEach(function (v) {
+      var rho = Math.sqrt(Math.max(0, mag * mag - v * v)) * k, y = cy - v * k, sel = Math.abs(v - mj) < 1e-9;
+      out += '<ellipse cx="' + cx + '" cy="' + y + '" rx="' + rho + '" ry="' + (rho * flat) + '" fill="none" stroke="' + (sel ? color : 'rgba(147,161,201,.3)') + '" stroke-width="' + (sel ? 2 : 1) + '"' + (sel ? '' : ' stroke-dasharray="2 3"') + '/>';
+      out += '<line x1="' + (cx - 3) + '" y1="' + y + '" x2="' + (cx + 3) + '" y2="' + y + '" stroke="#93a1c9"/>';
+      out += '<text x="' + (cx + R + 14) + '" y="' + (y + 4) + '" font-size="12" fill="' + (sel ? color : '#93a1c9') + '" font-weight="' + (sel ? 700 : 400) + '">' + (isSpin ? fmtHalf(v) : fmtM(v)) + '</text>';
+    });
+    out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - mj * k) + '" stroke="' + color + '" stroke-width="3" stroke-linecap="round" opacity="0.9"/>';
+    out += '<line id="vdash" x1="' + cx + '" y1="' + (cy - mj * k) + '" x2="' + cx + '" y2="' + (cy - mj * k) + '" stroke="' + color + '" stroke-dasharray="2 3" opacity="0.7"/>';
+    out += '<line id="vvec" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + cy + '" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round"/>';
+    out += '<circle id="vtip" cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + color + '" style="filter:drop-shadow(0 0 6px ' + color + ')"/>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#e8eeff"/>';
+    svg.innerHTML = out;
+    var rho0 = Math.sqrt(Math.max(0, mag * mag - mj * mj)) * k;
+    return { svg: svg, cx: cx, cy: cy, rho: rho0, y0: cy - mj * k, flat: flat, vec: svg.querySelector('#vvec'), tip: svg.querySelector('#vtip'), dash: svg.querySelector('#vdash') };
+  }
+  function vmFrame(o, psi) {
+    if (!o) return;
+    var x = o.cx + o.rho * Math.cos(psi), y = o.y0 - o.rho * o.flat * Math.sin(psi);
+    o.vec.setAttribute('x2', x); o.vec.setAttribute('y2', y);
+    o.tip.setAttribute('cx', x); o.tip.setAttribute('cy', y);
+    o.dash.setAttribute('x2', x); o.dash.setAttribute('y2', y);
+  }
+  function buildVM() {
+    vmL = vmBuild($('svgL'), S.l, S.m, '#5ee0ff', false);
+    vmS = vmBuild($('svgS'), 0.5, S.s * 0.5, '#ffb45e', true);
+    var Lm = Math.sqrt(S.l * (S.l + 1));
+    $('capL').innerHTML = S.l === 0 ? 'l = 0: L = 0' : '|L| = ' + Lm.toFixed(3) + ' ℏ · L<sub>z</sub> = ' + fmtM(S.m) + ' ℏ · angle = ' + (Math.acos(S.m / Lm) * 180 / Math.PI).toFixed(1) + '°';
+    var Sm = Math.sqrt(0.75);
+    $('capS').innerHTML = '|S| = ' + Sm.toFixed(3) + ' ℏ · S<sub>z</sub> = ' + fmtHalf(S.s) + ' ℏ · angle = ' + (Math.acos(S.s * 0.5 / Sm) * 180 / Math.PI).toFixed(1) + '°';
+    vmFrame(vmL, psiL); vmFrame(vmS, psiS);
+  }
+  var psiL = 0.6, psiS = 2.2, psiP = 0, phiP = 0;
+  function applyView() {
+    if (!renderer) return;
+    var surf = S.view === 'surface' && !S.sup;
+    pts.visible = !surf; mesh.visible = surf;
+  }
+  function fphi(ph, mode) {
+    var m = S.m, am = Math.abs(m);
+    if (S.form === 'real') return m > 0 ? Math.cos(am * ph) : (m < 0 ? Math.sin(am * ph) : 1);
+    return mode === 'psi' ? Math.cos(m * ph) : 1;
+  }
+  function sliceUI() {
+    $('lvlrow').hidden = S.view !== 'surface';
+    drawSlice(); drawY();
+  }
+  function drawSlice() {
+    var cvs = $('cvS'); if (!cvs) return;
+    var W = 260, H = 260, ctx = cvs.getContext('2d'), n = S.n, l = S.l, am = Math.abs(S.m), i, j, k;
+    var ext = Math.max(2, buildCdfs(n, l, S.m).r99 * 1.2);
+    var vals = new Float32Array(W * H), mx = 1e-30;
+    for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
+      var x = ((i + 0.5) / W * 2 - 1) * ext, v = (1 - (j + 0.5) / H * 2) * ext, r = Math.hypot(x, v), ct, ph;
+      if (S.plane === 'xz') { ct = r > 0 ? v / r : 1; ph = x >= 0 ? 0 : Math.PI; }
+      else { ct = 0; ph = Math.atan2(v, x); }
+      var a = radial(n, l, r) * plm(l, am, ct) * fphi(ph, S.smode);
+      vals[j * W + i] = a; if (Math.abs(a) > mx) mx = Math.abs(a);
+    }
+    var img = ctx.createImageData(W, H), d = img.data;
+    for (k = 0; k < W * H; k++) {
+      var q = vals[k] / mx, o = k * 4, b, tr = 94, tg = 224, tb = 255;
+      if (S.smode === 'psi') { b = Math.pow(Math.abs(q), 0.6); if (q < 0) { tr = 255; tg = 102; tb = 115; } }
+      else b = Math.abs(q);
+      d[o] = 5 + (tr - 5) * b; d[o + 1] = 8 + (tg - 8) * b; d[o + 2] = 19 + (tb - 19) * b; d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.strokeStyle = 'rgba(147,161,201,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+    ctx.fillStyle = '#93a1c9'; ctx.font = '12px monospace';
+    ctx.fillText('x', W - 14, H / 2 - 6); ctx.fillText(S.plane === 'xz' ? 'z' : 'y', W / 2 + 6, 14);
+    ctx.fillText('±' + ext.toFixed(0) + ' a₀', 8, H - 8);
+    $('capSl').textContent = (S.plane === 'xz' ? 'Cut through the z-axis' : 'Cut through the equator') + ' · ' + (S.smode === 'psi' ? 'cyan +, red −' : 'brightness = |ψ|²');
+  }
+  function drawY() {
+    var svg = $('svgY'); if (!svg) return;
+    var l = S.l, am = Math.abs(S.m), N = 360, cx = 130, cy = 130, Rm = 104, vals = [], mx = 1e-30, i, a;
+    function dirx(t) { return S.plane === 'xz' ? Math.sin(t) : Math.cos(t); }
+    function diry(t) { return S.plane === 'xz' ? Math.cos(t) : Math.sin(t); }
+    for (i = 0; i <= N; i++) {
+      a = i / N * 2 * Math.PI;
+      var ct, ph;
+      if (S.plane === 'xz') { ct = Math.cos(a); ph = a <= Math.PI ? 0 : Math.PI; } else { ct = 0; ph = a; }
+      var v = plm(l, am, ct) * fphi(ph, S.smode); vals.push(v); if (Math.abs(v) > mx) mx = Math.abs(v);
+    }
+    var P = [], pos = '', neg = '', line = '';
+    for (i = 0; i <= N; i++) {
+      a = i / N * 2 * Math.PI; var rho = Math.pow(vals[i] / mx, 2);
+      P.push([cx + Rm * rho * dirx(a), cy - Rm * rho * diry(a)]);
+    }
+    for (i = 0; i < N; i++) {
+      var w = 'M' + cx + ' ' + cy + 'L' + P[i][0].toFixed(1) + ' ' + P[i][1].toFixed(1) + 'L' + P[i + 1][0].toFixed(1) + ' ' + P[i + 1][1].toFixed(1) + 'Z';
+      if (S.smode === 'psi' && (vals[i] + vals[i + 1]) < 0) neg += w; else pos += w;
+      line += (i ? 'L' : 'M') + P[i][0].toFixed(1) + ' ' + P[i][1].toFixed(1);
+    }
+    var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + Rm + '" fill="none" stroke="rgba(147,161,201,.25)" stroke-dasharray="3 4"/>';
+    out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (Rm / 2) + '" fill="none" stroke="rgba(147,161,201,.15)" stroke-dasharray="2 4"/>';
+    out += '<line x1="10" y1="' + cy + '" x2="250" y2="' + cy + '" stroke="rgba(147,161,201,.45)"/><line x1="' + cx + '" y1="10" x2="' + cx + '" y2="250" stroke="rgba(147,161,201,.45)"/>';
+    out += '<text x="240" y="' + (cy - 6) + '" font-size="12" fill="#93a1c9">' + (S.plane === 'xz' ? 'x' : 'x') + '</text><text x="' + (cx + 6) + '" y="20" font-size="12" fill="#93a1c9">' + (S.plane === 'xz' ? 'z' : 'y') + '</text>';
+    out += '<path d="' + pos + '" fill="rgba(94,224,255,.55)" stroke="rgba(94,224,255,.55)" stroke-width=".6"/>';
+    if (neg) out += '<path d="' + neg + '" fill="rgba(255,102,115,.55)" stroke="rgba(255,102,115,.55)" stroke-width=".6"/>';
+    out += '<path d="' + line + '" fill="none" stroke="#e8eeff" stroke-width="1.3"/>';
+    svg.innerHTML = out;
+    $('capY').textContent = 'Radius = |Y|² (probability per angle)' + (S.smode === 'psi' ? ' · cyan +, red −' : '');
+  }
+  function buildSurface() {
+    if (!renderer) return;
+    var n = S.n, l = S.l, m = S.m, am = Math.abs(m), real = S.form === 'real', i, j, k, c;
+    var d = buildCdfs(n, l, m), sc = SCALE_R / d.r99, B = 3.9, N = 56, st = 2 * B / (N - 1);
+    function amp(X, Y, Z) {
+      var rr = Math.sqrt(X * X + Y * Y + Z * Z), r = rr / sc, ct = rr > 0 ? Y / rr : 1, ph = Math.atan2(-Z, X);
+      var f = real ? (m > 0 ? Math.cos(am * ph) : (m < 0 ? Math.sin(am * ph) : 1)) : 1;
+      return radial(n, l, r) * plm(l, am, ct) * f;
+    }
+    var g = new Float32Array(N * N * N), mx = 1e-30;
+    for (k = 0; k < N; k++) for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var v = Math.abs(amp(-B + i * st, -B + j * st, -B + k * st)); g[(k * N + j) * N + i] = v; if (v > mx) mx = v;
+    }
+    var L = S.lvl / 100 * mx, out = [];
+    var CO = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+    var TETS = [[0, 5, 1, 6], [0, 1, 2, 6], [0, 2, 3, 6], [0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 6]];
+    var cv = new Array(8), px = new Array(8), py = new Array(8), pz = new Array(8), ins = [], outs = [];
+    function E(a, b) { var t = (L - cv[a]) / (cv[b] - cv[a]); return [px[a] + t * (px[b] - px[a]), py[a] + t * (py[b] - py[a]), pz[a] + t * (pz[b] - pz[a])]; }
+    function tri(p, q, r, dx, dy, dz) {
+      var ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], wx = r[0] - p[0], wy = r[1] - p[1], wz = r[2] - p[2];
+      var nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      if (nx * dx + ny * dy + nz * dz < 0) { var tmp = q; q = r; r = tmp; }
+      out.push(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2]);
+    }
+    for (k = 0; k < N - 1; k++) for (j = 0; j < N - 1; j++) for (i = 0; i < N - 1; i++) {
+      var lo = 1e30, hi = -1;
+      for (c = 0; c < 8; c++) {
+        var v2 = g[((k + CO[c][2]) * N + (j + CO[c][1])) * N + (i + CO[c][0])];
+        cv[c] = v2; px[c] = -B + (i + CO[c][0]) * st; py[c] = -B + (j + CO[c][1]) * st; pz[c] = -B + (k + CO[c][2]) * st;
+        if (v2 < lo) lo = v2; if (v2 > hi) hi = v2;
+      }
+      if (lo > L || hi <= L) continue;
+      for (var t = 0; t < 6; t++) {
+        var T = TETS[t]; ins.length = 0; outs.length = 0;
+        for (var q = 0; q < 4; q++) (cv[T[q]] > L ? ins : outs).push(T[q]);
+        var ni = ins.length; if (ni === 0 || ni === 4) continue;
+        var ix = 0, iy = 0, iz = 0, ox = 0, oy = 0, oz = 0, e;
+        for (e = 0; e < ins.length; e++) { ix += px[ins[e]] / ins.length; iy += py[ins[e]] / ins.length; iz += pz[ins[e]] / ins.length; }
+        for (e = 0; e < outs.length; e++) { ox += px[outs[e]] / outs.length; oy += py[outs[e]] / outs.length; oz += pz[outs[e]] / outs.length; }
+        var dx = ox - ix, dy = oy - iy, dz = oz - iz;
+        if (ni === 1) tri(E(ins[0], outs[0]), E(ins[0], outs[1]), E(ins[0], outs[2]), dx, dy, dz);
+        else if (ni === 3) tri(E(outs[0], ins[0]), E(outs[0], ins[1]), E(outs[0], ins[2]), dx, dy, dz);
+        else {
+          var p0 = E(ins[0], outs[0]), p1 = E(ins[0], outs[1]), p2 = E(ins[1], outs[1]), p3 = E(ins[1], outs[0]);
+          tri(p0, p1, p2, dx, dy, dz); tri(p0, p2, p3, dx, dy, dz);
+        }
+      }
+    }
+    var P = new Float32Array(out), C = new Float32Array(out.length), wheel = !real && m !== 0, TWO = Math.PI * 2;
+    for (i = 0; i < out.length; i += 3) {
+      var X = P[i], Y = P[i + 1], Z = P[i + 2];
+      if (S.color !== 'phase') { C[i] = 0.45; C[i + 1] = 0.82; C[i + 2] = 1.0; continue; }
+      var a = amp(X, Y, Z), ph2 = Math.atan2(-Z, X);
+      var phase = (wheel ? m * ph2 : 0) + (a < 0 ? Math.PI : 0);
+      phase = ((phase % TWO) + TWO) % TWO;
+      var col = lut[Math.min(255, (phase / TWO * 256) | 0)];
+      C[i] = col[0]; C[i + 1] = col[1]; C[i + 2] = col[2];
+    }
+    var ng = new THREE.BufferGeometry();
+    ng.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    ng.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    ng.computeVertexNormals();
+    mesh.geometry.dispose(); mesh.geometry = ng;
+  }
+  var SYM = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(' ');
+  var ORDER = [[1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [3, 2], [4, 1]], ZEL = 26;
+  var TR = { ni: 3, li: 2, nf: 2, lf: 1 };
+  var Q = null, qs = { ok: 0, tot: 0, streak: 0 };
+  function fmtS(v) { return v === 0.5 ? '+½' : (v === -0.5 ? MINUS + '½' : (v === 0 ? '0' : (v > 0 ? '+' : MINUS) + (Math.abs(v) === 1.5 ? '3/2' : Math.abs(v)))); }
+  function loadState(n, l, m, s) {
+    S.n = n; S.l = l; S.m = m; S.s = s > 0 ? 1 : -1; clamp(); ui(); rebuild();
+    try { $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+  function cfgCounts(z) {
+    var cnt = [], left = z;
+    ORDER.forEach(function (o, i) { var cap = 2 * (2 * o[1] + 1), t = Math.min(cap, left); cnt[i] = t; left -= t; });
+    if (z === 24) { cnt[5] = 1; cnt[6] = 5; }
+    if (z === 29) { cnt[5] = 1; cnt[6] = 10; }
+    return cnt;
+  }
+  function drawConfig() {
+    var cnt = cfgCounts(ZEL), list = [];
+    ORDER.forEach(function (o, k) { if (cnt[k] > 0) list.push({ n: o[0], l: o[1], c: cnt[k] }); });
+    list.sort(function (a, b) { return a.n - b.n || a.l - b.l; });
+    $('cfgStr').innerHTML = SYM[ZEL - 1] + ' (Z = ' + ZEL + '): ' + list.map(function (s) { return s.n + LETTERS[s.l] + '<sup>' + s.c + '</sup>'; }).join(' ');
+    var unp = 0, bx = '';
+    list.forEach(function (s) {
+      var cells = '', cap = 2 * s.l + 1;
+      for (var j = 0; j < cap; j++) {
+        var up = j < Math.min(s.c, cap), dn = s.c > cap && j < s.c - cap;
+        if (up !== dn) unp++;
+        cells += '<span class="box">' + (up ? '<i class="up">↑</i>' : '') + (dn ? '<i class="dn">↓</i>' : '') + '</span>';
+      }
+      bx += '<div class="shell"><span class="nm">' + s.n + LETTERS[s.l] + '</span>' + cells + '</div>';
+    });
+    $('cfgBoxes').innerHTML = bx;
+    var rows = '<thead><tr><th>#</th><th></th><th>n</th><th>l</th><th>mₗ</th><th>mₛ</th></tr></thead><tbody>', idx = 0;
+    ORDER.forEach(function (o, k) {
+      var l = o[1], cap = 2 * l + 1;
+      for (var e = 0; e < cnt[k]; e++) {
+        var m = e < cap ? -l + e : -l + (e - cap), s = e < cap ? 0.5 : -0.5; idx++;
+        rows += '<tr class="erow" data-n="' + o[0] + '" data-l="' + l + '" data-m="' + m + '" data-s="' + s + '"><td>' + idx + '</td><td>' + o[0] + LETTERS[l] + '</td><td>' + o[0] + '</td><td>' + l + '</td><td>' + fmtM(m) + '</td><td>' + fmtS(s) + '</td></tr>';
+      }
+    });
+    $('cfgTbl').innerHTML = rows + '</tbody>';
+    var mu = Math.sqrt(unp * (unp + 2));
+    $('cfgNote').innerHTML = 'Unpaired electrons: <b style="color:var(--fg)">' + unp + '</b> · spin-only moment √(n(n+2)) = ' + mu.toFixed(2) + ' BM.' + ((ZEL === 24 || ZEL === 29) ? ' Exception: a half-filled or full 3d subshell is extra stable, so one 4s electron moves to 3d.' : '') + '<br>Rules used: Aufbau (lowest n + l first), Pauli (no two electrons share all four numbers), Hund (fill orbitals singly with parallel spins first).';
+  }
+  function yE(n) { return 30 + 240 / n; }
+  function wl2rgb(w) {
+    var r = 0, g = 0, b = 0;
+    if (w < 380 || w > 750) return null;
+    if (w < 440) { r = (440 - w) / 60; b = 1; } else if (w < 490) { g = (w - 440) / 50; b = 1; } else if (w < 510) { g = 1; b = (510 - w) / 20; } else if (w < 580) { r = (w - 510) / 70; g = 1; } else if (w < 645) { r = 1; g = (645 - w) / 65; } else { r = 1; }
+    return 'rgb(' + Math.round(r * 255) + ',' + Math.round(g * 255) + ',' + Math.round(b * 255) + ')';
+  }
+  function fillT() {
+    var a = [], b1 = [], b2 = [], i;
+    for (i = 1; i <= 6; i++) a.push({ v: i, t: 'n = ' + i });
+    for (i = 0; i < TR.ni; i++) b1.push({ v: i, t: 'l = ' + i + ' (' + LETTERS[i] + ')' });
+    for (i = 0; i < TR.nf; i++) b2.push({ v: i, t: 'l = ' + i + ' (' + LETTERS[i] + ')' });
+    opts($('tn1'), a, TR.ni); opts($('tn2'), a, TR.nf); opts($('tl1'), b1, TR.li); opts($('tl2'), b2, TR.lf);
+  }
+  function drawTrans() {
+    var ni = TR.ni, nf = TR.nf, out = '', n, dE = Math.abs(-13.6 / (ni * ni) + 13.6 / (nf * nf)), lam = dE > 0 ? 1239.84 / dE : 0;
+    var col = (dE > 0 && wl2rgb(lam)) || '#e8eeff';
+    out += '<line x1="30" y1="30" x2="200" y2="30" stroke="rgba(147,161,201,.45)" stroke-dasharray="4 4"/><text x="208" y="34" font-size="11" fill="#93a1c9">n = ∞  0 eV</text>';
+    var LY = {}, prevY = 30;
+    for (n = 6; n >= 1; n--) { prevY = Math.max(yE(n), prevY + 12); LY[n] = prevY; }
+    for (n = 1; n <= 6; n++) {
+      var on = n === ni || n === nf, y = yE(n);
+      out += '<line x1="30" y1="' + y + '" x2="200" y2="' + y + '" stroke="' + (on ? '#e8eeff' : 'rgba(147,161,201,.55)') + '" stroke-width="' + (on ? 2.4 : 1.3) + '"/>';
+      out += '<text x="208" y="' + (LY[n] + 4) + '" font-size="11" fill="' + (on ? '#e8eeff' : '#93a1c9') + '">n = ' + n + '  ' + (-13.6 / (n * n)).toFixed(2) + ' eV</text>';
+    }
+    if (ni !== nf) {
+      var y1 = yE(ni), y2 = yE(nf), dir = y2 > y1 ? 1 : -1, x = 115;
+      out += '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + (y2 - 7 * dir) + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>';
+      out += '<polygon points="' + x + ',' + y2 + ' ' + (x - 6) + ',' + (y2 - 11 * dir) + ' ' + (x + 6) + ',' + (y2 - 11 * dir) + '" fill="' + col + '"/>';
+    }
+    $('svgE').innerHTML = out;
+    var info;
+    if (ni === nf) info = 'Pick two different levels to see a transition.';
+    else {
+      var lo = Math.min(ni, nf), hi = Math.max(ni, nf), names = { 1: 'Lyman', 2: 'Balmer', 3: 'Paschen', 4: 'Brackett', 5: 'Pfund', 6: 'Humphreys' };
+      var region = lam < 380 ? 'ultraviolet' : (lam > 750 ? 'infrared' : 'visible'), dl = Math.abs(TR.li - TR.lf), ok = dl === 1;
+      info = '<b style="color:var(--fg)">' + (ni > nf ? 'Emission' : 'Absorption') + '</b>: ' + ni + LETTERS[TR.li] + ' → ' + nf + LETTERS[TR.lf] +
+        '<br>ΔE = <b style="color:var(--fg)">' + dE.toFixed(2) + ' eV</b>' +
+        '<br>λ = hc/ΔE = <b style="color:var(--fg)">' + lam.toFixed(1) + ' nm</b> <i class="sw" style="background:' + col + ';width:12px;height:12px"></i>' + region +
+        '<br>Series: ' + names[lo] + ' (ends at n = ' + lo + ')' +
+        '<br>1/λ = R(1/' + lo + '² − 1/' + hi + '²), R = 1.097×10⁷ m⁻¹' +
+        '<br><span style="color:' + (ok ? '#4fe3a0' : '#ff6673') + '">' + (ok ? 'Allowed: Δl = ±1.' : 'Not allowed as an electric-dipole transition: Δl = ' + (TR.lf - TR.li > 0 ? '+' : '') + (TR.lf - TR.li) + ' (needs ±1).') + '</span>';
+    }
+    $('infoE').innerHTML = info;
+  }
+  var ZE = { B: 3, spin: false, mode: 'simple' };
+  function fr2(x2, sign) { var a = Math.abs(x2), s = x2 < 0 ? MINUS : (sign ? '+' : ''); return s + (a % 2 === 0 ? String(a / 2) : a + '/2'); }
+  function lande(l, j2) { var j = j2 / 2; return 1 + (j * (j + 1) + 0.75 - l * (l + 1)) / (2 * j * (j + 1)); }
+  function frG(l, j2) { if (l === 0) return '2'; return j2 === 2 * l + 1 ? ((2 * l + 2) + '/' + (2 * l + 1)) : ((2 * l) + '/' + (2 * l + 1)); }
+  function drawZeeman() {
+    var sv = $('svgZ'); if (!sv) return;
+    if (ZE.mode === 'weak') drawZeemanWeak(); else { sv.setAttribute('viewBox', '0 0 400 290'); drawZeemanSimple(); }
+  }
+  function drawZeemanWeak() {
+    var svg = $('svgZ'); svg.setAttribute('viewBox', '0 0 460 300');
+    var n = S.n, l = S.l, MUB = 57.88, B = ZE.B, cols = [], out = '', maxG = 0;
+    if (l > 0) cols.push({ j2: 2 * l - 1 });
+    cols.push({ j2: 2 * l + 1 });
+    cols.forEach(function (c) { c.g = lande(l, c.j2); maxG = Math.max(maxG, c.g * c.j2 / 2); });
+    var kpx = 105 / (maxG * 10) * B, cy = 165;
+    out += '<text x="14" y="16" font-size="12" fill="#e8eeff">' + n + LETTERS[l] + ' subshell · fine-structure levels (gap not to scale)</text>';
+    cols.forEach(function (c, ci) {
+      var two = cols.length === 2, x0 = two ? (ci === 0 ? 14 : 244) : 120, base = two ? (ci === 0 ? cy + 12 : cy - 12) : cy, lv = [], m2, prev = -100;
+      for (m2 = -c.j2; m2 <= c.j2; m2 += 2) lv.push({ m2: m2, sh: c.g * m2 / 2 });
+      lv.sort(function (a, b) { return b.sh - a.sh; });
+      out += '<text x="' + x0 + '" y="38" font-size="11.5" fill="#ffb45e">j = ' + fr2(c.j2) + ' · g = ' + frG(l, c.j2) + '</text>';
+      out += '<line x1="' + x0 + '" y1="' + base + '" x2="' + (x0 + 60) + '" y2="' + base + '" stroke="rgba(147,161,201,.45)" stroke-dasharray="3 4"/>';
+      lv.forEach(function (e) {
+        var y = base - e.sh * kpx, ly = Math.max(y, prev + 12), v = e.sh * MUB * B; prev = ly;
+        out += '<line x1="' + x0 + '" y1="' + y + '" x2="' + (x0 + 60) + '" y2="' + y + '" stroke="#e8eeff" stroke-width="2" opacity="0.9"/>';
+        if (Math.abs(ly - y) > 2) out += '<line x1="' + (x0 + 60) + '" y1="' + y + '" x2="' + (x0 + 65) + '" y2="' + ly + '" stroke="rgba(147,161,201,.4)"/>';
+        out += '<text x="' + (x0 + 68) + '" y="' + (ly + 4) + '" font-size="10.5" fill="#e8eeff">mⱼ = ' + fr2(e.m2, true) + '</text>';
+        out += '<text x="' + (x0 + 138) + '" y="' + (ly + 4) + '" font-size="10" fill="#93a1c9">' + (v === 0 ? '0' : (v > 0 ? '+' : MINUS) + Math.abs(v).toFixed(0)) + ' μeV</text>';
+      });
+    });
+    svg.innerHTML = out;
+    var ss = $('svgZs'), info = '';
+    var gtxt = cols.map(function (c) { return 'j = ' + fr2(c.j2) + ' (g = ' + frG(l, c.j2) + ')'; }).join(' and ');
+    info = 'Spin–orbit coupling makes j = l ± ½ the good quantum number: ' + gtxt + '. Each splits into 2j + 1 levels spaced by g μB B, so the spacing is different for the two j values.' +
+      '<br>g = 1 + [j(j+1) + s(s+1) − l(l+1)] / [2j(j+1)], with s = ½.';
+    if (l > 0) {
+      var fs = 1e6 * 13.6 * 5.325e-5 / (n * n * n * l * (l + 1));
+      info += '<br>In hydrogen the fine-structure gap is only ' + fs.toFixed(1) + ' μeV, so this picture holds only for B ≪ ' + (fs / MUB).toFixed(2) + ' T. Above that the simple (mₗ, mₛ) picture applies. Alkali atoms such as sodium follow the weak-field picture up to about 1 T.';
+    }
+    if (l === 0) {
+      ss.innerHTML = '<text x="200" y="80" font-size="12" fill="#93a1c9" text-anchor="middle">s state: no lower l, so no line pattern here</text>';
+      info += '<br>The s level has only j = ½ with g = 2, giving two levels ±1 μB B.';
+    } else {
+      var nl = l, lf = l - 1, E0 = 13.6 * (1 / (nl * nl) - 1 / (n * n)), lam0 = 1239.84 / E0;
+      var lo = []; if (lf > 0) lo.push({ j2: 2 * lf - 1, g: lande(lf, 2 * lf - 1) }); lo.push({ j2: 2 * lf + 1, g: lande(lf, 2 * lf + 1) });
+      var lines = [], seen = {}, maxS = 0.001;
+      cols.forEach(function (u) { lo.forEach(function (w) {
+        if (Math.abs(u.j2 - w.j2) > 2) return;
+        for (var mu = -u.j2; mu <= u.j2; mu += 2) for (var mw = -w.j2; mw <= w.j2; mw += 2) {
+          var dm = (mu - mw) / 2; if (Math.abs(dm) > 1) continue;
+          var sh = u.g * mu / 2 - w.g * mw / 2, key = dm + '|' + sh.toFixed(5); if (seen[key]) continue; seen[key] = 1;
+          lines.push({ dm: dm, sh: sh }); if (Math.abs(sh) > maxS) maxS = Math.abs(sh);
+        }
+      }); });
+      var half = lam0 * lam0 * maxS * MUB * 1e-6 * 10 / 1239.84 * 1.15, sOut = '<line x1="20" y1="100" x2="380" y2="100" stroke="rgba(147,161,201,.5)"/>', npi = 0;
+      lines.forEach(function (ln) {
+        var lam = 1239.84 / (E0 + ln.sh * MUB * 1e-6 * B), x = 200 + (lam - lam0) / half * 180;
+        if (ln.dm === 0) npi++;
+        sOut += '<line x1="' + x.toFixed(1) + '" y1="' + (ln.dm === 0 ? 38 : 54) + '" x2="' + x.toFixed(1) + '" y2="100" stroke="' + (ln.dm === 0 ? '#ffb45e' : '#5ee0ff') + '" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>';
+      });
+      sOut += '<text x="20" y="120" font-size="10.5" fill="#93a1c9">' + (-half).toFixed(2) + ' nm</text><text x="200" y="120" font-size="10.5" fill="#93a1c9" text-anchor="middle">' + lam0.toFixed(1) + ' nm</text><text x="380" y="120" font-size="10.5" fill="#93a1c9" text-anchor="end">+' + half.toFixed(2) + ' nm</text>';
+      sOut += '<text x="200" y="142" font-size="11" fill="#e8eeff" text-anchor="middle">' + n + LETTERS[l] + ' → ' + nl + LETTERS[lf] + ' weak-field pattern</text>';
+      ss.innerHTML = sOut;
+      info += '<br>Δj = 0, ±1 and Δmⱼ = 0, ±1 give <b style="color:var(--fg)">' + lines.length + ' lines</b> (<span class="amber">π: ' + npi + '</span>, <span class="cyan">σ: ' + (lines.length - npi) + '</span>) instead of the normal triplet. The small gap between j components is left out.';
+    }
+    $('zInfo').innerHTML = info;
+  }
+  function drawZeemanSimple() {
+    var svg = $('svgZ'); if (!svg) return;
+    var n = S.n, l = S.l, MUB = 57.88, B = ZE.B, groups = {}, keys = [], ml;
+    for (ml = -l; ml <= l; ml++) (ZE.spin ? [0.5, -0.5] : [0]).forEach(function (s2) {
+      var v = ml + 2 * s2; if (!groups[v]) { groups[v] = []; keys.push(v); } groups[v].push({ ml: ml, up: s2 > 0 });
+    });
+    keys.sort(function (a, b) { return b - a; });
+    var maxV = Math.max(1, l + (ZE.spin ? 1 : 0)), kpx = 105 / (maxV * 10) * B, cy = 150, cur = S.m + (ZE.spin ? S.s : 0), out = '', prevLy = -100;
+    out += '<text x="40" y="20" font-size="12" fill="#e8eeff">' + n + LETTERS[l] + ' subshell · E₀ = ' + (-13.6 / (n * n)).toFixed(2) + ' eV</text>';
+    out += '<line x1="40" y1="' + cy + '" x2="170" y2="' + cy + '" stroke="rgba(147,161,201,.45)" stroke-dasharray="3 4"/><text x="4" y="' + (cy + 4) + '" font-size="10.5" fill="#93a1c9">B = 0</text>';
+    keys.forEach(function (v) {
+      var g = groups[v], y = cy - v * kpx, hot = v === cur, ly = Math.max(y, prevLy + 13), sh = v * MUB * B;
+      prevLy = ly;
+      var label = ZE.spin ? g.map(function (e) { return fmtM(e.ml) + (e.up ? '↑' : '↓'); }).join(' ') : 'mₗ = ' + fmtM(v);
+      out += '<line x1="40" y1="' + y + '" x2="170" y2="' + y + '" stroke="' + (hot ? '#5ee0ff' : '#e8eeff') + '" stroke-width="' + (hot ? 3.4 : 2) + '" opacity="' + (hot ? 1 : 0.85) + '"/>';
+      if (Math.abs(ly - y) > 2) out += '<line x1="170" y1="' + y + '" x2="176" y2="' + ly + '" stroke="rgba(147,161,201,.4)"/>';
+      out += '<text x="180" y="' + (ly + 4) + '" font-size="11" fill="' + (hot ? '#5ee0ff' : '#e8eeff') + '">' + label + '</text>';
+      out += '<text x="290" y="' + (ly + 4) + '" font-size="10.5" fill="#93a1c9">' + (sh === 0 ? '0' : (sh > 0 ? '+' : MINUS) + Math.abs(sh).toFixed(0)) + ' μeV</text>';
+      out += '<rect data-m="' + g[0].ml + '" data-s="' + (ZE.spin ? (g[0].up ? 1 : -1) : S.s) + '" x="36" y="' + (y - 7) + '" width="140" height="14" fill="transparent" style="cursor:pointer"/>';
+    });
+    svg.innerHTML = out;
+    var ss = $('svgZs'), info = '', sOut = '';
+    var step = (MUB * B).toFixed(1);
+    if (l === 0) {
+      ss.innerHTML = '<text x="200" y="80" font-size="12" fill="#93a1c9" text-anchor="middle">s state: only one orbital, nothing to split</text>';
+      info = 'For l = 0 there is only mₗ = 0, so the orbital level does not split. Tick "Include spin" to see the two-way split by mₛ.';
+    } else {
+      var nl = l, E0 = 13.6 * (1 / (nl * nl) - 1 / (n * n)), lam0 = 1239.84 / E0, dmax = lam0 * lam0 * MUB * 1e-6 * 10 / 1239.84, half = 1.25 * dmax;
+      sOut += '<line x1="20" y1="100" x2="380" y2="100" stroke="rgba(147,161,201,.5)"/>';
+      [1, 0, -1].forEach(function (dm) {
+        var lam = 1239.84 / (E0 + dm * MUB * 1e-6 * B), x = 200 + (lam - lam0) / half * 180;
+        sOut += '<line x1="' + x.toFixed(1) + '" y1="40" x2="' + x.toFixed(1) + '" y2="100" stroke="' + (dm === 0 ? '#ffb45e' : '#5ee0ff') + '" stroke-width="3" stroke-linecap="round" opacity="0.9"/>';
+      });
+      sOut += '<text x="20" y="120" font-size="10.5" fill="#93a1c9">' + (-half).toFixed(2) + ' nm</text><text x="200" y="120" font-size="10.5" fill="#93a1c9" text-anchor="middle">' + lam0.toFixed(1) + ' nm</text><text x="380" y="120" font-size="10.5" fill="#93a1c9" text-anchor="end">+' + half.toFixed(2) + ' nm</text>';
+      sOut += '<text x="200" y="142" font-size="11" fill="#e8eeff" text-anchor="middle">' + n + LETTERS[l] + ' → ' + nl + LETTERS[l - 1] + ' spectral lines</text>';
+      ss.innerHTML = sOut;
+      var dl = lam0 * lam0 * MUB * 1e-6 * B / 1239.84;
+      info = 'Neighbouring levels are <b style="color:var(--fg)">' + step + ' μeV</b> apart at B = ' + B.toFixed(1) + ' T (μB B, 14.0 GHz per tesla).' +
+        '<br>Selection rule Δmₗ = 0, ±1 gives only <b style="color:var(--fg)">three lines</b>: <span class="amber">π at ' + lam0.toFixed(1) + ' nm</span> and <span class="cyan">σ at ±' + dl.toFixed(3) + ' nm</span>. This is the normal Zeeman effect.' +
+        '<br>Many (mₗ → mₗ′) pairs give the same three lines because the levels are evenly spaced.';
+    }
+    if (ZE.spin) info += '<br>With spin, energy = (mₗ + 2mₛ) μB B. Levels with the same sum coincide, for example (−1, ↑) and (+1, ↓).';
+    $('zInfo').innerHTML = info;
+  }
+  var AP = { t1: 0, t2: 30, p1: 0, p2: 360 };
+  function drawAngProb() {
+    var st = $('svgAT'), sp = $('svgAP'); if (!st) return;
+    var l = S.l, am = Math.abs(S.m), m = S.m, real = S.form === 'real' && m !== 0, N = 360, i;
+    var pt = [], vals = [], tot = 0, mx = 1e-30, DEG = 180 / Math.PI;
+    for (i = 0; i <= N; i++) { var t = i / N * Math.PI, P = plm(l, am, Math.cos(t)); vals.push(P); pt.push(P * P * Math.sin(t)); }
+    for (i = 1; i <= N; i++) tot += 0.5 * (pt[i] + pt[i - 1]) * (Math.PI / N);
+    var cum = [0];
+    for (i = 1; i <= N; i++) cum.push(cum[i - 1] + 0.5 * (pt[i] + pt[i - 1]) * (Math.PI / N) / tot);
+    for (i = 0; i <= N; i++) if (pt[i] > mx) mx = pt[i];
+    function cumAt(deg) { var x = Math.max(0, Math.min(180, deg)) / 180 * N, k = Math.min(N - 1, Math.floor(x)); return cum[k] + (cum[k + 1] - cum[k]) * (x - k); }
+    var x0 = 36, x1 = 384, y0 = 165, y1 = 24;
+    function XT(deg) { return x0 + deg / 180 * (x1 - x0); }
+    var t1 = Math.min(AP.t1, AP.t2), t2 = Math.max(AP.t1, AP.t2), out = '', d = '', shade = '';
+    for (i = 0; i <= N; i++) {
+      var dg = i / N * 180, yy = y0 - pt[i] / mx * (y0 - y1);
+      d += (i ? 'L' : 'M') + XT(dg).toFixed(1) + ' ' + yy.toFixed(1);
+      if (dg >= t1 && dg <= t2) shade += (shade ? 'L' : 'M') + XT(dg).toFixed(1) + ' ' + yy.toFixed(1);
+    }
+    out += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#93a1c9"/>';
+    [0, 45, 90, 135, 180].forEach(function (g) { out += '<line x1="' + XT(g) + '" y1="' + y0 + '" x2="' + XT(g) + '" y2="' + (y0 + 4) + '" stroke="#93a1c9"/><text x="' + XT(g) + '" y="' + (y0 + 17) + '" font-size="11" fill="#93a1c9" text-anchor="middle">' + g + '°</text>'; });
+    out += '<text x="' + x0 + '" y="14" font-size="11" fill="#93a1c9">P(θ) per radian</text><text x="' + x1 + '" y="' + (y0 + 32) + '" font-size="11" fill="#93a1c9" text-anchor="end">polar angle θ from +z</text>';
+    out += '<path d="' + d + 'L' + x1 + ' ' + y0 + 'L' + x0 + ' ' + y0 + 'Z" fill="rgba(94,224,255,.14)"/>';
+    if (shade) out += '<path d="' + shade + 'L' + XT(t2).toFixed(1) + ' ' + y0 + 'L' + XT(t1).toFixed(1) + ' ' + y0 + 'Z" fill="rgba(94,224,255,.45)"/>';
+    out += '<path d="' + d + '" fill="none" stroke="#5ee0ff" stroke-width="2"/>';
+    var nodes = [], peaks = [];
+    for (i = 1; i <= N; i++) if (vals[i - 1] * vals[i] < 0) { var fr = vals[i - 1] / (vals[i - 1] - vals[i]); nodes.push(((i - 1) + fr) / N * 180); }
+    for (i = 1; i < N; i++) if (pt[i] >= pt[i - 1] && pt[i] > pt[i + 1] && pt[i] > 0.02 * mx) peaks.push(i / N * 180);
+    nodes.forEach(function (g) { out += '<circle cx="' + XT(g).toFixed(1) + '" cy="' + y0 + '" r="4" fill="#060a17" stroke="#ffb45e" stroke-width="2"/>'; });
+    peaks.forEach(function (g) { out += '<line x1="' + XT(g).toFixed(1) + '" y1="' + y1 + '" x2="' + XT(g).toFixed(1) + '" y2="' + y0 + '" stroke="rgba(232,238,255,.35)" stroke-dasharray="3 3"/>'; });
+    st.innerHTML = out;
+    function degs(a) { return a.map(function (g) { return g.toFixed(1) + '°'; }).join(', '); }
+    $('capAT').textContent = 'peaks at ' + (peaks.length ? degs(peaks) : '—') + ' · nodal cones at ' + (nodes.length ? degs(nodes) : 'none');
+    var k = am, p1 = Math.min(AP.p1, AP.p2) / DEG, p2 = Math.max(AP.p1, AP.p2) / DEG, pphi, sOut = '', sx0 = 36, sx1 = 384;
+    function XP(deg) { return sx0 + deg / 360 * (sx1 - sx0); }
+    function fphiP(ph) { return real ? (m > 0 ? Math.pow(Math.cos(k * ph), 2) : Math.pow(Math.sin(k * ph), 2)) : 1; }
+    if (!real) pphi = (p2 - p1) / (2 * Math.PI);
+    else {
+      var sg = m > 0 ? 1 : -1;
+      pphi = ((p2 - p1) / 2 + sg * (Math.sin(2 * k * p2) - Math.sin(2 * k * p1)) / (4 * k)) / Math.PI;
+    }
+    var dd = '', sh2 = '', M = 360;
+    for (i = 0; i <= M; i++) {
+      var ph = i / M * 2 * Math.PI, dgp = i, yp = y0 - fphiP(ph) * (y0 - y1);
+      dd += (i ? 'L' : 'M') + XP(dgp).toFixed(1) + ' ' + yp.toFixed(1);
+      if (dgp >= p1 * DEG && dgp <= p2 * DEG) sh2 += (sh2 ? 'L' : 'M') + XP(dgp).toFixed(1) + ' ' + yp.toFixed(1);
+    }
+    sOut += '<line x1="' + sx0 + '" y1="' + y0 + '" x2="' + sx1 + '" y2="' + y0 + '" stroke="#93a1c9"/>';
+    [0, 90, 180, 270, 360].forEach(function (g) { sOut += '<line x1="' + XP(g) + '" y1="' + y0 + '" x2="' + XP(g) + '" y2="' + (y0 + 4) + '" stroke="#93a1c9"/><text x="' + XP(g) + '" y="' + (y0 + 17) + '" font-size="11" fill="#93a1c9" text-anchor="middle">' + g + '°</text>'; });
+    sOut += '<text x="' + sx0 + '" y="14" font-size="11" fill="#93a1c9">P(φ) per radian</text><text x="' + sx1 + '" y="' + (y0 + 32) + '" font-size="11" fill="#93a1c9" text-anchor="end">azimuth φ around z</text>';
+    sOut += '<path d="' + dd + 'L' + sx1 + ' ' + y0 + 'L' + sx0 + ' ' + y0 + 'Z" fill="rgba(255,180,94,.14)"/>';
+    if (sh2) sOut += '<path d="' + sh2 + 'L' + XP(p2 * DEG).toFixed(1) + ' ' + y0 + 'L' + XP(p1 * DEG).toFixed(1) + ' ' + y0 + 'Z" fill="rgba(255,180,94,.45)"/>';
+    sOut += '<path d="' + dd + '" fill="none" stroke="#ffb45e" stroke-width="2"/>';
+    var zs = [];
+    if (real) for (i = 0; i < 2 * k; i++) zs.push((m > 0 ? (Math.PI / 2 + i * Math.PI) / k : i * Math.PI / k) * DEG);
+    zs.forEach(function (g) { sOut += '<circle cx="' + XP(g).toFixed(1) + '" cy="' + y0 + '" r="4" fill="#060a17" stroke="#5ee0ff" stroke-width="2"/>'; });
+    sp.innerHTML = sOut;
+    $('capAP').textContent = real ? 'real orbital: ' + (m > 0 ? 'cos' : 'sin') + '²(' + k + 'φ) · ' + k + ' nodal plane' + (k > 1 ? 's' : '') + ' at φ = ' + degs(zs) : (m === 0 ? 'mₗ = 0: uniform in φ' : 'Lz eigenstate: |e^{imφ}|² = 1/2π, uniform in φ (the mₗ winding is in the phase only)');
+    var pth = cumAt(t2) - cumAt(t1), tot2 = pth * pphi, iso = (Math.cos(t1 / DEG) - Math.cos(t2 / DEG)) / 2 * ((p2 - p1) / (2 * Math.PI));
+    $('capAW').innerHTML = 'P(' + t1 + '° ≤ θ ≤ ' + t2 + '°) = <b style="color:var(--cyan)">' + (pth * 100).toFixed(1) + '%</b> · P(' + Math.round(p1 * DEG) + '° ≤ φ ≤ ' + Math.round(p2 * DEG) + '°) = <b style="color:var(--amber)">' + (pphi * 100).toFixed(1) + '%</b>' +
+      '<br>Probability in this wedge, at any distance: <b style="color:var(--fg)">' + (tot2 * 100).toFixed(1) + '%</b>. A sphere with no angular preference would give ' + (iso * 100).toFixed(1) + '%.' +
+      '<br>P(θ) includes the factor sinθ, the area of the ring at angle θ, so it is zero on the z-axis even for an s orbital.';
+  }
+  function qViol(q) {
+    var v = [];
+    if (!(q.n >= 1)) v.push('n must be 1, 2, 3, … but here n = ' + q.n);
+    else if (q.l < 0 || q.l > q.n - 1) v.push('l can only run from 0 to n − 1, so for n = ' + q.n + ' the largest l is ' + (q.n - 1));
+    if (Math.abs(q.m) > q.l) v.push('|mₗ| cannot be larger than l (here l = ' + q.l + ')');
+    if (Math.abs(q.s) !== 0.5) v.push('mₛ can only be +½ or −½');
+    return v;
+  }
+  function rnd(k) { return Math.floor(Math.random() * k); }
+  function newQ() {
+    var n = 1 + rnd(5), l = rnd(n), m = -l + rnd(2 * l + 1), s = rnd(2) ? 0.5 : -0.5;
+    if (Math.random() < 0.55) {
+      var r = rnd(4);
+      if (r === 0) l = n + rnd(2);
+      else if (r === 1) m = (rnd(2) ? 1 : -1) * (l + 1 + rnd(2));
+      else if (r === 2) s = [0, 1, -1, 1.5][rnd(4)];
+      else { n = 0; l = rnd(3); m = -l + rnd(2 * l + 1); }
+    }
+    Q = { n: n, l: l, m: m, s: s, done: false };
+    $('qCard').innerHTML = 'n = ' + n + ',&nbsp; l = ' + l + ',&nbsp; mₗ = ' + fmtM(m) + ',&nbsp; mₛ = ' + fmtS(s);
+    $('qFb').hidden = true; $('qNext').hidden = true; $('qShow').hidden = true;
+    $('qA').disabled = false; $('qN').disabled = false;
+    qScore();
+  }
+  function qScore() { $('qScore').textContent = qs.ok + ' / ' + qs.tot + ' correct · streak ' + qs.streak; }
+  function qAnswer(guess) {
+    if (!Q || Q.done) return;
+    Q.done = true;
+    var v = qViol(Q), valid = v.length === 0, right = guess === valid;
+    qs.tot++; if (right) { qs.ok++; qs.streak++; } else qs.streak = 0;
+    var fb = $('qFb'); fb.hidden = false; fb.className = 'fb ' + (right ? 'ok' : 'no');
+    fb.innerHTML = '<b>' + (right ? 'Correct.' : 'Not quite.') + '</b> ' + (valid
+      ? 'This set is allowed. It describes an electron in the ' + Q.n + LETTERS[Q.l] + ' subshell, in the orbital with mₗ = ' + fmtM(Q.m) + ', spin ' + fmtS(Q.s) + '.'
+      : 'This set is not allowed. ' + v.join('. ') + '.');
+    $('qNext').hidden = false; $('qShow').hidden = !valid;
+    $('qA').disabled = true; $('qN').disabled = true;
+    qScore();
+  }
+  function keyUI() {
+    function sw(c) { return '<i class="sw" style="background:' + c + '"></i>'; }
+    var cy = 'hsl(187 88% 62%)', rd = 'hsl(7 88% 62%)', t, am = Math.abs(S.m);
+    if (S.sup) t = 'All points are one colour. <b>Brightness</b> shows |ψ(t)|² at that instant. Bright regions are where the two waves add up, dark regions are where they cancel. The bright patches move as time passes.';
+    else if (S.anim) t = sw(cy) + '<b>Cyan</b>: ' + (S.part === 'im' ? 'Im' : 'Re') + ' ψ is positive. ' + sw(rd) + '<b>Red</b>: it is negative. Brighter means a larger value. The colours swap back and forth in time, but the number of points in each region (the probability) never changes.';
+    else if (S.color === 'single') t = 'One colour only. Where the points are <b>dense and bright</b>, the electron is more likely to be found.';
+    else if (hasPhaseWheel()) t = 'Colour is the <b>phase</b> of ψ, read from the colour wheel in the corner. The same colour means the same phase. Going once around the z-axis the colours repeat ' + am + ' time' + (am > 1 ? 's' : '') + ', which is the winding set by mₗ = ' + fmtM(S.m) + '. Colour does not change the probability.';
+    else t = sw(cy) + '<b>Cyan</b>: ψ is positive. ' + sw(rd) + '<b>Red</b>: ψ is negative. The boundary between them is a node, where ψ = 0 and there are no points.';
+    $('keyT').innerHTML = t + ' In every mode, more points in a region means a higher probability.';
+  }
+  function supUI() {
+    $('supsel').hidden = !S.sup;
+    if (!S.sup) return;
+    var E1 = -13.6 / (S.n * S.n), E2 = -13.6 / (S.n2 * S.n2), dE = Math.abs(E1 - E2);
+    $('ket').innerHTML = '<small>STATE</small>(|' + S.n + ',' + S.l + ',' + fmtM(S.m) + '⟩ + |' + S.n2 + ',' + S.l2 + ',' + fmtM(S.m2) + '⟩)/√2';
+    $('tagOrb').innerHTML = S.n + sup(S.l) + ' + ' + S.n2 + sup(S.l2);
+    $('tagSub').textContent = dE < 1e-9 ? 'Same n means same energy, so the density does not change with time' : 'Beats at ΔE = ' + dE.toFixed(2) + ' eV · real period ≈ ' + (4.1357 / dE).toFixed(2) + ' fs (slowed here)';
+    $('legend').innerHTML = '<span>brightness ∝ |ψ(t)|²</span>';
+  }
+  function phasorFrame() {
+    var m = S.m, am = Math.abs(m), cx = 110, cy = 120, R = 80, rad = 1, ang, A;
+    if (S.form === 'real' && m !== 0) {
+      A = m > 0 ? Math.cos(am * phiP) : Math.sin(am * phiP);
+      rad = Math.abs(A); ang = -psiP + (A < 0 ? Math.PI : 0);
+    } else {
+      ang = m * phiP - psiP;
+    }
+    var re = rad * Math.cos(ang), im = rad * Math.sin(ang);
+    var x = cx + R * re, y = cy - R * im;
+    function set(id, o) { var e = $(id); for (var k in o) e.setAttribute(k, o[k]); }
+    set('pvec', { x2: x, y2: y }); set('ptip', { cx: x, cy: y });
+    set('pvx', { x1: x, y1: y, x2: x, y2: cy }); set('pvy', { x1: x, y1: y, x2: cx, y2: y });
+    set('pdx', { cx: x, cy: cy }); set('pdy', { cx: cx, cy: y });
+    $('tRe').textContent = 'Re = ' + re.toFixed(2);
+    $('tIm').textContent = 'Im = ' + im.toFixed(2);
+    $('tAb').textContent = '|ψ|² = ' + (rad * rad).toFixed(2);
+    $('capP').textContent = (S.form === 'real' && m !== 0)
+      ? 'Real orbital: ψ(r) is real here, so the point only swings along the Re axis'
+      : (m === 0 ? 'm = 0: ψ(r) is real, so the point starts on the Re axis' : 'e^{i(mφ − ωt)} with m = ' + fmtM(m) + ': changing φ shifts the starting angle by mφ') + ' · radius (√ density) never changes';
+  }
+  function drawR() {
+    var n = S.n, l = S.l, N = 320, rmax = n * n * 1.8 + 10, P = [], Rv = [], mx = 0, pk = 0, i;
+    for (i = 0; i <= N; i++) {
+      var r = i / N * rmax, R = radial(n, l, r), p = r * r * R * R;
+      Rv.push(R); P.push(p); if (p > mx) { mx = p; pk = r; }
+    }
+    var x0 = 36, x1 = 508, y0 = 140, y1 = 16, out = '';
+    function X(r) { return x0 + r / rmax * (x1 - x0); }
+    var step = rmax > 40 ? 10 : (rmax > 20 ? 5 : 2);
+    for (var t = 0; t <= rmax; t += step) {
+      out += '<line x1="' + X(t) + '" y1="' + y0 + '" x2="' + X(t) + '" y2="' + (y0 + 4) + '" stroke="#93a1c9"/><text x="' + X(t) + '" y="' + (y0 + 17) + '" font-size="11" fill="#93a1c9" text-anchor="middle">' + t + '</text>';
+    }
+    var d = '';
+    for (i = 0; i <= N; i++) d += (i ? 'L' : 'M') + X(i / N * rmax).toFixed(1) + ' ' + (y0 - P[i] / mx * (y0 - y1)).toFixed(1);
+    out += '<path d="' + d + 'L' + x1 + ' ' + y0 + 'L' + x0 + ' ' + y0 + 'Z" fill="rgba(165,151,255,.18)"/>';
+    out += '<path d="' + d + '" fill="none" stroke="#a597ff" stroke-width="2"/>';
+    out += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#93a1c9"/>';
+    for (i = 1; i <= N; i++) if (Rv[i - 1] * Rv[i] < 0) out += '<circle cx="' + X((i - 0.5) / N * rmax).toFixed(1) + '" cy="' + y0 + '" r="4" fill="#060a17" stroke="#ffb45e" stroke-width="2"/>';
+    out += '<line x1="' + X(pk) + '" y1="' + y1 + '" x2="' + X(pk) + '" y2="' + y0 + '" stroke="#5ee0ff" stroke-dasharray="3 3"/>';
+    out += '<text x="' + x1 + '" y="' + (y0 + 17) + '" font-size="11" fill="#93a1c9" text-anchor="end" dx="0"></text><text x="' + x0 + '" y="10" font-size="11" fill="#93a1c9">P(r), r in a₀</text>';
+    $('svgR').innerHTML = out;
+    $('capR').innerHTML = 'peak at r = ' + pk.toFixed(1) + ' a₀ · ⟨r⟩ = ' + (0.5 * (3 * n * n - l * (l + 1))).toFixed(1) + ' a₀ · ' + (n - l - 1) + ' radial node' + (n - l - 1 === 1 ? '' : 's');
+  }
+
+  /* ---------- controls wiring ---------- */
+  function seg(id, key, cb) {
+    var el = $(id);
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      S[key] = b.getAttribute('data-v');
+      Array.prototype.forEach.call(el.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      ui(); cb();
+    });
+  }
+  seg('segForm', 'form', rebuild);
+  seg('segColor', 'color', rebuild);
+  seg('segPart', 'part', function () {});
+  seg('segView', 'view', rebuild);
+  (function () {
+    $('zB').addEventListener('input', function (e) { ZE.B = +e.target.value; $('zBv').textContent = ZE.B.toFixed(1) + ' T'; drawZeeman(); });
+    $('zSpin').addEventListener('change', function (e) { ZE.spin = e.target.checked; drawZeeman(); });
+    $('segZm').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      ZE.mode = b.getAttribute('data-v');
+      Array.prototype.forEach.call($('segZm').children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      $('zSpinL').hidden = ZE.mode === 'weak';
+      drawZeeman();
+    });
+    $('svgZ').addEventListener('click', function (e) {
+      var r = e.target.closest ? e.target.closest('rect[data-m]') : null; if (!r) return;
+      loadState(S.n, S.l, +r.getAttribute('data-m'), +r.getAttribute('data-s'));
+    });
+    var el = $('elem'), i;
+    for (i = 1; i <= 36; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i + ' ' + SYM[i - 1]; if (i === ZEL) o.selected = true; el.appendChild(o); }
+    el.addEventListener('change', function (e) { ZEL = +e.target.value; drawConfig(); });
+    $('cfgTbl').addEventListener('click', function (e) {
+      var tr = e.target.closest ? e.target.closest('tr.erow') : null; if (!tr) return;
+      loadState(+tr.getAttribute('data-n'), +tr.getAttribute('data-l'), +tr.getAttribute('data-m'), +tr.getAttribute('data-s'));
+    });
+    function fixT() { TR.li = Math.min(TR.li, TR.ni - 1); TR.lf = Math.min(TR.lf, TR.nf - 1); fillT(); drawTrans(); }
+    $('tn1').addEventListener('change', function (e) { TR.ni = +e.target.value; fixT(); });
+    $('tn2').addEventListener('change', function (e) { TR.nf = +e.target.value; fixT(); });
+    $('tl1').addEventListener('change', function (e) { TR.li = +e.target.value; fixT(); });
+    $('tl2').addEventListener('change', function (e) { TR.lf = +e.target.value; fixT(); });
+    $('qA').addEventListener('click', function () { qAnswer(true); });
+    $('qN').addEventListener('click', function () { qAnswer(false); });
+    $('qNext').addEventListener('click', newQ);
+    $('qShow').addEventListener('click', function () { if (Q) loadState(Q.n, Q.l, Q.m, Q.s); });
+    [['aT1', 't1'], ['aT2', 't2'], ['aP1', 'p1'], ['aP2', 'p2']].forEach(function (a) {
+      $(a[0]).addEventListener('input', function (e) { AP[a[1]] = +e.target.value; $(a[0] + 'v').textContent = e.target.value + '°'; drawAngProb(); });
+    });
+    drawConfig(); fillT(); drawTrans(); newQ(); drawZeeman(); drawAngProb();
+  })();
+  seg('segPlane', 'plane', function () {});
+  seg('segSM', 'smode', function () {});
+  var tmr2 = null;
+  $('lvl').addEventListener('input', function (e) {
+    S.lvl = +e.target.value; $('lvlv').textContent = S.lvl + '%';
+    clearTimeout(tmr2); tmr2 = setTimeout(rebuild, 120);
+  });
+  function opts(el, arr, cur) { el.innerHTML = arr.map(function (o) { return '<option value="' + o.v + '"' + (o.v === cur ? ' selected' : '') + '>' + o.t + '</option>'; }).join(''); }
+  function fill2() {
+    var a = [], b = [], c = [], i;
+    for (i = 1; i <= 5; i++) a.push({ v: i, t: 'n = ' + i });
+    for (i = 0; i < S.n2; i++) b.push({ v: i, t: 'l = ' + i + ' (' + sup(i) + ')' });
+    for (i = -S.l2; i <= S.l2; i++) c.push({ v: i, t: 'm = ' + fmtM(i) });
+    opts($('n2'), a, S.n2); opts($('l2'), b, S.l2); opts($('m2'), c, S.m2);
+  }
+  function fix2() { if (S.l2 > S.n2 - 1) S.l2 = S.n2 - 1; if (Math.abs(S.m2) > S.l2) S.m2 = Math.max(-S.l2, Math.min(S.l2, S.m2)); fill2(); ui(); rebuild(); }
+  $('n2').addEventListener('change', function (e) { S.n2 = +e.target.value; fix2(); });
+  $('l2').addEventListener('change', function (e) { S.l2 = +e.target.value; fix2(); });
+  $('m2').addEventListener('change', function (e) { S.m2 = +e.target.value; fix2(); });
+  $('sup').addEventListener('change', function (e) {
+    S.sup = e.target.checked;
+    if (!S.sup && renderer) { colArr.set(colBase.subarray(0, S.count * 3)); }
+    ui(); rebuild();
+  });
+  fill2();
+  $('phi').addEventListener('input', function (e) {
+    phiP = +e.target.value * Math.PI / 180; $('phiv').textContent = e.target.value + '°'; phasorFrame();
+  });
+  var tmr = null;
+  $('cnt').addEventListener('input', function (e) {
+    S.count = +e.target.value; $('cntv').textContent = S.count;
+    clearTimeout(tmr); tmr = setTimeout(rebuild, 80);
+  });
+  $('auto').checked = S.auto;
+  $('auto').addEventListener('change', function (e) { S.auto = e.target.checked; });
+  $('axes').addEventListener('change', function (e) { S.axes = e.target.checked; if (axesGroup) axesGroup.visible = S.axes; });
+  $('anim').addEventListener('change', function (e) {
+    S.anim = e.target.checked;
+    if (!S.anim && renderer) { colArr.set(colBase.subarray(0, S.count * 3)); geo.attributes.color.needsUpdate = true; }
+    ui();
+  });
+
+  /* ---------- loop ---------- */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!reduce) { psiL += dt * 0.9; psiS += dt * 1.4; psiP += dt * 1.2; vmFrame(vmL, psiL); vmFrame(vmS, psiS); phasorFrame(); }
+    if (renderer) {
+      if (S.auto && !drag) group.rotation.y += dt * 0.25;
+      if (S.sup) {
+        var dE12 = (-13.6 / (S.n * S.n)) - (-13.6 / (S.n2 * S.n2));
+        if (!reduce) tsup += dt * dE12 * 0.83;
+        var cn2 = S.count, cb = colBase, ca2 = colArr;
+        for (var q2 = 0; q2 < cn2; q2++) {
+          var A1 = a1Arr[q2], A2 = a2Arr[q2];
+          var w = 1 + 2 * A1 * A2 * Math.cos(dpArr[q2] - tsup) / (A1 * A1 + A2 * A2 + 1e-30);
+          var bb = 0.06 + 0.94 * Math.max(0, w) * 0.5;
+          ca2[q2 * 3] = cb[q2 * 3] * bb; ca2[q2 * 3 + 1] = cb[q2 * 3 + 1] * bb; ca2[q2 * 3 + 2] = cb[q2 * 3 + 2] * bb;
+        }
+        geo.attributes.color.needsUpdate = true;
+      }
+      if (S.anim && !S.sup) {
+        tph += dt * 2.2;
+        var cn = S.count, ca = colArr, pa = phaseArr;
+        for (var q = 0; q < cn; q++) {
+          var cc = S.part === 'im' ? Math.sin(pa[q] - tph) : Math.cos(pa[q] - tph), a = 0.25 + 0.75 * Math.abs(cc);
+          if (cc >= 0) { ca[q * 3] = 0.35 * a; ca[q * 3 + 1] = 0.85 * a; ca[q * 3 + 2] = a; }
+          else { ca[q * 3] = a; ca[q * 3 + 1] = 0.4 * a; ca[q * 3 + 2] = 0.45 * a; }
+        }
+        geo.attributes.color.needsUpdate = true;
+      }
+      mat.opacity = 0.7 * Math.min(1, (now - t0) / 350);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (window.THREE) initGL(); else $('nogl').style.display = 'flex';
+  ui(); rebuild();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

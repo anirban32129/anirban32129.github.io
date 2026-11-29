@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://mathintphys.com/hydrogen_spectra_tool.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2305070a'/%3E%3Cg transform='translate(50,50)'%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%237c5cff' stroke-width='3' transform='rotate(-20)'/%3E%3Cellipse cx='0' cy='0' rx='33' ry='14' fill='none' stroke='%23ffb92e' stroke-width='2.5' stroke-opacity='0.6' transform='rotate(40)'/%3E%3Cpath d='M-31,6 Q-16,-17 0,6 T31,6' fill='none' stroke='%23e8edf4' stroke-width='2.5' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle r='6' fill='%23ffb92e'/%3E%3Ccircle cx='27' cy='-5' r='3.5' fill='%23ff3d81'/%3E%3Ccircle cx='-24' cy='8' r='3' fill='%237c5cff'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="description" content="Interactive 2D hydrogen spectral series: Lyman, Balmer, Paschen, Brackett, Pfund and Humphreys with energy levels, Bohr orbits and Rydberg wavelengths.">
+<title>Hydrogen Spectral Series — Lyman, Balmer, Paschen | Interactive Math &amp; Physics Lab</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#05070a;color:#e8edf4;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #bar{position:absolute;top:0;left:0;right:0;padding:8px 10px 8px 96px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(11,16,32,.9);border-bottom:1px solid #1f2a4d;z-index:2}
+  .chip{border:1.5px solid var(--c);color:var(--c);background:transparent;padding:4px 10px;border-radius:14px;font-size:12px;cursor:pointer;user-select:none}
+  .chip.on{background:var(--c);color:#0b1020;font-weight:600}
+  .ctl{font-size:12px;color:#9fb0e0;display:flex;align-items:center;gap:5px;margin-left:6px}
+  button.b{background:#1b2750;color:#e6ecff;border:1px solid #324a8f;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer}
+  button.b.on{background:#3b5bdb}
+  #info{position:absolute;right:10px;top:52px;width:250px;background:rgba(18,26,56,.92);border:1px solid #2b3a73;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;z-index:2}
+  #info h3{font-size:14px;margin-bottom:4px}
+  #info .k{color:#8fa2d6}
+  .home-badge{position:fixed;top:10px;left:10px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;
+    padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  @media(max-width:700px){#info{width:auto;left:10px;top:auto;bottom:150px;font-size:11.5px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-badge">&larr; Home</a>
+<canvas id="c"></canvas>
+<div id="bar"></div>
+<div id="info"></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const bar=document.getElementById('bar'),info=document.getElementById('info');
+const RYD=1.0967758e7, EH=13.6057;
+const SERIES=[
+ {n:1,name:'Lyman',c:'#a78bfa',reg:'Ultraviolet'},
+ {n:2,name:'Balmer',c:'#38bdf8',reg:'Visible / near-UV'},
+ {n:3,name:'Paschen',c:'#f87171',reg:'Infrared'},
+ {n:4,name:'Brackett',c:'#fbbf24',reg:'Infrared'},
+ {n:5,name:'Pfund',c:'#34d399',reg:'Infrared'},
+ {n:6,name:'Humphreys',c:'#f472b6',reg:'Far infrared'}
+];
+const S={active:new Set([1,2,3,4,5,6]),nmax:8,scale:false,auto:true,sel:{ni:3,nf:2},t0:performance.now()};
+const lam=(ni,nf)=>1e9/(RYD*(1/(nf*nf)-1/(ni*ni))); // nm
+const En=n=>-EH/(n*n);
+
+function wlColor(l){ // nm -> rgb css
+  if(l<380) return '#b794ff';
+  if(l>750) return '#c0392b';
+  let r=0,g=0,b=0;
+  if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}
+  else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else{r=1}
+  const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;
+  return `rgb(${Math.round(255*r*f)},${Math.round(255*g*f)},${Math.round(255*b*f)})`;
+}
+const fmt=l=>l>=1000?(l/1000).toFixed(3)+' µm':l.toFixed(2)+' nm';
+
+// UI
+SERIES.forEach(s=>{
+  const e=document.createElement('div');e.className='chip on';e.textContent=`${s.name} (n=${s.n})`;e.style.setProperty('--c',s.c);
+  e.onclick=()=>{S.active.has(s.n)?S.active.delete(s.n):S.active.add(s.n);e.classList.toggle('on');
+    if(!S.active.has(S.sel.nf)){const a=[...S.active][0];if(a)select(a+1,a)}};
+  bar.appendChild(e);
+});
+bar.insertAdjacentHTML('beforeend',`<label class="ctl">max n <input id="nm" type="range" min="4" max="12" value="8"><span id="nmv">8</span></label>`);
+const bs=document.createElement('button');bs.className='b';bs.textContent='Energy: spread';bs.onclick=()=>{S.scale=!S.scale;bs.textContent=S.scale?'Energy: to scale':'Energy: spread'};bar.appendChild(bs);
+const ba=document.createElement('button');ba.className='b on';ba.textContent='Auto-cycle';ba.onclick=()=>{S.auto=!S.auto;ba.classList.toggle('on',S.auto)};bar.appendChild(ba);
+document.getElementById('nm').oninput=e=>{S.nmax=+e.target.value;document.getElementById('nmv').textContent=S.nmax;
+  if(S.sel.ni>S.nmax)select(S.nmax,S.sel.nf)};
+
+function select(ni,nf){S.sel={ni,nf};S.t0=performance.now();updateInfo()}
+function updateInfo(){
+  const {ni,nf}=S.sel,l=lam(ni,nf),s=SERIES[nf-1],dE=En(ni)-En(nf);
+  const nu=299792458/(l*1e-9);
+  info.innerHTML=`<h3 style="color:${s.c}">${s.name} series: n=${ni} → ${nf}</h3>
+  <div><span class="k">λ</span> = ${fmt(l)}</div>
+  <div><span class="k">Photon energy</span> = ${(-dE).toFixed(3)} eV</div>
+  <div><span class="k">Frequency</span> = ${(nu/1e12).toFixed(1)} THz</div>
+  <div><span class="k">Region</span> = ${s.reg}</div>
+  <div style="margin-top:4px;color:#8fa2d6">1/λ = R (1/${nf}² − 1/${ni}²)</div>
+  <div style="color:#8fa2d6">Series limit (n→∞): ${fmt(lam(1e6,nf))}</div>
+  <div style="margin-top:4px;color:#6f81b8;font-size:11px">Click an arrow or a spectral line.</div>`;
+}
+updateInfo();
+
+// layout
+let W,H,DPR,L={};
+function resize(){
+  DPR=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;
+  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  const top=bar.offsetHeight+8, specH=Math.min(190,H*.3);
+  const wide=W>760;
+  L.spec={x:12,y:H-specH,w:W-24,h:specH-8};
+  const mainH=H-specH-top-6;
+  L.dia={x:12,y:top+14,w:wide?W*0.52:W-24,h:mainH-14};
+  L.orb={x:wide?W*0.52+20:0,y:top,w:wide?W*0.48-(250+20):0,h:mainH,show:wide};
+}
+addEventListener('resize',resize);resize();
+
+function ly(n){const d=L.dia,pad=26;
+  if(S.scale){const f=1/(n*n);return d.y+pad+(d.h-pad*1.6)*f;} // 0 eV near top, n=1 at bottom
+  return d.y+d.h-pad-(d.h-pad*2.2)*Math.pow((n-1)/S.nmax,0.62);
+}
+// arrows geometry
+function arrows(){
+  const d=L.dia,out=[];
+  SERIES.forEach(s=>{
+    if(!S.active.has(s.n))return;
+    const cnt=S.nmax-s.n; if(cnt<1)return;
+    const gw=(d.w-70)/6, step=Math.min(16,(gw-10)/cnt);
+    for(let ni=s.n+1;ni<=S.nmax;ni++){
+      const x=d.x+60+gw*(s.n-1)+6+(ni-s.n-1)*step;
+      out.push({ni,nf:s.n,x,y1:ly(ni),y2:ly(s.n),c:s.c,l:lam(ni,s.n)});
+    }
+  });
+  return out;
+}
+const lx=l=>{const a=Math.log10(90),b=Math.log10(20000);return L.spec.x+50+(L.spec.w-60)*(Math.log10(l)-a)/(b-a)};
+function specLines(){
+  const out=[],sp=L.spec,rowH=(sp.h-34)/6;
+  SERIES.forEach((s,i)=>{
+    if(!S.active.has(s.n))return;
+    for(let ni=s.n+1;ni<=S.nmax;ni++){
+      const l=lam(ni,s.n);
+      out.push({ni,nf:s.n,x:lx(l),y:sp.y+16+i*rowH,h:rowH-3,c:s.c,l});
+    }
+  });
+  return out;
+}
+
+// draw
+function drawDiagram(){
+  const d=L.dia;
+  ctx.fillStyle='#e6ecff';ctx.font='600 13px system-ui';ctx.fillText('Energy levels',d.x,d.y-2);
+  for(let n=1;n<=S.nmax;n++){
+    const y=ly(n);
+    ctx.strokeStyle=n===S.sel.ni||n===S.sel.nf?'#8fa2ff':'#33406e';ctx.lineWidth=n===S.sel.ni||n===S.sel.nf?2:1.2;
+    ctx.beginPath();ctx.moveTo(d.x+52,y);ctx.lineTo(d.x+d.w,y);ctx.stroke();
+    ctx.fillStyle='#9fb0e0';ctx.font='11px system-ui';ctx.textAlign='left';
+    ctx.fillText(`n=${n}`,d.x,y+4);
+    if(n<=4||S.nmax<7)ctx.fillText(En(n).toFixed(2),d.x+d.w-40,y-3);
+  }
+  // ionization
+    const yinf=S.scale?ly(1e6):d.y+4;
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#5d6fb0';ctx.beginPath();ctx.moveTo(d.x+52,yinf);ctx.lineTo(d.x+d.w,yinf);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#9fb0e0';ctx.fillText('n=∞  0 eV',d.x,yinf+4);
+  // arrows
+  arrows().forEach(a=>{
+    const sel=a.ni===S.sel.ni&&a.nf===S.sel.nf;
+    ctx.strokeStyle=a.c;ctx.fillStyle=a.c;ctx.globalAlpha=sel?1:.7;ctx.lineWidth=sel?3:1.5;
+    ctx.beginPath();ctx.moveTo(a.x,a.y1);ctx.lineTo(a.x,a.y2-4);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(a.x,a.y2);ctx.lineTo(a.x-3.5,a.y2-7);ctx.lineTo(a.x+3.5,a.y2-7);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=1;
+  });
+  // series labels near their final level
+  SERIES.forEach(s=>{
+    if(!S.active.has(s.n)||S.nmax<=s.n)return;
+    const gw=(d.w-70)/6;
+    ctx.fillStyle=s.c;ctx.font='600 11px system-ui';
+    ctx.fillText(s.name,d.x+60+gw*(s.n-1)+4,ly(s.n)+15);
+  });
+}
+
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function drawOrbit(now){
+  const o=L.orb; if(!o.show)return;
+  const cx=o.x+o.w/2, cy=o.y+o.h/2+6, rmax=Math.min(o.w,o.h)/2-14, r1=18;
+  const rn=n=>r1+(rmax-r1)*(n-1)/(S.nmax-1);
+  ctx.fillStyle='#e6ecff';ctx.font='600 13px system-ui';ctx.textAlign='left';ctx.fillText('Bohr model (not to scale)',o.x,o.y+14);
+  for(let n=1;n<=S.nmax;n++){
+    ctx.strokeStyle=n===S.sel.ni||n===S.sel.nf?'#6f86e8':'#25305c';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(cx,cy,rn(n),0,7);ctx.stroke();
+  }
+  ctx.fillStyle='#ff7b72';ctx.beginPath();ctx.arc(cx,cy,5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText('p⁺',cx,cy+3);
+  const {ni,nf}=S.sel,T=(now-S.t0)/1000, cyc=T%4.2;
+  const jumpT=ease(Math.min(1,Math.max(0,(cyc-0.8)/1.0)));
+  const r=rn(ni)+(rn(nf)-rn(ni))*jumpT;
+  const nEff=ni+(nf-ni)*jumpT;
+  const th=now/1000*(2.6/Math.max(1,nEff)**1.2)+1.0;
+  const ex=cx+r*Math.cos(th),ey=cy+r*Math.sin(th);
+  // photon
+  if(cyc>1.8&&cyc<4.0){
+    const p=(cyc-1.8)/2.2, ang=th+0.0, dist=14+p*(rmax*1.1+40);
+    const l=lam(ni,nf), col=wlColor(l);
+    const wl=Math.max(6,Math.min(40,8+Math.log10(l/90)*14));
+    const ox=cx+(rn(nf)+4)*Math.cos(ang),oy=cy+(rn(nf)+4)*Math.sin(ang);
+    ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.globalAlpha=1-p*.8;
+    ctx.beginPath();
+    for(let s=0;s<=dist;s+=2){
+      const px=ox+Math.cos(ang)*s - Math.sin(ang)*Math.sin(s/wl*6.283)*6;
+      const py=oy+Math.sin(ang)*s + Math.cos(ang)*Math.sin(s/wl*6.283)*6;
+      s?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    }
+    ctx.stroke();ctx.globalAlpha=1;
+  }
+  ctx.fillStyle='#4aa3ff';ctx.shadowColor='#4aa3ff';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(ex,ey,5,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#9fb0e0';ctx.font='11px system-ui';ctx.textAlign='left';
+  ctx.fillText(cyc<0.8?`excited at n=${ni}`:cyc<1.8?`jumps ${ni} → ${nf}`:`emits photon, λ = ${fmt(lam(ni,nf))}`,o.x,o.y+o.h-2);
+}
+
+function drawSpectrum(){
+  const sp=L.spec;
+  ctx.fillStyle='#e6ecff';ctx.font='600 13px system-ui';ctx.textAlign='left';ctx.fillText('Spectrum (log wavelength)',sp.x,sp.y+8);
+  const rowH=(sp.h-34)/6, top=sp.y+16, bot=top+rowH*6;
+  // visible gradient band
+  const g=ctx.createLinearGradient(lx(380),0,lx(750),0);
+  for(let i=0;i<=10;i++){const l=380+(750-380)*i/10;g.addColorStop(i/10,wlColor(l))}
+  ctx.globalAlpha=.28;ctx.fillStyle=g;ctx.fillRect(lx(380),top,lx(750)-lx(380),rowH*6);ctx.globalAlpha=1;
+  ctx.fillStyle='#6f81b8';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('visible',(lx(380)+lx(750))/2,top-3);
+  // rows & labels
+  SERIES.forEach((s,i)=>{
+    const y=top+i*rowH;
+    ctx.strokeStyle='#18224a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sp.x+50,y+rowH-1);ctx.lineTo(sp.x+sp.w,y+rowH-1);ctx.stroke();
+    ctx.fillStyle=S.active.has(s.n)?s.c:'#3a4570';ctx.textAlign='left';ctx.font='10px system-ui';ctx.fillText(s.name,sp.x,y+rowH/2+3);
+  });
+  // axis ticks
+  ctx.fillStyle='#8fa2d6';ctx.strokeStyle='#33406e';ctx.textAlign='center';
+  [100,200,400,700,1000,2000,5000,10000].forEach(v=>{
+    const x=lx(v);ctx.beginPath();ctx.moveTo(x,bot);ctx.lineTo(x,bot+4);ctx.stroke();
+    ctx.fillText(v>=1000?(v/1000)+' µm':v+' nm',x,bot+15);
+  });
+  // lines
+  specLines().forEach(s=>{
+    const sel=s.ni===S.sel.ni&&s.nf===S.sel.nf;
+    ctx.strokeStyle=(s.nf===2&&s.l>=380&&s.l<=750)?wlColor(s.l):s.c;
+    ctx.lineWidth=sel?3.5:1.8;ctx.globalAlpha=sel?1:.85;
+    ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x,s.y+s.h);ctx.stroke();ctx.globalAlpha=1;
+    if(sel){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y-2,2.5,0,7);ctx.fill()}
+  });
+}
+
+function frame(now){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#05070a';ctx.fillRect(0,0,W,H);
+  if(S.auto&&(now-S.t0)/1000>4.2){
+    // advance to next active transition
+    const list=[];SERIES.forEach(s=>{if(S.active.has(s.n))for(let ni=s.n+1;ni<=S.nmax;ni++)list.push([ni,s.n])});
+    if(list.length){const i=list.findIndex(p=>p[0]===S.sel.ni&&p[1]===S.sel.nf);const nx=list[(i+1)%list.length];select(nx[0],nx[1])}
+  }else if(!S.auto&&(now-S.t0)/1000>4.2){S.t0=now}
+  drawDiagram();drawOrbit(now);drawSpectrum();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// click
+function pick(mx,my){
+  let best=null,bd=14;
+  arrows().forEach(a=>{
+    if(my<Math.min(a.y1,a.y2)-4||my>Math.max(a.y1,a.y2)+4)return;
+    const d=Math.abs(mx-a.x);if(d<bd){bd=d;best=a}
+  });
+  specLines().forEach(s=>{
+    if(my<s.y-3||my>s.y+s.h+3)return;
+    const d=Math.abs(mx-s.x);if(d<bd){bd=d;best=s}
+  });
+  return best;
+}
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),p=pick(e.clientX-r.left,e.clientY-r.top);
+  if(p)select(p.ni,p.nf);
+});
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect();cv.style.cursor=pick(e.clientX-r.left,e.clientY-r.top)?'pointer':'default';
+});
+</script>
+</body>
+</html>

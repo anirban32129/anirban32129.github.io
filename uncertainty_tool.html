@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0f1e">
+<title>Position ⟷ Wavelength — Uncertainty Principle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e;
+  --bg-2:#0d1428;
+  --panel:#111b32;
+  --line:#22304f;
+  --ice:#7dd3fc;
+  --violet:#b79bfb;
+  --pink:#f472b6;
+  --orange:#fb923c;
+  --text:#e9edf6;
+  --dim:#8b97b6;
+  --faint:#57647f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 900px 460px at 50% -10%, #16224a66, transparent),
+    var(--bg);
+  color:var(--text);
+  font-family:'EB Garamond', Georgia, serif;
+  -webkit-tap-highlight-color:transparent;
+  min-height:100vh;
+}
+.wrap{max-width:760px;margin:0 auto;padding:30px 18px 60px;}
+
+header{text-align:center;margin-bottom:20px;}
+.kicker{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--violet);
+  margin:0 0 10px;
+}
+h1{
+  font-size:clamp(28px,7.5vw,42px);
+  font-weight:500;
+  margin:0 0 10px;
+  line-height:1.08;
+}
+h1 em{font-style:italic;color:var(--ice);}
+.sub{
+  color:var(--dim);
+  font-size:16.5px;
+  font-style:italic;
+  margin:0;
+}
+
+.tabs{
+  display:flex;
+  gap:6px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:5px;
+  margin-bottom:16px;
+}
+.tab{
+  flex:1;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12.5px;
+  background:transparent;
+  border:none;
+  color:var(--dim);
+  padding:11px 10px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.tab:hover{color:var(--text);}
+.tab:focus-visible{outline:2px solid var(--ice);outline-offset:2px;}
+.tab[aria-selected="true"]{
+  background:var(--bg-2);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.tabpanel[hidden]{display:none;}
+
+.controls{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px 18px 16px;
+  margin-bottom:16px;
+}
+.slider-labels{
+  display:flex;
+  justify-content:space-between;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.slider-labels .l{color:var(--ice);}
+.slider-labels .r{color:var(--pink);}
+
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:6px;
+  border-radius:3px;
+  background:linear-gradient(90deg,var(--ice),var(--violet) 50%,var(--pink));
+  outline:none;
+  margin:0 0 16px;
+  touch-action:pan-y;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--text);
+  border:3px solid var(--bg-2);
+  box-shadow:0 0 0 2px var(--line),0 2px 10px rgba(0,0,0,.5);
+  cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--text);
+  border:3px solid var(--bg-2);
+  cursor:pointer;
+}
+input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--ice);}
+
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;}
+button{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  color:var(--dim);
+  padding:11px 16px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+button:hover{border-color:var(--ice);color:var(--text);}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px;}
+button:disabled{opacity:.4;cursor:default;}
+button:disabled:hover{border-color:var(--line);color:var(--dim);}
+button.active{
+  background:var(--ice);
+  color:var(--bg);
+  border-color:var(--ice);
+  font-weight:600;
+}
+#playBtn{margin-left:auto;}
+
+.plots{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px;}
+.plot-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px 14px 10px;
+}
+.plot-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:6px;
+  gap:8px;
+}
+.plot-title{font-size:15px;font-style:italic;color:var(--text);white-space:nowrap;}
+.plot-title b{font-style:normal;color:var(--ice);}
+.plot-title.k b{color:var(--violet);}
+.plot-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);white-space:nowrap;}
+canvas{width:100%;display:block;border-radius:8px;}
+
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 6px;
+  text-align:center;
+}
+.stat .k{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;}
+.stat.x .v{color:var(--ice);}
+.stat.kk .v{color:var(--violet);}
+.stat.prod .v{color:var(--pink);}
+.badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  text-align:center;
+  color:var(--pink);
+  margin:0 0 20px;
+  letter-spacing:.01em;
+}
+
+.explain{color:var(--dim);font-size:16.5px;line-height:1.64;}
+.explain p{margin:0 0 12px;}
+.explain strong{color:var(--text);font-weight:600;}
+
+.pos-input-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.pos-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--dim);
+  flex:1;
+  min-width:140px;
+}
+.k-readout{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  font-weight:600;
+  color:var(--pink);
+  white-space:nowrap;
+}
+.x-readout{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ice);
+  white-space:nowrap;
+}
+.a-readout{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  font-weight:600;
+  color:var(--orange);
+  white-space:nowrap;
+}
+.p-readout{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  font-weight:600;
+  color:var(--violet);
+  white-space:nowrap;
+}
+.stepper{
+  display:flex;
+  align-items:center;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.stepper button{
+  border:none;
+  border-radius:0;
+  background:transparent;
+  padding:9px 15px;
+  font-size:16px;
+  line-height:1;
+}
+.stepper input{
+  width:58px;
+  text-align:center;
+  background:transparent;
+  border:none;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:15px;
+  font-weight:600;
+  padding:9px 2px;
+  -moz-appearance:textfield;
+}
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+.stepper input:focus-visible{outline:none;}
+
+.wave-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.wave-count{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:var(--faint);
+  margin-left:auto;
+}
+.wave-count b{color:var(--pink);}
+
+#specCanvas{width:100%;display:block;height:50px;margin-top:10px;cursor:pointer;}
+.spec-hint{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  color:var(--faint);
+  text-align:center;
+  margin:6px 0 0;
+}
+
+@media(min-width:720px){
+  .plots{grid-template-columns:1fr 1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Heisenberg Uncertainty Principle</p>
+    <h1>Position <em>⟷</em> Wavelength</h1>
+    <p class="sub">Δx · Δk ≥ ½ — a wave can't be both at once</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabBtnTradeoff" role="tab" aria-selected="true" aria-controls="panelTradeoff">Trade-off</button>
+    <button class="tab" id="tabBtnBuild" role="tab" aria-selected="false" aria-controls="panelBuild">Build a Packet</button>
+  </div>
+
+  <section id="panelTradeoff" class="tabpanel" role="tabpanel" aria-labelledby="tabBtnTradeoff">
+    <div class="controls">
+      <div class="slider-labels">
+        <span class="l">◂ Pure Position</span>
+        <span class="r">Pure Wavelength ▸</span>
+      </div>
+      <input type="range" id="slider" min="0" max="1000" value="500" aria-label="Localization, from pure position to pure wavelength">
+      <div class="preset-row">
+        <button data-t="0" id="presetPos">Position</button>
+        <button data-t="0.5" id="presetMid" class="active">Balanced</button>
+        <button data-t="1" id="presetWave">Wavelength</button>
+        <button id="playBtn" aria-pressed="false">▶ Animate</button>
+        <button id="slomoBtn1" type="button" aria-pressed="false">Slomo</button>
+      </div>
+    </div>
+
+    <div class="plots">
+      <div class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title">Position space — <b>ψ(x)</b></span>
+          <span class="plot-note" id="lambdaNote">λ₀ ≈ 1.571</span>
+        </div>
+        <canvas id="posCanvas" height="210" role="img" aria-label="Position-space wave packet"></canvas>
+      </div>
+      <div class="plot-card">
+        <div class="plot-head">
+          <span class="plot-title k">Wavenumber space — <b>|φ(k)|²</b></span>
+          <span class="plot-note">k = 2π / wavelength</span>
+        </div>
+        <canvas id="kCanvas" height="210" role="img" aria-label="Wavenumber-space distribution"></canvas>
+      </div>
+    </div>
+
+    <div class="readout">
+      <div class="stat x"><div class="k">Δx</div><div class="v" id="dxVal">—</div></div>
+      <div class="stat kk"><div class="k">Δk</div><div class="v" id="dkVal">—</div></div>
+      <div class="stat prod"><div class="k">Δx · Δk</div><div class="v" id="prodVal">—</div></div>
+    </div>
+    <p class="badge">Gaussian minimum-uncertainty packet — no shape beats Δx · Δk = ½</p>
+
+    <div class="explain">
+      <p>Squeeze the packet down and <strong>you know exactly where it is</strong> — but a sharp spike can only be built by stacking together an enormous range of wavelengths, so its wavenumber becomes anyone's guess.</p>
+      <p>Stretch it out and the opposite happens: the ripples settle into <strong>one clean, obvious wavelength</strong> — but now the wave fills so much space that "where is it?" barely has an answer.</p>
+      <p>This packet is a Gaussian, the tightest shape quantum mechanics permits, which is why it always sits exactly on the Heisenberg bound instead of drifting above it.</p>
+    </div>
+  </section>
+
+  <section id="panelBuild" class="tabpanel" role="tabpanel" aria-labelledby="tabBtnBuild" hidden>
+    <div class="controls">
+      <div class="pos-input-row">
+        <span class="pos-label">Reading position (x₀)</span>
+        <span class="x-readout" id="xReadout">x₀ = 0.00</span>
+      </div>
+      <input type="range" id="xSlider" min="-16" max="16" step="0.02" value="0" list="xTickList" aria-label="Particle position, from -16 to 16">
+      <datalist id="xTickList"><option value="0"></option></datalist>
+
+      <div class="pos-input-row">
+        <span class="pos-label">Wavenumber to add</span>
+        <span class="k-readout" id="kReadout">k = 4.00 · λ ≈ 1.571</span>
+      </div>
+      <input type="range" id="kSlider" min="0.2" max="18" step="0.02" value="4" list="kTickList" aria-label="Wavenumber to add, from 0.2 to 18">
+      <datalist id="kTickList"><option value="4"></option></datalist>
+
+      <div class="pos-input-row">
+        <span class="pos-label">Amplitude</span>
+        <span class="a-readout" id="aReadout">A = 1.00</span>
+      </div>
+      <input type="range" id="aSlider" min="0" max="1" step="0.02" value="1" list="aTickList" aria-label="Amplitude of the wave to add, from 0 to 1">
+      <datalist id="aTickList"><option value="1"></option></datalist>
+
+      <div class="pos-input-row">
+        <span class="pos-label">Phase</span>
+        <span class="p-readout" id="pReadout">φ = 0.00π</span>
+      </div>
+      <input type="range" id="pSlider" min="-1" max="1" step="0.02" value="0" list="pTickList" aria-label="Phase offset of the wave to add, in units of pi">
+      <datalist id="pTickList"><option value="0"></option></datalist>
+
+      <div class="wave-row">
+        <button id="addWaveBtn" type="button">+ Add wave</button>
+        <button id="autoBtn" type="button" aria-pressed="false">▶ Auto</button>
+        <button id="slomoBtn2" type="button" aria-pressed="false">Slomo</button>
+        <button id="undoWaveBtn" type="button" disabled>Undo last</button>
+        <button id="resetWaveBtn" type="button" disabled>Reset</button>
+        <span class="wave-count"><b id="waveCountVal">0</b> waves</span>
+      </div>
+    </div>
+
+    <div class="plot-card">
+      <div class="plot-head">
+        <span class="plot-title">Sum of waves — <b>Σ cos(kᵢ(x−x₀))</b></span>
+        <span class="plot-note" id="kSpanNote">k used: —</span>
+      </div>
+      <canvas id="buildCanvas" height="210" role="img" aria-label="Sum of superposed plane waves"></canvas>
+      <canvas id="specCanvas" role="img" aria-label="Wavenumbers used so far — tap a tick to set the reference wavenumber"></canvas>
+      <p class="spec-hint">tap a tick to set k₀, the reference</p>
+    </div>
+
+    <div class="readout">
+      <div class="stat x"><div class="k">⟨k⟩ mean</div><div class="v" id="meanKVal">—</div></div>
+      <div class="stat kk"><div class="k">k most probable</div><div class="v" id="mostKVal">—</div></div>
+      <div class="stat prod"><div class="k">k₀ reference</div><div class="v" id="refKVal">4.00</div></div>
+    </div>
+
+    <p class="badge" id="buildBadge">Pick a wavenumber, then add your first wave</p>
+
+    <div class="explain">
+      <p>Drag the sliders to preview a wave — shown in pink — with any wavenumber, amplitude, and phase you like, then tap <strong>Add wave</strong> to lock it in. The x₀ marker is independent of the wave: it's a cursor for reading the built curve, and moving it never touches the preview or anything you've already added. Phase alone decides where a wave peaks — 0 puts it at x=0; shift phase by −k·x to move the peak to any x you want instead.</p>
+      <p>A few waves clustered close together keep the packet broad. Spread your choices across a wide range of wavenumbers instead — leave phase at 0 on all of them and they line up at x=0 — and everywhere else starts to cancel out: the sum sharpens into a real, localized position built entirely from your own choices. Tick height in the strip below the plot shows each wave's amplitude.</p>
+      <p>Once your mix is asymmetric, three different wavenumbers stop agreeing: <strong>⟨k⟩</strong> is the amplitude-weighted mean (what Δx·Δk is really built from), <strong>k most probable</strong> is just whichever single wave you gave the most amplitude to, and <strong>k₀</strong> is whichever one you tap in the strip — a reference point you choose, nothing more. For a symmetric mix, like everything Auto builds, all three land on the same value.</p>
+      <p>Don't like a wave you added? <strong>Undo last</strong> removes it, or <strong>Reset</strong> clears everything. Prefer to just watch? Tap <strong>Auto</strong> and it builds a spreading sequence aimed at wherever x₀ is right now — move the marker first if you want the peak somewhere else. Touch anything by hand mid-run and control comes straight back to you.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const K0 = 4.0;
+  const SIGMA_MIN = 0.05;
+  const SIGMA_MAX = 9.0;
+  const X_LIM = 12;
+  const K_MIN = -16, K_MAX = 24;
+  const LAMBDA0 = 2*Math.PI/K0;
+  const PLOT_H = 210;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- shared helpers ----------
+  function uniformSamples(a,b,n){
+    const out = new Array(n+1);
+    for(let i=0;i<=n;i++) out[i] = a + (b-a)*i/n;
+    return out;
+  }
+
+  function centeredSamples(center, width, rangeMin, rangeMax){
+    const pts = [];
+    const FINE_N = 220, FINE_HW = 6;
+    for(let i=0;i<=FINE_N;i++){
+      const u = -FINE_HW + (2*FINE_HW)*i/FINE_N;
+      const x = center + u*width;
+      if (x>=rangeMin && x<=rangeMax) pts.push(x);
+    }
+    const COARSE_N = 44;
+    for(let i=0;i<=COARSE_N;i++) pts.push(rangeMin + (rangeMax-rangeMin)*i/COARSE_N);
+    pts.push(rangeMin, rangeMax);
+    pts.sort((a,b)=>a-b);
+    const out = []; let last = null;
+    for(const x of pts){ if(last===null || x-last>1e-9){ out.push(x); last=x; } }
+    return out;
+  }
+
+  function setupCanvas(canvas, h){
+    h = h || PLOT_H;
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    const rect = canvas.getBoundingClientRect();
+    canvas.style.height = h+'px';
+    canvas.width = Math.max(1, Math.round(rect.width*dpr));
+    canvas.height = Math.round(h*dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {w: rect.width, h: h};
+  }
+
+  function makeToPx(dim, xMin, xMax, yMin, yMax){
+    const padL=4, padR=4, padT=8, padB=6;
+    const pw = dim.w-padL-padR, ph = dim.h-padT-padB;
+    return function(x,y){
+      return [padL+(x-xMin)/(xMax-xMin)*pw, padT+(1-(y-yMin)/(yMax-yMin))*ph];
+    };
+  }
+
+  function drawBaseline(ctx, toPx, xMin, xMax){
+    ctx.strokeStyle = 'rgba(139,151,182,0.22)';
+    ctx.lineWidth = 1;
+    const [x0,y0] = toPx(xMin,0), [x1,y1] = toPx(xMax,0);
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  }
+
+  function drawFilled(ctx, dim, toPx, samples, fn, color, xMinBase, xMaxBase){
+    const [bx0,by0] = toPx(xMinBase,0), [bx1,by1] = toPx(xMaxBase,0);
+    ctx.beginPath();
+    samples.forEach((x,i)=>{
+      const [px,py] = toPx(x, fn(x));
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.lineTo(bx1,by1); ctx.lineTo(bx0,by0); ctx.closePath();
+    const grad = ctx.createLinearGradient(0,0,0,dim.h);
+    grad.addColorStop(0,color+'55');
+    grad.addColorStop(1,color+'06');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    samples.forEach((x,i)=>{
+      const [px,py] = toPx(x, fn(x));
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  // Like drawFilled, but for curves that swing both above and below zero
+  // (a top-to-bottom gradient would look inverted on the negative lobes).
+  function drawFilledBipolar(ctx, toPx, samples, fn, color, alpha, xMinBase, xMaxBase){
+    const [bx0,by0] = toPx(xMinBase,0), [bx1,by1] = toPx(xMaxBase,0);
+    ctx.beginPath();
+    samples.forEach((x,i)=>{
+      const [px,py] = toPx(x, fn(x));
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.lineTo(bx1,by1); ctx.lineTo(bx0,by0); ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.beginPath();
+    samples.forEach((x,i)=>{
+      const [px,py] = toPx(x, fn(x));
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawLine(ctx, toPx, samples, fn, color, alpha, width){
+    ctx.beginPath();
+    samples.forEach((x,i)=>{
+      const [px,py] = toPx(x, fn(x));
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Tab 1: Trade-off (Gaussian slider) ----------
+  const slider = document.getElementById('slider');
+  const dxVal = document.getElementById('dxVal');
+  const dkVal = document.getElementById('dkVal');
+  const prodVal = document.getElementById('prodVal');
+  const lambdaNote = document.getElementById('lambdaNote');
+  const playBtn = document.getElementById('playBtn');
+  const presetPos = document.getElementById('presetPos');
+  const presetMid = document.getElementById('presetMid');
+  const presetWave = document.getElementById('presetWave');
+  const presetBtns = [presetPos, presetMid, presetWave];
+
+  const posCanvas = document.getElementById('posCanvas');
+  const kCanvas = document.getElementById('kCanvas');
+  const posCtx = posCanvas.getContext('2d');
+  const kCtx = kCanvas.getContext('2d');
+
+  let targetT = 0.5;
+  let displayT = 0.5;
+  let playing = false;
+  let playDir = 1;
+  let slomo1 = false;
+  const slomoBtn1 = document.getElementById('slomoBtn1');
+  slomoBtn1.addEventListener('click', ()=>{
+    slomo1 = !slomo1;
+    slomoBtn1.classList.toggle('active', slomo1);
+    slomoBtn1.setAttribute('aria-pressed', String(slomo1));
+  });
+
+  function sigmaFromT(t){ return SIGMA_MIN * Math.pow(SIGMA_MAX/SIGMA_MIN, t); }
+  function envelopeX(x, sx){ return Math.exp(-(x*x)/(4*sx*sx)); }
+  function waveX(x, sx){ return envelopeX(x,sx) * Math.cos(K0*x); }
+  function envelopeK(k, sx){ const dk = k-K0; return Math.exp(-2*sx*sx*dk*dk); }
+  function fmt(n){ return n < 10 ? n.toFixed(3) : n.toFixed(2); }
+
+  let posDim, kDim;
+
+  function render(){
+    const sx = sigmaFromT(displayT);
+    const sk = 1/(2*sx);
+
+    posCtx.clearRect(0,0,posDim.w,posDim.h);
+    const toPxPos = makeToPx(posDim, -X_LIM, X_LIM, -1.08, 1.08);
+    drawBaseline(posCtx, toPxPos, -X_LIM, X_LIM);
+    const envSamples = centeredSamples(0, sx, -X_LIM, X_LIM);
+    drawFilled(posCtx, posDim, toPxPos, envSamples, (x)=>envelopeX(x,sx), '#7dd3fc', -X_LIM, X_LIM);
+    const waveSamples = uniformSamples(-X_LIM, X_LIM, 460);
+    drawLine(posCtx, toPxPos, waveSamples, (x)=>waveX(x,sx), '#e9edf6', 0.85, 1.3);
+
+    kCtx.clearRect(0,0,kDim.w,kDim.h);
+    const toPxK = makeToPx(kDim, K_MIN, K_MAX, -1.08, 1.08);
+    drawBaseline(kCtx, toPxK, K_MIN, K_MAX);
+    const kSamples = centeredSamples(K0, sk, K_MIN, K_MAX);
+    drawFilled(kCtx, kDim, toPxK, kSamples, (k)=>envelopeK(k,sx), '#b79bfb', K_MIN, K_MAX);
+
+    dxVal.textContent = fmt(sx);
+    dkVal.textContent = fmt(sk);
+    prodVal.textContent = (sx*sk).toFixed(3);
+  }
+
+  function resize(){
+    posDim = setupCanvas(posCanvas);
+    kDim = setupCanvas(kCanvas);
+    render();
+  }
+
+  function updatePresetActive(){
+    presetBtns.forEach(b=>b.classList.remove('active'));
+    if (Math.abs(targetT-0)<0.004) presetPos.classList.add('active');
+    else if (Math.abs(targetT-1)<0.004) presetWave.classList.add('active');
+    else if (Math.abs(targetT-0.5)<0.004) presetMid.classList.add('active');
+  }
+
+  function stopPlaying(){
+    if(playing){
+      playing = false;
+      playBtn.textContent = '▶ Animate';
+      playBtn.setAttribute('aria-pressed','false');
+    }
+  }
+
+  slider.addEventListener('input', ()=>{
+    targetT = +slider.value/1000;
+    stopPlaying();
+    updatePresetActive();
+  });
+
+  presetBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      targetT = +btn.dataset.t;
+      slider.value = Math.round(targetT*1000);
+      stopPlaying();
+      updatePresetActive();
+    });
+  });
+
+  playBtn.addEventListener('click', ()=>{
+    playing = !playing;
+    playBtn.textContent = playing ? '❙❙ Pause' : '▶ Animate';
+    playBtn.setAttribute('aria-pressed', String(playing));
+    if (playing) playDir = (targetT >= 1-1e-6) ? -1 : 1;
+  });
+
+  function tick(){
+    if (playing){
+      targetT += playDir*(slomo1 ? 0.00055 : 0.0026);
+      if (targetT>=1){ targetT=1; playDir=-1; }
+      if (targetT<=0){ targetT=0; playDir=1; }
+      slider.value = Math.round(targetT*1000);
+      updatePresetActive();
+    }
+    const lerpF = reduceMotion ? 1 : 0.16;
+    displayT += (targetT-displayT)*lerpF;
+    if (Math.abs(displayT-targetT)<0.0003) displayT = targetT;
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  lambdaNote.textContent = 'λ₀ ≈ ' + LAMBDA0.toFixed(3);
+
+  // ---------- Tab 2: Build a Packet (manual Fourier synthesis) ----------
+  const BX_LIM = 16;
+  const MAX_N = 500;
+  const K_SPEC_MIN = 0.2, K_SPEC_MAX = 18;
+
+  const xSlider = document.getElementById('xSlider');
+  const xReadout = document.getElementById('xReadout');
+  const kSlider = document.getElementById('kSlider');
+  const kReadout = document.getElementById('kReadout');
+  const aSlider = document.getElementById('aSlider');
+  const aReadout = document.getElementById('aReadout');
+  const pSlider = document.getElementById('pSlider');
+  const pReadout = document.getElementById('pReadout');
+  const addWaveBtn = document.getElementById('addWaveBtn');
+  const autoBtn = document.getElementById('autoBtn');
+  const slomoBtn2 = document.getElementById('slomoBtn2');
+  const undoWaveBtn = document.getElementById('undoWaveBtn');
+  const resetWaveBtn = document.getElementById('resetWaveBtn');
+  const waveCountVal = document.getElementById('waveCountVal');
+  const kSpanNote = document.getElementById('kSpanNote');
+  const meanKVal = document.getElementById('meanKVal');
+  const mostKVal = document.getElementById('mostKVal');
+  const refKVal = document.getElementById('refKVal');
+  const buildBadge = document.getElementById('buildBadge');
+  const buildCanvas = document.getElementById('buildCanvas');
+  const buildCtx = buildCanvas.getContext('2d');
+  const specCanvas = document.getElementById('specCanvas');
+  const specCtx = specCanvas.getContext('2d');
+
+  let addedWaves = [];   // {k, amp} the user has committed, in the order added
+  let previewK = 4;      // wavenumber currently on the slider, not yet added
+  let previewAmp = 1;    // amplitude currently on the slider, not yet added
+  let previewPhase = 0;  // phase (radians) currently on the slider, not yet added
+  let x0 = 0;
+  let buildDim, specDim;
+  let autoPlaying = false;
+  let autoTimer = null;
+  let autoTargetX = 0;
+  let referenceK = 4; // k0 — user-chosen by tapping a tick in the spectrum strip
+  let autoTargetSet = false; // locks once Auto starts building; clears on Reset
+  let slomo2 = false;
+
+  // Auto mode's suggested sequence. A fixed spacing (like the original
+  // 0, +1, -1, +2, -2, ... design) can only place finitely many
+  // non-overlapping wavenumbers before running off the valid range —
+  // and clamping or letting it overshoot both cause waves to pile up at
+  // the edges, which reintroduces exactly the kind of spurious peak the
+  // amplitude taper below is meant to prevent. So this generates the
+  // sequence in two phases instead:
+  //  1) a coarse pass with the original spacing (Δk=0.37) and taper,
+  //     alternating outward from k=4 until BOTH directions reach the
+  //     valid range's edges — reproducing the original, well-tuned
+  //     behaviour exactly for as long as it naturally lasts;
+  //  2) once both sides are exhausted, a refinement pass that always
+  //     splits whichever gap between existing wavenumbers is currently
+  //     largest, at a small fixed low amplitude. This can continue
+  //     indefinitely without ever clustering, since it always targets
+  //     the least-covered part of the range.
+  function buildAutoSequence(maxLen){
+    const K_LO = K_SPEC_MIN, K_HI = K_SPEC_MAX, CENTER = 4, DK = 0.37;
+    const seq = [{k: CENTER, amp: 1}];
+    let posN = 0, negN = 0, posDone = false, negDone = false, turn = 1;
+    while (seq.length<maxLen && !(posDone && negDone)){
+      let wantPos = (turn===1);
+      if (wantPos && posDone) wantPos = false;
+      if (!wantPos && negDone) wantPos = true;
+      if (wantPos && !posDone){
+        const k = CENTER + (posN+1)*DK;
+        if (k>K_HI) posDone = true; else { seq.push({k, amp:null}); posN++; }
+      } else if (!negDone){
+        const k = CENTER - (negN+1)*DK;
+        if (k<K_LO) negDone = true; else { seq.push({k, amp:null}); negN++; }
+      }
+      if (posDone && negDone) break;
+      turn = -turn;
+    }
+    const coarseCount = seq.length;
+    const maxOff = Math.ceil((coarseCount-1)/2);
+    const floor = 0.08;
+    for (let i=0;i<coarseCount;i++){
+      const frac = Math.min(1, i/maxOff);
+      seq[i].amp = floor + (1-floor)*(0.5+0.5*Math.cos(Math.PI*frac));
+    }
+    while (seq.length<maxLen){
+      const sorted = seq.map(e=>e.k).sort((a,b)=>a-b);
+      let bestGap = -1, bestMid = null;
+      for (let i=0;i<sorted.length-1;i++){
+        const gap = sorted[i+1]-sorted[i];
+        if (gap>bestGap){ bestGap = gap; bestMid = (sorted[i]+sorted[i+1])/2; }
+      }
+      seq.push({k: bestMid, amp: 0.05});
+    }
+    return seq;
+  }
+  const AUTO_SEQ = buildAutoSequence(MAX_N);
+  function autoNextK(step){ return AUTO_SEQ[step-1].k; }
+  function autoAmpFor(step){ return AUTO_SEQ[step-1].amp; }
+
+  // Weighted sum over already-committed waves. Each wave's phase was
+  // frozen into an absolute value at the moment it was added (see
+  // addWaveBtn below), so this is a fixed function of x alone — moving
+  // x0 afterward never reshapes it, it only changes where you're reading
+  // it (and where the next new wave will aim).
+  function buildSum(x, waves){
+    if (waves.length===0) return 0;
+    let s = 0, wsum = 0;
+    for (let i=0;i<waves.length;i++){
+      s += waves[i].amp * Math.cos(waves[i].k*x + waves[i].phaseAbs);
+      wsum += waves[i].amp;
+    }
+    if (wsum < 1e-9) return 0;
+    return s/wsum;
+  }
+
+  function setupBuildCanvases(){
+    buildDim = setupCanvas(buildCanvas, PLOT_H);
+    specDim = setupCanvas(specCanvas, 50);
+  }
+
+  function updateXReadout(){
+    xReadout.textContent = 'x₀ = ' + x0.toFixed(2);
+  }
+
+  function updateKReadout(){
+    const lam = 2*Math.PI/previewK;
+    kReadout.textContent = 'k = ' + previewK.toFixed(2) + ' · λ ≈ ' + lam.toFixed(3);
+  }
+
+  function updateAReadout(){
+    aReadout.textContent = 'A = ' + previewAmp.toFixed(2);
+  }
+
+  function updatePReadout(){
+    pReadout.textContent = 'φ = ' + (previewPhase/Math.PI).toFixed(2) + 'π';
+  }
+
+  function renderBuild(){
+    buildCtx.clearRect(0,0,buildDim.w,buildDim.h);
+    const toPxB = makeToPx(buildDim, -BX_LIM, BX_LIM, -1.08, 1.08);
+    drawBaseline(buildCtx, toPxB, -BX_LIM, BX_LIM);
+
+    const samples = uniformSamples(-BX_LIM, BX_LIM, 800);
+
+    if (addedWaves.length>0){
+      drawFilledBipolar(buildCtx, toPxB, samples, (x)=>buildSum(x,addedWaves), '#7dd3fc', 0.30, -BX_LIM, BX_LIM);
+    }
+    // live preview of the wave about to be added — not yet part of the sum
+    buildCtx.setLineDash([3,4]);
+    drawLine(buildCtx, toPxB, samples, (x)=>previewAmp*Math.cos(previewK*x+previewPhase), '#f472b6', 0.65, 1.3);
+    buildCtx.setLineDash([]);
+
+    // x0 marker — drawn last (on top) and in a different colour/style from
+    // the pink preview wave, so it's never lost among the wave's peaks.
+    buildCtx.strokeStyle = '#7dd3fc';
+    buildCtx.lineWidth = 2;
+    const [mx0,my0] = toPxB(x0,-1.08), [mx1,my1] = toPxB(x0,1.08);
+    buildCtx.beginPath(); buildCtx.moveTo(mx0,my0); buildCtx.lineTo(mx1,my1); buildCtx.stroke();
+
+    specCtx.clearRect(0,0,specDim.w,specDim.h);
+    const toPxS = makeToPx(specDim, K_SPEC_MIN, K_SPEC_MAX, 0, 1);
+    const SPEC_BASE = specDim.h*0.94;   // ticks grow upward from here
+    const SPEC_TICK_TOP = specDim.h*0.34; // tallest tick reaches up to here
+    specCtx.strokeStyle = 'rgba(139,151,182,0.25)';
+    specCtx.lineWidth = 1;
+    specCtx.beginPath(); specCtx.moveTo(0,SPEC_BASE); specCtx.lineTo(specDim.w,SPEC_BASE); specCtx.stroke();
+    // tick height encodes each wave's amplitude, growing up from the baseline
+    addedWaves.forEach((w,i)=>{
+      const [px] = toPxS(w.k,0);
+      const isLatest = (i===addedWaves.length-1);
+      specCtx.strokeStyle = isLatest ? '#f472b6' : '#b79bfb';
+      specCtx.globalAlpha = isLatest ? 1 : 0.6;
+      specCtx.lineWidth = isLatest ? 2.4 : 1.6;
+      const frac = 0.12 + 0.88*Math.max(0,Math.min(1,w.amp));
+      specCtx.beginPath();
+      specCtx.moveTo(px, SPEC_BASE);
+      specCtx.lineTo(px, SPEC_BASE - frac*(SPEC_BASE-SPEC_TICK_TOP));
+      specCtx.stroke();
+    });
+    const [ppx] = toPxS(previewK,0);
+    specCtx.strokeStyle = '#f472b6';
+    specCtx.globalAlpha = 0.5;
+    specCtx.lineWidth = 1.4;
+    specCtx.setLineDash([2,2]);
+    specCtx.beginPath();
+    specCtx.moveTo(ppx, SPEC_TICK_TOP);
+    specCtx.lineTo(ppx, SPEC_BASE);
+    specCtx.stroke();
+    specCtx.setLineDash([]);
+    specCtx.globalAlpha = 1;
+
+    // small triangles marking mean / most-probable / reference k, clear
+    // of the amplitude ticks, in the same colours as the readout stats
+    function markTri(kVal, color){
+      if (kVal===null || kVal===undefined) return;
+      const [px] = toPxS(kVal,0);
+      const y = 2;
+      specCtx.fillStyle = color;
+      specCtx.beginPath();
+      specCtx.moveTo(px-4,y); specCtx.lineTo(px+4,y); specCtx.lineTo(px,y+7);
+      specCtx.closePath();
+      specCtx.fill();
+    }
+    let meanK = null, mostK = null;
+    if (addedWaves.length>0){
+      let sumWK=0, sumW=0, maxAmp=-1;
+      addedWaves.forEach(w=>{
+        const wgt = w.amp*w.amp; // probability-like weight, matching |A|^2
+        sumWK += wgt*w.k; sumW += wgt;
+        if (w.amp>maxAmp){ maxAmp=w.amp; mostK=w.k; }
+      });
+      meanK = sumW>1e-9 ? sumWK/sumW : null;
+    }
+    markTri(meanK, '#7dd3fc');
+    markTri(mostK, '#b79bfb');
+    markTri(referenceK, '#f472b6');
+
+    meanKVal.textContent = meanK===null ? '—' : meanK.toFixed(2);
+    mostKVal.textContent = mostK===null ? '—' : mostK.toFixed(2);
+    refKVal.textContent = referenceK.toFixed(2);
+
+    waveCountVal.textContent = addedWaves.length;
+    undoWaveBtn.disabled = addedWaves.length===0;
+    resetWaveBtn.disabled = addedWaves.length===0;
+    if (addedWaves.length>0){
+      const kvals = addedWaves.map(w=>w.k);
+      const kMin = Math.min.apply(null, kvals), kMax = Math.max.apply(null, kvals);
+      kSpanNote.textContent = addedWaves.length===1
+        ? ('k used: ' + kMin.toFixed(2))
+        : ('k used: ' + kMin.toFixed(2) + '–' + kMax.toFixed(2));
+    } else {
+      kSpanNote.textContent = 'k used: —';
+    }
+    const N = addedWaves.length;
+    if (N===0){
+      buildBadge.textContent = 'Pick a wavenumber, then add your first wave';
+    } else {
+      const val = buildSum(x0, addedWaves);
+      if (val > 0.9){
+        buildBadge.textContent = N<5
+          ? 'Still broad — add more waves to sharpen it'
+          : (N<10
+            ? 'Narrowing — the peak is taking shape'
+            : 'Sharply localized — many wavenumbers, one location');
+      } else {
+        buildBadge.textContent = 'Height at x₀: ' + val.toFixed(2) + ' — waves aren\'t lined up here, try sliding x₀';
+      }
+    }
+  }
+
+  function stopAuto(){
+    if (!autoPlaying) return;
+    autoPlaying = false;
+    autoBtn.textContent = '▶ Auto';
+    autoBtn.setAttribute('aria-pressed','false');
+    if (autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+  }
+
+  function autoStepOnce(){
+    if (addedWaves.length>=MAX_N){ stopAuto(); return; }
+    const stepNum = addedWaves.length+1;
+    const k = autoNextK(stepNum);
+    const amp = autoAmpFor(stepNum);
+    previewK = k;
+    previewAmp = amp;
+    previewPhase = 0;
+    kSlider.value = k;
+    aSlider.value = amp;
+    pSlider.value = 0;
+    updateKReadout();
+    updateAReadout();
+    updatePReadout();
+    addedWaves.push({k:k, amp:amp, phaseAbs: -k*autoTargetX});
+    if (addedWaves.length>=MAX_N){ addWaveBtn.disabled=true; addWaveBtn.textContent='Max reached'; }
+    renderBuild();
+    if (addedWaves.length>=MAX_N) stopAuto();
+  }
+
+  function startAuto(){
+    if (autoPlaying) return;
+    if (!autoTargetSet){
+      autoTargetX = x0; // capture the target only once per build, not on every resume
+      autoTargetSet = true;
+    }
+    autoPlaying = true;
+    autoBtn.textContent = '❙❙ Pause';
+    autoBtn.setAttribute('aria-pressed','true');
+    autoStepOnce();
+    autoTimer = setInterval(autoStepOnce, slomo2 ? 1800 : 550);
+  }
+
+  autoBtn.addEventListener('click', ()=>{
+    if (autoPlaying) stopAuto(); else startAuto();
+  });
+
+  slomoBtn2.addEventListener('click', ()=>{
+    slomo2 = !slomo2;
+    slomoBtn2.classList.toggle('active', slomo2);
+    slomoBtn2.setAttribute('aria-pressed', String(slomo2));
+    if (autoPlaying){
+      clearInterval(autoTimer);
+      autoTimer = setInterval(autoStepOnce, slomo2 ? 1800 : 550);
+    }
+  });
+
+  xSlider.addEventListener('input', ()=>{
+    x0 = +xSlider.value;
+    updateXReadout();
+    renderBuild();
+  });
+
+  kSlider.addEventListener('input', ()=>{
+    stopAuto();
+    previewK = +kSlider.value;
+    updateKReadout();
+    renderBuild();
+  });
+
+  aSlider.addEventListener('input', ()=>{
+    stopAuto();
+    previewAmp = +aSlider.value;
+    updateAReadout();
+    renderBuild();
+  });
+
+  pSlider.addEventListener('input', ()=>{
+    stopAuto();
+    previewPhase = (+pSlider.value) * Math.PI;
+    updatePReadout();
+    renderBuild();
+  });
+
+  addWaveBtn.addEventListener('click', ()=>{
+    stopAuto();
+    if (addedWaves.length>=MAX_N) return;
+    addedWaves.push({k: previewK, amp: previewAmp, phaseAbs: previewPhase});
+    if (addedWaves.length>=MAX_N){ addWaveBtn.disabled = true; addWaveBtn.textContent = 'Max reached'; }
+    renderBuild();
+  });
+  undoWaveBtn.addEventListener('click', ()=>{
+    stopAuto();
+    addedWaves.pop();
+    if (addedWaves.length===0) autoTargetSet = false;
+    addWaveBtn.disabled = false;
+    addWaveBtn.textContent = '+ Add wave';
+    renderBuild();
+  });
+  resetWaveBtn.addEventListener('click', ()=>{
+    stopAuto();
+    addedWaves = [];
+    autoTargetSet = false;
+    referenceK = 4;
+    addWaveBtn.disabled = false;
+    addWaveBtn.textContent = '+ Add wave';
+    renderBuild();
+  });
+
+  specCanvas.addEventListener('click', (e)=>{
+    if (addedWaves.length===0) return;
+    const rect = specCanvas.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX-rect.left)/rect.width));
+    const tappedK = K_SPEC_MIN + frac*(K_SPEC_MAX-K_SPEC_MIN);
+    let nearest = addedWaves[0].k, best = Infinity;
+    addedWaves.forEach(w=>{
+      const d = Math.abs(w.k-tappedK);
+      if (d<best){ best=d; nearest=w.k; }
+    });
+    referenceK = nearest;
+    renderBuild();
+  });
+
+  updateXReadout();
+  updateKReadout();
+  updateAReadout();
+  updatePReadout();
+
+  // ---------- Tabs ----------
+  const tabBtnTradeoff = document.getElementById('tabBtnTradeoff');
+  const tabBtnBuild = document.getElementById('tabBtnBuild');
+  const panelTradeoff = document.getElementById('panelTradeoff');
+  const panelBuild = document.getElementById('panelBuild');
+
+  function activateTab(which){
+    const isTradeoff = which==='tradeoff';
+    tabBtnTradeoff.setAttribute('aria-selected', String(isTradeoff));
+    tabBtnBuild.setAttribute('aria-selected', String(!isTradeoff));
+    panelTradeoff.hidden = !isTradeoff;
+    panelBuild.hidden = isTradeoff;
+    if (isTradeoff) stopAuto();
+    if (!isTradeoff){
+      setupBuildCanvases();
+      renderBuild();
+    }
+  }
+  tabBtnTradeoff.addEventListener('click', ()=>activateTab('tradeoff'));
+  tabBtnBuild.addEventListener('click', ()=>activateTab('build'));
+
+  // ---------- boot ----------
+  window.addEventListener('resize', ()=>{
+    resize();
+    if (!panelBuild.hidden){ setupBuildCanvases(); renderBuild(); }
+  });
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
