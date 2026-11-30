@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <link rel="canonical" href="https://mathintphys.com/optics_lab.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Optics Bench — Mirrors &amp; Lenses</title>
@@ -30,24 +40,6 @@
   #canvas-host{position:absolute;inset:0;}
   #canvas-host canvas{display:block;width:100%;height:100%;touch-action:none;}
 
-  /* ---- Free-label "cardboard sign" overlay: selection box + rotate/resize/
-     reset handles for any pick-uppable text label (P, F, C, IMAGE, etc). Sits
-     above the canvas; only the handle elements themselves are interactive —
-     everything else (including empty overlay space) passes pointer events
-     straight through to the 3D scene underneath. ---- */
-  #labelOverlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;
-    pointer-events:none;display:none;touch-action:none;}
-  #labelOverlay .lbl-selbox{fill:rgba(255,180,84,.08);stroke:#ffb454;
-    stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none;}
-  #labelOverlay .lbl-selbox.draggable{pointer-events:auto;cursor:move;}
-  #labelOverlay .lbl-rotline{stroke:#ffb454;stroke-width:1.2;pointer-events:none;}
-  #labelOverlay .lbl-handle{pointer-events:auto;}
-  #labelOverlay .lbl-rot-handle{fill:#ffb454;stroke:#0a0d12;stroke-width:1.5;cursor:grab;}
-  #labelOverlay .lbl-resize-handle{fill:#5fd0e0;stroke:#0a0d12;stroke-width:1.5;cursor:nwse-resize;}
-  #labelOverlay .lbl-reset-handle{cursor:pointer;}
-  #labelOverlay .lbl-reset-handle circle{fill:#ff6b7a;stroke:#0a0d12;stroke-width:1.5;}
-  #labelOverlay .lbl-reset-handle path{stroke:#0a0d12;stroke-width:1.6;stroke-linecap:round;}
-
   .brand{
     position:absolute;top:14px;left:16px;z-index:5;pointer-events:none;
   }
@@ -57,25 +49,12 @@
 
   #hud{
     position:absolute;bottom:14px;left:16px;z-index:5;
-    background:rgba(17,22,29,.86);backdrop-filter:blur(6px);
-    border:1px solid var(--line);border-radius:10px;
+    background:transparent; /* fully see-through so the rays/mirror behind stay visible */
+    border:1px solid rgba(255,255,255,.07);border-radius:10px;pointer-events:none;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8); /* keeps the text readable over the scene */
     padding:12px 16px;min-width:230px;
     font-family:'JetBrains Mono',monospace;font-size:12px;
-    box-shadow:0 8px 24px rgba(0,0,0,.35);
-    transition:padding .18s, min-width .18s;
   }
-  #hud .hud-head{display:flex;align-items:center;justify-content:space-between;gap:14px;}
-  #hud.collapsed{padding:8px 12px;min-width:0;cursor:pointer;}
-  #hud.collapsed .hud-body{display:none;}
-  #hud.collapsed .hud-head{gap:0;}
-  #hudCollapseBtn{
-    background:none;border:none;color:var(--dim);cursor:pointer;padding:2px 4px;
-    font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1;flex-shrink:0;
-  }
-  #hudCollapseBtn:hover{color:var(--text);}
-  #hud .hud-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
-    display:none;}
-  #hud.collapsed .hud-title{display:inline;}
   #hud .row{display:flex;justify-content:space-between;gap:18px;padding:2px 0;color:var(--dim);}
   #hud .row b{color:var(--text);font-weight:500;}
   #hud .verdict{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
@@ -99,18 +78,7 @@
   #panel{
     width:308px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);
     overflow-y:auto;padding:18px 16px 90px;z-index:6;
-    transition:width .18s;
   }
-  #app.panel-collapsed #panel{width:0;padding-left:0;padding-right:0;overflow:hidden;border-left:none;}
-  #panelCollapseBtn{
-    position:absolute;top:14px;right:308px;z-index:20;
-    width:28px;height:28px;border-radius:50%;
-    background:var(--panel);border:1px solid var(--line);color:var(--dim);
-    cursor:pointer;display:flex;align-items:center;justify-content:center;
-    font-size:13px;line-height:1;transition:right .18s,.15s color,.15s border-color;
-  }
-  #app.panel-collapsed #panelCollapseBtn{right:0;}
-  #panelCollapseBtn:hover{color:var(--text);border-color:#38434f;}
   #panel::-webkit-scrollbar{width:6px;}
   #panel::-webkit-scrollbar-thumb{background:#2a333e;border-radius:4px;}
 
@@ -191,6 +159,18 @@
   }
   #dragTip b{color:var(--amber);}
 
+  /* ---- free-floating label cards (P/F/C/IMAGE/... can be picked up,
+     dragged anywhere, rotated and resized like a little cardboard sign) ---- */
+  #labelOverlay{position:absolute;inset:0;pointer-events:none;z-index:6;}
+  .lbl-box{position:absolute;border:1.5px dashed rgba(255,180,84,.85);border-radius:2px;pointer-events:none;}
+  .lbl-handle{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45);}
+  .lbl-handle-rotate{width:22px;height:22px;border-radius:50%;background:var(--amber);border:2px solid #0a0e14;cursor:grab;font-size:12px;color:#0a0e14;left:calc(50% - 11px);top:-38px;}
+  .lbl-handle-resize{width:15px;height:15px;border-radius:4px;background:#5fd0e0;border:2px solid #0a0e14;cursor:nwse-resize;right:-9px;bottom:-9px;}
+  .lbl-handle-stem{position:absolute;left:50%;top:-30px;width:1.5px;height:30px;background:rgba(255,180,84,.6);pointer-events:none;}
+  .lbl-reset-btn{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#1a2029;border:1.5px solid #ff7a7a;color:#ff7a7a;font-size:12px;line-height:1;cursor:pointer;pointer-events:auto;}
+  .lbl-hint{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;
+    background:rgba(10,14,20,.86);color:var(--dim);font-size:10px;padding:3px 8px;border-radius:10px;pointer-events:none;}
+
   @media (max-width:760px){
     #app{flex-direction:column;height:100vh;height:100dvh;}
     /* Viewport keeps a fixed, guaranteed-visible share of the screen; the
@@ -210,23 +190,6 @@
     #hud{font-size:11px;min-width:200px;max-width:calc(100vw - 32px);}
     #viewbtns{top:max(14px, env(safe-area-inset-top, 0px));}
     #dragTip{max-width:calc(100vw - 32px);white-space:normal;text-align:center;}
-
-    /* On mobile the panel stacks below the viewport and its height is
-       content-driven, not a fixed width — so collapsing it means collapsing
-       height, and the toggle tab relocates from "floating on the panel's
-       left edge" to "sitting on the seam between viewport and panel". The
-       viewport's height is fixed (44vh) whether or not the panel is
-       collapsed, so the seam position never moves — only the arrow glyph
-       (set in JS) flips to show direction. */
-    #panelCollapseBtn{
-      position:absolute;top:44vh;bottom:auto;left:50%;right:auto;
-      transform:translate(-50%, -50%);
-    }
-    #app.panel-collapsed #panelCollapseBtn{right:auto;}
-    #app.panel-collapsed #panel{
-      width:100%;flex:0 0 0;min-height:0;max-height:0;
-      padding-top:0;padding-bottom:0;overflow:hidden;border-top:none;
-    }
   }
 </style>
 </head>
@@ -234,16 +197,7 @@
 <div id="app">
   <div id="viewport">
     <div id="canvas-host"></div>
-    <svg id="labelOverlay">
-      <polygon id="lblSelBox" class="lbl-selbox"></polygon>
-      <line id="lblRotLine" class="lbl-rotline"></line>
-      <rect id="lblResizeHandle" class="lbl-handle lbl-resize-handle" width="14" height="14" rx="3"></rect>
-      <circle id="lblRotHandle" class="lbl-handle lbl-rot-handle" r="9"></circle>
-      <g id="lblResetBtn" class="lbl-handle lbl-reset-handle">
-        <circle r="9"></circle>
-        <path d="M-4,-4 L4,4 M4,-4 L-4,4"></path>
-      </g>
-    </svg>
+    <div id="labelOverlay"></div>
     <div class="brand">
       <div class="kicker">Ray Optics // Interactive Bench</div>
       <h1>Mirrors &amp; Lenses<span>.</span></h1>
@@ -257,29 +211,22 @@
       <button id="btnObjectView">Object View</button>
     </div>
     <div id="hud">
-      <div class="hud-head">
-        <span class="hud-title">Stats</span>
-        <button id="hudCollapseBtn" title="Collapse stats">−</button>
-      </div>
-      <div class="hud-body">
-        <div class="row"><span>object distance u</span><b id="valU">—</b></div>
-        <div class="row"><span>image distance v</span><b id="valV">—</b></div>
-        <div class="row"><span>focal length f</span><b id="valF">—</b></div>
-        <div class="row"><span>magnification m</span><b id="valM">—</b></div>
-        <div class="verdict" id="verdict">Move the object to form an image.</div>
-      </div>
+      <div class="row"><span>object distance u</span><b id="valU">—</b></div>
+      <div class="row"><span>image distance v</span><b id="valV">—</b></div>
+      <div class="row"><span>focal length f</span><b id="valF">—</b></div>
+      <div class="row"><span>magnification m</span><b id="valM">—</b></div>
+      <div class="row"><span>image brightness</span><b id="valBright">—</b></div>
+      <div class="verdict" id="verdict">Move the object to form an image.</div>
     </div>
   </div>
 
-  <button id="panelCollapseBtn" title="Collapse controls">›</button>
   <div id="panel">
     <div class="section">
       <div class="section-title">Optical element</div>
-      <div class="mode-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="mode-grid">
         <button class="mode-btn" data-mode="mirror">Mirror</button>
         <button class="mode-btn" data-mode="lens">Lens</button>
         <button class="mode-btn" data-mode="combo">2-Lens<br>System</button>
-        <button class="mode-btn" data-mode="multi">N-Lens<br>System</button>
       </div>
       <div class="field" style="margin-top:12px;">
         <label>Element size (aperture) &nbsp;<b id="sizeLabel">100</b>%</label>
@@ -291,25 +238,6 @@
         <input type="range" id="thicknessSlider" min="30" max="220" value="100" step="1">
       </div>
       <div class="hint">Scales how deep the mirror's backing or the lens's body is — purely cosmetic, it never touches the reflecting/refracting surface itself, so the optics (focal length, image position) don't change.</div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Aperture curtain</div>
-      <div class="mode-grid" style="grid-template-columns:1fr 1fr;">
-        <div class="toggle">Top-Left
-          <label class="switch"><input type="checkbox" id="toggleCurtainTL"><span class="slider-ui"></span></label>
-        </div>
-        <div class="toggle">Top-Right
-          <label class="switch"><input type="checkbox" id="toggleCurtainTR"><span class="slider-ui"></span></label>
-        </div>
-        <div class="toggle">Bottom-Left
-          <label class="switch"><input type="checkbox" id="toggleCurtainBL"><span class="slider-ui"></span></label>
-        </div>
-        <div class="toggle">Bottom-Right
-          <label class="switch"><input type="checkbox" id="toggleCurtainBR"><span class="slider-ui"></span></label>
-        </div>
-      </div>
-      <div class="hint">Each switch physically removes that quarter of the entrance element — the actual silvering/glass piece is gone, not just covered, so light literally has nothing to reflect or refract off there. The image stays in the same place, but with fewer real rays converging to build it, it's dimmer and visibly softer/blurrier — same as a real optical system with part of its aperture blocked. The idealized construction rays used for u/v/f/m still draw in full regardless.</div>
     </div>
 
     <div class="section" id="singleParams">
@@ -346,13 +274,6 @@
       </div>
     </div>
 
-    <div class="section" id="multiParams" style="display:none;">
-      <div class="section-title">N-Lens system</div>
-      <div id="multiLensRows"></div>
-      <button id="btnAddLens" style="width:100%;margin-top:4px;padding:9px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--amber);font-weight:600;cursor:pointer;">+ Add lens</button>
-      <div class="hint" style="margin-top:8px;">Each lens gets its own shape and bend; set the gap in front of it (Lens 1 always sits at the entrance). Rays chase the image through every lens in order — same math as the 2‑lens system, just for as many as you add.</div>
-    </div>
-
     <div class="section">
       <div class="section-title">Object</div>
       <div class="field-row" id="objectTypeRow">
@@ -377,6 +298,20 @@
         <label>Height &nbsp;<b id="ohLabel">42</b></label>
         <input type="range" id="ohSlider" min="-90" max="90" value="42" step="1">
       </div>
+      <div id="objRotGroup" style="display:none;">
+        <div class="field">
+          <label>Rotate &middot; XY plane (spin) &nbsp;<b id="orZLabel">0</b>&deg;</label>
+          <input type="range" id="orZSlider" min="-180" max="180" value="0" step="1">
+        </div>
+        <div class="field">
+          <label>Rotate &middot; YZ plane (tilt sideways) &nbsp;<b id="orXLabel">0</b>&deg;</label>
+          <input type="range" id="orXSlider" min="-180" max="180" value="0" step="1">
+        </div>
+        <div class="field">
+          <label>Rotate &middot; ZX plane (tilt forward/back) &nbsp;<b id="orYLabel">0</b>&deg;</label>
+          <input type="range" id="orYSlider" min="-180" max="180" value="0" step="1">
+        </div>
+      </div>
       <div class="toggle" id="snapAxisRow" style="display:none;">Snap to principal axis
         <label class="switch"><input type="checkbox" id="toggleSnapAxis"><span class="slider-ui"></span></label>
       </div>
@@ -387,19 +322,19 @@
       <div class="section-title">Ray sectors</div>
       <div class="mode-grid" style="grid-template-columns:1fr 1fr;">
         <div class="toggle">Upper Left
-          <label class="switch"><input type="checkbox" id="toggleQuadUL"><span class="slider-ui"></span></label>
+          <label class="switch"><input type="checkbox" id="toggleQuadUL" checked><span class="slider-ui"></span></label>
         </div>
         <div class="toggle">Upper Right
-          <label class="switch"><input type="checkbox" id="toggleQuadUR"><span class="slider-ui"></span></label>
+          <label class="switch"><input type="checkbox" id="toggleQuadUR" checked><span class="slider-ui"></span></label>
         </div>
         <div class="toggle">Lower Left
-          <label class="switch"><input type="checkbox" id="toggleQuadLL"><span class="slider-ui"></span></label>
+          <label class="switch"><input type="checkbox" id="toggleQuadLL" checked><span class="slider-ui"></span></label>
         </div>
         <div class="toggle">Lower Right
-          <label class="switch"><input type="checkbox" id="toggleQuadLR"><span class="slider-ui"></span></label>
+          <label class="switch"><input type="checkbox" id="toggleQuadLR" checked><span class="slider-ui"></span></label>
         </div>
       </div>
-      <div class="hint" style="margin-bottom:8px;">Every point on the flame emits light in all directions — each switch independently shows or hides that slice of it, exactly as set (off always means hidden, on always means shown, no exceptions). All four off means no fan is drawn. Use the preset buttons below to light up every sector at once. Image formation always uses the complete ray set underneath either way.</div>
+      <div class="hint" style="margin-bottom:8px;">Every point on the flame emits light in all directions — these switches just choose which slice of that light you're watching. Image formation always uses the complete ray set underneath.</div>
       <div class="subtypes" style="flex-wrap:wrap;row-gap:6px;">
         <button data-preset="all">Show All</button>
         <button data-preset="none">Hide All</button>
@@ -447,16 +382,10 @@
         <div class="toggle">Rays that miss the element
           <label class="switch"><input type="checkbox" id="toggleMissed" checked><span class="slider-ui"></span></label>
         </div>
-        <div class="toggle" id="toggleOnlyPrincipalRow">5 rays <span style="opacity:.55;font-weight:400">hide fan</span>
-          <label class="switch"><input type="checkbox" id="toggleOnlyPrincipal"><span class="slider-ui"></span></label>
-        </div>
-        <div class="toggle" id="toggleSelfReflectionRow">See yourself in the mirror
-          <label class="switch"><input type="checkbox" id="toggleSelfReflection" checked><span class="slider-ui"></span></label>
-        </div>
         <div class="toggle">Accurate point-source rays
           <label class="switch"><input type="checkbox" id="toggleAccurate"><span class="slider-ui"></span></label>
         </div>
-        <div class="hint" style="margin-top:-6px;">Every point on the object emits light in all directions, not just straight across — with this on, a fan of rays at many angles is traced from the object tip. The image is always drawn at its true, full computed height (matching where the principal construction rays actually converge) regardless of this switch; what this switch changes is only how the light itself is sampled and drawn.</div>
+        <div class="hint" style="margin-top:-6px;">Every point on the object emits light in all directions, not just straight across — with this on, a fan of rays at many angles is traced from the object tip, and the image is drawn at its full computed height even when the element is smaller than the object. Off, the display uses a simpler shortcut that clips the image to the element's size (dimmer/narrower framing, not the underlying optics).</div>
         <div class="toggle">Parallel-ray focus demo
           <label class="switch"><input type="checkbox" id="toggleParallel"><span class="slider-ui"></span></label>
         </div>
@@ -478,7 +407,7 @@
         <div class="toggle" id="toggleCRow">C &nbsp;<span style="opacity:.55;font-weight:400">centre of curvature</span>
           <label class="switch"><input type="checkbox" id="toggleC"><span class="slider-ui"></span></label>
         </div>
-        <div class="toggle">Image arrow <span style="opacity:.55;font-weight:400">+ axis point</span>
+        <div class="toggle">Image arrow
           <label class="switch"><input type="checkbox" id="toggleImage" checked><span class="slider-ui"></span></label>
         </div>
         <div class="toggle">Solid black grid
@@ -493,9 +422,6 @@
         <div><span class="sw" style="background:#ffb454"></span>parallel → through focus</div>
         <div><span class="sw" style="background:#5fd0e0"></span>through focus → parallel</div>
         <div><span class="sw" style="background:#c792ea"></span>through centre / pole — undeviated</div>
-        <div><span class="sw" style="background:#67e08a"></span>to pole — reflects at equal angle (mirrors)</div>
-        <div><span class="sw" style="background:#f2f5f9"></span>object's foot, along the axis — foot maps to foot</div>
-        <div><span class="sw" style="background:#3a4553"></span>principal axis — the reference line every angle is measured against</div>
         <div><span class="sw" style="background:#ff6b7a;opacity:.8;border-top:2px dotted #ff6b7a;height:0"></span>red dotted = virtual-image extension</div>
       </div>
       <div class="hint">Real physics: image position and size follow the mirror equation 1/v + 1/u = 1/f and lens equation 1/v − 1/u = 1/f (Cartesian sign convention), magnification computed exactly — not illustrative.</div>
@@ -613,25 +539,21 @@ const state = {
   lensBend: 45,
   bend1: 45, bend2: -35,
   sep: 70,
-  multi: {
-    lenses: [{bend:45, shape:'biconvex'}, {bend:-35, shape:'biconcave'}],
-    seps: [70]
-  },
   objX: -140, objH: 42,
-  showRays: true, showRayParticles: false, showF: false, showC: false, showImage: true, accuratePointSource: false, onlyPrincipalRays: false, mirrorSelfReflection: true,
+  showRays: true, showRayParticles: false, showF: false, showC: false, showImage: true, accuratePointSource: false,
   showMissedRays: true, showObject: true, showParallel: false, beamRadius: 40,
   beamTiltY: 0, beamTiltZ: 0,
   // ---- mirror-lab additions ----
   snapAxis: false,
-  rayQuadrants: {ul:false, ur:false, ll:false, lr:false},
+  rayQuadrants: {ul:true, ur:true, ll:true, lr:true},
   rayDensity: 12,           // number of extra flame-fan rays sampled around 360°, on top of the 3 principal rays
   screenOn: false, screenX: -40, screenY: 0, screenSize: 90,
   showLabels: true, solidGrid: false,
   sizeScale: 1, // scales the physical aperture of the mirror/lens element itself
   thicknessScale: 1, // scales the mirror's backing depth / lens's centre thickness — cosmetic only
-  curtain: {tl:false, tr:false, bl:false, br:false}, // which quadrant pieces of the entrance element are hidden
   objectType: 'candle', // candle | letter | number — what stands in for the object in Mirror mode
-  objectGlyph: 'F'       // which letter/number, when objectType isn't 'candle'
+  objectGlyph: 'F',       // which letter/number, when objectType isn't 'candle'
+  objRotX: 0, objRotY: 0, objRotZ: 0 // letter/number sign tilt (deg) — rotation about X/Y/Z, i.e. spin within the YZ/ZX/XY planes
 };
 // Curvature (bend, -100..100) -> signed focal length. bend=0 -> effectively flat (huge f).
 function bendToF(bend){
@@ -645,7 +567,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0d12);
 scene.fog = new THREE.Fog(0x0a0d12, 900, 2600);
 
-const camera = new THREE.PerspectiveCamera(42, host.clientWidth/host.clientHeight, 1, 3000);
+const camera = new THREE.PerspectiveCamera(42, host.clientWidth/host.clientHeight, 1, 30000); // far plane well past the ray length so orbiting never clips rays
 const DEFAULT_FOV = camera.fov; // restored whenever Object View isn't actively widening it
 const SIDE_POS = new THREE.Vector3(0, 20, 480);
 camera.position.copy(SIDE_POS);
@@ -701,23 +623,21 @@ scene.environment = buildStudioEnvironment();
 // THAT as the silvered material's envMap, overriding the static one just for
 // this mesh. The mirror itself is hidden for the instant of that capture so
 // it doesn't reflect itself.
-const mirrorCubeRT = new THREE.WebGLCubeRenderTarget(128, {
-  format: THREE.RGBAFormat, generateMipmaps:true, minFilter: THREE.LinearMipmapLinearFilter
+const mirrorCubeRT = new THREE.WebGLCubeRenderTarget(512, {
+  format: THREE.RGBAFormat, generateMipmaps:false, minFilter: THREE.LinearFilter
 });
 const mirrorCubeCamera = new THREE.CubeCamera(1, 2400, mirrorCubeRT);
 scene.add(mirrorCubeCamera);
 function updateMirrorReflection(){
   if(state.mode!=='mirror') return;
   mirrorCubeCamera.position.set(0,0,0);
-  // Only a clean, undistorted studio backdrop shows up in the mirror's live
-  // reflection by default. The candle sits close to the mirror, so at this
-  // range a low-res cubemap capture can render it as a warped, blurry
-  // double hovering behind the real candle — so by default the object (and
-  // every diagram overlay) is excluded from the capture. Flip the "See
-  // yourself in the mirror" toggle to include it anyway, the way a real
-  // mirror always shows whatever's standing in front of it.
+  // The object itself now shows up in the mirror's live reflection (it used
+  // to be excluded — a low-res cubemap captured that close rendered it as a
+  // warped, blurry double). Everything that's purely a diagram overlay (rays,
+  // axis/focal-plane markers, the calculated-image ghosts, particle beams,
+  // the projection screen) still gets hidden for the capture, since a real
+  // mirror wouldn't reflect those — only the physical object belongs here.
   const toHide = [elementGroup, rayGroup, planeGroup, particleGroup, beamSourceGroup, screenGroup, gridSubtle, gridSolid, imageGroup];
-  if(!state.mirrorSelfReflection) toHide.push(objectGroup);
   const prevVisible = toHide.map(g=>g.visible);
   toHide.forEach(g=> g.visible = false);
   mirrorCubeCamera.update(renderer, scene);
@@ -725,7 +645,6 @@ function updateMirrorReflection(){
 }
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-renderer.domElement.style.touchAction = 'none'; // ensures mobile browsers don't intercept multi-touch pan/zoom gestures before OrbitControls sees them
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0,0,0);
@@ -838,7 +757,6 @@ const labelGroup = new THREE.Group(); scene.add(labelGroup);
 const particleGroup = new THREE.Group(); scene.add(particleGroup);
 const beamSourceGroup = new THREE.Group(); scene.add(beamSourceGroup);
 const screenGroup = new THREE.Group(); scene.add(screenGroup);
-const curtainGroup = new THREE.Group(); scene.add(curtainGroup);
 const clock = new THREE.Clock();
 let activeRayPaths = [];
 const particleGeo = new THREE.SphereGeometry(2.6, 8, 8);
@@ -1011,6 +929,60 @@ function pillLabelSprite(text, color){
   return spr;
 }
 
+/* ============================== FREE-FLOATING LABEL CARDS ==============================
+   Every text label (P, F, C, IMAGE, Principal Axis, ...) can be picked up like a
+   small cardboard card held in front of the mirror: tap/click it to select, drag
+   it anywhere, drag its rotate handle to tilt it to any angle, drag its resize
+   handle to scale it. The moment a label is actually dragged it's "pinned" — it's
+   pulled out of whatever group was auto-positioning it and dropped directly into
+   the scene at that exact spot, so it stops tracking the optics and becomes a
+   completely independent annotation. The × button on a selected label resets it
+   back to automatic behavior. ------ */
+const freeLabels = [];
+let selectedLabel = null; // the sprite currently showing selection handles, if any
+function registerFreeLabel(sprite, key, homeParent){
+  sprite.userData.labelKey = key;
+  sprite.userData.pinned = false;
+  sprite.userData.homeParent = homeParent || null; // set only for the persistent IMAGE-type labels
+  freeLabels.push(sprite);
+  return sprite;
+}
+function detachLabelToWorld(spr){
+  if(spr.userData.pinned) return;
+  const worldPos = new THREE.Vector3();
+  spr.getWorldPosition(worldPos);
+  if(spr.parent && spr.parent !== scene){ spr.parent.remove(spr); scene.add(spr); }
+  spr.position.copy(worldPos);
+  spr.userData.pinned = true;
+}
+function resetLabel(spr){
+  if(spr.userData.homeParent){
+    // Persistent IMAGE-type label: hand it back to its home group and let the
+    // next recompute() re-derive its position the normal way.
+    scene.remove(spr);
+    spr.userData.homeParent.add(spr);
+    spr.position.set(0,0,0);
+    spr.material.rotation = 0;
+    spr.scale.set(46, 8.6, 1); // pillLabelSprite's default — all homeParent labels use it
+    spr.userData.pinned = false;
+    recompute();
+  } else {
+    // Ephemeral axis/focal label: a fresh auto-updating copy already exists
+    // (or will, next rebuild), so "reset" just means discarding this pinned copy.
+    scene.remove(spr);
+    if(spr.material){ if(spr.material.map) spr.material.map.dispose(); spr.material.dispose(); }
+    const idx = freeLabels.indexOf(spr);
+    if(idx>=0) freeLabels.splice(idx,1);
+  }
+  if(selectedLabel===spr) deselectLabel();
+}
+function pruneFreeLabels(){
+  for(let i=freeLabels.length-1;i>=0;i--){
+    const s = freeLabels[i];
+    if(!s.userData.pinned && !s.parent) freeLabels.splice(i,1);
+  }
+}
+
 /* ============================== ELEMENT SURFACES (particle grids) ============================== */
 // Builds one curved cap as a grid of evenly-spaced dots (equal arc-length rings + meridian guides).
 // profileFn(r) -> axial offset for radius r. Returns a group positioned relative to its own local origin.
@@ -1054,26 +1026,11 @@ function buildParticleCap(profileFn, aperture, color, ringCount, dotSize){
 
 // Revolves a radius->axial-offset profile into a solid THREE.Mesh, oriented
 // so the lathe's "height" axis lands on world X (the optical axis).
-// thetaStart/thetaLength let a caller carve out just one angular wedge of
-// the full revolve (used to split the mirror/lens into 4 physical quadrant
-// pieces — see QUADRANT_THETA below) instead of always sweeping the full circle.
-function revolveProfile(points, segments, thetaStart=0, thetaLength=Math.PI*2){
-  const geo = new THREE.LatheGeometry(points, segments, thetaStart, thetaLength);
+function revolveProfile(points, segments){
+  const geo = new THREE.LatheGeometry(points, segments);
   geo.rotateZ(-Math.PI/2);
   return geo;
 }
-
-// After revolveProfile's rotateZ(-90°), a lathe angle theta lands at world
-// Y = -r*cos(theta), Z = r*sin(theta) (X is the axial/optical direction).
-// So theta in [0,90°) sweeps Y:-r->0, Z:0->r (bottom-right); [90°,180°) is
-// top-right; [180°,270°) top-left; [270°,360°) bottom-left. These four
-// thetaStart values (each one quarter-turn long) are what let us build the
-// mirror/lens as 4 separate physical quadrant meshes that can be individually
-// hidden — a real "aperture curtain" made of missing glass/silvering, not an
-// overlay panel.
-const QUADRANT_THETA = {br:0, tr:Math.PI/2, tl:Math.PI, bl:3*Math.PI/2};
-const QUADRANT_LEN = Math.PI/2;
-const QUAD_KEYS = ['tl','tr','bl','br'];
 
 function buildMirrorSurface(profileFn, aperture){
   const segs = 32;
@@ -1084,11 +1041,13 @@ function buildMirrorSurface(profileFn, aperture){
     const r = aperture*i/segs;
     capPts.push(new THREE.Vector2(r, profileFn(r)));
   }
+  const capGeo = revolveProfile(capPts, 64);
   const silverMat = new THREE.MeshPhysicalMaterial({
-    color:0xf4f8fb, metalness:1, roughness:0.07,
-    clearcoat:0.7, clearcoatRoughness:0.05,
+    color:0xf4f8fb, metalness:1, roughness:0.02,
+    clearcoat:0.7, clearcoatRoughness:0.02,
     envMap: mirrorCubeRT.texture, envMapIntensity:0.9, side:THREE.FrontSide
   });
+  const silverMesh = new THREE.Mesh(capGeo, silverMat);
 
   // Solid backing slab: a real mirror has physical depth, not a paper-thin
   // shell — so the back face sits a real THICK units behind the silvered
@@ -1107,40 +1066,29 @@ function buildMirrorSurface(profileFn, aperture){
     bodyBack.push(new THREE.Vector2(r, fx + THICK));
   }
   const bodyOutline = bodyFront.concat(bodyBack.slice().reverse());
+  const bodyGeo = revolveProfile(bodyOutline, 64);
   const backMat = new THREE.MeshStandardMaterial({
-    color:0x8a3a24, roughness:0.8, metalness:0.1,
-    transparent:true, opacity:0.55
+    color:0x8a3a24, roughness:0.8, metalness:0.1
   });
+  const bodyMesh = new THREE.Mesh(bodyGeo, backMat);
 
   const grp = new THREE.Group();
-  const quadrants = {};
-  QUAD_KEYS.forEach(key=>{
-    const thetaStart = QUADRANT_THETA[key];
-    const capGeo = revolveProfile(capPts, 16, thetaStart, QUADRANT_LEN);
-    const silverMesh = new THREE.Mesh(capGeo, silverMat);
-    const bodyGeo = revolveProfile(bodyOutline, 16, thetaStart, QUADRANT_LEN);
-    const bodyMesh = new THREE.Mesh(bodyGeo, backMat);
-    bodyMesh.receiveShadow = true; bodyMesh.castShadow = true;
-    silverMesh.receiveShadow = true; silverMesh.castShadow = true;
-    const qGrp = new THREE.Group();
-    qGrp.add(bodyMesh);
-    qGrp.add(silverMesh);
-    grp.add(qGrp);
-    quadrants[key] = qGrp;
-  });
-  return {grp, quadrants};
+  bodyMesh.receiveShadow = true; bodyMesh.castShadow = true;
+  silverMesh.receiveShadow = true; silverMesh.castShadow = true;
+  grp.add(bodyMesh);
+  grp.add(silverMesh);
+  return grp;
 }
 
 function buildMirror(Lx, f){
   const type = f >= 0 ? 'convex' : 'concave';
   const R = Math.max(2*Math.abs(f), 46);
   const aperture = Math.min(46*state.sizeScale, R*0.94);
-  const profileFn = r => (type==='concave') ? -sag(r,R) : sag(r,R);
+  const profileFn = r => (type==='concave') ? sag(r,R) : -sag(r,R);
   const grp = new THREE.Group();
-  const surf = buildMirrorSurface(profileFn, aperture);
-  grp.add(surf.grp);
+  grp.add(buildMirrorSurface(profileFn, aperture));
   grp.position.x = Lx;
-  return {grp, aperture, quadrants: surf.quadrants};
+  return {grp, aperture};
 }
 
 // Builds a single watertight lens solid by walking the front profile out to
@@ -1158,75 +1106,34 @@ function buildLensSurface(frontFn, backFn, aperture){
     back.push(new THREE.Vector2(r, bv));
   }
   const outline = front.concat(back.slice().reverse());
+  const geo = revolveProfile(outline, 64);
   const mat = new THREE.MeshPhysicalMaterial({
     color:0xfbfeff, metalness:0, roughness:0.015,
     transmission:1, ior:1.52,
     clearcoat:0.9, clearcoatRoughness:0.02,
     envMapIntensity:1.6, side:THREE.DoubleSide, transparent:true
   });
-  // Same quadrant split as the mirror (see QUADRANT_THETA) — each quarter of
-  // the lens is its own mesh so it can be individually hidden as a physical
-  // aperture curtain instead of an overlay panel.
-  const grp = new THREE.Group();
-  const quadrants = {};
-  QUAD_KEYS.forEach(key=>{
-    const geo = revolveProfile(outline, 16, QUADRANT_THETA[key], QUADRANT_LEN);
-    const mesh = new THREE.Mesh(geo, mat);
-    grp.add(mesh);
-    quadrants[key] = mesh;
-  });
-  return {grp, quadrants};
+  return new THREE.Mesh(geo, mat);
 }
 
-// Real lens silhouettes — group must stay in sync with the sign of f
-// (positive/converging power ⇒ a "convex"-family shape, negative/diverging
-// ⇒ a "concave"-family shape); which face carries the curvature, and
-// whether both faces curve the same way (meniscus) or opposite ways
-// (double/plano), is purely cosmetic — the Bend slider alone still decides
-// f, and therefore u/v/m and every ray, exactly as before.
-const LENS_SHAPES = {
-  biconvex:     {label:'Double convex',                        group:'convex',  kind:'symmetric'},
-  planoconvex:  {label:'Plano-convex',                         group:'convex',  kind:'plano'},
-  posmeniscus:  {label:'Concavo-convex (positive meniscus)',   group:'convex',  kind:'meniscus'},
-  biconcave:    {label:'Double concave',                       group:'concave', kind:'symmetric'},
-  planoconcave: {label:'Plano-concave',                        group:'concave', kind:'plano'},
-  negmeniscus:  {label:'Convexo-concave (negative meniscus)',  group:'concave', kind:'meniscus'}
-};
-function buildLens(Lx, f, shapeKey){
-  const shape = LENS_SHAPES[shapeKey];
-  const kind = shape ? shape.kind : 'symmetric';
+function buildLens(Lx, f){
   const type = f >= 0 ? 'convexLens' : 'concaveLens';
-  const bulgeOut = type==='convexLens';
   const curveR = Math.max(2*Math.abs(f)*0.55, 70);
   const aperture = 42*state.sizeScale;
   let tc, frontFn, backFn;
-  tc = (bulgeOut ? 9 : 3.2) * state.thicknessScale;
-  if(kind==='plano'){
-    frontFn = r => -tc;
-    backFn  = r => bulgeOut ? (tc - sag(r,curveR)) : (tc + sag(r,curveR));
-  } else if(kind==='meniscus'){
-    // Both faces curve the same rotational way (a crescent), one steeper
-    // than the other, rather than symmetric double/plano — the gentler
-    // back face is a bigger radius for a converging (positive) meniscus,
-    // a smaller one for a diverging (negative) meniscus.
-    const Rfront = curveR*0.75;
-    const Rback = bulgeOut ? curveR*2.2 : curveR*0.4;
-    frontFn = r => -tc*0.5 + sag(r,Rfront);
-    backFn  = r =>  tc*0.5 + sag(r,Rback);
+  if(type==='convexLens'){
+    tc = 9 * state.thicknessScale;
+    frontFn = r => -tc + sag(r,curveR);
+    backFn  = r =>  tc - sag(r,curveR);
   } else {
-    if(bulgeOut){
-      frontFn = r => -tc + sag(r,curveR);
-      backFn  = r =>  tc - sag(r,curveR);
-    } else {
-      frontFn = r => -tc - sag(r,curveR);
-      backFn  = r =>  tc + sag(r,curveR);
-    }
+    tc = 3.2 * state.thicknessScale;
+    frontFn = r => -tc - sag(r,curveR);
+    backFn  = r =>  tc + sag(r,curveR);
   }
   const grp = new THREE.Group();
-  const surf = buildLensSurface(frontFn, backFn, aperture);
-  grp.add(surf.grp);
+  grp.add(buildLensSurface(frontFn, backFn, aperture));
   grp.position.x = Lx;
-  return {grp, aperture, quadrants: surf.quadrants};
+  return {grp, aperture};
 }
 
 /* ============================== FOCAL PLANES ============================== */
@@ -1255,9 +1162,9 @@ function makeFocalPlane(x, label, color){
   g.add(edge);
   const spr = textSprite(label, '#'+color.toString(16).padStart(6,'0'));
   spr.position.set(0,72,0);
+  registerFreeLabel(spr, label);
   g.add(spr);
   g.position.x = x;
-  placeFreeLabel(spr, 'foc-'+label);
   return g;
 }
 
@@ -1270,6 +1177,7 @@ function rayLine(points, color, dashed=false, dotted=false){
         : {color, dashSize:4, gapSize:2.6, linewidth:1, transparent:true, opacity:.85})
     : new THREE.LineBasicMaterial({color, linewidth:2});
   const line = new THREE.Line(geo, mat);
+  line.frustumCulled = false; // very long segments: never let culling drop a ray at odd angles
   if(dashed) line.computeLineDistances();
   // Dotted lines are always the non-physical virtual-image construction —
   // they must stay visible even where they pass behind the now-opaque
@@ -1280,11 +1188,9 @@ function rayLine(points, color, dashed=false, dotted=false){
 const COL_A = 0xffb454; // parallel -> focus
 const COL_B = 0xc792ea; // through centre/pole
 const COL_C = 0x5fd0e0; // through focus -> parallel
-const COL_D = 0x67e08a; // to the pole -> reflects at equal angle to the axis (mirrors only, 4th principal ray)
-const COL_E = 0xf2f5f9; // from the object's foot, straight along the axis, through the pole/centre (5th ray — foot-to-foot)
 const COL_VIRTUAL = 0xff6b7a; // virtual-image construction extensions — always red + dotted
 const COL_MISS = 0x4a5a6a; // rays that miss the element's physical aperture — dim grey, undeviated
-const EXT = 1500; // how far to extend rays for visualization — well past the camera's usual framing
+const EXT = 8000; // how far to extend rays — far beyond any orbit/zoom distance so they never visibly end
 
 // legs: [{points:[Vector3,...], dashed:bool, branch:bool}]. branch legs are the
 // non-physical virtual-image construction extensions (e.g. behind a convex mirror,
@@ -1342,30 +1248,29 @@ function rebuildParticleMeshes(){
 
 /* -------- LENS / COMBO ray tracing via paraxial (h,theta) transfer -------- */
 // elements: array of {x:number, f:number}
-function traceThroughLenses(elements, startX, h0, theta0, ignoreAperture=false){
-  // returns array of {x,h} waypoints, plus final (x,h,theta) state going forward.
-  // If a ray's height at some element exceeds the physical aperture, it misses that
-  // element (and everything after it) — tracing stops there and `missed` is set so
-  // the caller can draw the rest as an undeviated straight continuation. Every ray
-  // this tool draws — including the A/B/C/E construction rays — respects this, so a
-  // ray that never actually reaches the glass never appears to bend. ignoreAperture
-  // is only for callers that explicitly want the old textbook-idealized "imaginary
-  // large enough lens" behaviour.
+function traceThroughLenses(elements, startX, h0, theta0, alwaysContinue){
+  // returns {x,h} waypoints plus final (x,h,theta). Normally a ray whose height at an
+  // element exceeds the aperture "misses" it and tracing stops. With alwaysContinue the
+  // thin-lens rule (th -= h/f) is applied anyway — it is exact at any height — and
+  // beyondRim records that the ray used the lens's idealized extended plane.
   const waypoints = [{x:startX, h:h0}];
-  let x = startX, h = h0, th = theta0, missed = false;
+  let x = startX, h = h0, th = theta0, missed = false, beyondRim = false;
   const sorted = elements.slice().sort((a,b)=>a.x-b.x);
   for(const el of sorted){
     if(el.x <= x + 1e-6) continue;
     h = h + th*(el.x - x);
     x = el.x;
     waypoints.push({x,h});
-    if(!ignoreAperture && Math.abs(h) > currentAperture){ missed = true; break; }
+    if(Math.abs(h) > currentAperture){
+      if(!alwaysContinue){ missed = true; break; }
+      beyondRim = true;
+    }
     th = th - h/el.f;
   }
-  return {waypoints, x, h, theta: th, missed};
+  return {waypoints, x, h, theta: th, missed, beyondRim};
 }
 
-function buildLensRays(elements, objX, objH, isReal=true){
+function buildLensRays(elements, objX, objH){
   const firstX = elements[0].x;
   const rays = [];
   // Ray A: parallel to axis
@@ -1375,45 +1280,30 @@ function buildLensRays(elements, objX, objH, isReal=true){
   // Ray C: through front focal point of first lens
   const Ffront = firstX - elements[0].f;
   rays.push({color:COL_C, theta0:(0-objH)/(Ffront-objX)});
-  // Ray E: from the object's foot (on the axis) straight along the axis
-  // through the lens's optical centre -> arrives dead-on-axis so it's
-  // undeviated the whole way through, same as the mirror's foot ray. Shows
-  // that the base of every real object/image pair sits on the axis.
-  rays.push({color:COL_E, theta0:0, isFoot:true});
 
   let imagePt = null;
-  rays.forEach(r=>{
-    // Aperture-respecting even for the construction rays: a ray whose height
-    // at a lens is beyond that lens's actual physical extent has no glass
-    // there to bend it — it sails straight past, same as the accurate ray
-    // fan already does. Bending it anyway (the old textbook-idealized
-    // behaviour) looked like it was refracting off nothing.
-    const res = traceThroughLenses(elements, objX, r.isFoot?0:objH, r.theta0, false);
+  const drawTraced = (res, color, dashed)=>{
     const pts = res.waypoints.map(w=>new THREE.Vector3(w.x, w.h, 0));
-    if(!res.missed) pts.push(new THREE.Vector3(res.x, res.h, 0));
-    // extend forward — with whatever theta the ray actually left with (bent
-    // if it hit glass, unchanged if it missed everything)
-    const farX = res.x + EXT;
-    const farH = res.h + res.theta*EXT;
-    pts.push(new THREE.Vector3(farX, farH, 0));
-    const legs = [{points:pts, dashed:false, branch:false}];
-    // For a virtual image, the real refracted light diverges forward and
-    // never actually reaches the image — the image only exists where that
-    // diverging ray, extended backward, appears to have come from. Draw
-    // that backward extension dashed so the ray visibly touches the image
-    // marker (matching where it really sits) instead of stopping short.
-    if(!isReal && !res.missed && !r.isFoot){
-      const backX = res.x - EXT;
-      const backH = res.h - res.theta*EXT;
-      legs.push({points:[new THREE.Vector3(res.x, res.h, 0), new THREE.Vector3(backX, backH, 0)], dashed:true, branch:true});
+    pts.push(new THREE.Vector3(res.x, res.h, 0));
+    pts.push(new THREE.Vector3(res.x + EXT, res.h + res.theta*EXT, 0));
+    emitRay([{points:pts, dashed, branch:false}], color);
+  };
+  const subFrac = {}; subFrac[COL_A]=0.8; subFrac[COL_B]=0.4; subFrac[COL_C]=0.55;
+  rays.forEach(r=>{
+    const res = traceThroughLenses(elements, objX, objH, r.theta0);
+    if(res.missed){
+      // Light that misses the lens is NOT refracted: it just carries straight on.
+      if(state.showMissedRays) drawTraced(res, COL_MISS, true);
+      // The textbook ray can't be used, so draw a stand-in from the same object tip
+      // that really lands on the lens (aimed inside the aperture) and refracts properly.
+      const hT = (objH>=0?1:-1) * subFrac[r.color] * currentAperture;
+      const sub = traceThroughLenses(elements, objX, objH, (hT-objH)/(firstX-objX));
+      if(!sub.missed) drawTraced(sub, r.color, false);
+      return;
     }
-    emitRay(legs, r.color);
-    if(r.color===COL_B && !res.missed){
-      // find axis crossing for reference (image point) using this ray's forward trajectory
-      if(Math.abs(res.theta) > 1e-9){
-        const xCross = res.x + (0-res.h)/res.theta;
-        imagePt = xCross;
-      }
+    drawTraced(res, r.color, false);
+    if(r.color===COL_B && Math.abs(res.theta) > 1e-9){
+      imagePt = res.x + (0-res.h)/res.theta;
     }
   });
   return imagePt;
@@ -1438,10 +1328,9 @@ function buildLensRayFan(elements, objX, objH){
     const hTarget = frac*halfRange;
     const theta0 = (hTarget - objH)/(firstX - objX);
     const res = traceThroughLenses(elements, objX, objH, theta0);
-    if(res.missed || curtainBlocks(hTarget)){
+    if(res.missed){
       if(!state.showMissedRays) continue;
       const pts = res.waypoints.map(w=>new THREE.Vector3(w.x, w.h, 0));
-      if(!res.missed) pts.push(new THREE.Vector3(res.x, res.h, 0));
       pts.push(new THREE.Vector3(res.x + EXT, res.h + res.theta*EXT, 0));
       emitRay([{points:pts, dashed:true}], COL_MISS);
       continue;
@@ -1474,134 +1363,67 @@ function mirrorSurfaceX(Lx, h){
   return Lx + currentMirrorProfile.fn(r);
 }
 
-// True physical reflection off the mirror's actual curved surface at a given
-// hit height — used so every principal ray's outgoing direction (and, for a
-// virtual image, its dashed backward "touches the virtual image" extension)
-// is physically correct for any curvature. Reuses the exact same tangent/
-// normal construction as traceRayToMirror, just at an arbitrary explicit
-// height instead of one found by marching a ray.
-function mirrorReflectAt(fn, hM, dirIn){
-  const eps = 0.6;
-  const sgn = hM>=0 ? 1 : -1;
-  const ya = Math.max(Math.abs(hM)-eps, 0), yb = Math.abs(hM)+eps;
-  const tangent = new THREE.Vector2(fn(yb)-fn(ya), sgn*(yb-ya)).normalize();
-  const normal = new THREE.Vector2(-tangent.y, tangent.x);
-  if(normal.x > 0) normal.negate(); // normal always faces the object side
-  return reflectDir2D(dirIn, normal);
-}
-
-function buildMirrorRays(Lx, f, objX, objH, isReal=true){
+function buildMirrorRays(Lx, f, objX, objH){
   const F = Lx + f;
   const C = Lx + 2*f;
-  const aperture = currentMirrorProfile ? currentMirrorProfile.aperture : Infinity;
-  const fn = currentMirrorProfile ? currentMirrorProfile.fn : (r=>0);
+  const V3 = (x,y)=>new THREE.Vector3(x,y,0);
 
-  // Every ray below follows the same two-part rule: the real reflected leg
-  // is always solid (real light really goes there), and — only when the
-  // image is virtual — a second, dashed leg extends the reflected ray
-  // *backward*, through the mirror, to wherever it actually meets the
-  // other principal rays: the virtual image itself. That backward
-  // extension is computed from the same true reflection (mirrorReflectAt),
-  // so it's correct for concave-inside-F and convex mirrors alike, not
-  // just special-cased for one mirror type like the old code was.
+  // Stand-in for a textbook ray that can't reach the mirror: a ray from the same object
+  // tip aimed at a point inside the aperture, reflected with the true surface normal.
+  function substituteRay(color, frac){
+    if(!currentMirrorProfile) return;
+    const {fn, aperture} = currentMirrorProfile;
+    const hT = (objH>=0?1:-1) * frac * aperture;
+    const mx = Lx + fn(Math.abs(hT));
+    const dir = {x:mx-objX, y:hT-objH};
+    const len = Math.hypot(dir.x, dir.y) || 1; dir.x/=len; dir.y/=len;
+    const hit = traceRayToMirror(fn, aperture, {x:objX,y:objH}, dir);
+    if(!hit) return;
+    const refl = reflectDir2D(dir, hit.normal);
+    const pHit = V3(hit.x, hit.y), pFar = V3(hit.x+refl.x*EXT, hit.y+refl.y*EXT);
+    const legs = [{points:[V3(objX,objH), pHit, pFar]}];
+    if(f>0) legs.push({points:[pHit, V3(hit.x-refl.x*EXT, hit.y-refl.y*EXT)], dashed:true, branch:true});
+    emitRay(legs, color);
+  }
+  // Light that misses the mirror is not reflected: it carries straight on.
+  function missed(p1, p2, color, frac){
+    if(state.showMissedRays) emitRay([{points:missLeg(p1,p2), dashed:true}], COL_MISS);
+    substituteRay(color, frac);
+  }
 
-  // Ray A: parallel to axis -> reflects through F (or, for a diverging
-  // mirror/geometry, away from it — mirrorReflectAt handles either).
+  // Ray A: parallel to axis -> reflects through F
   {
-    const p1 = new THREE.Vector3(objX, objH, 0);
+    const p1 = V3(objX, objH);
     const mx = mirrorSurfaceX(Lx, objH);
-    const p2 = new THREE.Vector3(mx, objH, 0);
-    if(Math.abs(objH) > aperture){
-      emitRay([{points: missLeg(p1, p2)}], COL_A);
-    } else {
-      const dirIn = new THREE.Vector2(p2.x-p1.x, p2.y-p1.y).normalize();
-      const rOut = mirrorReflectAt(fn, objH, dirIn);
-      const p3 = p2.clone().addScaledVector(new THREE.Vector3(rOut.x, rOut.y, 0), EXT);
-      const legs = [{points:[p1,p2,p3]}];
-      if(!isReal){
-        const pBack = p2.clone().addScaledVector(new THREE.Vector3(-rOut.x, -rOut.y, 0), EXT);
-        legs.push({points:[p2, pBack], dashed:true, branch:true});
-      }
+    const p2 = V3(mx, objH);
+    if(Math.abs(objH) > currentAperture){ missed(p1, p2, COL_A, 0.8); }
+    else {
+      const dir = new THREE.Vector3(F-mx, 0-objH, 0).normalize();
+      const legs = [{points:[p1,p2,p2.clone().addScaledVector(dir, EXT)]}];
+      if(f>0) legs.push({points:[p2, p2.clone().addScaledVector(dir, EXT)], dashed:true, branch:true});
       emitRay(legs, COL_A);
     }
   }
-  // Ray C: through F -> reflects parallel. Same aperture check as Ray A.
-  // The candle->mirror leg is real light travel either way (it's genuinely
-  // where the ray goes), so it's always drawn solid — dashed is reserved
-  // for actual virtual-image construction lines, not this real segment.
+  // Ray C: through F -> reflects parallel
   {
     const t = (Lx-objX)/((F-objX)||1e-9);
     const hM = objH + (0-objH)*t;
     const mx = mirrorSurfaceX(Lx, hM);
-    const p1 = new THREE.Vector3(objX, objH, 0);
-    const p2 = new THREE.Vector3(mx, hM, 0);
-    if(Math.abs(hM) > aperture){
-      emitRay([{points: missLeg(p1, p2)}], COL_C);
-    } else {
-      const dirIn = new THREE.Vector2(p2.x-p1.x, p2.y-p1.y).normalize();
-      const rOut = mirrorReflectAt(fn, hM, dirIn);
-      const p3 = p2.clone().addScaledVector(new THREE.Vector3(rOut.x, rOut.y, 0), EXT);
-      const legs = [{points:[p1,p2]}, {points:[p2,p3]}];
-      if(!isReal){
-        const pBack = p2.clone().addScaledVector(new THREE.Vector3(-rOut.x, -rOut.y, 0), EXT);
-        legs.push({points:[p2, pBack], dashed:true, branch:true});
-      }
-      emitRay(legs, COL_C);
-    }
+    const p1 = V3(objX, objH), p2 = V3(mx, hM);
+    if(Math.abs(hM) > currentAperture){ missed(p1, p2, COL_C, 0.55); }
+    else emitRay([{points:[p1,p2], dashed:t<0||t>1}, {points:[p2, V3(mx-EXT, hM)]}], COL_C);
   }
-  // Ray B: through centre of curvature C -> hits the mirror at normal
-  // incidence, so mirrorReflectAt naturally sends it straight back the way
-  // it came (retraces) — same as before, just derived from real reflection
-  // instead of assumed.
+  // Ray B: through centre of curvature C -> retraces
   {
     const t = (Lx-objX)/((C-objX)||1e-9);
     const hM = objH + (0-objH)*t;
     const mx = mirrorSurfaceX(Lx, hM);
-    const p1 = new THREE.Vector3(objX, objH, 0);
-    const p2 = new THREE.Vector3(mx, hM, 0);
-    if(Math.abs(hM) > aperture){
-      emitRay([{points: missLeg(p1, p2)}], COL_B);
-    } else {
-      const dirIn = new THREE.Vector2(p2.x-p1.x, p2.y-p1.y).normalize();
-      const rOut = mirrorReflectAt(fn, hM, dirIn);
-      const p3 = p2.clone().addScaledVector(new THREE.Vector3(rOut.x, rOut.y, 0), EXT);
-      const legs = [{points:[p1,p2]}, {points:[p2,p3]}];
-      if(!isReal){
-        const pBack = p2.clone().addScaledVector(new THREE.Vector3(-rOut.x, -rOut.y, 0), EXT);
-        legs.push({points:[p2, pBack], dashed:true, branch:true});
-      }
-      emitRay(legs, COL_B);
+    const p1 = V3(objX, objH), p2 = V3(mx, hM);
+    if(Math.abs(hM) > currentAperture){ missed(p1, p2, COL_B, 0.3); }
+    else {
+      const dir = new THREE.Vector3(mx-objX, hM-objH, 0).normalize();
+      emitRay([{points:[p1,p2]}, {points:[p2, p2.clone().addScaledVector(dir, -EXT)]}], COL_B);
     }
-  }
-  // Ray D: the 4th principal ray, aimed straight at the pole -> reflects
-  // making an equal angle with the principal axis on the other side. Always
-  // aimed dead-center (h=0), so it's always within the aperture as long as
-  // the mirror has any size at all — no miss check needed.
-  {
-    const p1 = new THREE.Vector3(objX, objH, 0);
-    const mx = mirrorSurfaceX(Lx, 0);
-    const p2 = new THREE.Vector3(mx, 0, 0);
-    const dirIn = new THREE.Vector2(p2.x-p1.x, p2.y-p1.y).normalize();
-    const rOut = mirrorReflectAt(fn, 0, dirIn);
-    const p3 = p2.clone().addScaledVector(new THREE.Vector3(rOut.x, rOut.y, 0), EXT);
-    const legs = [{points:[p1,p2,p3]}];
-    if(!isReal){
-      const pBack = p2.clone().addScaledVector(new THREE.Vector3(-rOut.x, -rOut.y, 0), EXT);
-      legs.push({points:[p2, pBack], dashed:true, branch:true});
-    }
-    emitRay(legs, COL_D);
-  }
-  // Ray E: from the object's foot (its base, sitting on the axis) straight
-  // along the principal axis to the pole -> since it arrives dead-on-axis
-  // (zero angle), the law of reflection just sends it straight back the way
-  // it came. Real or virtual, the image's foot is always on the axis at
-  // this same spot, so there's nothing extra to dash here.
-  {
-    const p1 = new THREE.Vector3(objX, 0, 0);
-    const mx = mirrorSurfaceX(Lx, 0);
-    const p2 = new THREE.Vector3(mx, 0, 0);
-    const p3 = new THREE.Vector3(mx-EXT, 0, 0);
-    emitRay([{points:[p1,p2,p3]}], COL_E);
   }
 }
 
@@ -1647,16 +1469,6 @@ function reflectDir2D(dir, normal){
   const d = dir.x*normal.x + dir.y*normal.y;
   return {x: dir.x - 2*d*normal.x, y: dir.y - 2*d*normal.y};
 }
-// True if a real ray landing at transverse height h is covered by the
-// aperture curtain. Every ray this tool traces stays in the vertical
-// (z=0) plane — which is exactly the seam between the left and right
-// quadrant pieces — so a ray at that seam is only actually blocked once
-// BOTH quadrants sharing that seam (top: tl+tr, bottom: bl+br) are hidden;
-// if either one is still standing, its edge still spans the seam.
-function curtainBlocks(h){
-  const c = state.curtain;
-  return (h>=0 && c.tl && c.tr) || (h<0 && c.bl && c.br);
-}
 function quadrantOf(dx, dy){
   const right = dx > 0.02;
   const up = dy >= 0;
@@ -1667,11 +1479,6 @@ function buildFlameRayFan(objX, objH, isReal){
   const {fn, aperture} = currentMirrorProfile;
   const p0 = {x:objX, y:objH};
   const n = state.rayDensity;
-  // Each switch is independent and literal: off hides that slice, on shows
-  // it — no hidden "all off secretly means show everything" fallback. That
-  // fallback used to make turning a switch off sometimes let *more* light
-  // through instead of less, which is exactly backwards. Use the "Show
-  // All"/"All Physical" preset buttons to light up every sector at once.
   for(let i=0;i<n;i++){
     const ang = (i/n)*Math.PI*2;
     const dx = Math.cos(ang), dy = Math.sin(ang);
@@ -1679,17 +1486,20 @@ function buildFlameRayFan(objX, objH, isReal){
     if(!state.rayQuadrants[quad]) continue;
     const p1 = new THREE.Vector3(p0.x, p0.y, 0);
     if(dx <= 0.02){
-      // Heading away from the mirror — this light never interacts with it,
-      // but it's still a real ray of light, so it keeps going like any other.
+      // Heading away from the mirror — this light never interacts with it, so
+      // for display purposes it's just as much a "ray that misses the
+      // element" as one that heads toward the mirror and overshoots the
+      // aperture; the same toggle should hide both.
+      if(!state.showMissedRays) continue;
       const p2 = new THREE.Vector3(p0.x+dx*EXT, p0.y+dy*EXT, 0);
-      rayGroup.add(rayLine([p1,p2], 0x39434e, false));
+      rayGroup.add(rayLine([p1,p2], COL_MISS, true));
       continue;
     }
     const hit = traceRayToMirror(fn, aperture, p0, {x:dx,y:dy});
-    if(!hit || curtainBlocks(hit.y)){
+    if(!hit){
       if(!state.showMissedRays) continue;
-      const pEnd = hit ? new THREE.Vector3(hit.x, hit.y, 0) : new THREE.Vector3(p0.x+dx*EXT, p0.y+dy*EXT, 0);
-      rayGroup.add(rayLine([p1,pEnd], COL_MISS, true));
+      const p2 = new THREE.Vector3(p0.x+dx*EXT, p0.y+dy*EXT, 0);
+      rayGroup.add(rayLine([p1,p2], COL_MISS, true));
       continue;
     }
     const pHit = new THREE.Vector3(hit.x, hit.y, 0);
@@ -1905,71 +1715,47 @@ function solveCombo(){
   };
 }
 
-// Chains solveSingle sequentially through however many lenses are in
-// currentElements (already sorted by x during rebuildElement) — each
-// lens's image becomes the next lens's object, same idea as solveCombo
-// generalized to N stages.
-function solveMulti(){
-  const els = currentElements;
-  if(!els.length) return null;
-  let stage = solveSingle('lens', els[0].f, els[0].x, state.objX, state.objH);
-  if(!stage) return null;
-  let mTotal = stage.m;
-  const stages = [stage];
-  for(let i=1;i<els.length;i++){
-    const s = solveSingle('lens', els[i].f, els[i].x, stage.imgX, stage.imgH);
-    if(!s) return null;
-    mTotal *= s.m;
-    stages.push(s);
-    stage = s;
-  }
-  return {
-    u: stages[0].u, v: stage.v, f: null, m: mTotal,
-    imgX: stage.imgX, imgH: stage.imgH,
-    real: stage.real, atInfinity: stage.atInfinity,
-    stages
-  };
-}
-
 /* ============================== SCENE REBUILD ============================== */
 let currentElements = []; // for lens tracing
 let currentAperture = 46; // physical half-height of the element — rays beyond this miss it
-let currentCurtainQuadrants = null; // {tl,tr,bl,br} mesh/group refs for the entrance element only
 
 function rebuildElement(){
   disposeGroup(elementGroup);
   disposeGroup(planeGroup);
+  // Axis/focal labels (P, F, C, ...) live inside planeGroup and just got
+  // wiped above — any of those that were still selected-but-not-pinned are
+  // now orphaned (no parent), so drop the selection; pinned copies were
+  // already detached into `scene` earlier and are untouched by this.
+  if(selectedLabel && !selectedLabel.parent) deselectLabel();
+  pruneFreeLabels();
   currentElements = [];
   currentMirrorProfile = null;
-  currentCurtainQuadrants = null;
 
   if(state.mode==='mirror'){
     const f = bendToF(state.mirrorBend);
-    const {grp, aperture, quadrants} = buildMirror(0, f);
+    const {grp, aperture} = buildMirror(0, f);
     elementGroup.add(grp);
     currentAperture = aperture;
-    currentCurtainQuadrants = quadrants;
     const type = f >= 0 ? 'convex' : 'concave';
     const R = Math.max(2*Math.abs(f), 46);
-    currentMirrorProfile = {fn: r => (type==='concave') ? -sag(r,R) : sag(r,R), aperture};
+    currentMirrorProfile = {fn: r => (type==='concave') ? sag(r,R) : -sag(r,R), aperture};
     if(state.showF) planeGroup.add(makeFocalPlane(f, 'F', 0xffb454));
     if(state.showC) planeGroup.add(makeFocalPlane(2*f, 'C', 0x5fd0e0));
     if(state.showLabels){
       const pLabel = textSprite('P', '#dfe6ee');
       pLabel.position.set(0, 16, 0);
+      registerFreeLabel(pLabel, 'P');
       planeGroup.add(pLabel);
-      placeFreeLabel(pLabel, 'axisP');
       const axLabel = textSprite('Principal Axis', '#7c8896');
       axLabel.position.set(-220, 10, 0);
+      registerFreeLabel(axLabel, 'Principal Axis');
       planeGroup.add(axLabel);
-      placeFreeLabel(axLabel, 'axisText');
     }
   } else if(state.mode==='lens'){
     const f = bendToF(state.lensBend);
-    const {grp, aperture, quadrants} = buildLens(0, f);
+    const {grp, aperture} = buildLens(0, f);
     elementGroup.add(grp);
     currentAperture = aperture;
-    currentCurtainQuadrants = quadrants;
     if(state.showF){
       planeGroup.add(makeFocalPlane(f, 'F\u2032', 0xffb454));
       planeGroup.add(makeFocalPlane(-f, 'F', 0x5fd0e0));
@@ -1983,7 +1769,6 @@ function rebuildElement(){
     elementGroup.add(l1.grp);
     elementGroup.add(l2.grp);
     currentAperture = Math.min(l1.aperture, l2.aperture);
-    currentCurtainQuadrants = l1.quadrants; // curtain only ever covers the entrance element
     if(state.showF){
       planeGroup.add(makeFocalPlane(f1, 'F\u2032\u2081', 0xffb454));
       planeGroup.add(makeFocalPlane(-f1, 'F\u2081', 0x5fd0e0));
@@ -1991,47 +1776,7 @@ function rebuildElement(){
       planeGroup.add(makeFocalPlane(Lx2-f2, 'F\u2082', 0xc792ea));
     }
     currentElements = [{x:0,f:f1},{x:Lx2,f:f2}];
-  } else if(state.mode==='multi'){
-    const {lenses, seps} = state.multi;
-    let x = 0;
-    const built = [];
-    lenses.forEach((ln,i)=>{
-      if(i>0) x += seps[i-1];
-      const f = bendToF(ln.bend);
-      const {grp, aperture, quadrants} = buildLens(x, f, ln.shape);
-      elementGroup.add(grp);
-      built.push({x, f, aperture, quadrants});
-    });
-    currentAperture = Math.min(...built.map(b=>b.aperture));
-    currentElements = built.map(b=>({x:b.x, f:b.f}));
-    currentCurtainQuadrants = built[0] ? built[0].quadrants : null; // entrance lens only
-    if(state.showF){
-      built.forEach((b,i)=>{
-        planeGroup.add(makeFocalPlane(b.x - b.f, `F${i+1}`, 0x5fd0e0));
-        planeGroup.add(makeFocalPlane(b.x + b.f, `F'${i+1}`, 0xffb454));
-      });
-    }
   }
-  updateApertureCurtain();
-}
-
-// The aperture curtain is now physical: the entrance element (mirror or
-// entrance lens) is built as 4 separate quadrant pieces (see QUADRANT_THETA),
-// and toggling a quadrant just hides/shows that actual mesh piece — so a
-// "curtained" quadrant is really missing glass/silvering, not an overlay
-// panel. A real ray landing in a hidden quadrant has nothing left to
-// reflect/refract off, so it's dropped from the accurate ray fan (see
-// curtainBlocks, used by buildFlameRayFan / buildLensRayFan); the idealized
-// principal construction rays (A–E) still draw in full either way, exactly
-// like before.
-function updateApertureCurtain(){
-  disposeGroup(curtainGroup); // legacy group, kept empty now
-  if(!currentCurtainQuadrants) return;
-  const c = state.curtain;
-  QUAD_KEYS.forEach(key=>{
-    const piece = currentCurtainQuadrants[key];
-    if(piece) piece.visible = !c[key];
-  });
 }
 
 const objArrow = makeArrow(0xffb454, 1);
@@ -2102,6 +1847,15 @@ function buildSignObject(){
   glyphPlaneBack.rotation.y = Math.PI;
   g.add(glyphPlaneBack);
   g.userData = {foot, board, glyphMat, glyphPlane, glyphPlaneBack};
+  // The lens is a transmission:true glass material — three.js renders those
+  // via a separate background-capture pass that doesn't correctly composite
+  // with ordinary alpha-blended objects behind/near it. Now that the sign can
+  // be tilted freely in 3D it can end up sitting in front of the lens in
+  // screen space, and without a bump here the glass would swallow it (the
+  // glyph planes especially, since they're the most delicate transparent
+  // bit). Forcing a renderOrder above the lens's default (0) guarantees the
+  // sign always composites on top instead of getting lost in the glass.
+  g.traverse(obj=>{ if(obj.isMesh) obj.renderOrder = 3; });
   return g;
 }
 // Rebuilds just the glyph texture (character changed) without touching the
@@ -2119,7 +1873,14 @@ function setSignObject(group, height){
   const h = Math.max(Math.abs(height), 7);
   const s = h/SIGN_BASE_H;
   group.scale.set(s, s, s);
-  group.rotation.z = 0;
+  group.rotation.x = THREE.MathUtils.degToRad(state.objRotX);
+  group.rotation.y = THREE.MathUtils.degToRad(state.objRotY);
+  group.rotation.z = THREE.MathUtils.degToRad(state.objRotZ);
+}
+function applySignRotation(){
+  signObj.rotation.x = THREE.MathUtils.degToRad(state.objRotX);
+  signObj.rotation.y = THREE.MathUtils.degToRad(state.objRotY);
+  signObj.rotation.z = THREE.MathUtils.degToRad(state.objRotZ);
 }
 const signObj = buildSignObject();
 objectGroup.add(signObj);
@@ -2132,19 +1893,14 @@ let activeObjVisual = objArrow; // whichever of objArrow/candleObj/signObj is cu
 let objectViewActive = false; // true while the camera is parked at the object's own tip (see btnObjectView)
 const imgArrowReal = makeArrow(0x4ade80, 0.95, false, 0.55);
 const imgArrowVirtual = makeArrow(0xd66bff, 0.85, false, 0.55);
-// Extra low-opacity copies of the arrow, nudged to small offsets and faded
-// in as the aperture curtain closes — see applyImageBlur() below.
-const imgArrowEchoesReal = Array.from({length:4}, ()=> makeArrow(0x4ade80, 0.95, false, 0.55));
-const imgArrowEchoesVirtual = Array.from({length:4}, ()=> makeArrow(0xd66bff, 0.85, false, 0.55));
 // Always draw on top of the mirror/lens glass and the studio specular
 // highlight, and never depth-sort behind them — the whole point is that
 // this reads as a distinct floating marker, not something blended into
 // the element's surface shading.
-[imgArrowReal, imgArrowVirtual, ...imgArrowEchoesReal, ...imgArrowEchoesVirtual].forEach(a=>{
+[imgArrowReal, imgArrowVirtual].forEach(a=>{
   a.userData.mat.depthTest = false;
   a.userData.shaft.renderOrder = 9;
   a.userData.cone.renderOrder = 9;
-  a.userData.baseOpacity = a.userData.mat.opacity;
 });
 // Small always-on-top labels so the computed image reads unmistakably as
 // "the image, sitting at its own point in space" rather than something
@@ -2155,18 +1911,20 @@ const imgLabelReal = pillLabelSprite('IMAGE', '#4ade80');
 const imgLabelVirtual = pillLabelSprite('IMAGE (virtual)', '#d66bff');
 imgLabelReal.renderOrder = 12;
 imgLabelVirtual.renderOrder = 12;
+registerFreeLabel(imgLabelReal, 'IMAGE', imgArrowReal);
+registerFreeLabel(imgLabelVirtual, 'IMAGE (virtual)', imgArrowVirtual);
 imgArrowReal.add(imgLabelReal);
 imgArrowVirtual.add(imgLabelVirtual);
-imageGroup.add(imgArrowReal, imgArrowVirtual, ...imgArrowEchoesReal, ...imgArrowEchoesVirtual);
+imageGroup.add(imgArrowReal, imgArrowVirtual);
 
 // Ghost-candle image markers for Mirror mode: same geometry as the real
 // candle object, reused via buildCandle()/setCandle() so it scales and
 // stands upright the same way, but re-skinned as a translucent single-color
 // silhouette (like the image arrows) so it reads as "a phantom copy of the
 // candle" rather than a plain arrow sitting next to a realistic candle.
-function buildGhostCandle(color, respectDepth=false){
+function buildGhostCandle(color){
   const g = buildCandle();
-  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.5, depthWrite:respectDepth, depthTest:respectDepth});
+  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.5, depthWrite:false, depthTest:false});
   g.traverse(obj=>{
     if(obj.isMesh){
       obj.material = mat;
@@ -2190,35 +1948,29 @@ function setGhostCandle(group, height){
   group.rotation.z = height>=0 ? 0 : Math.PI;
 }
 const ghostCandleReal = buildGhostCandle(0x4ade80);
-const ghostCandleVirtual = buildGhostCandle(0xd66bff, true);
-// Extra low-opacity candle copies, nudged to small offsets and faded in as
-// the aperture curtain closes — see applyImageBlur() below.
-const ghostCandleEchoesReal = Array.from({length:4}, ()=> buildGhostCandle(0x4ade80));
-const ghostCandleEchoesVirtual = Array.from({length:4}, ()=> buildGhostCandle(0xd66bff, true));
-[ghostCandleReal, ghostCandleVirtual, ...ghostCandleEchoesReal, ...ghostCandleEchoesVirtual].forEach(g=>{
-  g.userData.baseOpacity = g.userData.mat.opacity;
-});
+const ghostCandleVirtual = buildGhostCandle(0xd66bff);
 const ghostLabelReal = pillLabelSprite('IMAGE', '#4ade80');
 const ghostLabelVirtual = pillLabelSprite('IMAGE (virtual)', '#d66bff');
 ghostLabelReal.renderOrder = 12;
 ghostLabelVirtual.renderOrder = 12;
+registerFreeLabel(ghostLabelReal, 'IMAGE', ghostCandleReal);
+registerFreeLabel(ghostLabelVirtual, 'IMAGE (virtual)', ghostCandleVirtual);
 ghostCandleReal.add(ghostLabelReal);
 ghostCandleVirtual.add(ghostLabelVirtual);
-imageGroup.add(ghostCandleReal, ghostCandleVirtual, ...ghostCandleEchoesReal, ...ghostCandleEchoesVirtual);
+imageGroup.add(ghostCandleReal, ghostCandleVirtual);
 
 // Ghost-sign image markers: the Letter/Number counterpart to the ghost
 // candle above, for when state.objectType isn't 'candle'. Reuses the same
 // plaque geometry as the real sign, re-skinned translucent in the same
 // real/virtual green/purple as every other image marker in the scene.
-function buildGhostSign(color, respectDepth=false){
+function buildGhostSign(color){
   const g = buildSignObject();
-  const ghostMat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.35, depthWrite:respectDepth, depthTest:respectDepth});
+  const ghostMat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.35, depthWrite:false, depthTest:false});
   g.userData.foot.material = ghostMat;
   g.userData.board.material = ghostMat;
-  g.userData.mat = ghostMat;
   g.userData.glyphMat.color = new THREE.Color(color);
   g.userData.glyphMat.opacity = 1;
-  g.userData.glyphMat.depthTest = respectDepth;
+  g.userData.glyphMat.depthTest = false;
   g.traverse(obj=>{ if(obj.isMesh) obj.renderOrder = 9; });
   return g;
 }
@@ -2227,43 +1979,25 @@ function buildGhostSign(color, respectDepth=false){
 // itself never does.
 function setGhostSign(group, height){
   setSignObject(group, height);
-  group.rotation.z = height>=0 ? 0 : Math.PI;
+  // The physical flip below (an inverted image standing upside-down) has to
+  // compose with the user's own spin slider rather than overwrite it —
+  // otherwise the mirror's ghost copy stops tracking the real object's tilt
+  // the moment you touch the XY-plane rotate slider.
+  group.rotation.z = (height>=0 ? 0 : Math.PI) + THREE.MathUtils.degToRad(state.objRotZ);
 }
 const ghostSignReal = buildGhostSign(0x4ade80);
-const ghostSignVirtual = buildGhostSign(0xd66bff, true);
+const ghostSignVirtual = buildGhostSign(0xd66bff);
 setSignGlyph(ghostSignReal, state.objectGlyph);
 setSignGlyph(ghostSignVirtual, state.objectGlyph);
-// Extra low-opacity sign copies, nudged to small offsets and faded in as
-// the aperture curtain closes — see applyImageBlur() below.
-const ghostSignEchoesReal = Array.from({length:4}, ()=> buildGhostSign(0x4ade80));
-const ghostSignEchoesVirtual = Array.from({length:4}, ()=> buildGhostSign(0xd66bff, true));
-[...ghostSignEchoesReal, ...ghostSignEchoesVirtual].forEach(g=> setSignGlyph(g, state.objectGlyph));
-[ghostSignReal, ghostSignVirtual, ...ghostSignEchoesReal, ...ghostSignEchoesVirtual].forEach(g=>{
-  g.userData.baseOpacity = g.userData.mat.opacity;
-});
 const ghostSignLabelReal = pillLabelSprite('IMAGE', '#4ade80');
 const ghostSignLabelVirtual = pillLabelSprite('IMAGE (virtual)', '#d66bff');
 ghostSignLabelReal.renderOrder = 12;
 ghostSignLabelVirtual.renderOrder = 12;
+registerFreeLabel(ghostSignLabelReal, 'IMAGE', ghostSignReal);
+registerFreeLabel(ghostSignLabelVirtual, 'IMAGE (virtual)', ghostSignVirtual);
 ghostSignReal.add(ghostSignLabelReal);
 ghostSignVirtual.add(ghostSignLabelVirtual);
-imageGroup.add(ghostSignReal, ghostSignVirtual, ...ghostSignEchoesReal, ...ghostSignEchoesVirtual);
-
-// Image point markers: a small dot sitting exactly on the principal axis at
-// the image's location — independent of the "Image arrow" toggle, which
-// controls the full candle/sign/arrow representation. This is the minimal
-// "just show me where the image distance v lands" marker, real and virtual,
-// usable in every mode (mirror, lens, combo).
-function buildImagePointMarker(color, respectDepth=false){
-  const geo = new THREE.SphereGeometry(3.2, 16, 16);
-  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:.9, depthWrite:respectDepth, depthTest:respectDepth});
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.renderOrder = 10;
-  return mesh;
-}
-const imagePointReal = buildImagePointMarker(0x4ade80);
-const imagePointVirtual = buildImagePointMarker(0xd66bff, true);
-imageGroup.add(imagePointReal, imagePointVirtual);
+imageGroup.add(ghostSignReal, ghostSignVirtual);
 
 function clampObjX(){
   const minGap = 8;
@@ -2329,8 +2063,8 @@ function recompute(){
     const f = bendToF(state.mirrorBend);
     if(state.showObject){
       result = solveSingle('mirror', f, 0, state.objX, state.objH);
-      buildMirrorRays(0, f, state.objX, state.objH, result ? result.real : true);
-      if(!state.onlyPrincipalRays) buildFlameRayFan(state.objX, state.objH, result ? result.real : true);
+      buildMirrorRays(0, f, state.objX, state.objH);
+      buildFlameRayFan(state.objX, state.objH, result ? result.real : true);
     }
     if(state.showParallel) buildParallelDemo('mirror', null, 0, f);
     updateScreen(state.showObject ? result : null);
@@ -2338,61 +2072,47 @@ function recompute(){
     const f = bendToF(state.lensBend);
     if(state.showObject){
       result = solveSingle('lens', f, 0, state.objX, state.objH);
-      buildLensRays(currentElements, state.objX, state.objH, result ? result.real : true);
-      if(state.accuratePointSource && !state.onlyPrincipalRays) buildLensRayFan(currentElements, state.objX, state.objH);
+      buildLensRays(currentElements, state.objX, state.objH);
+      if(state.accuratePointSource) buildLensRayFan(currentElements, state.objX, state.objH);
     }
     if(state.showParallel) buildParallelDemo('lens', currentElements, 0, f);
   } else if(state.mode==='combo'){
     if(state.showObject){
       result = solveCombo();
-      buildLensRays(currentElements, state.objX, state.objH, result ? result.real : true);
-      if(state.accuratePointSource && !state.onlyPrincipalRays) buildLensRayFan(currentElements, state.objX, state.objH);
-    }
-    if(state.showParallel) buildParallelDemo('lens', currentElements, 0, 0);
-  } else if(state.mode==='multi'){
-    if(state.showObject){
-      result = solveMulti();
-      buildLensRays(currentElements, state.objX, state.objH, result ? result.real : true);
-      if(state.accuratePointSource && !state.onlyPrincipalRays) buildLensRayFan(currentElements, state.objX, state.objH);
+      buildLensRays(currentElements, state.objX, state.objH);
+      if(state.accuratePointSource) buildLensRayFan(currentElements, state.objX, state.objH);
     }
     if(state.showParallel) buildParallelDemo('lens', currentElements, 0, 0);
   }
 
   rebuildParticleMeshes();
   updateImageVisual(result);
+  applyImageBrightness();
   updateHUD(result);
 }
 
-// Small fixed offset directions (in the y-z plane, perpendicular to the
-// optical axis — exactly where a real defocus/aperture-clipping blur
-// actually spreads a point image) used to fan out the low-opacity "echo"
-// copies built alongside each ghost image above.
-const BLUR_OFFSETS = [ {y:1, z:0.2}, {y:-0.75, z:0.65}, {y:0.35, z:-0.95}, {y:-0.5, z:-0.55} ];
-const BLUR_MAX_OFFSET = 9; // world units of spread once every curtain quadrant is closed
-const BLUR_ECHO_OPACITY = 0.16;
 
-// Blocking a curtain quadrant means fewer real rays converge to build the
-// image, so — beyond just being dimmer — the image should look softer/less
-// resolved too, the same way a badly stopped-down or partially obstructed
-// real optical system smears a point into a small blur circle. This fakes
-// that cheaply: nudge the pre-built echo copies out to small offsets around
-// the sharp image and fade them in, and dim the sharp copy itself, in
-// proportion to how many quadrants are hidden.
-function applyImageBlur(mainGroup, echoes, setterFn, sizeArg, blurAmt){
-  echoes.forEach((echo, i)=>{
-    if(blurAmt<=0.001 || !mainGroup.visible){ echo.visible = false; return; }
-    echo.visible = true;
-    setterFn(echo, sizeArg);
-    const off = BLUR_OFFSETS[i % BLUR_OFFSETS.length];
-    echo.position.set(mainGroup.position.x, mainGroup.position.y + off.y*BLUR_MAX_OFFSET*blurAmt, mainGroup.position.z + off.z*BLUR_MAX_OFFSET*blurAmt);
-    echo.rotation.copy(mainGroup.rotation);
-    if(echo.userData.mat) echo.userData.mat.opacity = BLUR_ECHO_OPACITY * blurAmt;
-  });
-  if(mainGroup.visible && mainGroup.userData.mat){
-    mainGroup.userData.mat.opacity = mainGroup.userData.baseOpacity * (1 - 0.35*blurAmt);
-  }
+// Aperture never changes WHERE or how BIG the image is — only how much light forms it.
+// Light gathered ~ aperture area, so brightness ~ (aperture / default aperture)^2.
+// The image markers are dimmed to match and the HUD shows the percentage.
+function imageBrightness(){
+  const ref = state.mode==='mirror' ? 46 : 42; // default (100%) half-aperture per mode
+  return Math.pow(currentAperture/ref, 2);
 }
-function hideBlurEchoes(echoes){ echoes.forEach(e=> e.visible = false); }
+function applyImageBrightness(){
+  const b = imageBrightness();
+  const vis = Math.max(0.12, Math.min(1, b)); // never fade to invisible
+  imageGroup.traverse(o=>{
+    if(!o.material || o.isSprite) return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+      if(m.userData._baseOpacity===undefined) m.userData._baseOpacity = m.opacity;
+      m.transparent = true;
+      m.opacity = m.userData._baseOpacity * vis;
+    });
+  });
+  const el = document.getElementById('valBright');
+  if(el) el.textContent = Math.round(b*100)+'%';
+}
 
 function updateImageVisual(result){
   imgArrowReal.visible = false;
@@ -2401,75 +2121,47 @@ function updateImageVisual(result){
   ghostCandleVirtual.visible = false;
   ghostSignReal.visible = false;
   ghostSignVirtual.visible = false;
-  imagePointReal.visible = false;
-  imagePointVirtual.visible = false;
-  hideBlurEchoes(imgArrowEchoesReal); hideBlurEchoes(imgArrowEchoesVirtual);
-  hideBlurEchoes(ghostCandleEchoesReal); hideBlurEchoes(ghostCandleEchoesVirtual);
-  hideBlurEchoes(ghostSignEchoesReal); hideBlurEchoes(ghostSignEchoesVirtual);
-  if(!result || result.atInfinity) return;
-
-  // How much of the entrance element's aperture is missing right now —
-  // 0 with the curtain fully open, 1 once all 4 quadrants are hidden.
-  const blurAmt = QUAD_KEYS.filter(k=> state.curtain[k]).length / QUAD_KEYS.length;
-
-  // Image point marker: bundled under the same single "Image" toggle as
-  // every other image representation — one toggle controls all images
-  // that live on the principal axis.
-  if(state.showImage){
-    const pt = result.real ? imagePointReal : imagePointVirtual;
-    pt.visible = true;
-    pt.position.set(result.imgX, 0, 0);
-  }
-
-  // Image height always uses the true, full computed value — no clipping
-  // shortcut. The old "clip to aperture fraction" display shortcut made the
-  // ghost image shrink shorter than where the principal construction rays
-  // (which are always built from the object's real, full height) actually
-  // converge — so the rays visibly missed/overshot the image marker instead
-  // of touching it. Showing the true height keeps the rays and the image
-  // marker geometrically consistent, always.
+  if(!result || !state.showImage || result.atInfinity) return;
+  // Magnification is height-independent (paraxial), so image height scales
+  // linearly with object height. The simplified default clips that height to
+  // whatever fraction of the object's light aims within the element's
+  // aperture — but that's a display shortcut, not real optics: any single
+  // point on the object emits in every direction, so as long as *some* of
+  // its light reaches the aperture (from any angle), that point still images
+  // fully. "Accurate point-source" mode reflects that: full height, no clip.
+  // Always draw the true image height now (the readout's value) so every refracted/reflected
+  // ray meets exactly at the image tip, even when the element is small. A small element
+  // only makes the image dimmer in reality, it never shortens it.
   const imgH = result.imgH;
 
-  // The "Image arrow" toggle now controls every image representation —
-  // ghost candle/sign in mirror mode, and the generic arrow in lens mode —
-  // so switching it off always hides the image, consistently, in every mode.
-  if(!state.showImage){
-    // leave everything hidden (already reset above)
-  } else if(state.mode==='mirror' && state.objectType!=='candle'){
+  if(state.mode==='mirror' && state.objectType!=='candle'){
     // Letter/Number object: its image should read as a ghostly copy of the
     // same plaque, not a candle or a generic arrow.
     const ghost = result.real ? ghostSignReal : ghostSignVirtual;
-    const echoes = result.real ? ghostSignEchoesReal : ghostSignEchoesVirtual;
     ghost.visible = true;
     ghost.position.set(result.imgX, 0, 0);
     setGhostSign(ghost, imgH);
-    applyImageBlur(ghost, echoes, setGhostSign, imgH, blurAmt);
     const label = ghost===ghostSignReal ? ghostSignLabelReal : ghostSignLabelVirtual;
-    label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
-    placeFreeLabel(label, ghost===ghostSignReal ? 'img-sign-real' : 'img-sign-virtual');
+    if(!label.userData.pinned) label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
   } else if(state.mode==='mirror'){
+    // Mirror mode's object is a candle, so its image should read as a
+    // ghostly copy of that same candle — not the generic arrow used for
+    // Lens/2-Lens System.
     const ghost = result.real ? ghostCandleReal : ghostCandleVirtual;
-    const echoes = result.real ? ghostCandleEchoesReal : ghostCandleEchoesVirtual;
     ghost.visible = true;
     ghost.position.set(result.imgX, 0, 0);
     setGhostCandle(ghost, imgH);
-    applyImageBlur(ghost, echoes, setGhostCandle, imgH, blurAmt);
     const label = ghost===ghostCandleReal ? ghostLabelReal : ghostLabelVirtual;
-    label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
-    placeFreeLabel(label, ghost===ghostCandleReal ? 'img-candle-real' : 'img-candle-virtual');
+    if(!label.userData.pinned) label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
   } else {
     const arrow = result.real ? imgArrowReal : imgArrowVirtual;
-    const echoes = result.real ? imgArrowEchoesReal : imgArrowEchoesVirtual;
     arrow.visible = true;
     arrow.position.set(result.imgX, 0, 0);
     setArrow(arrow, imgH);
-    applyImageBlur(arrow, echoes, setArrow, imgH, blurAmt);
     const label = arrow===imgArrowReal ? imgLabelReal : imgLabelVirtual;
-    label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
-    placeFreeLabel(label, arrow===imgArrowReal ? 'img-arrow-real' : 'img-arrow-virtual');
+    if(!label.userData.pinned) label.position.set(0, Math.max(Math.abs(imgH), 12) + 8, 0);
   }
 }
-
 
 const fmt = (n)=> Number.isFinite(n) ? (Math.abs(n)>=1000? n.toFixed(0) : n.toFixed(1)) : '—';
 
@@ -2486,9 +2178,6 @@ function updateHUD(r){
   if(state.mode==='combo'){
     $('valF').textContent = `${fmt(currentElements[0].f)}, ${fmt(currentElements[1].f)}`;
   }
-  if(state.mode==='multi'){
-    $('valF').textContent = currentElements.map(e=>fmt(e.f)).join(', ');
-  }
   $('valM').textContent = r.atInfinity ? '—' : fmt(r.m)+'×';
 
   if(r.atInfinity){
@@ -2498,8 +2187,7 @@ function updateHUD(r){
   const realTag = r.real ? '<span class="tag real">Real</span>' : '<span class="tag virtual">Virtual</span>';
   const orientTag = r.m<0 ? '<span class="tag inv">Inverted</span>' : '<span class="tag up">Upright</span>';
   const sizeWord = Math.abs(r.m)>1.02?'magnified':(Math.abs(r.m)<0.98?'diminished':'same size');
-  const refX = state.mode==='combo' ? state.sep : (state.mode==='multi' && currentElements.length ? currentElements[currentElements.length-1].x : 0);
-  $('verdict').innerHTML = `${realTag}${orientTag}<br>Image is <b>${sizeWord}</b> (m = ${r.m.toFixed(2)}), height ${fmt(Math.abs(r.imgH))} units, ${r.imgX-refX >=0 ? 'behind':'in front of'} the element.`;
+  $('verdict').innerHTML = `${realTag}${orientTag}<br>Image is <b>${sizeWord}</b> (m = ${r.m.toFixed(2)}), height ${fmt(Math.abs(r.imgH))} units, ${r.imgX-  (state.mode==='combo'?state.sep:0) >=0 ? 'behind':'in front of'} the element.`;
 }
 
 /* ============================== UI WIRING ============================== */
@@ -2535,25 +2223,22 @@ function setMode(mode){
   signObj.visible = useSign && state.showObject;
   objArrow.visible = (mode!=='mirror') && state.showObject;
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
-  document.getElementById('singleParams').style.display = (mode==='combo'||mode==='multi')?'none':'block';
+  document.getElementById('singleParams').style.display = (mode==='combo')?'none':'block';
   document.getElementById('comboParams').style.display = (mode==='combo')?'block':'none';
-  document.getElementById('multiParams').style.display = (mode==='multi')?'block':'none';
-  if(mode==='multi') renderMultiLensRows();
   // The Candle/Letter/Number picker only makes sense for Mirror mode — Lens
   // and 2-Lens System always use the arrow.
   document.getElementById('objectTypeRow').style.display = (mode==='mirror') ? 'flex' : 'none';
+  document.getElementById('objRotGroup').style.display = (mode==='mirror' && state.objectType!=='candle') ? 'block' : 'none';
   // Centre of curvature only has a clean single-point meaning for a mirror;
   // lenses have two separate surface curvatures, so hide C there.
   const cRow = document.getElementById('toggleCRow');
   cRow.style.display = (mode==='mirror') ? 'flex' : 'none';
-  const selfReflectionRow = document.getElementById('toggleSelfReflectionRow');
-  selfReflectionRow.style.display = (mode==='mirror') ? 'flex' : 'none';
   if(mode!=='mirror' && state.showC){
     state.showC = false;
     document.getElementById('toggleC').checked = false;
   }
   // sensible default object position on mode switch
-  if(mode==='combo' || mode==='multi'){
+  if(mode==='combo'){
     document.getElementById('oxSlider').min = -260;
     document.getElementById('oxSlider').max = 260;
     document.getElementById('ohSlider').min = -90;
@@ -2592,98 +2277,6 @@ function setMode(mode){
 
 document.querySelectorAll('.mode-btn').forEach(b=> b.addEventListener('click', ()=> setMode(b.dataset.mode)) );
 
-/* ------ N-Lens System: dynamic per-lens rows ------ */
-const MULTI_SHAPE_OPTIONS = `
-  <optgroup label="Convex lenses">
-    <option value="biconvex">Double convex</option>
-    <option value="planoconvex">Plano-convex</option>
-    <option value="posmeniscus">Concavo-convex (positive meniscus)</option>
-  </optgroup>
-  <optgroup label="Concave lenses">
-    <option value="biconcave">Double concave</option>
-    <option value="planoconcave">Plano-concave</option>
-    <option value="negmeniscus">Convexo-concave (negative meniscus)</option>
-  </optgroup>`;
-function renderMultiLensRows(){
-  const container = document.getElementById('multiLensRows');
-  const {lenses, seps} = state.multi;
-  container.innerHTML = lenses.map((ln,i)=>`
-    <div class="lens-block">
-      <div class="lb-title" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>LENS ${i+1}</span>
-        ${lenses.length>1 ? `<button class="btn-remove-lens" data-idx="${i}" title="Remove lens" style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;">✕</button>` : ''}
-      </div>
-      <div class="field">
-        <label>Shape</label>
-        <select class="multi-shape-select" data-idx="${i}">${MULTI_SHAPE_OPTIONS}</select>
-      </div>
-      <div class="field">
-        <label>Bend &nbsp;<b>${ln.bend}</b></label>
-        <div class="bend-caption"><span>◀ concave</span><span class="mid">flat</span><span>convex ▶</span></div>
-        <input type="range" class="multi-bend-slider" data-idx="${i}" min="-100" max="100" value="${ln.bend}" step="1">
-      </div>
-      ${i>0 ? `<div class="field">
-        <label>Separation from Lens ${i} &nbsp;<b>${seps[i-1]}</b> units</label>
-        <input type="range" class="multi-sep-slider" data-idx="${i-1}" min="20" max="220" value="${seps[i-1]}" step="1">
-      </div>` : ''}
-    </div>
-  `).join('');
-  lenses.forEach((ln,i)=>{
-    const sel = container.querySelector(`.multi-shape-select[data-idx="${i}"]`);
-    if(sel) sel.value = ln.shape;
-  });
-  container.querySelectorAll('.multi-bend-slider').forEach(inp=>{
-    inp.addEventListener('input', e=>{
-      const idx = +e.target.dataset.idx;
-      state.multi.lenses[idx].bend = +e.target.value;
-      e.target.parentElement.querySelector('b').textContent = e.target.value;
-      rebuildElement(); recompute();
-    });
-  });
-  container.querySelectorAll('.multi-sep-slider').forEach(inp=>{
-    inp.addEventListener('input', e=>{
-      const idx = +e.target.dataset.idx;
-      state.multi.seps[idx] = +e.target.value;
-      e.target.parentElement.querySelector('b').textContent = e.target.value;
-      rebuildElement(); recompute();
-    });
-  });
-  container.querySelectorAll('.multi-shape-select').forEach(sel=>{
-    sel.addEventListener('change', e=>{
-      const idx = +e.target.dataset.idx;
-      const shapeKey = e.target.value;
-      const ln = state.multi.lenses[idx];
-      ln.shape = shapeKey;
-      // Keep the bend's sign matching the chosen shape's family (convex
-      // shapes converge, concave shapes diverge) so the rendered silhouette
-      // always agrees with the power it's actually producing.
-      const group = LENS_SHAPES[shapeKey].group;
-      if(group==='convex' && ln.bend<0) ln.bend = Math.abs(ln.bend)||40;
-      if(group==='concave' && ln.bend>0) ln.bend = -(Math.abs(ln.bend)||40);
-      renderMultiLensRows();
-      rebuildElement(); recompute();
-    });
-  });
-  container.querySelectorAll('.btn-remove-lens').forEach(btn=>{
-    btn.addEventListener('click', e=>{
-      const idx = +e.target.dataset.idx;
-      state.multi.lenses.splice(idx,1);
-      state.multi.seps.splice(idx===0 ? 0 : idx-1, 1);
-      renderMultiLensRows();
-      rebuildElement(); recompute();
-    });
-  });
-}
-document.getElementById('btnAddLens').addEventListener('click', ()=>{
-  const lenses = state.multi.lenses;
-  const last = lenses[lenses.length-1];
-  const nextBend = (last && last.bend<0) ? 40 : -40; // alternate sign so a fresh stack isn't all-converging by default
-  lenses.push({bend:nextBend, shape: nextBend>0 ? 'biconvex' : 'biconcave'});
-  state.multi.seps.push(70);
-  renderMultiLensRows();
-  rebuildElement(); recompute();
-});
-
 /* ------ Object type (Candle / Letter / Number) + character picker ------ */
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const NUMBERS = '0123456789'.split('');
@@ -2704,13 +2297,14 @@ function applyObjectGlyph(){
   setSignGlyph(signObj, state.objectGlyph);
   setSignGlyph(ghostSignReal, state.objectGlyph);
   setSignGlyph(ghostSignVirtual, state.objectGlyph);
-  [...ghostSignEchoesReal, ...ghostSignEchoesVirtual].forEach(g=> setSignGlyph(g, state.objectGlyph));
 }
 document.getElementById('objectTypeSelect').addEventListener('change', e=>{
   state.objectType = e.target.value;
   const isGlyph = state.objectType !== 'candle';
   document.getElementById('objectGlyphField').style.display = isGlyph ? 'block' : 'none';
+  document.getElementById('objRotGroup').style.display = isGlyph ? 'block' : 'none';
   if(isGlyph){ refreshObjectGlyphOptions(); applyObjectGlyph(); }
+  else { state.objRotX = 0; state.objRotY = 0; state.objRotZ = 0; applySignRotation(); }
   document.getElementById('dragTip').innerHTML = `Drag the <b>${objectNoun()}</b> to move it · scroll/drag canvas to orbit`;
   recompute();
 });
@@ -2761,17 +2355,23 @@ document.getElementById('ohSlider').addEventListener('input', e=>{
   state.objH = +e.target.value; document.getElementById('ohLabel').textContent = state.objH;
   recompute();
 });
+document.getElementById('orXSlider').addEventListener('input', e=>{
+  state.objRotX = +e.target.value; document.getElementById('orXLabel').textContent = state.objRotX;
+  applySignRotation(); recompute(); // recompute() is what actually re-tilts the ghost/image copy shown through the mirror
+});
+document.getElementById('orYSlider').addEventListener('input', e=>{
+  state.objRotY = +e.target.value; document.getElementById('orYLabel').textContent = state.objRotY;
+  applySignRotation(); recompute();
+});
+document.getElementById('orZSlider').addEventListener('input', e=>{
+  state.objRotZ = +e.target.value; document.getElementById('orZLabel').textContent = state.objRotZ;
+  applySignRotation(); recompute();
+});
 
-document.getElementById('toggleCurtainTL').addEventListener('change', e=>{ state.curtain.tl=e.target.checked; updateApertureCurtain(); recompute(); });
-document.getElementById('toggleCurtainTR').addEventListener('change', e=>{ state.curtain.tr=e.target.checked; updateApertureCurtain(); recompute(); });
-document.getElementById('toggleCurtainBL').addEventListener('change', e=>{ state.curtain.bl=e.target.checked; updateApertureCurtain(); recompute(); });
-document.getElementById('toggleCurtainBR').addEventListener('change', e=>{ state.curtain.br=e.target.checked; updateApertureCurtain(); recompute(); });
 document.getElementById('toggleObject').addEventListener('change', e=>{ state.showObject=e.target.checked; recompute(); });
 document.getElementById('toggleRays').addEventListener('change', e=>{ state.showRays=e.target.checked; recompute(); });
 document.getElementById('toggleRayParticles').addEventListener('change', e=>{ state.showRayParticles=e.target.checked; recompute(); });
 document.getElementById('toggleMissed').addEventListener('change', e=>{ state.showMissedRays=e.target.checked; recompute(); });
-document.getElementById('toggleOnlyPrincipal').addEventListener('change', e=>{ state.onlyPrincipalRays=e.target.checked; recompute(); });
-document.getElementById('toggleSelfReflection').addEventListener('change', e=>{ state.mirrorSelfReflection=e.target.checked; });
 document.getElementById('toggleAccurate').addEventListener('change', e=>{ state.accuratePointSource=e.target.checked; recompute(); });
 document.getElementById('toggleParallel').addEventListener('change', e=>{
   state.showParallel=e.target.checked;
@@ -2877,46 +2477,6 @@ function wireHoldZoom(btnId, dir){
 }
 wireHoldZoom('btnZoomIn', -1);
 wireHoldZoom('btnZoomOut', 1);
-
-// Mini "stats" window (HUD) and the right control panel can each be
-// collapsed independently — HUD toggles a class on itself; the panel
-// toggles a class on #app so the toggle button (which lives outside the
-// panel, and would otherwise get clipped by its own overflow:hidden) can
-// slide with it via CSS.
-const hudEl = document.getElementById('hud');
-const hudCollapseBtn = document.getElementById('hudCollapseBtn');
-function setHudCollapsed(collapsed){
-  hudEl.classList.toggle('collapsed', collapsed);
-  hudCollapseBtn.textContent = collapsed ? '+' : '−';
-  hudCollapseBtn.title = collapsed ? 'Expand stats' : 'Collapse stats';
-}
-hudCollapseBtn.addEventListener('click', e=>{
-  e.stopPropagation();
-  setHudCollapsed(!hudEl.classList.contains('collapsed'));
-});
-// Clicking anywhere on the collapsed pill also re-expands it — a bigger,
-// easier target than the tiny button alone, especially on touch.
-hudEl.addEventListener('click', ()=>{
-  if(hudEl.classList.contains('collapsed')) setHudCollapsed(false);
-});
-
-const appEl = document.getElementById('app');
-const panelCollapseBtn = document.getElementById('panelCollapseBtn');
-const isStackedLayout = () => window.matchMedia('(max-width:760px)').matches;
-function setPanelCollapsed(collapsed){
-  appEl.classList.toggle('panel-collapsed', collapsed);
-  const stacked = isStackedLayout();
-  panelCollapseBtn.textContent = stacked
-    ? (collapsed ? '▴' : '▾')
-    : (collapsed ? '‹' : '›');
-  panelCollapseBtn.title = collapsed ? 'Expand controls' : 'Collapse controls';
-}
-panelCollapseBtn.addEventListener('click', ()=>{
-  setPanelCollapsed(!appEl.classList.contains('panel-collapsed'));
-});
-window.addEventListener('resize', ()=> setPanelCollapsed(appEl.classList.contains('panel-collapsed')));
-setPanelCollapsed(false);
-
 document.getElementById('btnSide').addEventListener('click', ()=>{
   exitObjectView();
   controls.setView(SIDE_POS, new THREE.Vector3(0,0,0));
@@ -2926,73 +2486,20 @@ document.getElementById('btnOrbit').addEventListener('click', ()=>{
   controls.setView(new THREE.Vector3(260,180,340), new THREE.Vector3(0,0,0));
 });
 
-/* ------ Object View: on entry, parks the camera ONCE, a safe distance
-   BEHIND the object's own x-position but riding the principal axis itself
-   (y=0, z=0) rather than up at the object's own height — like standing
-   right on the axis, at the pole's eye-level, and looking straight down it
-   at the mirror/lens vertex. That viewpoint is then completely fixed:
-   dragging the object afterward moves only the object itself, never the
-   camera (see applyObjectViewCamera(), called only here and nowhere in
-   the animate() loop). The object itself is hidden while this view is
-   active, so it's never in frame. Free-orbit dragging is suspended while
-   active, since the camera is being held in place manually. ------ */
+/* ------ Object View: parks the camera at the object's own tip (the
+   candle's flame in Mirror mode, the arrow's head in Lens/2-Lens System —
+   whichever height state.objH is currently driving) and points it at the
+   element's vertex, so the ray construction is seen the way the object
+   itself would "see" it. Free-orbit dragging is suspended while active,
+   since the camera is being driven manually every frame instead. ------ */
 const OBJECT_VIEW_EXIT_POS = new THREE.Vector3(260,180,340);
-// Eye sits at the object's x-position but at y=0 — ON the principal axis,
-// not up at the object's own height. This is what makes the view read as
-// "standing on the axis, looking straight down it at the pole" rather than
-// a camera floating up at the tip of the candle/arrow.
 function objectEyePosition(){
-  return new THREE.Vector3(state.objX, 0, 0);
-}
-// Computes and applies the Object View camera ONCE, from wherever the object
-// is right now. Called only on entry (see enterObjectView()) — deliberately
-// NOT called every frame, so dragging the object afterward moves only the
-// object itself while the camera/viewport stays completely fixed.
-function applyObjectViewCamera(){
-  const eye = objectEyePosition();
-  // A fixed 42° lens only shows the whole mirror/lens when the object is
-  // reasonably far from it — stand close (small |objX|) and the element's
-  // edges fall outside the frame entirely, since up close it subtends a
-  // much wider angle. Widen the FOV so the full element (plus a little
-  // padding) stays in view. The angle a circular rim of radius
-  // `currentAperture` subtends from distance d is 2*asin(r/d), NOT
-  // 2*atan(r/d) — atan under-counts badly once the eye gets close (as
-  // d -> r, the true half-angle races to 90° while atan(r/d) only reaches
-  // 45°), which is why close-up shots used to clip the rim even at the old
-  // fov cap. Even asin can't fully rescue an eye that's essentially
-  // touching the rim (r/d -> 1 needs a ~180° lens), so past a MAX_FOV cap
-  // we instead push the camera further back along the principal axis
-  // (on top of the SAFE_BEHIND margin below) to guarantee the whole
-  // element stays framed.
-  const pad = 1.15;
-  const MAX_FOV = 120;
-  // Stand SAFE_BEHIND world units further back than the object's own
-  // x-position, along the principal axis itself, so the viewpoint reads as
-  // "a person standing on the axis behind the object, looking straight
-  // down it" rather than a camera glued to the object's own height.
-  // Combined with activeObjVisual being hidden while Object View is
-  // active, the object itself is never in frame from this vantage point.
-  const SAFE_BEHIND = 55;
-  const trueDist = Math.max(eye.length(), 1);
-  const minDistForMaxFov = (currentAperture*pad) / Math.sin(THREE.MathUtils.degToRad(MAX_FOV/2));
-  // Always at least trueDist+SAFE_BEHIND back, and never so close that the
-  // mirror/lens would need more than MAX_FOV to stay fully in frame — this
-  // is what guarantees the element is fully visible from this fixed spot.
-  const dist = Math.max(trueDist + SAFE_BEHIND, minDistForMaxFov);
-  const dir = eye.clone().normalize();
-  camera.position.copy(dir.multiplyScalar(dist));
-  camera.lookAt(0, 0, 0);
-  const ratio = THREE.MathUtils.clamp((currentAperture*pad)/dist, 0, 0.999);
-  const neededFov = THREE.MathUtils.radToDeg(2*Math.asin(ratio));
-  const fov = THREE.MathUtils.clamp(neededFov, DEFAULT_FOV, MAX_FOV);
-  camera.fov = fov;
-  camera.updateProjectionMatrix();
+  return new THREE.Vector3(state.objX, state.objH, 0);
 }
 function enterObjectView(){
   objectViewActive = true;
   controls.enabled = false;
   activeObjVisual.visible = false;
-  applyObjectViewCamera(); // parked once, right here — never re-driven per frame
   document.getElementById('btnObjectView').textContent = 'Exit View';
   document.getElementById('dragTip').style.display = 'none';
 }
@@ -3003,16 +2510,16 @@ function exitObjectView(){
   document.getElementById('btnObjectView').textContent = 'Object View';
   document.getElementById('dragTip').style.display = '';
   recompute(); // restores the object's normal visibility for the current mode
-  // applyObjectViewCamera() may have widened camera.fov to fit the whole
-  // element in frame — reset it here so every other view goes back to the
-  // normal, undistorted 42° lens.
+  // The manual POV camera widens camera.fov on the fly (see animate()) to
+  // keep the whole element in frame up close — reset it here so every other
+  // view goes back to the normal, undistorted 42° lens.
   camera.fov = DEFAULT_FOV;
   camera.updateProjectionMatrix();
-  // Object View parks the camera directly via camera.position (see
-  // applyObjectViewCamera()) without ever touching the orbit controls'
-  // internal spherical state, so resuming controls.update() unchanged would
-  // snap back to wherever the camera was before Object View was entered.
-  // Explicitly re-seating the controls here avoids that jump.
+  // The manual POV camera writes straight to camera.position every frame
+  // without ever touching the orbit controls' internal spherical state, so
+  // resuming controls.update() unchanged would snap back to wherever the
+  // camera was before Object View was entered. Explicitly re-seating the
+  // controls here avoids that jump.
   controls.setView(OBJECT_VIEW_EXIT_POS, new THREE.Vector3(0,0,0));
 }
 document.getElementById('btnObjectView').addEventListener('click', ()=>{
@@ -3033,6 +2540,163 @@ function pointerNDC(evt){
   mouse.y = -((cy-rect.top)/rect.height)*2+1;
 }
 
+/* ------ free label pick/drag/rotate/resize/select-box UI ------ */
+const labelOverlay = document.getElementById('labelOverlay');
+function hitTestLabels(evt){
+  pointerNDC(evt);
+  raycaster.setFromCamera(mouse, camera);
+  const targets = freeLabels.filter(s=>s.parent && s.visible);
+  if(!targets.length) return null;
+  const hits = raycaster.intersectObjects(targets, false);
+  return hits.length ? hits[0].object : null;
+}
+// Approximates the sprite's on-screen (unrotated) bounding rect by projecting
+// its world center plus its world-space right/up half-extents — this is the
+// same quad three.js itself builds for a camera-facing sprite, so the overlay
+// box lines up with what's actually rendered; material.rotation is then
+// applied afterward as a CSS rotation of the whole box.
+function spriteScreenRect(spr){
+  const rect = renderer.domElement.getBoundingClientRect();
+  const center = new THREE.Vector3();
+  spr.getWorldPosition(center);
+  const camRight = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+  const camUp = new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+  const worldScale = new THREE.Vector3();
+  spr.getWorldScale(worldScale);
+  const toPx = (v)=>{ const p=v.clone().project(camera); return {x:(p.x*0.5+0.5)*rect.width, y:(1-(p.y*0.5+0.5))*rect.height, z:p.z}; };
+  const c = toPx(center);
+  const r = toPx(center.clone().addScaledVector(camRight, worldScale.x/2));
+  const u = toPx(center.clone().addScaledVector(camUp, worldScale.y/2));
+  return {
+    cx:c.x, cy:c.y,
+    halfW: Math.hypot(r.x-c.x, r.y-c.y),
+    halfH: Math.hypot(u.x-c.x, u.y-c.y),
+    visible: c.z < 1
+  };
+}
+function selectLabel(spr){
+  selectedLabel = spr;
+  labelOverlay.innerHTML = '';
+  labelOverlay._built = false;
+  updateLabelOverlay();
+}
+function deselectLabel(){
+  selectedLabel = null;
+  labelOverlay.innerHTML = '';
+  labelOverlay._built = false;
+}
+function wireLabelHandles(){
+  const rotateH = document.getElementById('lblRotateHandle');
+  const resizeH = document.getElementById('lblResizeHandle');
+  const resetBtn = document.getElementById('lblResetBtn');
+  let mode = null, startPointer = null, startRot = 0, startScale = null, startDist = 1, centerPx = null;
+  function begin(e, m){
+    e.stopPropagation(); e.preventDefault();
+    if(!selectedLabel) return;
+    mode = m;
+    const c = spriteScreenRect(selectedLabel);
+    centerPx = { x: c.cx, y: c.cy };
+    startPointer = {x:e.clientX, y:e.clientY};
+    if(m==='rotate'){ startRot = selectedLabel.material.rotation; }
+    else { startScale = selectedLabel.scale.clone(); startDist = Math.max(1, Math.hypot(startPointer.x-centerPx.x, startPointer.y-centerPx.y)); }
+    e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+  }
+  function onMove(e){
+    if(!mode || !selectedLabel) return;
+    if(mode==='rotate'){
+      const a0 = Math.atan2(startPointer.y-centerPx.y, startPointer.x-centerPx.x);
+      const a1 = Math.atan2(e.clientY-centerPx.y, e.clientX-centerPx.x);
+      // Screen angles run clockwise-positive while Sprite.material.rotation
+      // runs counter-clockwise-positive, hence the sign flip.
+      selectedLabel.material.rotation = startRot - (a1-a0);
+    } else if(mode==='resize'){
+      const d1 = Math.max(1, Math.hypot(e.clientX-centerPx.x, e.clientY-centerPx.y));
+      const ratio = THREE.MathUtils.clamp(d1/startDist, 0.2, 6);
+      selectedLabel.scale.set(startScale.x*ratio, startScale.y*ratio, 1);
+    }
+  }
+  function onUp(){ mode = null; }
+  rotateH.addEventListener('pointerdown', e=>begin(e,'rotate'));
+  resizeH.addEventListener('pointerdown', e=>begin(e,'resize'));
+  rotateH.addEventListener('pointermove', onMove);
+  resizeH.addEventListener('pointermove', onMove);
+  [rotateH, resizeH].forEach(h=>{
+    h.addEventListener('pointerup', onUp);
+    h.addEventListener('pointercancel', onUp);
+  });
+  resetBtn.addEventListener('pointerdown', e=>e.stopPropagation());
+  resetBtn.addEventListener('click', e=>{ e.stopPropagation(); if(selectedLabel) resetLabel(selectedLabel); });
+}
+function updateLabelOverlay(){
+  if(!selectedLabel){ if(labelOverlay.innerHTML) labelOverlay.innerHTML=''; return; }
+  const r = spriteScreenRect(selectedLabel);
+  if(!r.visible){ labelOverlay.innerHTML=''; labelOverlay._built=false; return; }
+  if(!labelOverlay._built){
+    labelOverlay.innerHTML = `<div class="lbl-box" id="lblBox">
+      <div class="lbl-handle-stem"></div>
+      <div class="lbl-handle lbl-handle-rotate" id="lblRotateHandle" title="Drag to rotate">&#8635;</div>
+      <div class="lbl-handle lbl-handle-resize" id="lblResizeHandle" title="Drag to resize"></div>
+      <div class="lbl-reset-btn" id="lblResetBtn" title="Reset to automatic position">&times;</div>
+      <div class="lbl-hint">drag card to move &middot; corner to resize</div>
+    </div>`;
+    labelOverlay._built = true;
+    wireLabelHandles();
+  }
+  const box = document.getElementById('lblBox');
+  const w = r.halfW*2, h = r.halfH*2;
+  const degRot = -THREE.MathUtils.radToDeg(selectedLabel.material.rotation);
+  box.style.left = (r.cx - w/2)+'px';
+  box.style.top = (r.cy - h/2)+'px';
+  box.style.width = w+'px';
+  box.style.height = h+'px';
+  box.style.transform = `rotate(${degRot}deg)`;
+}
+let labelPointerDownPos = null, labelPointerCandidate = null, labelDragging = false, labelDragPointerId = null;
+const labelDragOffset = new THREE.Vector3();
+const LABEL_DRAG_THRESHOLD = 4;
+renderer.domElement.addEventListener('pointerdown', (evt)=>{
+  if(objectViewActive) return;
+  const hit = hitTestLabels(evt);
+  if(hit){
+    selectLabel(hit);
+    labelPointerCandidate = hit;
+    labelPointerDownPos = {x:evt.clientX, y:evt.clientY};
+    labelDragPointerId = evt.pointerId;
+    controls.enabled = false; // matches the object-drag pattern below: disabled immediately, before any pointermove can act on it
+    if(renderer.domElement.setPointerCapture){ try{ renderer.domElement.setPointerCapture(evt.pointerId); }catch(err){} }
+  } else if(selectedLabel){
+    deselectLabel();
+  }
+});
+renderer.domElement.addEventListener('pointermove', (evt)=>{
+  if(labelDragPointerId===null || evt.pointerId!==labelDragPointerId) return;
+  if(!labelDragging){
+    const dx = evt.clientX-labelPointerDownPos.x, dy = evt.clientY-labelPointerDownPos.y;
+    if(Math.hypot(dx,dy) < LABEL_DRAG_THRESHOLD) return;
+    detachLabelToWorld(labelPointerCandidate);
+    labelDragging = true;
+    pointerNDC(evt);
+    raycaster.setFromCamera(mouse, camera);
+    const pt0 = new THREE.Vector3();
+    raycaster.ray.intersectPlane(dragPlane, pt0);
+    labelDragOffset.copy(labelPointerCandidate.position).sub(pt0);
+  }
+  pointerNDC(evt);
+  raycaster.setFromCamera(mouse, camera);
+  const pt = new THREE.Vector3();
+  if(raycaster.ray.intersectPlane(dragPlane, pt)){
+    selectedLabel.position.copy(pt).add(labelDragOffset);
+  }
+});
+function endLabelPointer(evt){
+  if(evt && labelDragPointerId!==null && evt.pointerId!==labelDragPointerId) return;
+  labelDragging = false; labelPointerCandidate = null; labelDragPointerId = null;
+  controls.enabled = true;
+}
+renderer.domElement.addEventListener('pointerup', endLabelPointer);
+renderer.domElement.addEventListener('pointercancel', endLabelPointer);
+renderer.domElement.addEventListener('lostpointercapture', endLabelPointer);
+
 function nearHandle(evt){
   pointerNDC(evt);
   raycaster.setFromCamera(mouse, camera);
@@ -3050,6 +2714,7 @@ function nearHandle(evt){
 let dragPointerId = null;
 renderer.domElement.addEventListener('pointerdown', (evt)=>{
   if(objectViewActive) return; // camera is parked at the object itself — nothing to grab
+  if(hitTestLabels(evt)) return; // a label card claimed this pointerdown instead
   if(nearHandle(evt)){
     dragging = true;
     dragPointerId = evt.pointerId;
@@ -3112,245 +2777,6 @@ renderer.domElement.addEventListener('pointerup', endObjectDrag);
 renderer.domElement.addEventListener('pointercancel', endObjectDrag);
 renderer.domElement.addEventListener('lostpointercapture', endObjectDrag);
 
-/* ============================== FREE LABELS ("cardboard sign" cards) ==============================
-   Every text label in the scene (P, Principal Axis, F/C/F'/F₁/etc, IMAGE tags)
-   can be picked up, dragged anywhere, rotated to any angle, and resized —
-   like a small cardboard card that's been peeled off the diagram and placed
-   wherever the user wants. Two complications this has to work around:
-     1. The axis/F/C/P labels are fully destroyed and rebuilt from scratch by
-        rebuildElement() on nearly every interaction (slider drags, toggles).
-     2. The IMAGE labels persist as real objects, but their local position is
-        reset every recompute() to sit naturally on their parent ghost/arrow.
-   So rather than tracking "the sprite", every free-placeable label is
-   tracked by a stable string KEY. Once the user moves/rotates/resizes a
-   label, its transform is saved as an absolute WORLD-space override keyed
-   by that string. Every place in the code that positions a label "naturally"
-   funnels through placeFreeLabel(sprite, key) right after — which re-applies
-   the saved override on top of the natural placement if one exists. That's
-   what makes a moved label stay exactly where the user put it, completely
-   independent of the principal axis or the optical element, even though the
-   underlying sprite object may be a brand new instance a moment later. ------ */
-const labelOverrides = {};         // key -> {x,y,z, rot, scale}
-const labelBaseScale = {};         // key -> {x,y} natural (un-resized) sprite scale
-const freeLabelMap = new Map();    // key -> currently-live THREE.Sprite instance
-
-function placeFreeLabel(sprite, key){
-  sprite.userData.freeKey = key;
-  if(!(key in labelBaseScale)) labelBaseScale[key] = {x:sprite.scale.x, y:sprite.scale.y};
-  freeLabelMap.set(key, sprite);
-  const ov = labelOverrides[key];
-  if(ov){
-    const local = new THREE.Vector3(ov.x, ov.y, ov.z);
-    if(sprite.parent) sprite.parent.worldToLocal(local);
-    sprite.position.copy(local);
-    sprite.material.rotation = ov.rot;
-    const base = labelBaseScale[key];
-    sprite.scale.set(base.x*ov.scale, base.y*ov.scale, 1);
-  }
-}
-function ensureOverride(key){
-  if(!labelOverrides[key]) labelOverrides[key] = {x:0,y:0,z:0,rot:0,scale:1};
-  return labelOverrides[key];
-}
-// Walks all the way up to `scene` — a sprite that's been disposed/detached
-// by a rebuild (or hidden by a parent group, e.g. a toggled-off ghost) fails
-// this and is correctly excluded from picking, even though a stale
-// freeLabelMap entry might still technically reference it.
-function isEffectivelyVisible(obj){
-  let o = obj, last = null;
-  while(o){ if(!o.visible) return false; last = o; o = o.parent; }
-  return last === scene;
-}
-
-const labelOverlay = document.getElementById('labelOverlay');
-const lblSelBox = document.getElementById('lblSelBox');
-const lblRotLine = document.getElementById('lblRotLine');
-const lblResizeHandle = document.getElementById('lblResizeHandle');
-const lblRotHandle = document.getElementById('lblRotHandle');
-const lblResetBtn = document.getElementById('lblResetBtn');
-
-function worldToScreen(v){
-  const rect = renderer.domElement.getBoundingClientRect();
-  const p = v.clone().project(camera);
-  return { x: (p.x*0.5+0.5)*rect.width, y: (1-(p.y*0.5+0.5))*rect.height };
-}
-function rot2(x,y,rad){
-  const c=Math.cos(rad), s=Math.sin(rad);
-  return {x: x*c - y*s, y: x*s + y*c};
-}
-// Approximates the sprite's on-screen half-width/half-height by projecting
-// its center plus points offset along the camera's own right/up vectors —
-// this stays correct under perspective (closer labels read bigger) without
-// needing the sprite's actual screen-space quad math.
-function spriteScreenExtents(sprite){
-  const center = new THREE.Vector3(); sprite.getWorldPosition(center);
-  const camRight = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
-  const camUp = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
-  const p0 = worldToScreen(center);
-  const pR = worldToScreen(center.clone().addScaledVector(camRight, sprite.scale.x/2));
-  const pU = worldToScreen(center.clone().addScaledVector(camUp, sprite.scale.y/2));
-  return { center:p0, halfW: Math.hypot(pR.x-p0.x, pR.y-p0.y), halfH: Math.hypot(pU.x-p0.x, pU.y-p0.y) };
-}
-
-let selectedLabelKey = null;
-let labelInteractionMode = null; // 'move' | 'rotate' | 'resize'
-let labelDragData = null;
-let labelPointerId = null;
-
-function updateSelectionOverlay(){
-  const sprite = selectedLabelKey ? freeLabelMap.get(selectedLabelKey) : null;
-  if(!sprite || !isEffectivelyVisible(sprite)){ deselectLabel(); return; }
-  const ext = spriteScreenExtents(sprite);
-  const angle = sprite.material.rotation;
-  const pad = 8;
-  const hw = ext.halfW+pad, hh = ext.halfH+pad;
-  const pts = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>{
-    const r = rot2(x,y,angle);
-    return `${ext.center.x+r.x},${ext.center.y+r.y}`;
-  });
-  lblSelBox.setAttribute('points', pts.join(' '));
-  const br = rot2(hw,hh,angle);
-  lblResizeHandle.setAttribute('x', ext.center.x+br.x-7);
-  lblResizeHandle.setAttribute('y', ext.center.y+br.y-7);
-  const rotPt = rot2(0,-hh-22,angle);
-  lblRotHandle.setAttribute('cx', ext.center.x+rotPt.x);
-  lblRotHandle.setAttribute('cy', ext.center.y+rotPt.y);
-  const tc = rot2(0,-hh,angle);
-  lblRotLine.setAttribute('x1', ext.center.x+tc.x);
-  lblRotLine.setAttribute('y1', ext.center.y+tc.y);
-  lblRotLine.setAttribute('x2', ext.center.x+rotPt.x);
-  lblRotLine.setAttribute('y2', ext.center.y+rotPt.y);
-  const tl = rot2(-hw-14,-hh-14,angle);
-  lblResetBtn.setAttribute('transform', `translate(${ext.center.x+tl.x} ${ext.center.y+tl.y})`);
-  labelOverlay.style.display = 'block';
-}
-function selectLabelByKey(key){
-  selectedLabelKey = key;
-  lblSelBox.classList.add('draggable');
-  updateSelectionOverlay();
-}
-function deselectLabel(){
-  selectedLabelKey = null;
-  labelInteractionMode = null;
-  labelDragData = null;
-  lblSelBox.classList.remove('draggable');
-  labelOverlay.style.display = 'none';
-}
-
-function hitTestLabel(evt){
-  pointerNDC(evt);
-  raycaster.setFromCamera(mouse, camera);
-  const candidates = [...freeLabelMap.values()].filter(isEffectivelyVisible);
-  if(!candidates.length) return null;
-  const hits = raycaster.intersectObjects(candidates, false);
-  return hits.length ? hits[0].object : null;
-}
-
-function beginLabelDrag(mode, evt){
-  const sprite = freeLabelMap.get(selectedLabelKey);
-  if(!sprite) return;
-  labelInteractionMode = mode;
-  controls.enabled = false;
-  labelPointerId = evt.pointerId;
-  if(renderer.domElement.setPointerCapture){ try{ renderer.domElement.setPointerCapture(evt.pointerId); }catch(err){} }
-  const worldPos = new THREE.Vector3(); sprite.getWorldPosition(worldPos);
-  const screenCenter = worldToScreen(worldPos);
-  const base = labelBaseScale[selectedLabelKey] || {x:sprite.scale.x, y:sprite.scale.y};
-  pointerNDC(evt);
-  raycaster.setFromCamera(mouse, camera);
-  const startPt = new THREE.Vector3();
-  raycaster.ray.intersectPlane(dragPlane, startPt);
-  const rect = renderer.domElement.getBoundingClientRect();
-  const px = (evt.touches? evt.touches[0].clientX : evt.clientX) - rect.left;
-  const py = (evt.touches? evt.touches[0].clientY : evt.clientY) - rect.top;
-  labelDragData = {
-    sprite,
-    startWorld: worldPos.clone(),
-    startPointerWorld: (startPt || worldPos).clone(),
-    startRot: sprite.material.rotation,
-    startScale: sprite.scale.x / base.x,
-    screenCenter,
-    startAngle: Math.atan2(py-screenCenter.y, px-screenCenter.x),
-    startDist: Math.max(1, Math.hypot(px-screenCenter.x, py-screenCenter.y)),
-  };
-  evt.preventDefault();
-}
-function setLabelWorldPosition(sprite, worldVec){
-  const local = worldVec.clone();
-  if(sprite.parent) sprite.parent.worldToLocal(local);
-  sprite.position.copy(local);
-}
-function endLabelDrag(evt){
-  if(evt && labelPointerId!==null && evt.pointerId!==labelPointerId) return;
-  labelInteractionMode = null;
-  labelDragData = null;
-  labelPointerId = null;
-  controls.enabled = true;
-}
-
-renderer.domElement.addEventListener('pointerdown', (evt)=>{
-  if(objectViewActive || dragging) return;
-  const hit = hitTestLabel(evt);
-  if(hit){
-    selectLabelByKey(hit.userData.freeKey);
-    beginLabelDrag('move', evt);
-  } else if(selectedLabelKey){
-    deselectLabel();
-  }
-});
-renderer.domElement.addEventListener('pointermove', (evt)=>{
-  if(!labelInteractionMode) return;
-  if(labelPointerId!==null && evt.pointerId!==labelPointerId) return;
-  const sprite = labelDragData.sprite;
-  const key = selectedLabelKey;
-  if(labelInteractionMode==='move'){
-    pointerNDC(evt);
-    raycaster.setFromCamera(mouse, camera);
-    const pt = new THREE.Vector3();
-    raycaster.ray.intersectPlane(dragPlane, pt);
-    if(pt){
-      const newWorld = labelDragData.startWorld.clone().add(pt.clone().sub(labelDragData.startPointerWorld));
-      setLabelWorldPosition(sprite, newWorld);
-      const ov = ensureOverride(key);
-      ov.x=newWorld.x; ov.y=newWorld.y; ov.z=newWorld.z;
-    }
-  } else {
-    const rect = renderer.domElement.getBoundingClientRect();
-    const px = (evt.touches? evt.touches[0].clientX : evt.clientX) - rect.left;
-    const py = (evt.touches? evt.touches[0].clientY : evt.clientY) - rect.top;
-    if(labelInteractionMode==='rotate'){
-      const ang = Math.atan2(py-labelDragData.screenCenter.y, px-labelDragData.screenCenter.x);
-      const newRot = labelDragData.startRot + (ang - labelDragData.startAngle);
-      sprite.material.rotation = newRot;
-      ensureOverride(key).rot = newRot;
-    } else if(labelInteractionMode==='resize'){
-      const dist = Math.hypot(px-labelDragData.screenCenter.x, py-labelDragData.screenCenter.y);
-      const newScale = Math.max(0.3, Math.min(4, labelDragData.startScale * (dist/labelDragData.startDist)));
-      const base = labelBaseScale[key];
-      sprite.scale.set(base.x*newScale, base.y*newScale, 1);
-      ensureOverride(key).scale = newScale;
-    }
-  }
-  updateSelectionOverlay();
-});
-renderer.domElement.addEventListener('pointerup', endLabelDrag);
-renderer.domElement.addEventListener('pointercancel', endLabelDrag);
-renderer.domElement.addEventListener('lostpointercapture', endLabelDrag);
-
-lblSelBox.addEventListener('pointerdown', (evt)=>{ evt.stopPropagation(); beginLabelDrag('move', evt); });
-lblResizeHandle.addEventListener('pointerdown', (evt)=>{ evt.stopPropagation(); beginLabelDrag('resize', evt); });
-lblRotHandle.addEventListener('pointerdown', (evt)=>{ evt.stopPropagation(); beginLabelDrag('rotate', evt); });
-lblResetBtn.addEventListener('pointerdown', (evt)=>{
-  evt.stopPropagation();
-  if(!selectedLabelKey) return;
-  delete labelOverrides[selectedLabelKey];
-  rebuildElement(); recompute();
-  updateSelectionOverlay();
-});
-document.addEventListener('keydown', (evt)=>{
-  if(evt.key==='Escape' && selectedLabelKey) deselectLabel();
-});
-
 /* ============================== RESIZE / LOOP ============================== */
 function onResize(){
   const w = host.clientWidth, h = host.clientHeight;
@@ -3392,18 +2818,47 @@ function updateCandleFlicker(){
 function animate(){
   requestAnimationFrame(animate);
   if(objectViewActive){
-    // Deliberately empty: the camera was parked once in enterObjectView() via
-    // applyObjectViewCamera() and is never touched again per frame while
-    // active — dragging the object moves only the object, not the viewport.
-    // controls.update() is skipped too, since controls.enabled is false and
-    // the camera should not drift from wherever it was parked.
+    // Driven straight off the live object position/height every frame (not
+    // just on entry) so the view keeps tracking correctly if state.objX/objH
+    // change — e.g. from the flicker-free candle drag, or the object-height
+    // slider — while Object View is on.
+    const eye = objectEyePosition();
+    // A fixed 42° lens only shows the whole mirror/lens when the object is
+    // reasonably far from it — stand close (small |objX|) and the element's
+    // edges fall outside the frame entirely, since up close it subtends a
+    // much wider angle. Widen the FOV on the fly so the full element (plus a
+    // little padding) always stays in view. The angle a circular rim of
+    // radius `currentAperture` subtends from distance d is 2*asin(r/d), NOT
+    // 2*atan(r/d) — atan under-counts badly once the eye gets close (as
+    // d -> r, the true half-angle races to 90° while atan(r/d) only reaches
+    // 45°), which is why close-up shots used to clip the rim even at the old
+    // fov cap. Even asin can't fully rescue an eye that's essentially
+    // touching the rim (r/d -> 1 needs a ~180° lens), so past a MAX_FOV cap
+    // we instead nudge the camera back along the same eye-to-vertex ray —
+    // trading strict "camera glued to the object's tip" for a guarantee that
+    // the whole element stays framed.
+    const pad = 1.15;
+    const MAX_FOV = 120;
+    const trueDist = Math.max(eye.length(), 1);
+    const minDistForMaxFov = (currentAperture*pad) / Math.sin(THREE.MathUtils.degToRad(MAX_FOV/2));
+    const dist = Math.max(trueDist, minDistForMaxFov);
+    const dir = eye.clone().normalize();
+    camera.position.copy(dist > trueDist ? dir.multiplyScalar(dist) : eye);
+    camera.lookAt(0, 0, 0);
+    const ratio = THREE.MathUtils.clamp((currentAperture*pad)/dist, 0, 0.999);
+    const neededFov = THREE.MathUtils.radToDeg(2*Math.asin(ratio));
+    const fov = THREE.MathUtils.clamp(neededFov, DEFAULT_FOV, MAX_FOV);
+    if(Math.abs(camera.fov - fov) > 0.05){
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   } else {
     controls.update();
   }
   updateRayParticles();
   updateMirrorReflection();
   updateCandleFlicker();
-  if(selectedLabelKey) updateSelectionOverlay();
+  updateLabelOverlay();
   renderer.render(scene, camera);
 }
 

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/displacement-current.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Displacement Current — Field Notes</title>
+<style>
+  :root{
+    --gold: #d4af6a;
+    --gold-bright: #f0cd8a;
+    --cyan: #5fd9e8;
+    --cyan-bright: #9be9f2;
+    --bg-deep: #04060c;
+    --panel-bg: rgba(10,14,22,0.82);
+    --panel-border: rgba(212,175,106,0.28);
+    --ink: #e8e6df;
+    --ink-dim: #9aa1ad;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background: radial-gradient(ellipse at 50% 20%, #0b1020 0%, #050710 55%, #020306 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #scene-canvas{ position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #label-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .css2d-label{
+    font-family: Georgia, serif;
+    color: var(--ink);
+    font-size: 13px;
+    padding: 2px 7px;
+    background: rgba(6,8,14,0.55);
+    border: 1px solid rgba(212,175,106,0.25);
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    transform: translate(-50%, -50%);
+  }
+  .css2d-label.tag-gold{ color: var(--gold-bright); border-color: rgba(212,175,106,0.55); }
+  .css2d-label.tag-cyan{ color: var(--cyan-bright); border-color: rgba(95,217,232,0.5); }
+  .css2d-label.charge-plus{ color:#ffdca0; font-size:16px; font-weight:bold; border:none; background:none; }
+  .css2d-label.charge-minus{ color:#9fd3ff; font-size:16px; font-weight:bold; border:none; background:none; }
+
+  /* ---- top bar ---- */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 18px;
+    pointer-events:none;
+  }
+  #title-block{ pointer-events:none; }
+  #title-block h1{
+    margin:0; font-size:17px; font-weight:normal; letter-spacing:0.5px;
+    color: var(--gold-bright);
+  }
+  #title-block h1 .amp{ color: var(--cyan-bright); }
+  #title-block p{ margin:2px 0 0; font-size:11.5px; color: var(--ink-dim); font-style:italic; }
+  #backend-badge{
+    pointer-events:auto;
+    font-size:11px; padding:5px 11px; border-radius:20px;
+    background: var(--panel-bg); border:1px solid var(--panel-border);
+    color: var(--ink-dim); letter-spacing:0.5px;
+  }
+  #backend-badge b{ color: var(--gold-bright); font-weight:normal; }
+  #backend-badge.gpu b{ color: var(--cyan-bright); }
+
+  /* ---- control panel ---- */
+  #controls{
+    position:fixed; left:16px; bottom:16px; z-index:20;
+    width: 300px; max-width: calc(100vw - 32px);
+    background: var(--panel-bg); border:1px solid var(--panel-border);
+    border-radius: 10px; padding: 14px 16px 12px;
+    backdrop-filter: blur(6px);
+    max-height: 62vh; overflow-y:auto;
+  }
+  #controls h2{
+    margin:0 0 10px; font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+    color: var(--gold); font-weight:normal; border-bottom:1px solid rgba(212,175,106,0.2); padding-bottom:7px;
+  }
+  .row{ display:flex; align-items:center; gap:8px; margin:8px 0; font-size:12.5px; color:var(--ink-dim); }
+  .row label{ flex: 0 0 84px; }
+  .row input[type=range]{ flex:1; accent-color: var(--gold); }
+  .row .val{ flex:0 0 40px; text-align:right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .btnrow{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  button.tbtn{
+    font-family: Georgia, serif; font-size:11.5px; letter-spacing:0.3px;
+    background: rgba(255,255,255,0.04); color: var(--ink-dim);
+    border:1px solid rgba(255,255,255,0.12); border-radius:6px;
+    padding:6px 10px; cursor:pointer; transition: all .15s ease;
+  }
+  button.tbtn:hover{ background: rgba(255,255,255,0.09); color:var(--ink); }
+  button.tbtn.on{ background: rgba(212,175,106,0.18); border-color: var(--gold); color: var(--gold-bright); }
+  button.tbtn.on.cy{ background: rgba(95,217,232,0.16); border-color: var(--cyan); color: var(--cyan-bright); }
+  #playpause{
+    width:100%; margin-top:4px; padding:9px; font-size:12.5px; text-align:center;
+    background: linear-gradient(135deg, rgba(212,175,106,0.22), rgba(95,217,232,0.12));
+    border:1px solid var(--gold); color: var(--gold-bright); border-radius:7px; cursor:pointer;
+    font-family: Georgia, serif; letter-spacing:0.5px;
+  }
+  .subhead{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-dim); margin:10px 0 4px; opacity:0.8;}
+
+  /* ---- readout panel ---- */
+  #readout{
+    position:fixed; right:16px; top:64px; z-index:20;
+    width: 250px; max-width: calc(100vw - 32px);
+    background: var(--panel-bg); border:1px solid var(--panel-border);
+    border-radius: 10px; padding: 12px 15px; backdrop-filter: blur(6px);
+    font-size:12.5px;
+  }
+  #readout h2{ margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--gold); font-weight:normal;}
+  #readout .line{ display:flex; justify-content:space-between; margin:4px 0; color:var(--ink-dim); }
+  #readout .line span.v{ color:var(--ink); font-variant-numeric: tabular-nums; }
+  #readout .line span.v.cy{ color: var(--cyan-bright); }
+  #readout .line span.v.go{ color: var(--gold-bright); }
+  #eqcheck{ margin-top:8px; padding-top:8px; border-top:1px solid rgba(212,175,106,0.18); font-size:11.5px; color:var(--ink-dim); line-height:1.5; }
+  #surfacenote{ margin-top:8px; padding-top:8px; border-top:1px solid rgba(212,175,106,0.18); font-size:11.5px; color:var(--ink-dim); line-height:1.5; font-style:italic; }
+
+  /* ---- scope graph ---- */
+  #scope-wrap{
+    position:fixed; right:16px; bottom:16px; z-index:20;
+    background: var(--panel-bg); border:1px solid var(--panel-border);
+    border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px);
+  }
+  #scope-wrap .legend{ display:flex; gap:14px; font-size:10.5px; color:var(--ink-dim); margin-top:4px; }
+  #scope-wrap .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  #scope-wrap .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  #scopeCanvas{ display:block; border-radius:4px; }
+
+  /* ---- field notes drawer ---- */
+  #notes-tab{
+    position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
+    z-index:21; cursor:pointer;
+    background: var(--panel-bg); border:1px solid var(--panel-border);
+    color: var(--gold-bright); font-size:12px; letter-spacing:1px;
+    padding:7px 18px; border-radius:20px; backdrop-filter: blur(6px);
+  }
+  #notes-drawer{
+    position:fixed; left:50%; bottom:0; transform:translate(-50%, 100%);
+    transition: transform .35s cubic-bezier(.2,.7,.3,1);
+    z-index:22; width:min(640px, calc(100vw - 32px)); max-height:72vh; overflow-y:auto;
+    background: rgba(8,10,18,0.96); border:1px solid var(--panel-border); border-bottom:none;
+    border-radius: 14px 14px 0 0; padding: 20px 26px 24px;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.55);
+  }
+  #notes-drawer.open{ transform:translate(-50%, 0); }
+  #notes-drawer h3{ margin:0 0 4px; color:var(--gold-bright); font-weight:normal; font-size:19px; letter-spacing:0.4px;}
+  #notes-drawer .close{ position:absolute; top:14px; right:18px; cursor:pointer; color:var(--ink-dim); font-size:18px; }
+  #notes-drawer p{ font-size:13.5px; line-height:1.65; color:var(--ink); margin:10px 0; }
+  #notes-drawer .eq{
+    text-align:center; font-size:16px; color:var(--cyan-bright); margin:16px 0;
+    padding:10px; background:rgba(95,217,232,0.06); border:1px solid rgba(95,217,232,0.2); border-radius:8px;
+    font-style:italic; letter-spacing:0.5px;
+  }
+  #notes-drawer .eq small{ display:block; font-size:11px; color:var(--ink-dim); font-style:normal; margin-top:4px; }
+  #notes-drawer .caption{ font-size:11.5px; color:var(--ink-dim); }
+  #notes-drawer strong{ color: var(--gold-bright); font-weight:normal; }
+  #notes-drawer strong.c{ color: var(--cyan-bright); }
+
+  #loading{
+    position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background: var(--bg-deep); color: var(--ink-dim); font-size:13px; letter-spacing:1px;
+    flex-direction:column; gap:10px;
+  }
+  #loading .spin{
+    width:22px; height:22px; border-radius:50%;
+    border: 2px solid rgba(212,175,106,0.25); border-top-color: var(--gold);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  #loading.hidden{ display:none; }
+  #fatal{ color:#e28a8a; max-width:420px; text-align:center; font-size:12.5px; line-height:1.5; display:none; }
+
+  @media (max-width: 720px){
+    #readout{ display:none; }
+    #controls{ width: 250px; max-height:50vh; }
+    #scope-wrap{ display:none; }
+    #title-block p{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spin"></div>
+  <div>initializing renderer…</div>
+  <div id="fatal"></div>
+</div>
+
+<canvas id="scene-canvas"></canvas>
+<div id="label-layer"></div>
+
+<div id="topbar">
+  <div id="title-block">
+    <h1>Displacement Current <span class="amp">&amp;</span> the Ampère–Maxwell Law</h1>
+    <p>a charging capacitor, two Amperian surfaces, one consistent field</p>
+  </div>
+  <div id="backend-badge">renderer: <b id="backend-name">detecting…</b></div>
+</div>
+
+<div id="controls">
+  <h2>Controls</h2>
+  <button id="playpause">⏸ pause</button>
+
+  <div class="subhead">source</div>
+  <div class="row"><label>current I₀</label><input type="range" id="rngI0" min="0.3" max="3" step="0.05" value="1.4"><span class="val" id="valI0">1.40</span></div>
+  <div class="row"><label>frequency ω</label><input type="range" id="rngOmega" min="0.2" max="3" step="0.05" value="1.1"><span class="val" id="valOmega">1.10</span></div>
+  <div class="row"><label>time scale</label><input type="range" id="rngSpeed" min="0.1" max="2.5" step="0.05" value="1"><span class="val" id="valSpeed">1.00</span></div>
+
+  <div class="subhead">show</div>
+  <div class="btnrow">
+    <button class="tbtn on cy" id="toggleE" data-cy="1">E field</button>
+    <button class="tbtn on" id="toggleB">B field</button>
+    <button class="tbtn on" id="toggleCond">conduction I</button>
+    <button class="tbtn on cy" id="toggleDisp" data-cy="1">displacement Iᵈ</button>
+  </div>
+
+  <div class="subhead">amperian surface (fixed loop, y = 0)</div>
+  <div class="btnrow">
+    <button class="tbtn on" id="surfNone">none</button>
+    <button class="tbtn cy" id="surfFlat">flat — through gap</button>
+    <button class="tbtn" id="surfBulge">bulged — through wire</button>
+  </div>
+
+  <div class="btnrow">
+    <button class="tbtn" id="resetCam">reset view</button>
+  </div>
+</div>
+
+<div id="readout">
+  <h2>live values</h2>
+  <div class="line"><span>t</span><span class="v" id="rT">0.00 s</span></div>
+  <div class="line"><span>I(t) — wire</span><span class="v go" id="rI">0.00</span></div>
+  <div class="line"><span>Q(t) — plate</span><span class="v" id="rQ">0.00</span></div>
+  <div class="line"><span>Iᵈ(t) — gap</span><span class="v cy" id="rId">0.00</span></div>
+  <div id="eqcheck">I(t) and Iᵈ(t) stay equal at every instant — that equality is exactly what lets Ampère's law give one consistent B no matter which surface you choose.</div>
+  <div id="surfacenote">Select a surface below to see its enclosed current.</div>
+</div>
+
+<div id="scope-wrap">
+  <canvas id="scopeCanvas" width="260" height="90"></canvas>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--gold-bright)"></i>I(t) conduction</span>
+    <span><i class="dot" style="background:#c9b8ff"></i>Q(t) charge</span>
+  </div>
+</div>
+
+<div id="notes-tab">☰ field notes</div>
+<div id="notes-drawer">
+  <span class="close" id="notesClose">✕</span>
+  <h3>Why Ampère's law needed fixing</h3>
+  <p>Ampère's original law relates the magnetic field circulating around a loop to the current passing through <em>any</em> surface bounded by that loop:
+  <strong>∮B·dl = μ₀I<sub>enc</sub></strong>. That works fine for a straight wire — until the wire is interrupted by a capacitor.</p>
+  <p>Pick a loop encircling the wire just above the top plate. A <strong>flat surface</strong> resting inside the gap is bounded by that same loop, but no wire passes through it — <strong class="c">I<sub>enc</sub> = 0</strong>. A <strong>bulged surface</strong> that arcs up and pierces the wire instead gives <strong>I<sub>enc</sub> = I</strong>. Same loop, same B — two wildly different answers. Ampère's law, as written, is inconsistent.</p>
+  <p>Maxwell's fix: between the plates, the electric field is changing because charge is accumulating. That changing flux acts exactly like a current —
+  <strong class="c">the displacement current, I_d = ε₀ dΦ_E/dt</strong>. Add it to the law:</p>
+  <div class="eq">∮ B·dl &nbsp;=&nbsp; μ₀I<sub>enc</sub> &nbsp;+&nbsp; μ₀ε₀ (dΦ_E/dt)
+    <small>the Ampère–Maxwell law</small>
+  </div>
+  <p>For a parallel-plate capacitor, Gauss's law gives Q = ε₀AE, so ε₀dΦ_E/dt = dQ/dt. But dQ/dt is just the conduction current charging the plate — so
+  <strong class="c">I_d(t) = I(t)</strong>, identically, at every instant. That's why the flat surface (all displacement current) and the bulged surface (all conduction current) agree: they're always carrying the same total.</p>
+  <p class="caption">In this model, ω and I₀ are set for a clear visual — the physics of the equality I_d = dQ/dt = I(t) is exact and doesn't depend on their values. Gold marks conduction current and B; cyan marks E and displacement current.</p>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.webgpu.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ------------------------------------------------------------------
+   palette
+------------------------------------------------------------------ */
+const GOLD = 0xd4af6a, GOLD_BRIGHT = 0xf0cd8a;
+const CYAN = 0x5fd9e8, CYAN_BRIGHT = 0x9be9f2;
+const DIM  = 0x3a4050;
+
+/* ------------------------------------------------------------------
+   state / params
+------------------------------------------------------------------ */
+const params = {
+  playing: true,
+  timeScale: 1.0,
+  I0: 1.4,
+  omega: 1.1,
+  showE: true,
+  showB: true,
+  showCond: true,
+  showDisp: true,
+  surface: 'none' // 'none' | 'flat' | 'bulge'
+};
+let t = 0;
+
+/* geometry constants */
+const GAP = 0.42;            // plate half-gap
+const PLATE_R = 1.2;
+const WIRE_TOP_END = 4.3;
+const WIRE_BOT_END = -4.3;
+const LOOP_R = 1.65;
+
+/* ------------------------------------------------------------------
+   renderer / scene / camera
+------------------------------------------------------------------ */
+const canvas = document.getElementById('scene-canvas');
+const loadingEl = document.getElementById('loading');
+const fatalEl = document.getElementById('fatal');
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x03040a, 0.028);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+const camStart = new THREE.Vector3(2.2, 3.6, 10.5);
+camera.position.copy(camStart);
+
+const urlParams = new URLSearchParams(window.location.search);
+const forceWebGL = urlParams.get('webgl') === '1';
+
+const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0px';
+labelRenderer.domElement.style.pointerEvents = 'none';
+document.getElementById('label-layer').appendChild(labelRenderer.domElement);
+
+const controls = new OrbitControls(camera, labelRenderer.domElement);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3.5;
+controls.maxDistance = 22;
+controls.update();
+
+const clock = new THREE.Clock();
+
+/* ------------------------------------------------------------------
+   lights + starfield
+------------------------------------------------------------------ */
+scene.add(new THREE.AmbientLight(0x304060, 0.9));
+const key = new THREE.DirectionalLight(0xffe9c4, 1.1);
+key.position.set(6, 8, 4);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6fd8f5, 0.55);
+rim.position.set(-6, -3, -5);
+scene.add(rim);
+
+function buildStarfield(){
+  const N = 500;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++){
+    const r = 30 + Math.random() * 45;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i*3]   = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.cos(ph) * 0.6;
+    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: 0xdad2ff, size: 0.05, transparent: true, opacity: 0.55, sizeAttenuation: true });
+  scene.add(new THREE.Points(g, m));
+}
+buildStarfield();
+
+/* ------------------------------------------------------------------
+   small helpers
+------------------------------------------------------------------ */
+function makeLabel(text, cls){
+  const div = document.createElement('div');
+  div.className = 'css2d-label' + (cls ? ' ' + cls : '');
+  div.textContent = text;
+  return new CSS2DObject(div);
+}
+
+function softDotTexture(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.6)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,32,32);
+  return new THREE.CanvasTexture(c);
+}
+const dotTex = softDotTexture();
+
+function stripedRingTexture(){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 16;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,256,16);
+  const stripes = 10;
+  const w = 256 / stripes;
+  for (let i = 0; i < stripes; i++){
+    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0)';
+    ctx.fillRect(i * w, 0, w * 0.55, 16);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+const stripeTex = stripedRingTexture();
+
+function makeFieldRing(radius, tube, color){
+  // Group carries the constant "lay flat" tilt; the mesh inside spins around
+  // its own normal (local Z) so the stripe texture appears to flow around
+  // the loop without the ring itself tumbling.
+  const geo = new THREE.TorusGeometry(radius, tube, 8, 96);
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: stripeTex, transparent: true, opacity: 0.9,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  mat.map.repeat.set(6, 1);
+  const mesh = new THREE.Mesh(geo, mat);
+  const group = new THREE.Group();
+  group.rotation.x = Math.PI / 2;
+  group.add(mesh);
+  group.spinMesh = mesh;
+  return group;
+}
+
+/* ------------------------------------------------------------------
+   circuit geometry: wires + plates
+------------------------------------------------------------------ */
+// Everything physical lives in one rig; rotating it lays the wire axis along +X (horizontal).
+const rig = new THREE.Group();
+rig.rotation.z = -Math.PI / 2;
+scene.add(rig);
+
+const circuitGroup = new THREE.Group();
+rig.add(circuitGroup);
+
+const wireMat = new THREE.MeshStandardMaterial({ color: 0xb8894a, metalness: 0.75, roughness: 0.35, emissive: 0x2a1a08, emissiveIntensity: 0.3 });
+const plateMat = new THREE.MeshStandardMaterial({ color: 0xd7b57a, metalness: 0.85, roughness: 0.28, emissive: 0x2a1a08, emissiveIntensity: 0.25 });
+
+function makeWireSeg(y0, y1){
+  const h = Math.abs(y1 - y0);
+  const g = new THREE.CylinderGeometry(0.045, 0.045, h, 16);
+  const m = new THREE.Mesh(g, wireMat);
+  m.position.y = (y0 + y1) / 2;
+  return m;
+}
+const wireTop = makeWireSeg(GAP + 0.02, WIRE_TOP_END);
+const wireBot = makeWireSeg(-GAP - 0.02, WIRE_BOT_END);
+circuitGroup.add(wireTop, wireBot);
+
+function makePlate(y){
+  const g = new THREE.CylinderGeometry(PLATE_R, PLATE_R, 0.07, 56);
+  const m = new THREE.Mesh(g, plateMat.clone());
+  m.position.y = y;
+  return m;
+}
+const topPlate = makePlate(GAP);
+const botPlate = makePlate(-GAP);
+circuitGroup.add(topPlate, botPlate);
+
+// little terminals at the wire ends implying "rest of the circuit"
+const termMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 0.6, roughness: 0.5, emissive: 0x1a1006 });
+const termTop = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), termMat);
+termTop.position.y = WIRE_TOP_END;
+const termBot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), termMat);
+termBot.position.y = WIRE_BOT_END;
+circuitGroup.add(termTop, termBot);
+
+const srcLabel = makeLabel('⟳ to AC source', 'tag-gold');
+srcLabel.position.set(0, WIRE_TOP_END + 0.35, 0);
+circuitGroup.add(srcLabel);
+
+const wireLabel = makeLabel('I(t)  conduction current', 'tag-gold');
+wireLabel.position.set(0.55, 2.6, 0);
+circuitGroup.add(wireLabel);
+
+const gapLabel = makeLabel('Iᵈ(t)  displacement current', 'tag-cyan');
+gapLabel.position.set(1.05, 0, 0);
+circuitGroup.add(gapLabel);
+
+// charge sign labels
+const plusLabel = makeLabel('+', 'charge-plus');
+plusLabel.position.set(0, GAP + 0.16, 0);
+const minusLabel = makeLabel('−', 'charge-minus');
+minusLabel.position.set(0, -GAP - 0.16, 0);
+circuitGroup.add(plusLabel, minusLabel);
+
+/* ------------------------------------------------------------------
+   Amperian loop rim + two candidate surfaces
+------------------------------------------------------------------ */
+const rimGeo = new THREE.TorusGeometry(LOOP_R, 0.012, 8, 96);
+const rimMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+const loopRim = new THREE.Mesh(rimGeo, rimMat);
+loopRim.rotation.x = Math.PI / 2;
+rig.add(loopRim);
+const loopLabel = makeLabel('Amperian loop (fixed)', '');
+loopLabel.position.set(LOOP_R + 0.3, 0.12, 0);
+rig.add(loopLabel);
+
+const flatSurf = new THREE.Mesh(
+  new THREE.CircleGeometry(LOOP_R, 64),
+  new THREE.MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+);
+flatSurf.rotation.x = Math.PI / 2;
+flatSurf.visible = false;
+rig.add(flatSurf);
+
+const bulgePts = [
+  new THREE.Vector2(LOOP_R, 0),
+  new THREE.Vector2(LOOP_R + 0.3, 0.9),
+  new THREE.Vector2(LOOP_R * 0.92, 2.0),
+  new THREE.Vector2(LOOP_R * 0.6, 3.0),
+  new THREE.Vector2(0.28, 3.9),
+  new THREE.Vector2(0.09, WIRE_TOP_END - 0.05)
+];
+const bulgeSurf = new THREE.Mesh(
+  new THREE.LatheGeometry(bulgePts, 64),
+  new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+);
+bulgeSurf.visible = false;
+rig.add(bulgeSurf);
+
+/* ------------------------------------------------------------------
+   E field arrows (in the gap)
+------------------------------------------------------------------ */
+const eArrows = [];
+const eArrowGroup = new THREE.Group();
+rig.add(eArrowGroup);
+const eGridPositions = [[0,0]];
+const ringCount = 6;
+for (let i = 0; i < ringCount; i++){
+  const a = (i / ringCount) * Math.PI * 2;
+  eGridPositions.push([Math.cos(a) * 0.62, Math.sin(a) * 0.62]);
+}
+eGridPositions.forEach(([x, z]) => {
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(x, GAP - 0.03, z), GAP * 1.7, CYAN, 0.09, 0.05);
+  eArrowGroup.add(arrow);
+  eArrows.push(arrow);
+});
+
+/* ------------------------------------------------------------------
+   B field striped rings (wire zone + gap zone)
+------------------------------------------------------------------ */
+const bRings = [];
+[1.4, 2.7].forEach(y => {
+  [0.55, 0.95].forEach(r => {
+    const ring = makeFieldRing(r, 0.012, GOLD);
+    ring.position.y = y;
+    rig.add(ring);
+    bRings.push(ring);
+  });
+});
+[0].forEach(y => {
+  [0.62, 1.0].forEach(r => {
+    const ring = makeFieldRing(r, 0.012, GOLD);
+    ring.position.y = y;
+    rig.add(ring);
+    bRings.push(ring);
+  });
+});
+[-1.4, -2.7].forEach(y => {
+  [0.55, 0.95].forEach(r => {
+    const ring = makeFieldRing(r, 0.012, GOLD);
+    ring.position.y = y;
+    rig.add(ring);
+    bRings.push(ring);
+  });
+});
+
+/* ------------------------------------------------------------------
+   flowing particles — conduction (wire) and displacement (gap)
+------------------------------------------------------------------ */
+function makeFlow(count, yMin, yMax, radius, color, size){
+  // Sprites, not Points: each carries a real UV'd quad, which the WebGPU
+  // node-material texture pipeline expects. A bare position-only Points
+  // buffer with a map triggers a missing "uv" attribute warning there.
+  const group = new THREE.Group();
+  const sprites = [];
+  const base = new Float32Array(count); // 0..1 progress along the segment
+  for (let i = 0; i < count; i++){
+    const u = Math.random();
+    base[i] = u;
+    const ang = Math.random() * Math.PI * 2;
+    const rr = Math.sqrt(Math.random()) * radius;
+    const mat = new THREE.SpriteMaterial({
+      map: dotTex, color, transparent: true, opacity: 0.95,
+      depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.setScalar(size);
+    spr.position.set(Math.cos(ang) * rr, yMin + u * (yMax - yMin), Math.sin(ang) * rr);
+    group.add(spr);
+    sprites.push(spr);
+  }
+  rig.add(group);
+  return { group, sprites, base, yMin, yMax, count };
+}
+
+const condTop = makeFlow(26, GAP + 0.05, WIRE_TOP_END - 0.1, 0.09, GOLD_BRIGHT, 0.09);
+const condBot = makeFlow(26, WIRE_BOT_END + 0.1, -GAP - 0.05, 0.09, GOLD_BRIGHT, 0.09);
+const dispGap = makeFlow(34, -GAP + 0.03, GAP - 0.03, 0.85, CYAN_BRIGHT, 0.075);
+
+function advanceFlow(flow, dir, mag, dt){
+  const span = flow.yMax - flow.yMin;
+  const speed = 0.6 * dir * mag * dt / Math.max(span, 0.001);
+  for (let i = 0; i < flow.count; i++){
+    let u = flow.base[i] + speed;
+    u = ((u % 1) + 1) % 1;
+    flow.base[i] = u;
+    flow.sprites[i].position.y = flow.yMin + u * span;
+  }
+}
+function setFlowOpacity(flow, op){
+  for (let i = 0; i < flow.count; i++) flow.sprites[i].material.opacity = op;
+}
+
+/* ------------------------------------------------------------------
+   scope graph (2D canvas)
+------------------------------------------------------------------ */
+const scopeCanvas = document.getElementById('scopeCanvas');
+const sctx = scopeCanvas.getContext('2d');
+const SCOPE_N = 160;
+const histI = new Array(SCOPE_N).fill(0);
+const histQ = new Array(SCOPE_N).fill(0);
+
+function pushScope(iVal, qVal, iScale, qScale){
+  histI.push(iVal / iScale); histI.shift();
+  histQ.push(qVal / qScale); histQ.shift();
+}
+function drawScope(){
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  sctx.clearRect(0,0,w,h);
+  sctx.strokeStyle = 'rgba(212,175,106,0.12)';
+  sctx.beginPath(); sctx.moveTo(0, h/2); sctx.lineTo(w, h/2); sctx.stroke();
+  const plot = (arr, color) => {
+    sctx.beginPath();
+    for (let i = 0; i < arr.length; i++){
+      const x = (i / (arr.length - 1)) * w;
+      const y = h/2 - arr[i] * (h/2 - 6);
+      if (i === 0) sctx.moveTo(x,y); else sctx.lineTo(x,y);
+    }
+    sctx.strokeStyle = color;
+    sctx.lineWidth = 1.6;
+    sctx.stroke();
+  };
+  plot(histQ, '#c9b8ff');
+  plot(histI, '#f0cd8a');
+}
+
+/* ------------------------------------------------------------------
+   physics + visual update
+------------------------------------------------------------------ */
+const rT = document.getElementById('rT'), rI = document.getElementById('rI'), rQ = document.getElementById('rQ'), rId = document.getElementById('rId');
+const surfaceNote = document.getElementById('surfacenote');
+
+function fmt(n){ return (Math.abs(n) < 0.005 ? 0 : n).toFixed(2); }
+
+function updatePhysics(dt){
+  if (params.playing) t += dt;
+  const w = params.omega, I0 = params.I0;
+  const I = I0 * Math.cos(w * t);       // conduction current in the wire
+  const Q = (I0 / w) * Math.sin(w * t); // capacitor charge, dQ/dt = I
+  const Id = I;                          // displacement current between plates == I, always
+
+  // readouts
+  rT.textContent = t.toFixed(2) + ' s';
+  rI.textContent = fmt(I);
+  rQ.textContent = fmt(Q);
+  rId.textContent = fmt(Id);
+
+  // charge sign labels + plate glow
+  plusLabel.element.style.opacity = Q >= 0 ? '1' : '0.15';
+  minusLabel.element.style.opacity = Q >= 0 ? '0.15' : '1';
+  const chargeMag = Math.min(Math.abs(Q) / (I0 / w), 1);
+  topPlate.material.emissiveIntensity = 0.2 + 0.5 * chargeMag;
+  botPlate.material.emissiveIntensity = 0.2 + 0.5 * chargeMag;
+
+  // E field arrows: direction from + plate to - plate, length ~ |Q|
+  const eLen = 0.12 + 0.62 * chargeMag;
+  const eDir = Q >= 0 ? -1 : 1;
+  eArrowGroup.visible = params.showE;
+  if (params.showE){
+    eArrows.forEach(a => {
+      a.setDirection(new THREE.Vector3(0, eDir, 0));
+      a.setLength(eLen, 0.09, 0.05);
+      a.line.material.opacity = 0.25 + 0.65 * chargeMag;
+      a.line.material.transparent = true;
+      a.cone.material.opacity = 0.25 + 0.65 * chargeMag;
+      a.cone.material.transparent = true;
+    });
+  }
+
+  // B rings: opacity/intensity ~ |I|, spin direction ~ sign(I)
+  const bMag = Math.min(Math.abs(I) / I0, 1);
+  bRings.forEach(r => {
+    r.visible = params.showB;
+    if (!params.showB) return;
+    r.spinMesh.material.opacity = 0.15 + 0.75 * bMag;
+    r.spinMesh.rotation.z += Math.sign(I || 1) * dt * (0.4 + 1.6 * bMag);
+  });
+
+  // conduction current particles
+  condTop.group.visible = params.showCond;
+  condBot.group.visible = params.showCond;
+  if (params.showCond){
+    const op = 0.25 + 0.7 * (Math.abs(I) / I0);
+    setFlowOpacity(condTop, op);
+    setFlowOpacity(condBot, op);
+    // current direction sign: I>0 -> conventional current flows toward top plate (charging +),
+    // i.e. moves in +y in the bottom wire and +y in the top wire (from source up into plate)
+    advanceFlow(condTop, Math.sign(I || 1), Math.abs(I), dt);
+    advanceFlow(condBot, Math.sign(I || 1), Math.abs(I), dt);
+  }
+
+  // displacement current particles (gap) — same sign & magnitude as I, since Id = I
+  dispGap.group.visible = params.showDisp;
+  if (params.showDisp){
+    setFlowOpacity(dispGap, 0.25 + 0.7 * (Math.abs(Id) / I0));
+    advanceFlow(dispGap, Math.sign(Id || 1), Math.abs(Id), dt);
+  }
+
+  // scope
+  pushScope(I, Q, I0, I0 / w);
+  drawScope();
+
+  // surface note
+  if (params.surface === 'flat'){
+    surfaceNote.innerHTML = `<strong class="c" style="color:var(--cyan-bright)">Flat surface:</strong> I<sub>enc</sub> = 0, I_d = ${fmt(Id)} → total = ${fmt(Id)}`;
+  } else if (params.surface === 'bulge'){
+    surfaceNote.innerHTML = `<strong style="color:var(--gold-bright)">Bulged surface:</strong> I<sub>enc</sub> = ${fmt(I)}, I_d ≈ 0 → total = ${fmt(I)}`;
+  } else {
+    surfaceNote.textContent = 'Select a surface below to see its enclosed current.';
+  }
+}
+
+/* ------------------------------------------------------------------
+   UI wiring
+------------------------------------------------------------------ */
+const playBtn = document.getElementById('playpause');
+playBtn.addEventListener('click', () => {
+  params.playing = !params.playing;
+  playBtn.textContent = params.playing ? '⏸ pause' : '▶ play';
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space'){ e.preventDefault(); playBtn.click(); }
+});
+
+function bindRange(id, valId, key, digits){
+  const el = document.getElementById(id);
+  const out = document.getElementById(valId);
+  el.addEventListener('input', () => {
+    params[key] = parseFloat(el.value);
+    out.textContent = params[key].toFixed(digits);
+  });
+}
+bindRange('rngI0', 'valI0', 'I0', 2);
+bindRange('rngOmega', 'valOmega', 'omega', 2);
+bindRange('rngSpeed', 'valSpeed', 'timeScale', 2);
+
+function toggleBtn(id, key){
+  const el = document.getElementById(id);
+  el.addEventListener('click', () => {
+    params[key] = !params[key];
+    el.classList.toggle('on', params[key]);
+  });
+}
+toggleBtn('toggleE', 'showE');
+toggleBtn('toggleB', 'showB');
+toggleBtn('toggleCond', 'showCond');
+toggleBtn('toggleDisp', 'showDisp');
+
+const surfBtns = {
+  none: document.getElementById('surfNone'),
+  flat: document.getElementById('surfFlat'),
+  bulge: document.getElementById('surfBulge')
+};
+function setSurface(mode){
+  params.surface = mode;
+  Object.entries(surfBtns).forEach(([k, el]) => el.classList.toggle('on', k === mode));
+  flatSurf.visible = mode === 'flat';
+  bulgeSurf.visible = mode === 'bulge';
+}
+surfBtns.none.addEventListener('click', () => setSurface('none'));
+surfBtns.flat.addEventListener('click', () => setSurface('flat'));
+surfBtns.bulge.addEventListener('click', () => setSurface('bulge'));
+setSurface('none');
+
+document.getElementById('resetCam').addEventListener('click', () => {
+  camera.position.copy(camStart);
+  controls.target.set(0,0,0);
+  controls.update();
+});
+
+const notesTab = document.getElementById('notes-tab');
+const notesDrawer = document.getElementById('notes-drawer');
+notesTab.addEventListener('click', () => notesDrawer.classList.toggle('open'));
+document.getElementById('notesClose').addEventListener('click', () => notesDrawer.classList.remove('open'));
+
+/* ------------------------------------------------------------------
+   resize
+------------------------------------------------------------------ */
+function onResize(){
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', onResize);
+
+/* ------------------------------------------------------------------
+   boot
+------------------------------------------------------------------ */
+async function boot(){
+  try {
+    await renderer.init();
+
+    let backendLabel = 'WebGL2 (fallback)';
+    let isGPU = false;
+    try {
+      const b = renderer.backend;
+      const name = (b && b.constructor && b.constructor.name) || '';
+      if ((b && b.isWebGPUBackend) || /webgpu/i.test(name)) { backendLabel = 'WebGPU'; isGPU = true; }
+    } catch (e) { /* best-effort detection only */ }
+
+    const badge = document.getElementById('backend-badge');
+    const badgeName = document.getElementById('backend-name');
+    badgeName.textContent = backendLabel + (forceWebGL ? ' (forced)' : '');
+    badge.classList.toggle('gpu', isGPU);
+
+    loadingEl.classList.add('hidden');
+
+    renderer.setAnimationLoop(() => {
+      const dt = clock.getDelta() * params.timeScale;
+      controls.update();
+      updatePhysics(params.playing ? dt : 0);
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    });
+  } catch (err) {
+    console.error(err);
+    document.querySelector('#loading div:nth-child(2)').textContent = 'could not start renderer';
+    fatalEl.style.display = 'block';
+    fatalEl.textContent = 'Your browser could not initialize WebGPU or its WebGL2 fallback. Try a recent version of Chrome, Edge, or Firefox.';
+  }
+}
+boot();
+</script>
+</body>
+</html>

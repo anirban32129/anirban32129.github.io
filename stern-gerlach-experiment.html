@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/stern-gerlach-experiment.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Der Stern–Gerlach Versuch · 1922</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d0e;
+    --bg-2:#111416;
+    --brass:#c19a5b;
+    --brass-dim:#8a6a3f;
+    --brass-bright:#e3c078;
+    --silver:#d9d6cc;
+    --glass-tint:#243238;
+    --ember:#ff8a3d;
+    --spin-up:#ffd83d;
+    --spin-down:#e6483f;
+    --paper:#ede2c8;
+    --ink:#3a2c1d;
+    --panel-bg: rgba(14,16,18,0.86);
+    --panel-border: rgba(193,154,91,0.35);
+    --text-dim: #9c9689;
+    --text: #e9e4d8;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  #scene-canvas{position:fixed; inset:0; display:block; width:100%; height:100%; touch-action:none;}
+  #css2d{position:fixed; inset:0; pointer-events:none; z-index:5;}
+
+  #loading{
+    position:fixed; inset:0; z-index:100; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px;
+    transition:opacity .6s ease;
+  }
+  #loading .mark{
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px; letter-spacing:.18em; color:var(--brass);
+    text-transform:uppercase;
+  }
+  #loading .bar{width:220px; height:2px; background:rgba(193,154,91,0.2); position:relative; overflow:hidden;}
+  #loading .bar::after{
+    content:''; position:absolute; left:-40%; top:0; bottom:0; width:40%;
+    background:linear-gradient(90deg, transparent, var(--brass-bright), transparent);
+    animation:loadsweep 1.1s ease-in-out infinite;
+  }
+  @keyframes loadsweep{0%{left:-40%;}100%{left:100%;}}
+
+  /* ---------- Header ---------- */
+  #titlecard{
+    position:fixed; top:22px; left:24px; z-index:20; max-width:400px;
+    pointer-events:none;
+  }
+  #titlecard .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.22em; color:var(--brass);
+    text-transform:uppercase; margin-bottom:6px; opacity:.85;
+  }
+  #titlecard h1{
+    font-family:'Fraunces',serif; font-weight:600; font-size:27px; line-height:1.08; margin:0 0 6px 0;
+    color:var(--text); letter-spacing:.01em;
+  }
+  #titlecard h1 em{font-style:italic; color:var(--brass-bright); font-weight:500;}
+  #titlecard p{
+    font-size:12.5px; line-height:1.5; color:var(--text-dim); margin:0; max-width:340px;
+  }
+
+  /* ---------- shared panel look ---------- */
+  .panel{
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    border-radius:3px;
+    backdrop-filter:blur(10px);
+    box-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; border-bottom:1px solid var(--panel-border);
+  }
+  .panel-head h2{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--brass); margin:0; font-weight:600;
+  }
+  .collapse-btn{
+    background:none; border:none; color:var(--brass); cursor:pointer; font-size:13px;
+    padding:2px 4px; line-height:1; transition:transform .3s ease; flex-shrink:0;
+  }
+  .collapse-btn:hover{color:var(--brass-bright);}
+  .collapsible-panel.collapsed .collapse-btn{transform:rotate(-90deg);}
+  .collapsible-panel .panel-body{
+    max-height:2000px; opacity:1; overflow:hidden; transition:max-height .35s ease, opacity .25s ease;
+  }
+  .collapsible-panel.collapsed .panel-body{max-height:0; opacity:0;}
+  .collapsible-panel.collapsed{max-height:none;}
+
+  #explainPanel{position:fixed; left:24px; top:214px; z-index:19; width:300px; max-height:calc(100vh - 470px); overflow-y:auto;}
+  #explainPanel .panel-body{padding:12px 14px 14px;}
+  .explain-text{font-size:12.5px; line-height:1.62; color:var(--text);}
+  .explain-text b{color:var(--brass-bright); font-weight:600;}
+  .explain-text .lookfor{
+    margin-top:9px; padding:8px 10px; background:rgba(193,154,91,0.08);
+    border-left:2px solid var(--brass-dim); font-size:11.5px; color:var(--text-dim); line-height:1.5;
+  }
+
+  /* ---------- Control deck (right) ---------- */
+  #controls{
+    position:fixed; top:22px; right:22px; z-index:20; width:290px;
+    max-height:calc(100vh - 44px); overflow-y:auto;
+  }
+  #controls::-webkit-scrollbar{width:6px;}
+  #controls::-webkit-scrollbar-thumb{background:var(--brass-dim); border-radius:3px;}
+  #controls .section{padding:13px 14px; border-bottom:1px solid rgba(193,154,91,0.14);}
+  #controls .section:last-child{border-bottom:none;}
+
+  .field-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:11px; color:var(--text-dim); margin-bottom:6px; letter-spacing:.02em;
+  }
+  .field-label .val{font-family:'IBM Plex Mono',monospace; color:var(--brass-bright); font-size:11px;}
+
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:3px; background:rgba(193,154,91,0.22); border-radius:2px; outline:none; margin:2px 0 10px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:13px; height:13px; border-radius:50%;
+    background:var(--brass-bright); border:2px solid #1a1410; cursor:pointer;
+    box-shadow:0 0 6px rgba(227,192,120,0.6);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:13px; height:13px; border-radius:50%; background:var(--brass-bright); border:2px solid #1a1410; cursor:pointer;
+  }
+
+  .mode-toggle{display:flex; gap:6px; margin-bottom:4px;}
+  .mode-btn{
+    flex:1; padding:10px 6px; text-align:center; cursor:pointer;
+    border:1px solid var(--panel-border); border-radius:3px; background:rgba(255,255,255,0.02);
+    font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600; color:var(--text-dim);
+    transition:all .2s ease; letter-spacing:.01em;
+  }
+  .mode-btn small{display:block; font-weight:400; font-size:9.5px; margin-top:2px; letter-spacing:.05em; text-transform:uppercase; opacity:.8;}
+  .mode-btn.active{
+    background:linear-gradient(180deg, rgba(193,154,91,0.22), rgba(193,154,91,0.08));
+    border-color:var(--brass); color:var(--brass-bright);
+    box-shadow:inset 0 0 12px rgba(193,154,91,0.15);
+  }
+
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:6px 0; font-size:12px; color:var(--text-dim);}
+  .switch{position:relative; width:46px; height:20px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0;}
+  .switch .track{
+    position:absolute; inset:0; background:rgba(255,255,255,0.08); border-radius:11px; cursor:pointer;
+    transition:.2s; border:1px solid rgba(193,154,91,0.3);
+  }
+  .switch .track::before{
+    content:''; position:absolute; width:14px; height:14px; left:3px; top:2px; background:var(--text-dim);
+    border-radius:50%; transition:.2s; z-index:2;
+  }
+  .switch .track::after{
+    content:'OFF'; position:absolute; right:5px; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Mono',monospace; font-size:7px; font-weight:600; letter-spacing:.03em;
+    color:rgba(255,255,255,0.4); pointer-events:none; transition:.2s;
+  }
+  .switch input:checked + .track{background:rgba(193,154,91,0.35); border-color:var(--brass);}
+  .switch input:checked + .track::before{transform:translateX(23px); background:var(--brass-bright);}
+  .switch input:checked + .track::after{content:'ON'; left:6px; right:auto; color:rgba(20,15,10,0.6);}
+
+  .readout-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;}
+  .readout{
+    background:rgba(0,0,0,0.25); border:1px solid rgba(193,154,91,0.16); border-radius:3px; padding:7px 9px;
+  }
+  .readout .rl{font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px;}
+  .readout .rv{font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--brass-bright); font-weight:500;}
+  .readout .rv small{font-size:9px; color:var(--text-dim); font-family:'Inter',sans-serif;}
+
+  .btn{
+    width:100%; padding:9px; margin-top:8px; text-align:center; cursor:pointer;
+    background:rgba(255,255,255,0.03); border:1px solid var(--panel-border); border-radius:3px;
+    font-size:11.5px; color:var(--text); letter-spacing:.02em; transition:all .15s ease; font-family:'Inter',sans-serif;
+  }
+  .btn:hover{background:rgba(193,154,91,0.14); border-color:var(--brass);}
+  .btn.cigar:hover{background:rgba(255,138,61,0.14); border-color:var(--ember); color:var(--ember);}
+
+  /* ---------- Histogram panel ---------- */
+  #histpanel{position:fixed; left:24px; bottom:24px; z-index:20; width:300px;}
+  #histpanel .panel-body{padding:10px 14px 14px;}
+  #histCanvas{width:100%; height:130px; display:block; border-radius:2px;}
+  .hist-caption{display:flex; justify-content:space-between; font-size:9.5px; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase; margin-top:6px;}
+  .moment-title{font-size:9.5px; color:var(--text-dim); letter-spacing:.1em; text-transform:uppercase; margin-bottom:2px;}
+  #momentCanvas{width:100%; height:50px; display:block;}
+  .moment-caption{font-size:10.5px; color:var(--brass-bright); text-align:center; margin-top:2px; letter-spacing:.01em;}
+  .panel-divider{height:1px; background:rgba(193,154,91,0.16); margin:12px 0;}
+
+  /* ---------- Theory drawer ---------- */
+  #theoryTab{
+    position:fixed; left:24px; bottom:210px; z-index:21;
+    writing-mode:vertical-rl; text-orientation:mixed;
+    padding:14px 8px; cursor:pointer; border-radius:3px 0 0 3px;
+    background:var(--panel-bg); border:1px solid var(--panel-border); border-right:none;
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.18em; color:var(--brass);
+    text-transform:uppercase; display:none;
+  }
+  #theoryDrawer{
+    position:fixed; top:0; bottom:0; left:0; width:min(430px, 88vw); z-index:30;
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:20px 0 60px rgba(0,0,0,.55);
+    transform:translateX(-100%); transition:transform .45s cubic-bezier(.19,1,.22,1);
+    overflow-y:auto;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(139,110,60,0.06), transparent 60%),
+      radial-gradient(ellipse at 90% 90%, rgba(139,110,60,0.08), transparent 55%);
+  }
+  #theoryDrawer.open{transform:translateX(0);}
+  .theory-inner{padding:38px 34px 60px; max-width:520px;}
+  .theory-inner .journal{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--brass-dim); margin-bottom:4px;
+  }
+  .theory-inner h1{
+    font-family:'Fraunces',serif; font-weight:700; font-size:26px; line-height:1.15; margin:0 0 4px;
+  }
+  .theory-inner .byline{font-size:12px; font-style:italic; color:#6b5a3f; margin-bottom:22px;}
+  .theory-inner h3{
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin:26px 0 8px; color:#2c2115;
+    border-bottom:1px solid rgba(58,44,29,0.18); padding-bottom:5px;
+  }
+  .theory-inner p{font-size:13.5px; line-height:1.68; margin:0 0 12px; color:#3a2c1d;}
+  .theory-inner .eq{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; background:rgba(58,44,29,0.06);
+    border-left:2px solid var(--brass-dim); padding:9px 12px; margin:10px 0 14px; overflow-x:auto;
+  }
+  .theory-inner .note{
+    font-size:12.5px; line-height:1.6; padding:12px 14px; background:rgba(255,138,61,0.08);
+    border:1px solid rgba(255,138,61,0.25); border-radius:2px; margin-top:8px; color:#4a3820;
+  }
+  .theory-inner .note b{color:#8a4a1f;}
+  #closeTheory{
+    position:sticky; top:14px; float:right; margin:0 14px 0 0; width:30px; height:30px; border-radius:50%;
+    background:rgba(58,44,29,0.08); border:1px solid rgba(58,44,29,0.2); color:var(--ink);
+    cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+  }
+
+  #scrim{position:fixed; inset:0; background:rgba(0,0,0,0.4); opacity:0; pointer-events:none; transition:opacity .4s; z-index:25;}
+  #scrim.show{opacity:1; pointer-events:auto;}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:rgba(14,16,18,0.94); border:1px solid var(--panel-border); color:var(--text);
+    padding:10px 18px; border-radius:4px; font-size:12px; z-index:60; opacity:0; transition:all .35s ease;
+    pointer-events:none; letter-spacing:.01em;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  #mobileHint{
+    position:fixed; bottom:8px; left:50%; transform:translateX(-50%); font-size:9.5px; color:var(--text-dim);
+    z-index:15; letter-spacing:.04em; opacity:.55; pointer-events:none;
+  }
+
+  @media (max-width:760px){
+    #titlecard{max-width:250px;}
+    #titlecard h1{font-size:20px;}
+    #titlecard p{display:none;}
+    #controls{width:238px; top:auto; bottom:14px; right:12px; max-height:56vh;}
+    #explainPanel{width:238px; left:12px; top:108px; max-height:26vh;}
+    #histpanel{display:none;}
+    #theoryTab{display:none;}
+    #theoryDrawer{width:92vw;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="mark">Assembling apparatus</div><div class="bar"></div></div>
+
+<canvas id="scene-canvas"></canvas>
+<div id="css2d"></div>
+<div id="scrim"></div>
+
+<div id="titlecard">
+  <div class="eyebrow">Frankfurt am Main · 1922</div>
+  <h1>The Stern–Gerlach<br><em>Experiment</em></h1>
+  <p>A beam of silver atoms is sent through an inhomogeneous magnetic field. Classical physics predicts a smear. Nature had other plans — toggle the prediction below.</p>
+</div>
+
+<div id="explainPanel" class="panel collapsible-panel">
+  <div class="panel-head">
+    <h2>What's Happening</h2>
+    <button id="toggleExplain" class="collapse-btn" aria-label="Collapse explanation">&#9662;</button>
+  </div>
+  <div class="panel-body">
+    <div class="explain-text" id="explainText"></div>
+  </div>
+</div>
+
+<div id="controls" class="panel collapsible-panel">
+  <div class="panel-head">
+    <h2>Apparatus Controls</h2>
+    <button id="toggleControls" class="collapse-btn" aria-label="Collapse controls">&#9662;</button>
+  </div>
+
+  <div class="panel-body" id="controlsBody">
+  <div class="section">
+    <div class="field-label"><span>Prediction</span></div>
+    <div class="mode-toggle">
+      <div class="mode-btn active" id="btnClassical">Classical<small>continuous</small></div>
+      <div class="mode-btn" id="btnQuantum">Quantum<small>observed 1922</small></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="field-label"><span>Field gradient  ∂B/∂z</span><span class="val" id="vGradient">1.00</span></div>
+    <input type="range" id="gradient" min="0.2" max="2.2" step="0.01" value="1.0">
+
+    <div class="field-label"><span>Oven temperature</span><span class="val" id="vTemp">1250 K</span></div>
+    <input type="range" id="temp" min="800" max="1800" step="10" value="1250">
+
+    <div class="field-label"><span>Beam intensity</span><span class="val" id="vRate">44 / s</span></div>
+    <input type="range" id="rate" min="4" max="120" step="1" value="44">
+
+    <div class="field-label"><span>Simulation speed</span><span class="val" id="vSpeed">1.0×</span></div>
+    <input type="range" id="speed" min="0.25" max="3" step="0.05" value="1">
+  </div>
+
+  <div class="section">
+    <div class="toggle-row">Show field lines
+      <label class="switch"><input type="checkbox" id="toggleField" checked><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">Show apparatus labels
+      <label class="switch"><input type="checkbox" id="toggleLabels" checked><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">Show spin vectors
+      <label class="switch"><input type="checkbox" id="toggleColor" checked><span class="track"></span></label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="readout-grid">
+      <div class="readout"><div class="rl">Landed</div><div class="rv" id="rCount">0</div></div>
+      <div class="readout"><div class="rl">Beam speed</div><div class="rv" id="rSpeed">—<small> u/s</small></div></div>
+    </div>
+    <div class="btn" id="btnClear">Clear collector plate</div>
+    <div class="btn cigar" id="btnCigar">🚬 Reveal with cigar smoke</div>
+  </div>
+  </div>
+</div>
+
+<div id="histpanel" class="panel">
+  <div class="panel-head"><h2>Moment &amp; Distribution</h2></div>
+  <div class="panel-body">
+    <div class="moment-title">Allowed values of μ<sub>z</sub></div>
+    <canvas id="momentCanvas" width="560" height="60"></canvas>
+    <div class="moment-caption" id="momentCaptionText">Classical — continuous, any value allowed</div>
+    <div class="panel-divider"></div>
+    <canvas id="histCanvas" width="560" height="220"></canvas>
+    <div class="hist-caption"><span>↓ deflected down</span><span>deflected up ↑</span></div>
+  </div>
+</div>
+
+<div id="theoryTab">Read the theory</div>
+
+<div id="theoryDrawer">
+  <div class="theory-inner">
+    <button id="closeTheory">✕</button>
+    <div class="journal">Zeitschrift für Physik · Bd. 9 · 1922</div>
+    <h1>Der experimentelle Nachweis der Richtungsquantelung im Magnetfeld</h1>
+    <div class="byline">W. Gerlach &amp; O. Stern — as retold for this simulation</div>
+
+    <h3>The setup</h3>
+    <p>A beam of neutral silver atoms is boiled off a heated oven, collimated by a narrow slit into a nearly parallel ray, and sent between the poles of a magnet before striking a glass collector plate. The slit matters enormously: only because the beam enters the field as a thin, well-defined ray can any spreading on the plate be blamed on the field itself, rather than on the atoms simply having been launched at different angles.</p>
+
+    <h3>Why the field must be inhomogeneous</h3>
+    <p>A silver atom carries a magnetic moment μ from the spin of its single outer electron. In a uniform field this moment merely feels a torque — it precesses, but no net force pushes it sideways. A net translational force appears only when the field strength itself varies from point to point. That's why the magnet's two pole faces are shaped so differently: one ground to a sharp edge, the other hollowed into a broad trough. The field crowds tightly around the knife edge and spreads out over the trough, producing a steep gradient ∂B/∂z across the narrow gap where the beam travels.</p>
+    <div class="eq">F_z = μ_z · (∂B_z/∂z)</div>
+
+    <h3>What classical physics expected</h3>
+    <p>Classically, a spinning magnetic dipole can point in any direction relative to the field, so its field-aligned component μ_z = μ cos θ can take any value between −μ and +μ. Every atom should feel a slightly different force, and the beam should land as one continuous, blurred band on the plate — bright in the middle, fading toward the edges.</p>
+
+    <h3>What was actually observed</h3>
+    <p>The plate showed two sharp, separate lines — nothing in between. Every atom was deflected by exactly the same amount, either up or down, as if μ_z were only ever allowed to take one of two discrete values. Space itself appeared to be quantized: the atom's magnetic moment could only orient in a fixed number of directions relative to the field, not the continuum classical mechanics demanded.</p>
+    <div class="eq">μ_z ∈ { +μ_B , −μ_B }   (never in between)</div>
+    <p>At the time, Stern and Gerlach interpreted this through Bohr and Sommerfeld's theory of quantized orbital angular momentum. It would take until 1925, and the proposal of electron spin by Uhlenbeck and Goudsmit, for physicists to recognise that the two spots trace back to spin angular momentum, not orbital motion — silver's single valence electron sits in an s-orbital with zero orbital angular momentum, so spin is the only thing left to quantize.</p>
+
+    <h3>The deflection, worked out</h3>
+    <p>An atom of mass m and forward speed v spends time t₁ = L/v inside a magnet of length L, gaining vertical velocity, then drifts a further distance D over time t₂ = D/v before striking the plate. Combining the two stages gives the total deflection:</p>
+    <div class="eq">z = (μ_z/m)(∂B/∂z) · t₁·(t₁/2 + t₂)</div>
+    <p>Notice the 1/v² dependence buried in t₁ and t₂ — hotter ovens produce faster atoms that spend less time being pushed, so the two spots creep closer together even as the beam grows brighter. This simulator uses exactly this two-stage kinematic structure, scaled for visibility (the real deflection is a fraction of a millimetre).</p>
+
+    <h3>A cigar, a lucky accident</h3>
+    <p class="note"><b>Physics lore has it —</b> Stern's freshly deposited silver was too faint to see with the naked eye. Standing before the plate and smoking a cheap, sulphur-rich cigar, he reportedly breathed on it — and the sulphur in the smoke reacted with the thin silver film to form dark silver sulphide, suddenly revealing the two lines that had been invisible all along. Whether or not every detail of the story is exact, the plate's low silver density was a real experimental headache, and chemical development of some kind was needed to see the pattern at all. Try it yourself with the button in the control panel.</p>
+
+    <h3>Why it mattered</h3>
+    <p>This was the first direct, macroscopic demonstration that angular momentum in nature is quantized — not a spectral line inferred through calculation, but two visible spots on a plate. It underpins the entire modern formalism of spin, the Pauli exclusion principle, and every two-state quantum system taught since, including the qubit. Stern received the 1943 Nobel Prize in Physics for his broader development of the molecular beam method and the discovery it enabled — the magnetic moment of the proton — with this experiment as its most famous ancestor.</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="mobileHint">drag to orbit · pinch to zoom</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* =========================================================================
+   LAYOUT CONSTANTS  (beam travels along +X, vertical deflection is Y, Z is
+   the small transverse/depth axis)
+   ========================================================================= */
+const BEAM_Y      = 1.05;   // height of the beam line
+const OVEN_X       = -9.3;
+const SLIT_X        = -6.6;
+const MAG_START     = -4.2;
+const MAG_END       =  2.2;
+const SCREEN_X       =  6.6;
+const MAG_LEN       = MAG_END - MAG_START;
+const DRIFT_LEN      = SCREEN_X - MAG_END;
+const A_COUPLING     = 0.28;    // visualization coupling constant (moment/mass folded in) — tuned so the FULL gradient slider range stays on the physical plate
+const Y_RANGE        = 1.3;     // vertical range represented on the collector plate
+const Z_RANGE        = 0.5;     // transverse range on the collector plate
+
+let mode = 'classical';         // 'classical' | 'quantum'
+let gradient = 1.0;
+let ovenTemp = 1250;
+let spawnRate = 44;
+let simSpeed = 1.0;
+let showField = true;
+let showLabels = true;
+let colorByMoment = true;
+let landedCount = 0;
+let cigarBoost = 0;             // 0..1 contrast boost applied to the deposit read
+
+/* =========================================================================
+   PROCEDURAL TEXTURES
+   ========================================================================= */
+function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+
+function brushedMetalTexture(baseHex, {stripes=true, warm=false}={}){
+  const c = makeCanvas(256,256); const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0,0,256,256);
+  for(let i=0;i<2600;i++){
+    const y = Math.random()*256;
+    const shade = Math.random()*30-15;
+    ctx.strokeStyle = `rgba(${warm?255:255},${warm?250:255},${warm?240:255},${(shade>0?shade:0)/120})`;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(256,y+ (Math.random()*2-1)); ctx.globalAlpha=0.12; ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(stripes){
+    const grad = ctx.createLinearGradient(0,0,256,0);
+    grad.addColorStop(0,'rgba(0,0,0,0.12)'); grad.addColorStop(0.5,'rgba(255,255,255,0.10)'); grad.addColorStop(1,'rgba(0,0,0,0.12)');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,256,256);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function ironTexture(){
+  const c = makeCanvas(256,256); const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2a2b2d'; ctx.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){
+    ctx.fillStyle = `rgba(${10+Math.random()*40},${10+Math.random()*40},${12+Math.random()*40},${Math.random()*0.35})`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 1.4, 1.4);
+  }
+  // faint rust bloom
+  for(let i=0;i<10;i++){
+    const rg = ctx.createRadialGradient(Math.random()*256,Math.random()*256,0,Math.random()*256,Math.random()*256,40);
+    rg.addColorStop(0,'rgba(120,60,30,0.10)'); rg.addColorStop(1,'rgba(120,60,30,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,256,256);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function benchTexture(){
+  const c = makeCanvas(512,512); const ctx = c.getContext('2d');
+  ctx.fillStyle = '#171310'; ctx.fillRect(0,0,512,512);
+  for(let i=0;i<40;i++){
+    const y = i*13 + Math.random()*4;
+    ctx.strokeStyle = `rgba(60,45,30,${0.15+Math.random()*0.2})`;
+    ctx.lineWidth = 1+Math.random();
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.bezierCurveTo(170,y+6,340,y-6,512,y); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(3,1);
+  return tex;
+}
+
+function glowSpriteTexture(){
+  const c = makeCanvas(64,64); const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(0.35,'rgba(255,255,255,0.85)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+
+/* =========================================================================
+   RENDERER / SCENE / CAMERA
+   ========================================================================= */
+const canvas = document.getElementById('scene-canvas');
+const gpuSupported = !!(navigator.gpu);
+const renderer = new THREE.WebGPURenderer({ canvas, antialias:true, forceWebGL: !gpuSupported });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x0b0d0e, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+document.getElementById('css2d').appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0b0d0e, 0.028);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(10.5, 6.4, 12.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.5, 1.1, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 6;
+controls.maxDistance = 32;
+controls.maxPolarAngle = Math.PI*0.53;
+controls.update();
+
+/* ---------- lighting ---------- */
+scene.add(new THREE.AmbientLight(0x22262b, 1.1));
+
+const rim = new THREE.DirectionalLight(0x8fb8d6, 0.9);
+rim.position.set(-8,10,-6);
+scene.add(rim);
+
+const keyLight = new THREE.SpotLight(0xfff2df, 55, 40, Math.PI/5, 0.5, 1.3);
+keyLight.position.set(2, 12, 6);
+keyLight.target.position.set(0,1,0);
+scene.add(keyLight, keyLight.target);
+
+const ovenLight = new THREE.PointLight(0xff8a3d, 6, 9, 2);
+ovenLight.position.set(OVEN_X, BEAM_Y+0.1, 0);
+scene.add(ovenLight);
+
+const magLight = new THREE.PointLight(0x6fb8ff, 4, 10, 2);
+magLight.position.set((MAG_START+MAG_END)/2, BEAM_Y+0.3, 0);
+scene.add(magLight);
+
+/* ---------- floor ---------- */
+const floorMat = new THREE.MeshStandardMaterial({ color:0x0a0a0b, roughness:0.85, metalness:0.15 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80,80), floorMat);
+floor.rotation.x = -Math.PI/2; floor.position.y = -1.55;
+scene.add(floor);
+
+/* =========================================================================
+   APPARATUS
+   ========================================================================= */
+const apparatus = new THREE.Group();
+scene.add(apparatus);
+
+// ---- optical bench (rail) ----
+const benchGeo = new THREE.BoxGeometry(SCREEN_X-OVEN_X+2.6, 0.3, 2.1);
+const benchMat = new THREE.MeshStandardMaterial({ map: benchTexture(), roughness:0.75, metalness:0.1 });
+const bench = new THREE.Mesh(benchGeo, benchMat);
+bench.position.set((OVEN_X+SCREEN_X)/2, -0.32, 0);
+apparatus.add(bench);
+
+const railMat = new THREE.MeshStandardMaterial({ color:0x9c7c48, metalness:0.85, roughness:0.32 });
+[0.75,-0.75].forEach(z=>{
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(SCREEN_X-OVEN_X+2.4, 0.06, 0.1), railMat);
+  rail.position.set((OVEN_X+SCREEN_X)/2, -0.14, z);
+  apparatus.add(rail);
+});
+
+// support legs under key elements
+const legMat = new THREE.MeshStandardMaterial({ map: brushedMetalTexture('#9c7c48'), metalness:0.8, roughness:0.35 });
+function addLeg(x){
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.5,10), legMat);
+  leg.position.set(x, -0.42, 0);
+  apparatus.add(leg);
+}
+[OVEN_X, SLIT_X, MAG_START, MAG_END, SCREEN_X].forEach(addLeg);
+
+// ---- glass vacuum tube encasing the beamline ----
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x9fc6cf, transparent:true, opacity:0.16, roughness:0.08, metalness:0,
+  transmission:0.92, thickness:0.6, ior:1.45, side:THREE.DoubleSide, envMapIntensity:1.1
+});
+const tubeLen = SCREEN_X - OVEN_X + 1.6;
+const tube = new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7, tubeLen, 40, 1, true), glassMat);
+tube.rotation.z = Math.PI/2;
+tube.position.set((OVEN_X+SCREEN_X)/2, BEAM_Y-0.05, 0);
+apparatus.add(tube);
+// brass collar rings at intervals
+const collarMat = new THREE.MeshStandardMaterial({ color:0xc19a5b, metalness:0.9, roughness:0.28 });
+for(let x=OVEN_X-0.6; x<=SCREEN_X+0.6; x+=2.4){
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(1.71,0.06,10,28), collarMat);
+  collar.rotation.y = Math.PI/2;
+  collar.position.set(x, BEAM_Y-0.05, 0);
+  apparatus.add(collar);
+}
+
+// ---- oven (silver atom source) ----
+const ovenGroup = new THREE.Group();
+const ovenBodyMat = new THREE.MeshStandardMaterial({ map: brushedMetalTexture('#5b4632', {warm:true}), metalness:0.6, roughness:0.5 });
+const ovenBody = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.62,1.1,24), ovenBodyMat);
+ovenBody.rotation.z = Math.PI/2;
+ovenGroup.add(ovenBody);
+const crucibleMat = new THREE.MeshStandardMaterial({ color:0xff5a1f, emissive:0xff5a1f, emissiveIntensity:1.8, roughness:0.5, metalness:0.1 });
+const crucible = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,1.08,16), crucibleMat);
+crucible.rotation.z = Math.PI/2;
+ovenGroup.add(crucible);
+const apertureMat = new THREE.MeshBasicMaterial({ color:0xffe3c2 });
+const aperture = new THREE.Mesh(new THREE.CircleGeometry(0.045,16), apertureMat);
+aperture.rotation.y = Math.PI/2;
+aperture.position.set(0.56,0,0);
+ovenGroup.add(aperture);
+ovenGroup.position.set(OVEN_X-0.05, BEAM_Y, 0);
+apparatus.add(ovenGroup);
+
+// ---- collimating slit ----
+const slitMat = new THREE.MeshStandardMaterial({ map: brushedMetalTexture('#3a3a3d'), metalness:0.7, roughness:0.4 });
+const slitTop = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.9,1.6), slitMat);
+slitTop.position.set(SLIT_X, BEAM_Y+0.62, 0);
+const slitBot = slitTop.clone(); slitBot.position.y = BEAM_Y-0.62;
+apparatus.add(slitTop, slitBot);
+
+// ---- magnet: sharp "knife-edge" pole above, "trough" pole below ----
+const poleMat = new THREE.MeshStandardMaterial({ map: ironTexture(), metalness:0.55, roughness:0.55 });
+const magCenterX = (MAG_START+MAG_END)/2;
+
+// top wedge pole (triangular prism, apex pointing down)
+{
+  const r = 0.48;
+  const geo = new THREE.CylinderGeometry(r, r, MAG_LEN, 3, 1, false, Math.PI*1.5, Math.PI*2);
+  geo.rotateZ(Math.PI/2);
+  const mesh = new THREE.Mesh(geo, poleMat);
+  mesh.position.set(magCenterX, BEAM_Y + 0.32 + r, 0);
+  apparatus.add(mesh);
+}
+// bottom trough pole (partial open cylinder, groove facing up)
+{
+  const r = 0.85;
+  const geo = new THREE.CylinderGeometry(r, r, MAG_LEN, 32, 1, false, THREE.MathUtils.degToRad(200), THREE.MathUtils.degToRad(140));
+  geo.rotateZ(Math.PI/2);
+  const mesh = new THREE.Mesh(geo, poleMat);
+  mesh.position.set(magCenterX, BEAM_Y - 0.42 + 0.308*r, 0);
+  apparatus.add(mesh);
+}
+
+// magnet yoke (C-frame) + coils
+const yokeMat = new THREE.MeshStandardMaterial({ map: ironTexture(), metalness:0.5, roughness:0.6 });
+const yokeTop = new THREE.Mesh(new THREE.BoxGeometry(MAG_LEN+0.9, 0.22, 0.5), yokeMat);
+yokeTop.position.set(magCenterX, BEAM_Y+1.55, 0.95);
+apparatus.add(yokeTop);
+const yokeBottom = yokeTop.clone(); yokeBottom.position.set(magCenterX, BEAM_Y-1.35, 0.95);
+apparatus.add(yokeBottom);
+[-1,1].forEach(dir=>{
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.24,2.95,0.5), yokeMat);
+  pillar.position.set(magCenterX + dir*(MAG_LEN/2+0.42), BEAM_Y+0.1, 0.95);
+  apparatus.add(pillar);
+  // coil windings
+  const coilMat = new THREE.MeshStandardMaterial({ color:0xb5652f, metalness:0.75, roughness:0.35 });
+  for(let i=0;i<10;i++){
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22,0.045,8,16), coilMat);
+    ring.rotation.x = Math.PI/2;
+    ring.position.set(magCenterX + dir*(MAG_LEN/2+0.42), BEAM_Y - 1.0 + i*0.24, 0.95);
+    apparatus.add(ring);
+  }
+});
+
+// field-line visualization (curved lines concentrating near the knife edge)
+const fieldLinesGroup = new THREE.Group();
+apparatus.add(fieldLinesGroup);
+{
+  const fieldMat = new THREE.LineBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:0.35 });
+  const spread = [-0.6,-0.36,-0.14,0.06,0.26,0.46,0.62];
+  spread.forEach(dz=>{
+    const pts = [];
+    const topY = BEAM_Y+0.62, botY = BEAM_Y-0.55;
+    const bow = 0.22 * (1 - Math.min(Math.abs(dz)/0.7,1));
+    for(let i=0;i<=20;i++){
+      const t = i/20;
+      const y = THREE.MathUtils.lerp(topY, botY, t);
+      const x = magCenterX + Math.sin(t*Math.PI)*bow*0.5;
+      pts.push(new THREE.Vector3(x, y, dz*0.9));
+    }
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    fieldLinesGroup.add(new THREE.Line(g, fieldMat));
+  });
+}
+
+// ---- collector / detector plate ----
+const screenGroup = new THREE.Group();
+const frameMat = new THREE.MeshStandardMaterial({ color:0xc19a5b, metalness:0.85, roughness:0.3 });
+const frame = new THREE.Mesh(new THREE.TorusGeometry(1.48,0.07,10,4), frameMat);
+frame.rotation.y = Math.PI/2; frame.rotation.z = Math.PI/4;
+screenGroup.add(frame);
+
+const depositCanvas = makeCanvas(300,620);
+const depositCtx = depositCanvas.getContext('2d');
+function resetDepositCanvas(){
+  depositCtx.fillStyle = '#cfc6b2';
+  depositCtx.fillRect(0,0,depositCanvas.width,depositCanvas.height);
+  // faint vignette to sell "glass plate"
+  const rg = depositCtx.createRadialGradient(150,310,60,150,310,340);
+  rg.addColorStop(0,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,0.10)');
+  depositCtx.fillStyle = rg; depositCtx.fillRect(0,0,depositCanvas.width,depositCanvas.height);
+}
+resetDepositCanvas();
+const depositTexture = new THREE.CanvasTexture(depositCanvas);
+const plateMat = new THREE.MeshStandardMaterial({ map: depositTexture, roughness:0.55, metalness:0.05 });
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6), plateMat);
+plate.rotation.y = Math.PI/2;
+screenGroup.add(plate);
+screenGroup.position.set(SCREEN_X, BEAM_Y, 0);
+apparatus.add(screenGroup);
+
+/* ---------- labels ---------- */
+function makeLabel(text){
+  const div = document.createElement('div');
+  div.textContent = text;
+  div.style.cssText = `
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+    color:#e3c078; background:rgba(10,11,12,0.72); border:1px solid rgba(193,154,91,0.4);
+    padding:4px 8px; border-radius:2px; white-space:nowrap; transform:translate(-50%,-140%);`;
+  return new CSS2DObject(div);
+}
+const labels = [];
+function addLabel(x,y,z,text){
+  const lbl = makeLabel(text);
+  lbl.position.set(x,y,z);
+  apparatus.add(lbl);
+  labels.push(lbl);
+}
+addLabel(OVEN_X, BEAM_Y+0.55, 0, 'Oven · Ag vapour source');
+addLabel(SLIT_X, BEAM_Y+1.0, 0, 'Collimating slit');
+addLabel(magCenterX, BEAM_Y+2.0, 0, 'Inhomogeneous magnet');
+addLabel(SCREEN_X, BEAM_Y+1.15, 0, 'Collector plate');
+
+/* =========================================================================
+   PARTICLE BEAM  (plain individual Mesh objects, one shared basic material
+   per colour — the most compatible possible rendering path, matching how
+   the rest of the apparatus already renders successfully)
+   ========================================================================= */
+const MAX_P = 300;
+const state = {
+  active: new Uint8Array(MAX_P),
+  x: new Float32Array(MAX_P),
+  y: new Float32Array(MAX_P),
+  z: new Float32Array(MAX_P),
+  vx: new Float32Array(MAX_P),
+  vy: new Float32Array(MAX_P),
+  s:  new Float32Array(MAX_P),
+};
+
+const particleGeo = new THREE.SphereGeometry(0.1, 12, 9);
+const matSilver   = new THREE.MeshStandardMaterial({ color: 0xc7c8cb, metalness: 0.9, roughness: 0.22, envMapIntensity: 1.3 });
+const arrowGeo     = new THREE.ConeGeometry(0.05, 0.19, 8);
+const matArrowUp   = new THREE.MeshBasicMaterial({ color: 0xffd83d });
+const matArrowDown = new THREE.MeshBasicMaterial({ color: 0xe6483f });
+
+const particlePool = [];
+for(let i=0;i<MAX_P;i++){
+  const mesh = new THREE.Mesh(particleGeo, matSilver);
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  const arrow = new THREE.Mesh(arrowGeo, matArrowUp);
+  arrow.position.set(0, 0.2, 0);   // cone tip points +Y (up) by default
+  arrow.frustumCulled = false;
+  mesh.add(arrow);
+  mesh.userData.arrow = arrow;
+  apparatus.add(mesh);
+  particlePool.push(mesh);
+}
+
+function baseSpeed(T){ return 3.6 + (T-800)/1000*3.4; }
+
+function spawnParticle(){
+  for(let i=0;i<MAX_P;i++){
+    if(!state.active[i]){
+      state.active[i]=1;
+      state.x[i]=OVEN_X+0.5; state.y[i]=BEAM_Y; state.z[i]=(Math.random()-0.5)*0.16;
+      const spread = 0.94 + Math.random()*0.12;
+      state.vx[i]= baseSpeed(ovenTemp)*spread;
+      state.vy[i]=0;
+      state.s[i] = (mode==='classical') ? (Math.random()*2-1) : (Math.random()<0.5?-1:1);
+      return;
+    }
+  }
+}
+
+let spawnAccumulator = 0;
+
+/* ---------- histogram bins ---------- */
+const NBINS = 24;
+const bins = new Float32Array(NBINS);
+
+function registerHit(y, z){
+  const dy = y - BEAM_Y;
+  if (Math.abs(dy) > Y_RANGE) return; // missed the physical plate — don't fake a pile-up at the edge
+
+  landedCount++;
+  // deposit blot
+  const u = 0.5 + THREE.MathUtils.clamp(z/Z_RANGE,-1,1)*0.42;
+  const v = 0.5 - (dy/Y_RANGE)*0.46;
+  const cx = u*depositCanvas.width, cy = v*depositCanvas.height;
+  const rg = depositCtx.createRadialGradient(cx,cy,0,cx,cy,9);
+  rg.addColorStop(0,'rgba(45,40,32,0.22)');
+  rg.addColorStop(1,'rgba(45,40,32,0)');
+  depositCtx.fillStyle = rg;
+  depositCtx.fillRect(cx-9,cy-9,18,18);
+  depositTexture.needsUpdate = true;
+
+  // histogram bin
+  const t = (dy+Y_RANGE)/(2*Y_RANGE);
+  const bi = Math.min(NBINS-1, Math.max(0, Math.floor(t*NBINS)));
+  bins[bi]+=1;
+}
+
+function stepParticles(dt){
+  for(let i=0;i<MAX_P;i++){
+    const mesh = particlePool[i];
+    if(!state.active[i]){ mesh.visible=false; continue; }
+    let x=state.x[i], y=state.y[i];
+    const vx = state.vx[i];
+    if(x>=MAG_START && x<=MAG_END){
+      const a = state.s[i]*A_COUPLING*gradient;
+      state.vy[i]+= a*dt;
+    }
+    x += vx*dt;
+    y += state.vy[i]*dt;
+    state.x[i]=x; state.y[i]=y;
+
+    if(x>=SCREEN_X){
+      registerHit(y, state.z[i]);
+      state.active[i]=0;
+      mesh.visible=false;
+      continue;
+    }
+
+    mesh.visible = true;
+    mesh.position.set(x, y, state.z[i]);
+    const arrow = mesh.userData.arrow;
+    if(colorByMoment){
+      arrow.visible = true;
+      const up = state.s[i] >= 0;
+      arrow.material = up ? matArrowUp : matArrowDown;
+      arrow.rotation.z = up ? 0 : Math.PI;
+    } else {
+      arrow.visible = false;
+    }
+  }
+}
+
+/* =========================================================================
+   MOMENT-VALUE AXIS  (what values μ_z is allowed to take, per model —
+   distinct from the histogram, which shows where atoms actually land)
+   ========================================================================= */
+const momentCanvas = document.getElementById('momentCanvas');
+const mctx = momentCanvas.getContext('2d');
+const momentCaptionEl = document.getElementById('momentCaptionText');
+
+function drawMomentAxis(){
+  const W = momentCanvas.width, H = momentCanvas.height;
+  mctx.clearRect(0,0,W,H);
+  const x0 = 46, x1 = W-46, xc = (x0+x1)/2, axisY = 20;
+
+  mctx.strokeStyle = 'rgba(193,154,91,0.35)';
+  mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.moveTo(x0,axisY); mctx.lineTo(x1,axisY); mctx.stroke();
+  [x0,xc,x1].forEach(x=>{
+    mctx.beginPath(); mctx.moveTo(x,axisY-6); mctx.lineTo(x,axisY+6); mctx.stroke();
+  });
+
+  if(mode==='classical'){
+    // every value from -1/2 to +1/2 is allowed — continuous filled bar
+    const grad = mctx.createLinearGradient(x0,0,x1,0);
+    grad.addColorStop(0,'rgba(230,72,63,0.9)');
+    grad.addColorStop(1,'rgba(255,216,61,0.9)');
+    mctx.fillStyle = grad;
+    mctx.fillRect(x0, axisY-5, x1-x0, 10);
+  } else {
+    // only the two extreme values are allowed — nothing in between
+    mctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    mctx.lineWidth = 3;
+    mctx.beginPath(); mctx.moveTo(x0,axisY); mctx.lineTo(x1,axisY); mctx.stroke();
+    mctx.fillStyle = 'rgba(230,72,63,0.95)';
+    mctx.beginPath(); mctx.arc(x0,axisY,7,0,Math.PI*2); mctx.fill();
+    mctx.fillStyle = 'rgba(255,216,61,0.95)';
+    mctx.beginPath(); mctx.arc(x1,axisY,7,0,Math.PI*2); mctx.fill();
+  }
+
+  mctx.fillStyle = '#c9c2b2';
+  mctx.font = "11px 'IBM Plex Mono', monospace";
+  mctx.textAlign = 'center';
+  mctx.fillText('m_s = −½', x0, axisY+24);
+  mctx.fillText('0', xc, axisY+24);
+  mctx.fillText('m_s = +½', x1, axisY+24);
+
+  momentCaptionEl.textContent = mode==='classical'
+    ? 'Classical — μ_z = μ·cos θ, any value allowed'
+    : 'Quantum — only m_s = ±½ allowed, nothing in between';
+}
+
+/* =========================================================================
+   HISTOGRAM CANVAS (2D UI chart)
+   ========================================================================= */
+const histCanvas = document.getElementById('histCanvas');
+const hctx = histCanvas.getContext('2d');
+function drawHistogram(){
+  const W = histCanvas.width, H = histCanvas.height;
+  hctx.clearRect(0,0,W,H);
+  hctx.fillStyle = 'rgba(255,255,255,0.02)';
+  hctx.fillRect(0,0,W,H);
+  // center guide
+  hctx.strokeStyle = 'rgba(193,154,91,0.25)';
+  hctx.beginPath(); hctx.moveTo(W/2,0); hctx.lineTo(W/2,H); hctx.stroke();
+
+  // light 3-bin smoothing to cut display noise without blurring away the
+  // quantum spike (which is only ~1-2 bins wide) into a false "hump"
+  const smoothed = new Float32Array(NBINS);
+  let localMax = 1;
+  for(let i=0;i<NBINS;i++){
+    const a = i>0 ? bins[i-1] : bins[i];
+    const b = bins[i];
+    const c = i<NBINS-1 ? bins[i+1] : bins[i];
+    smoothed[i] = (a + b*2 + c) / 4;
+    if(smoothed[i]>localMax) localMax = smoothed[i];
+  }
+
+  const barW = W/NBINS;
+  for(let i=0;i<NBINS;i++){
+    const h = (smoothed[i]/localMax) * (H-14);
+    const t = i/(NBINS-1);
+    // color by physical position: below-center bars tinted spin-down, above tinted spin-up
+    // smooth red→yellow gradient by position — purely a "which side" cue,
+    // not an implication that only two outcomes exist
+    const r = Math.round(230 + (255-230)*t);
+    const g = Math.round(72  + (216-72)*t);
+    const b = Math.round(63  + (61-63)*t);
+    const col = `rgba(${r},${g},${b},0.82)`;
+    hctx.fillStyle = h>1.5 ? col : 'rgba(255,255,255,0.05)';
+    hctx.fillRect(i*barW+0.5, H-h-2, barW-1, Math.max(h,1));
+  }
+}
+
+/* =========================================================================
+   UI WIRING
+   ========================================================================= */
+const el = id => document.getElementById(id);
+function toast(msg){
+  const t = el('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function clearScreen(){
+  resetDepositCanvas();
+  depositTexture.needsUpdate = true;
+  bins.fill(0); landedCount=0; cigarBoost=0;
+  plateMat.emissiveIntensity = 0;
+}
+
+function updateExplainText(){
+  el('explainText').innerHTML = mode==='classical'
+    ? `<b>Classical prediction.</b> A silver atom's magnetic moment can point in any direction, so its field-aligned part μ_z can be anything from −½ to +½. Every atom should feel a slightly different force — some pushed up a lot, some a little, some barely at all, some down.
+       <div class="lookfor">Look for: one continuous smeared band on the collector plate, dense in the middle, fading toward the edges. No gaps.</div>`
+    : `<b>Quantum reality (1922).</b> μ_z turns out to only ever be exactly +½ or −½ — never anything in between. Every atom gets deflected by one of just two amounts, no matter its starting orientation.
+       <div class="lookfor">Look for: the beam splitting into two separate streams, landing as two distinct spots with an empty gap between them. That gap is the whole discovery — space itself is quantized.</div>`;
+}
+
+el('btnClassical').addEventListener('click', ()=>{
+  mode='classical';
+  el('btnClassical').classList.add('active'); el('btnQuantum').classList.remove('active');
+  clearScreen();
+  drawMomentAxis();
+  updateExplainText();
+  toast('Classical prediction — every angle allowed, expect a smear.');
+});
+el('btnQuantum').addEventListener('click', ()=>{
+  mode='quantum';
+  el('btnQuantum').classList.add('active'); el('btnClassical').classList.remove('active');
+  clearScreen();
+  drawMomentAxis();
+  updateExplainText();
+  toast('Quantum reality — only two moments allowed, watch for two spots.');
+});
+drawMomentAxis();
+updateExplainText();
+
+el('gradient').addEventListener('input', e=>{ gradient=parseFloat(e.target.value); el('vGradient').textContent = gradient.toFixed(2); });
+el('temp').addEventListener('input', e=>{ ovenTemp=parseFloat(e.target.value); el('vTemp').textContent = Math.round(ovenTemp)+' K'; });
+el('rate').addEventListener('input', e=>{ spawnRate=parseFloat(e.target.value); el('vRate').textContent = Math.round(spawnRate)+' / s'; });
+el('speed').addEventListener('input', e=>{ simSpeed=parseFloat(e.target.value); el('vSpeed').textContent = simSpeed.toFixed(2)+'×'; });
+
+el('toggleField').addEventListener('change', e=>{ showField = e.target.checked; fieldLinesGroup.visible = showField; });
+el('toggleLabels').addEventListener('change', e=>{ showLabels = e.target.checked; labels.forEach(l=>l.visible = showLabels); });
+el('toggleColor').addEventListener('change', e=>{ colorByMoment = e.target.checked; });
+
+el('btnClear').addEventListener('click', ()=>{ clearScreen(); toast('Collector plate cleared.'); });
+
+el('toggleControls').addEventListener('click', ()=>{
+  el('controls').classList.toggle('collapsed');
+});
+el('toggleExplain').addEventListener('click', ()=>{
+  el('explainPanel').classList.toggle('collapsed');
+});
+
+el('btnCigar').addEventListener('click', ()=>{
+  cigarBoost = 1;
+  // simulate sulphurization: darken existing deposit dramatically
+  const img = depositCtx.getImageData(0,0,depositCanvas.width, depositCanvas.height);
+  const d = img.data;
+  for(let p=0;p<d.length;p+=4){
+    const darken = (255-d[p])*2.1;
+    d[p]   = Math.max(0, d[p]-darken*0.5-10);
+    d[p+1] = Math.max(0, d[p+1]-darken*0.52-14);
+    d[p+2] = Math.max(0, d[p+2]-darken*0.5-8);
+  }
+  depositCtx.putImageData(img,0,0);
+  depositTexture.needsUpdate = true;
+  toast('The sulphur in the smoke darkens the silver into visibility.');
+});
+
+// theory drawer
+const drawer = el('theoryDrawer'), tab = el('theoryTab'), scrim = el('scrim');
+function openDrawer(){ drawer.classList.add('open'); scrim.classList.add('show'); }
+function closeDrawer(){ drawer.classList.remove('open'); scrim.classList.remove('show'); }
+tab.addEventListener('click', openDrawer);
+el('closeTheory').addEventListener('click', closeDrawer);
+scrim.addEventListener('click', closeDrawer);
+setTimeout(()=>{ tab.style.display='block'; }, 800);
+
+/* =========================================================================
+   MAIN LOOP
+   ========================================================================= */
+const clock = new THREE.Clock();
+let ovenPulse = 0;
+
+function animate(){
+  const dt = Math.min(clock.getDelta(), 0.05) * simSpeed;
+  ovenPulse += dt*3.2;
+  crucible.material.emissiveIntensity = 1.6 + Math.sin(ovenPulse)*0.25 + Math.sin(ovenPulse*2.7)*0.1;
+  ovenLight.intensity = 5.6 + Math.sin(ovenPulse*1.3)*0.6;
+
+  spawnAccumulator += dt*spawnRate;
+  while(spawnAccumulator>=1){ spawnParticle(); spawnAccumulator-=1; }
+
+  stepParticles(dt);
+  drawHistogram();
+
+  el('rCount').textContent = landedCount;
+  el('rSpeed').innerHTML = baseSpeed(ovenTemp).toFixed(2)+'<small> u/s</small>';
+
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+function onResize(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', onResize);
+
+function showBootMessage(text, isError){
+  const box = document.getElementById('loading');
+  box.style.opacity = '1'; box.style.display='flex';
+  box.innerHTML = `
+    <div class="mark" style="${isError?'color:#e07a4f;':''}">${isError?'Could not start the 3D scene':'Assembling apparatus'}</div>
+    ${isError ? `<div style="max-width:340px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.6;color:#c9c2b2;padding:0 20px;">${text}</div>`
+              : `<div class="bar"></div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8a8378;">${text||''}</div>`}
+  `;
+}
+
+window.addEventListener('error', (e)=>{
+  showBootMessage('Runtime error: '+(e.message||e.error||'unknown')+'. Try reloading, or switch to a browser with WebGL2/WebGPU support.', true);
+});
+window.addEventListener('unhandledrejection', (e)=>{
+  showBootMessage('Startup error: '+(e.reason && e.reason.message ? e.reason.message : e.reason)+'. Try reloading, or switch to a browser with WebGL2/WebGPU support.', true);
+});
+
+let bootDone = false;
+setTimeout(()=>{
+  if(!bootDone) showBootMessage('Still initializing the '+(gpuSupported?'WebGPU':'WebGL')+' renderer — first-time shader compilation can take longer on some phones. If this never finishes, your browser may not support 3D graphics here.', false);
+}, 6000);
+
+async function boot(){
+  try{
+    await renderer.init();
+    renderer.setAnimationLoop(animate);
+    bootDone = true;
+    document.getElementById('loading').style.opacity='0';
+    setTimeout(()=>{ document.getElementById('loading').style.display='none'; }, 650);
+  }catch(err){
+    bootDone = true;
+    console.error(err);
+    showBootMessage('('+(gpuSupported?'WebGPU':'WebGL')+' init failed) '+(err && err.message ? err.message : err), true);
+  }
+}
+boot();
+</script>
+</body>
+</html>

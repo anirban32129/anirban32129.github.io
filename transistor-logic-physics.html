@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/transistor-logic-physics.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics of Logic Gates — Inside the Transistor</title>
+<style>
+  :root{
+    --bg:#EEF2F3; --panel:#FFFFFF; --border:#D3DADD; --ink:#16232B; --ink-soft:#57666E;
+    --low:#94A0A8; --low-bg:#F0F2F3; --high:#DC2626; --high-bg:#FDE9E9;
+    --accent:#0E7C7B; --accent-soft:#E1F1EF;
+    --font-display:'Segoe UI','Avenir Next','Helvetica Neue',Arial,sans-serif;
+    --font-mono:'SF Mono',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:var(--font-display); color:var(--ink);
+    background-color:var(--bg);
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><rect width="26" height="26" fill="%23EEF2F3"/><path d="M26 0H0V26" fill="none" stroke="%23DEE5E7" stroke-width="1"/></svg>');
+    padding:20px 16px 60px;
+  }
+  .page{ max-width:960px; margin:0 auto; }
+  header{ margin-bottom:22px; }
+  .eyebrow{ font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 6px; }
+  h1{ margin:0 0 8px; font-size:clamp(24px,5vw,34px); letter-spacing:-0.01em; }
+  header p{ margin:0; color:var(--ink-soft); font-size:15px; max-width:62ch; line-height:1.5; }
+
+  .section-selector{ display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 20px; }
+  .sec-btn{
+    font-family:var(--font-display); font-weight:700; font-size:13px; letter-spacing:.04em;
+    color:var(--ink); background:var(--panel); border:2px solid var(--border);
+    padding:9px 14px; border-radius:6px; cursor:pointer;
+  }
+  .sec-btn:hover{ border-color:var(--accent); }
+  .sec-btn.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  .workspace{ display:grid; grid-template-columns:1.2fr .8fr; gap:20px; align-items:start; }
+  @media (max-width:760px){ .workspace{ grid-template-columns:1fr; } }
+  .panel{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .diagram-panel svg{ width:100%; height:auto; display:block; }
+
+  .mode-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .mode-row:empty{ display:none; }
+  .mode-btn{
+    font-family:var(--font-display); font-weight:700; font-size:12.5px;
+    color:var(--ink-soft); background:var(--low-bg); border:2px solid var(--border);
+    padding:6px 12px; border-radius:16px; cursor:pointer;
+  }
+  .mode-btn.active{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+
+  .switch-circle{ cursor:pointer; }
+  .switch-circle:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+  .wire-flow{ stroke-dasharray:9 9; animation:wireFlow .55s linear infinite; }
+  @keyframes wireFlow{ to{ stroke-dashoffset:-18; } }
+
+  .carrier-right{ animation:crossRight 1.1s linear infinite; }
+  @keyframes crossRight{ from{ transform:translateX(0); opacity:1; } to{ transform:translateX(70px); opacity:.25; } }
+  .carrier-left{ animation:crossLeft 1.1s linear infinite; }
+  @keyframes crossLeft{ from{ transform:translateX(0); opacity:1; } to{ transform:translateX(-70px); opacity:.25; } }
+
+  h2{ margin:0 0 12px; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+  .sec-title{ font-size:21px; font-weight:800; margin:0 0 10px; }
+  .sec-desc{ font-size:14.5px; line-height:1.6; margin:0 0 12px; }
+  .callout{
+    background:var(--accent-soft); border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0; padding:10px 14px; font-size:13.5px; line-height:1.5; margin-top:12px;
+  }
+  .callout strong{ display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  .readout{
+    margin-top:16px; background:#16232B; border-radius:8px; padding:12px 16px;
+    font-family:var(--font-mono); font-size:14px; letter-spacing:.02em; text-align:center; line-height:1.5;
+  }
+  .readout .lo{ color:var(--low); } .readout .hi{ color:var(--high); } .readout .op{ color:#7FE0A6; }
+  .legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink-soft); margin-top:10px; }
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .legend i{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  footer{ margin-top:28px; font-size:12.5px; color:var(--ink-soft); text-align:center; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Physics of Logic Gates</p>
+    <h1>Inside the Transistor</h1>
+    <p>Logic Gates Lab shows the boolean behaviour. This is the real physics underneath every one of those gates: diodes and transistor switches, with current flowing exactly where it really flows.</p>
+  </header>
+
+  <nav class="section-selector" id="sectionSelector"></nav>
+
+  <main class="workspace">
+    <section class="panel diagram-panel">
+      <div class="mode-row" id="modeRow"></div>
+      <svg id="diagramSvg" viewBox="0 0 460 260" role="img" aria-label="Physics diagram"></svg>
+      <div class="readout" id="readout"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <aside class="panel">
+      <h2>What's happening</h2>
+      <p class="sec-title" id="secTitle"></p>
+      <p class="sec-desc" id="secDesc"></p>
+      <div class="callout"><strong>Why it matters</strong><span id="secWhy"></span></div>
+    </aside>
+  </main>
+  <footer>In the transistor circuits, flowing red means current is really moving through that path — which is not the same thing as the logic level being 1. (XOR and XNOR zoom out to logic blocks, where flowing red means logic 1, like Logic Gates Lab.)</footer>
+</div>
+
+<script>
+(function(){
+  const COLORS = {
+    panel:'#FFFFFF', ink:'#16232B', inkSoft:'#57666E',
+    low:'#94A0A8', lowBg:'#F0F2F3', high:'#DC2626', highBg:'#FDE9E9',
+    electron:'#2563EB', electronBg:'#E3EBFC', ptype:'#DCE9F8', ntype:'#FDEEDC', depletion:'#ECEEF0'
+  };
+  const Y = 140; // common baseline for every gate diagram
+  function ns(tag){ return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+
+  // ---------- drawing primitives ----------
+  function drawWire(gg, points, active, idle){
+    const ptStr = points.map(p=>p.join(',')).join(' ');
+    const base = ns('polyline');
+    base.setAttribute('points', ptStr);
+    base.setAttribute('fill','none');
+    base.setAttribute('stroke', active ? COLORS.high : (idle || COLORS.ink));
+    base.setAttribute('stroke-width',3.5);
+    base.setAttribute('stroke-linecap','round');
+    base.setAttribute('stroke-linejoin','round');
+    gg.appendChild(base);
+    if (active){
+      const flow = ns('polyline');
+      flow.setAttribute('points', ptStr);
+      flow.setAttribute('fill','none');
+      flow.setAttribute('stroke','#FFFFFF');
+      flow.setAttribute('stroke-width',2);
+      flow.setAttribute('stroke-linecap','round');
+      flow.setAttribute('stroke-linejoin','round');
+      flow.setAttribute('opacity','0.9');
+      flow.setAttribute('class','wire-flow');
+      gg.appendChild(flow);
+    }
+  }
+  function dotAt(gg,x,y){
+    const d = ns('circle');
+    d.setAttribute('cx',x); d.setAttribute('cy',y); d.setAttribute('r',3);
+    d.setAttribute('fill', COLORS.ink);
+    gg.appendChild(d);
+  }
+  function label(gg,x,y,text,opts){
+    opts = opts || {};
+    const t = ns('text');
+    t.setAttribute('x',x); t.setAttribute('y',y);
+    t.setAttribute('text-anchor', opts.anchor || 'middle');
+    t.setAttribute('font-family',"Segoe UI, 'Avenir Next', Arial, sans-serif");
+    t.setAttribute('font-weight', opts.weight || '700');
+    t.setAttribute('font-size', opts.size || '12');
+    t.setAttribute('fill', opts.fill || COLORS.inkSoft);
+    t.textContent = text;
+    gg.appendChild(t);
+  }
+  function hZigzag(x1,x2,y){
+    const n=6, dx=(x2-x1)/n, pts=[[x1,y]];
+    for (let i=1;i<n;i++) pts.push([x1+dx*i, y + (i%2 ? -7 : 7)]);
+    pts.push([x2,y]);
+    return pts;
+  }
+  function vZigzag(y1,y2,x){
+    const n=6, dy=(y2-y1)/n, pts=[[x,y1]];
+    for (let i=1;i<n;i++) pts.push([x + (i%2 ? -7 : 7), y1+dy*i]);
+    pts.push([x,y2]);
+    return pts;
+  }
+  function makeSwitch(cx, cy, value, letter, onToggle, interactive, radius){
+    radius = radius || 15;
+    const wrap = ns('g');
+    const circle = ns('circle');
+    circle.setAttribute('cx',cx); circle.setAttribute('cy',cy); circle.setAttribute('r',radius);
+    circle.setAttribute('fill', value ? COLORS.highBg : COLORS.lowBg);
+    circle.setAttribute('stroke', value ? COLORS.high : COLORS.low);
+    circle.setAttribute('stroke-width', 3);
+    if (interactive) circle.classList.add('switch-circle');
+    const text = ns('text');
+    text.setAttribute('x',cx); text.setAttribute('y',cy+5);
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('font-family',"SF Mono, Consolas, monospace");
+    text.setAttribute('font-weight','800'); text.setAttribute('font-size','15');
+    text.setAttribute('fill', value ? COLORS.high : COLORS.inkSoft);
+    text.textContent = value;
+    if (interactive) text.style.pointerEvents = 'none';
+    wrap.appendChild(circle); wrap.appendChild(text);
+    if (letter){
+      const lbl = ns('text');
+      lbl.setAttribute('x',cx); lbl.setAttribute('y', cy-radius-7);
+      lbl.setAttribute('text-anchor','middle');
+      lbl.setAttribute('font-family',"Segoe UI, Arial, sans-serif");
+      lbl.setAttribute('font-weight','700'); lbl.setAttribute('font-size','12'); lbl.setAttribute('fill',COLORS.inkSoft);
+      lbl.textContent = letter;
+      wrap.appendChild(lbl);
+    }
+    if (interactive){
+      wrap.setAttribute('tabindex','0'); wrap.setAttribute('role','button');
+      wrap.setAttribute('aria-label', `Input ${letter}, currently ${value}. Activate to toggle.`);
+      const toggle = ()=> onToggle(value ? 0 : 1);
+      wrap.addEventListener('click', toggle);
+      wrap.addEventListener('keydown', (e)=>{ if (e.key===' ' || e.key==='Enter'){ e.preventDefault(); toggle(); } });
+    }
+    return wrap;
+  }
+
+  // NPN transistor symbol centred at (cx,cy). `active` = transistor is conducting.
+  function drawTransistor(gg, cx, cy, active){
+    const r = 38;
+    const circle = ns('circle');
+    circle.setAttribute('cx',cx); circle.setAttribute('cy',cy); circle.setAttribute('r',r);
+    circle.setAttribute('fill', COLORS.panel); circle.setAttribute('stroke', COLORS.ink);
+    circle.setAttribute('stroke-width', 2.5);
+    gg.appendChild(circle);
+    if (active){
+      const flow = ns('circle');
+      flow.setAttribute('cx',cx); flow.setAttribute('cy',cy); flow.setAttribute('r',r);
+      flow.setAttribute('fill','none'); flow.setAttribute('stroke', COLORS.high);
+      flow.setAttribute('stroke-width', 2); flow.setAttribute('class','wire-flow');
+      gg.appendChild(flow);
+    }
+    const baseX = cx-18;
+    drawWire(gg, [[baseX, cy-20],[baseX, cy+20]], active);
+    const baseStub = [baseX-32, cy];
+    drawWire(gg, [baseStub,[baseX,cy]], active);
+    const collTop = [cx+20, cy-40];
+    drawWire(gg, [[baseX,cy-12],[cx+15,cy-14],collTop], active);
+    const emitBot = [cx+20, cy+40];
+    drawWire(gg, [[baseX,cy+12],[cx+13,cy+14],emitBot], active);
+    const ah = ns('polygon');
+    ah.setAttribute('points', `${cx+2},${cy+8} ${cx+14},${cy+11} ${cx+7},${cy+20}`);
+    ah.setAttribute('fill', active ? COLORS.high : COLORS.ink);
+    gg.appendChild(ah);
+    label(gg, baseStub[0]-2, cy-6, 'B', {anchor:'end', size:11});
+    label(gg, cx+32, cy-30, 'C', {size:11});
+    label(gg, cx+32, cy+40, 'E', {size:11});
+    return { baseStub, collTop, emitBot };
+  }
+  function drawGround(gg, x, y){
+    [16,10,5].forEach((w,i)=>{
+      const ly = y + i*6;
+      drawWire(gg, [[x-w,ly],[x+w,ly]], false);
+    });
+  }
+  // Diode from anode (x1,y1) to cathode (x2,y2): triangle points toward the cathode bar.
+  function drawDiode(gg, x1,y1,x2,y2, conducting){
+    drawWire(gg, [[x1,y1],[x2,y2]], conducting);
+    const midX=(x1+x2)/2, midY=(y1+y2)/2;
+    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy) || 1;
+    const ux=dx/len, uy=dy/len, px=-uy, py=ux, s=7;
+    const tri = ns('polygon');
+    tri.setAttribute('points', `${midX-ux*s+px*s},${midY-uy*s+py*s} ${midX-ux*s-px*s},${midY-uy*s-py*s} ${midX+ux*s},${midY+uy*s}`);
+    tri.setAttribute('fill', conducting ? COLORS.high : COLORS.ink);
+    gg.appendChild(tri);
+    const bar = ns('line');
+    bar.setAttribute('x1', midX+ux*s+px*s); bar.setAttribute('y1', midY+uy*s+py*s);
+    bar.setAttribute('x2', midX+ux*s-px*s); bar.setAttribute('y2', midY+uy*s-py*s);
+    bar.setAttribute('stroke', conducting ? COLORS.high : COLORS.ink); bar.setAttribute('stroke-width',3);
+    gg.appendChild(bar);
+  }
+
+  // ---------- reusable circuit stages ----------
+  // Inverter: base resistor + NPN switch + collector resistor to +Vcc.
+  // `active` = base is driven HIGH, transistor ON, current flowing Vcc -> Rc -> C -> E -> ground.
+  function drawInverterStage(gg, x, y, active){
+    drawWire(gg, [[x+100,y-90],[x+160,y-90]], false);
+    label(gg, x+130, y-98, '+Vcc', {size:11});
+    drawWire(gg, vZigzag(y-90,y-58,x+130), active);
+    label(gg, x+148, y-72, 'Rc', {size:10, anchor:'start'});
+
+    const t = drawTransistor(gg, x+110, y, active);
+
+    drawWire(gg, [t.collTop,[x+130,y-58]], active);
+    drawWire(gg, [t.emitBot,[x+130,y+80]], active);
+    drawGround(gg, x+130, y+80);
+
+    drawWire(gg, [[x,y],[x+20,y]], active);
+    drawWire(gg, hZigzag(x+20, t.baseStub[0], y), active);
+    label(gg, x+40, y-14, 'Rb', {size:10});
+
+    drawWire(gg, [[x+130,y-58],[x+170,y-58]], false); // output tap (voltage probe, not a current path)
+    return { inPin:[x,y], outPin:[x+170,y-58] };
+  }
+
+  // Diode input network.
+  // 'pullup'   : resistor to +Vcc; a diode conducts when ITS input is 0 and drags node X low  -> X = AND(inputs)
+  // 'pulldown' : resistor to ground; a diode conducts when ITS input is 1 and pushes node X high -> X = OR(inputs)
+  function drawDiodeStage(gg, x, y, type, values){
+    const nodeX = x+70;
+    const ys = values.length===2 ? [y-35, y+35] : [y];
+    const inPins = [];
+    const conducts = values.map(v => type==='pullup' ? v===0 : v===1);
+
+    ys.forEach((py,i)=>{
+      if (type==='pullup'){
+        // current leaves node X through the diode (anode at node) out to a LOW input
+        drawDiode(gg, nodeX,y, x+20,py, conducts[i]);
+        drawWire(gg, [[x+20,py],[x,py]], conducts[i]);
+      } else {
+        // current enters node X from a HIGH input (anode at the input)
+        drawWire(gg, [[x,py],[x+20,py]], conducts[i]);
+        drawDiode(gg, x+20,py, nodeX,y, conducts[i]);
+      }
+      inPins.push([x,py]);
+    });
+    dotAt(gg, nodeX, y);
+
+    const nodeVal = type==='pullup' ? (values.every(v=>v===1) ? 1 : 0) : (values.some(v=>v===1) ? 1 : 0);
+
+    if (type==='pullup'){
+      const flows = nodeVal===0; // current runs Vcc -> R -> X -> conducting diode -> low input
+      drawWire(gg, [[nodeX-30,y-90],[nodeX+30,y-90]], false);
+      label(gg, nodeX, y-98, '+Vcc', {size:11});
+      drawWire(gg, vZigzag(y-90,y-60,nodeX), flows);
+      drawWire(gg, [[nodeX,y-60],[nodeX,y]], flows);
+      label(gg, nodeX+14, y-72, 'R', {size:10, anchor:'start'});
+    } else {
+      const flows = nodeVal===1; // current runs high input -> diode -> X -> R -> ground
+      drawWire(gg, [[nodeX,y],[nodeX,y+60]], flows);
+      drawWire(gg, vZigzag(y+60,y+90,nodeX), flows);
+      drawGround(gg, nodeX, y+90);
+      label(gg, nodeX+14, y+78, 'R', {size:10, anchor:'start'});
+    }
+    label(gg, nodeX, y+(type==='pullup' ? 18 : -10), 'X', {size:11, anchor:'start'});
+    return { nodeVal, inPins, outPin:[nodeX,y] };
+  }
+
+  function connectStages(gg, outPin, inPin, active){
+    drawWire(gg, [outPin,[outPin[0],inPin[1]],inPin], active);
+  }
+  function outputIndicator(gg, outPin, value){
+    drawWire(gg, [outPin,[outPin[0]+20,outPin[1]]], false);
+    gg.appendChild(makeSwitch(outPin[0]+35, outPin[1], value, 'Y', null, false));
+  }
+
+  // ---------- state ----------
+  let tab = 'diode';
+  let A = 0, B = 0;
+  let diodeMode = 'none';
+  const svgEl = ()=> document.getElementById('diagramSvg');
+
+  const setA = v=>{ A=v; render(); };
+  const setB = v=>{ B=v; render(); };
+  const yn = v => v ? 'ON (saturated)' : 'OFF (cut-off)';
+  const dg = v => `<span class="${v?'hi':'lo'}">${v}</span>`;
+
+  // ---------- P-N junction (intro) ----------
+  function renderDiodeTab(gg){
+    svgEl().setAttribute('viewBox','0 0 460 260');
+    const halfW = diodeMode==='forward' ? 10 : diodeMode==='reverse' ? 30 : 20;
+    const pRect = ns('rect');
+    pRect.setAttribute('x',50); pRect.setAttribute('y',50); pRect.setAttribute('width',170); pRect.setAttribute('height',110);
+    pRect.setAttribute('fill', COLORS.ptype); pRect.setAttribute('stroke', COLORS.ink); pRect.setAttribute('stroke-width',2);
+    gg.appendChild(pRect);
+    const nRect = ns('rect');
+    nRect.setAttribute('x',280); nRect.setAttribute('y',50); nRect.setAttribute('width',170); nRect.setAttribute('height',110);
+    nRect.setAttribute('fill', COLORS.ntype); nRect.setAttribute('stroke', COLORS.ink); nRect.setAttribute('stroke-width',2);
+    gg.appendChild(nRect);
+    const depl = ns('rect');
+    depl.setAttribute('x', 250-halfW); depl.setAttribute('y',50);
+    depl.setAttribute('width', halfW*2); depl.setAttribute('height',110);
+    depl.setAttribute('fill', COLORS.depletion); depl.setAttribute('stroke', COLORS.inkSoft);
+    depl.setAttribute('stroke-dasharray','4 3');
+    gg.appendChild(depl);
+
+    label(gg,135,38,'P-TYPE (holes)');
+    label(gg,365,38,'N-TYPE (electrons)');
+
+    [[75,80],[100,120],[130,95],[160,130],[190,80],[75,140]].forEach(([x,y])=>{
+      const c=ns('circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',6);
+      c.setAttribute('fill',COLORS.highBg); c.setAttribute('stroke',COLORS.high); c.setAttribute('stroke-width',1.5);
+      gg.appendChild(c); label(gg,x,y+4,'+',{size:10,fill:COLORS.high,weight:'800'});
+    });
+    [[315,80],[340,120],[370,95],[400,130],[430,80],[420,140]].forEach(([x,y])=>{
+      const c=ns('circle'); c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',6);
+      c.setAttribute('fill',COLORS.electronBg); c.setAttribute('stroke',COLORS.electron); c.setAttribute('stroke-width',1.5);
+      gg.appendChild(c); label(gg,x,y+4,'\u2212',{size:11,fill:COLORS.electron,weight:'800'});
+    });
+
+    if (diodeMode==='forward'){
+      [75,100,125].forEach((y,i)=>{
+        const c=ns('circle'); c.setAttribute('cx',215); c.setAttribute('cy',y); c.setAttribute('r',6);
+        c.setAttribute('fill',COLORS.highBg); c.setAttribute('stroke',COLORS.high); c.setAttribute('stroke-width',1.5);
+        c.setAttribute('class','carrier-right'); c.style.animationDelay=(i*0.3)+'s';
+        gg.appendChild(c);
+      });
+      [85,110,135].forEach((y,i)=>{
+        const c=ns('circle'); c.setAttribute('cx',285); c.setAttribute('cy',y); c.setAttribute('r',6);
+        c.setAttribute('fill',COLORS.electronBg); c.setAttribute('stroke',COLORS.electron); c.setAttribute('stroke-width',1.5);
+        c.setAttribute('class','carrier-left'); c.style.animationDelay=(i*0.3)+'s';
+        gg.appendChild(c);
+      });
+    }
+
+    drawWire(gg, [[0,105],[50,105]], false);
+    drawWire(gg, [[450,105],[460,105]], false);
+    const lt = diodeMode==='forward' ? '+' : diodeMode==='reverse' ? '\u2212' : '0V';
+    const rt = diodeMode==='forward' ? '\u2212' : diodeMode==='reverse' ? '+' : '0V';
+    const tc = diodeMode==='none' ? COLORS.inkSoft : COLORS.high;
+    label(gg,22,94,lt,{size:16, fill:tc, weight:'800'});
+    label(gg,438,94,rt,{size:16, fill:tc, weight:'800'});
+
+    const T = {
+      none:{ title:'Unbiased p-n junction',
+        desc:'Free electrons near the junction diffuse into the p-side and holes diffuse into the n-side. That leaves a thin depletion region with no free charge carriers, and a small internal electric field that stops further diffusion.',
+        why:'The instant p-type and n-type silicon are joined this happens automatically, before any battery is connected. Every diode and transistor starts from this.',
+        readout:'<span class="op">NO BIAS</span> \u2192 equilibrium depletion region, no net current' },
+      forward:{ title:'Forward biased',
+        desc:'+ is on the p-side and \u2212 on the n-side. This pushes majority carriers toward the junction, so the depletion region narrows. Once the built-in barrier is overcome, carriers cross freely and current flows.',
+        why:'This is the "diode conducts" state \u2014 the diodes in the NAND, AND, NOR and OR tabs use it to pull a node low or push it high.',
+        readout:'<span class="op">FORWARD BIAS</span> \u2192 depletion narrows \u2192 <span class="hi">current flows</span>' },
+      reverse:{ title:'Reverse biased',
+        desc:'+ is on the n-side and \u2212 on the p-side. This pulls majority carriers away from the junction, widening the depletion region. With no carriers left to cross it, almost no current flows.',
+        why:'This is the "diode blocks" state \u2014 why a diode lets current through one way only, and why an input that does not conduct leaves node X alone.',
+        readout:'<span class="op">REVERSE BIAS</span> \u2192 depletion widens \u2192 <span class="lo">no current</span>' }
+    };
+    return T[diodeMode];
+  }
+
+  // ---------- single-input gates ----------
+  function renderNOT(gg){
+    svgEl().setAttribute('viewBox','0 0 340 260');
+    const s = drawInverterStage(gg, 90, Y, A===1);
+    drawWire(gg, [[60,Y], s.inPin], A===1);
+    gg.appendChild(makeSwitch(45, Y, A, 'A', setA, true));
+    const out = A ? 0 : 1;
+    outputIndicator(gg, s.outPin, out);
+    return { out,
+      title:'NOT gate \u2014 one transistor switch',
+      desc: A
+        ? 'A = 1: base current flows and drives the transistor into saturation \u2014 a closed switch. Current runs from +Vcc through Rc and the transistor to ground, dragging the collector (output) voltage down to nearly 0. Y = 0.'
+        : 'A = 0: no base current, so the transistor is OFF (cut-off) \u2014 an open switch. With no current through Rc the output is pulled up to +Vcc. Y = 1.',
+      why:'This is the building block of everything else here: a transistor that turns ON when its input is HIGH, and in doing so pulls its output LOW.',
+      readout:`A = ${dg(A)} <span class="op">\u2192</span> transistor ${yn(A)} <span class="op">\u2192</span> Y = ${dg(out)}` };
+  }
+  function renderBUFFER(gg){
+    svgEl().setAttribute('viewBox','0 0 520 260');
+    const s1 = drawInverterStage(gg, 90, Y, A===1);
+    drawWire(gg, [[60,Y], s1.inPin], A===1);
+    gg.appendChild(makeSwitch(45, Y, A, 'A', setA, true));
+    const mid = A ? 0 : 1;
+    const s2 = drawInverterStage(gg, 280, Y, mid===1);
+    connectStages(gg, s1.outPin, s2.inPin, mid===1);
+    const out = mid ? 0 : 1;
+    outputIndicator(gg, s2.outPin, out);
+    return { out,
+      title:'BUFFER \u2014 two inverters back to back',
+      desc:'The first transistor flips the signal, the second flips it back, so the output simply equals the input. The point is not the logic \u2014 it is that the second stage re-drives the signal from +Vcc with a fresh, strong current.',
+      why:'Real circuits use buffers to restore a weakened signal before it has to drive many other gates.',
+      readout:`A = ${dg(A)} <span class="op">\u2192</span> stage 1 = ${dg(mid)} <span class="op">\u2192</span> Y = ${dg(out)}` };
+  }
+
+  // ---------- diode-input gates ----------
+  function renderDiodeGate(gg, type, extraInverter, name){
+    svgEl().setAttribute('viewBox', extraInverter ? '0 0 610 260' : '0 0 420 260');
+    const ds = drawDiodeStage(gg, 90, Y, type, [A,B]);
+    const vals = [A,B], setters = [setA,setB], letters = ['A','B'];
+    ds.inPins.forEach((p,i)=>{
+      const conducts = type==='pullup' ? vals[i]===0 : vals[i]===1;
+      drawWire(gg, type==='pullup' ? [[p[0],p[1]],[55,p[1]]] : [[55,p[1]],[p[0],p[1]]], conducts);
+      gg.appendChild(makeSwitch(40, p[1], vals[i], letters[i], setters[i], true));
+    });
+    const inv1 = drawInverterStage(gg, 180, Y, ds.nodeVal===1);
+    drawWire(gg, [ds.outPin, inv1.inPin], ds.nodeVal===1);
+    const mid = ds.nodeVal ? 0 : 1;
+    let out;
+    if (!extraInverter){
+      out = mid;
+      outputIndicator(gg, inv1.outPin, out);
+    } else {
+      const inv2 = drawInverterStage(gg, 370, Y, mid===1);
+      connectStages(gg, inv1.outPin, inv2.inPin, mid===1);
+      out = mid ? 0 : 1;
+      outputIndicator(gg, inv2.outPin, out);
+    }
+    const base = {
+      NAND:{ title:'NAND \u2014 diodes + one transistor switch',
+        desc:'If either input is 0, its diode conducts and drags node X down (current runs from +Vcc through the pull-up resistor and out through that diode). X stays low, the transistor stays OFF, and Y is HIGH. Only when both inputs are 1 does no diode conduct: X rises, base current flows, the transistor saturates and pulls Y LOW.',
+        why:'NAND is the simplest diode-transistor gate and is a universal gate \u2014 every other gate can be made from it.' },
+      AND:{ title:'AND \u2014 NAND followed by an inverter',
+        desc:'The first half is exactly the NAND circuit. The second transistor then inverts NAND\u2019s output, giving AND: Y is 1 only when both inputs are 1.',
+        why:'This is why AND takes two transistors but NAND only one: AND is literally NAND plus a NOT.' },
+      NOR:{ title:'NOR \u2014 diodes the other way round + one transistor switch',
+        desc:'Here the diodes point the other way and the resistor goes to ground. If either input is 1, its diode conducts and pushes node X high (current runs from that input through the diode and down the resistor to ground). X high turns the transistor ON and Y goes LOW. Only when both inputs are 0 does X stay at 0, the transistor stay OFF and Y be HIGH.',
+        why:'NOR is also a universal gate. It is the mirror image of NAND: any 1 wins instead of any 0.' },
+      OR:{ title:'OR \u2014 NOR followed by an inverter',
+        desc:'The first half is exactly the NOR circuit. The second transistor inverts NOR\u2019s output, giving OR: Y is 1 when at least one input is 1.',
+        why:'OR is NOR plus a NOT, just as AND is NAND plus a NOT.' }
+    }[name];
+    base.readout = `A = ${dg(A)} B = ${dg(B)} <span class="op">\u2192</span> node X = ${dg(ds.nodeVal)} <span class="op">\u2192</span> ${extraInverter ? 'NOT stage = '+dg(mid)+' <span class="op">\u2192</span> ' : ''}Y = ${dg(out)}`;
+    base.out = out;
+    return base;
+  }
+
+  // ---------- XOR / XNOR (zoomed-out block diagram) ----------
+  function andPath(H){ const flat=H*0.34375, r=H/2; return `M0,0 L0,${H} L${flat},${H} A${r},${r} 0 0 0 ${flat},0 Z`; }
+  function orPath(H){
+    const w=H*0.875, bc=H*0.125, m=H/2;
+    return `M0,0 C${w*0.43},0 ${w*0.71},${m*0.25} ${w},${m} C${w*0.71},${m*1.75} ${w*0.43},${H} 0,${H} Q${bc},${m} 0,0 Z`;
+  }
+  function drawGateIcon(gg, shape, GXl, GYl, H, bubble, active){
+    const d = shape==='and' ? andPath(H) : orPath(H);
+    const body = ns('path');
+    body.setAttribute('d', d); body.setAttribute('transform', `translate(${GXl},${GYl})`);
+    body.setAttribute('fill', COLORS.panel); body.setAttribute('stroke', COLORS.ink);
+    body.setAttribute('stroke-width', 2.5); body.setAttribute('stroke-linejoin','round');
+    gg.appendChild(body);
+    if (active){
+      const flow = ns('path');
+      flow.setAttribute('d', d); flow.setAttribute('transform', `translate(${GXl},${GYl})`);
+      flow.setAttribute('fill','none'); flow.setAttribute('stroke', COLORS.high);
+      flow.setAttribute('stroke-width', 1.8); flow.setAttribute('stroke-linejoin','round');
+      flow.setAttribute('class','wire-flow');
+      gg.appendChild(flow);
+    }
+    const tipLocal = shape==='and' ? (H*0.34375 + H/2) : H*0.875;
+    const tipX = GXl + tipLocal, tipY = GYl + H/2;
+    let outStartX = tipX;
+    if (bubble){
+      const r = 7;
+      const b = ns('circle');
+      b.setAttribute('cx', tipX+r); b.setAttribute('cy', tipY); b.setAttribute('r', r);
+      b.setAttribute('fill', COLORS.panel); b.setAttribute('stroke', COLORS.ink); b.setAttribute('stroke-width',2);
+      gg.appendChild(b);
+      outStartX = tipX + 2*r;
+    }
+    return { tipX, tipY, outStartX, pinYs:[GYl+H*0.25, GYl+H*0.75] };
+  }
+  function renderXor(gg, isXnor){
+    svgEl().setAttribute('viewBox','0 0 400 275');
+    const idle = COLORS.low;
+    const orOut = (A||B) ? 1 : 0;
+    const nandOut = (A&&B) ? 0 : 1;
+    const andOut = (orOut && nandOut) ? 1 : 0;
+    const out = isXnor ? (andOut ? 0 : 1) : andOut;
+
+    const H=90, GXs1=150, GYtop=25, GYbot=125;
+    const mgTop = drawGateIcon(gg,'or',  GXs1,GYtop,H,false,orOut===1);
+    const mgBot = drawGateIcon(gg,'and', GXs1,GYbot,H,true, nandOut===1);
+    label(gg,(GXs1+mgTop.tipX)/2,GYtop-10,'OR',{size:11});
+    label(gg,(GXs1+mgBot.tipX)/2,GYbot+H+14,'NAND',{size:11});
+
+    const aY1=mgTop.pinYs[0], aY2=mgBot.pinYs[0], bY1=mgTop.pinYs[1], bY2=mgBot.pinYs[1];
+    const swAY=(aY1+aY2)/2, swBY=(bY1+bY2)/2, trA=100, trB=120;
+    drawWire(gg,[[60,swAY],[trA,swAY]],A===1,idle);
+    drawWire(gg,[[trA,aY1],[trA,aY2]],A===1,idle);
+    drawWire(gg,[[trA,aY1],[GXs1,aY1]],A===1,idle);
+    drawWire(gg,[[trA,aY2],[GXs1,aY2]],A===1,idle);
+    drawWire(gg,[[60,swBY],[trB,swBY]],B===1,idle);
+    drawWire(gg,[[trB,bY1],[trB,bY2]],B===1,idle);
+    drawWire(gg,[[trB,bY1],[GXs1,bY1]],B===1,idle);
+    drawWire(gg,[[trB,bY2],[GXs1,bY2]],B===1,idle);
+    dotAt(gg,GXs1,aY1); dotAt(gg,GXs1,bY1); dotAt(gg,GXs1,aY2); dotAt(gg,GXs1,bY2);
+
+    const GX2=270, GY2=75;
+    const mgF = drawGateIcon(gg,'and',GX2,GY2,H,isXnor, (isXnor ? out : andOut)===1);
+    label(gg,GX2+(mgF.tipX-GX2)/2,GY2-10,isXnor?'NAND':'AND',{size:11});
+    drawWire(gg,[[mgTop.tipX,mgTop.tipY],[245,mgTop.tipY],[245,mgF.pinYs[0]],[GX2,mgF.pinYs[0]]],orOut===1,idle);
+    drawWire(gg,[[mgBot.outStartX,mgBot.tipY],[250,mgBot.tipY],[250,mgF.pinYs[1]],[GX2,mgF.pinYs[1]]],nandOut===1,idle);
+    drawWire(gg,[[mgF.outStartX,mgF.tipY],[380,120]],out===1,idle);
+
+    gg.appendChild(makeSwitch(60,swAY,A,'A',setA,true));
+    gg.appendChild(makeSwitch(60,swBY,B,'B',setB,true));
+    gg.appendChild(makeSwitch(380,120,out,'Y',null,false));
+    label(gg,200,262,'Each block is the full transistor circuit from its own tab',{size:11});
+
+    const name = isXnor ? 'XNOR' : 'XOR';
+    return { out,
+      title: name + ' \u2014 built from the other gates',
+      desc: name + ' has no simple single-stage circuit. It is built by combining three of the circuits you have already seen: an OR block and a NAND block both read A and B, and a final ' + (isXnor ? 'NAND' : 'AND') + ' block combines their outputs. This view is zoomed out to logic blocks, so flowing red means logic 1 here, not literal current. Open the OR, NAND and AND tabs for the transistor-level detail of each block.',
+      why:'Complex gates are just simple transistor stages wired together \u2014 a processor is this idea repeated billions of times.',
+      readout:`A = ${dg(A)} B = ${dg(B)} <span class="op">\u2192</span> OR = ${dg(orOut)} NAND = ${dg(nandOut)} <span class="op">\u2192</span> Y = ${dg(out)}` };
+  }
+
+  // ---------- dispatch / UI ----------
+  const TABS = ['diode','AND','OR','NOT','NAND','NOR','XOR','XNOR','BUFFER'];
+  const TAB_LABEL = { diode:'P-N Junction' };
+
+  function renderModeRow(){
+    const row = document.getElementById('modeRow');
+    row.innerHTML = '';
+    if (tab !== 'diode') return;
+    [['none','No bias'],['forward','Forward bias'],['reverse','Reverse bias']].forEach(([key,lbl])=>{
+      const b = document.createElement('button');
+      b.className = 'mode-btn' + (diodeMode===key ? ' active' : '');
+      b.textContent = lbl;
+      b.addEventListener('click', ()=>{ diodeMode=key; render(); });
+      row.appendChild(b);
+    });
+  }
+  function renderLegend(){
+    const el = document.getElementById('legend');
+    const sw = (c,t,extra)=>`<span><i style="background:${c};${extra||''}"></i>${t}</span>`;
+    if (tab==='diode') el.innerHTML = sw(COLORS.high,'hole (+)') + sw(COLORS.electron,'free electron (\u2212)') + sw(COLORS.depletion,'depletion region','border:1px solid '+COLORS.inkSoft);
+    else if (tab==='XOR' || tab==='XNOR') el.innerHTML = sw(COLORS.high,'logic 1') + sw(COLORS.low,'logic 0');
+    else el.innerHTML = sw(COLORS.high,'current flowing') + sw(COLORS.ink,'no current');
+  }
+
+  function render(){
+    const svg = svgEl();
+    svg.innerHTML = '';
+    const gg = ns('g');
+    let info;
+    if (tab==='diode') info = renderDiodeTab(gg);
+    else if (tab==='NOT') info = renderNOT(gg);
+    else if (tab==='BUFFER') info = renderBUFFER(gg);
+    else if (tab==='NAND') info = renderDiodeGate(gg,'pullup',false,'NAND');
+    else if (tab==='AND') info = renderDiodeGate(gg,'pullup',true,'AND');
+    else if (tab==='NOR') info = renderDiodeGate(gg,'pulldown',false,'NOR');
+    else if (tab==='OR') info = renderDiodeGate(gg,'pulldown',true,'OR');
+    else if (tab==='XOR') info = renderXor(gg,false);
+    else info = renderXor(gg,true);
+    svg.appendChild(gg);
+
+    document.getElementById('secTitle').textContent = info.title;
+    document.getElementById('secDesc').textContent = info.desc;
+    document.getElementById('secWhy').textContent = info.why;
+    document.getElementById('readout').innerHTML = info.readout;
+    renderModeRow();
+    renderLegend();
+  }
+
+  function renderTabs(){
+    const nav = document.getElementById('sectionSelector');
+    nav.innerHTML = '';
+    TABS.forEach(key=>{
+      const b = document.createElement('button');
+      b.className = 'sec-btn' + (key===tab ? ' active' : '');
+      b.textContent = TAB_LABEL[key] || key;
+      b.addEventListener('click', ()=>{ tab=key; renderTabs(); render(); });
+      nav.appendChild(b);
+    });
+  }
+
+  renderTabs();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/em-wave-mechanism.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>How a Changing Field Creates the Next One — Maxwell's Equations</title>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg-panel: #131826;
+    --bg-panel-2: #1a2133;
+    --border: #262f45;
+    --text: #e8ecf4;
+    --text-dim: #8b93a7;
+    --e-color: #ff4d6d;
+    --e-glow: rgba(255, 77, 109, 0.35);
+    --b-color: #3ea6ff;
+    --b-glow: rgba(62, 166, 255, 0.35);
+    --gold: #f2c14e;
+    --gold-glow: rgba(242, 193, 78, 0.18);
+    --axis: #5b6580;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    height: 100%;
+  }
+
+  button, input { font-family: inherit; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  #app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    padding: 22px 20px 14px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1119, #0a0d14);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(19px, 4vw, 29px);
+    margin: 0 0 10px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .subtitle {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    max-width: 620px;
+    margin: 0 auto 18px;
+    line-height: 1.55;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+    white-space: nowrap;
+  }
+  .mode-btn.active { background: var(--bg-panel-2); color: var(--text); box-shadow: 0 0 0 1px var(--border) inset; }
+
+  main { flex: 1; display: flex; flex-direction: column; }
+  .view { display: none; flex: 1; flex-direction: column; padding: 18px; gap: 14px; }
+  .view.active { display: flex; }
+
+  .panels-row { display: flex; gap: 14px; flex-wrap: wrap; flex: 1; align-items: stretch; }
+  .panel {
+    flex: 1 1 340px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+  }
+  .panel-title { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+  .e-tag { background: var(--e-glow); color: var(--e-color); }
+  .b-tag { background: var(--b-glow); color: var(--b-color); }
+
+  canvas.mech-canvas {
+    width: 100%;
+    height: 210px;
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 42%, #0f1420, #080a10);
+    display: block;
+    cursor: pointer;
+  }
+  .panel-caption { font-size: 12.8px; color: var(--text-dim); line-height: 1.55; margin: 11px 0; }
+  .formula {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--gold);
+    background: var(--gold-glow);
+    border: 1px solid rgba(242, 193, 78, 0.28);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: auto;
+    line-height: 1.6;
+  }
+
+  .bridge {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .bridge p { margin: 0; font-size: 13.3px; color: var(--text-dim); line-height: 1.55; max-width: 620px; }
+  .primary-btn {
+    background: var(--gold);
+    color: #1a1408;
+    border: none;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s;
+  }
+  .primary-btn:hover { transform: scale(1.04); }
+
+  .wave-stage {
+    position: relative;
+    flex: 1;
+    min-height: 400px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #05070c;
+  }
+  #waveCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .legend {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(10, 13, 20, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 11.8px;
+    pointer-events: none;
+  }
+  .legend .row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .swatch { width: 15px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+  .focus-toggle {
+    pointer-events: auto;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel-2);
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .focus-toggle.on { background: var(--gold-glow); border-color: rgba(242, 193, 78, 0.4); color: var(--gold); }
+  .polarizer-row {
+    display: none;
+    pointer-events: auto;
+    align-items: center;
+    gap: 7px;
+    margin-top: 7px;
+  }
+  .polarizer-row.on { display: flex; }
+  .polarizer-row input[type="range"] { flex: 1; accent-color: var(--gold); }
+  .polarizer-row span { font-family: var(--mono); font-size: 10.5px; color: var(--gold); min-width: 26px; text-align: right; }
+  .hint {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(10, 13, 20, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: var(--text-dim);
+    max-width: 150px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .formula-card {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    background: rgba(10, 13, 20, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .formula-card .row1 {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gold);
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .formula-card .row2 {
+    font-size: 10.8px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 13px;
+    border-top: 1px solid var(--border);
+    background: #0d1119;
+    flex-wrap: wrap;
+  }
+  #playBtn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-panel-2);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .controls-bar label {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .controls-bar input[type="range"] { width: 130px; accent-color: var(--gold); }
+  .field-toggles { display: flex; align-items: center; gap: 8px; }
+  .field-toggles-label { font-size: 12px; color: var(--text-dim); }
+  .field-toggle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.15s, color 0.15s;
+  }
+  .e-toggle { border: 1.5px solid var(--e-color); color: var(--e-color); }
+  .e-toggle.on { background: var(--e-color); color: #1a0508; }
+  .b-toggle { border: 1.5px solid var(--b-color); color: var(--b-color); }
+  .b-toggle.on { background: var(--b-color); color: #050d1a; }
+  .field-toggle:not(.on) { opacity: 0.5; }
+
+  @media (max-width: 760px) {
+    .panels-row { flex-direction: column; }
+    canvas.mech-canvas { height: 190px; }
+    .formula-card .row1 { flex-direction: column; gap: 5px; }
+    .hint { display: none; }
+    .wave-stage { min-height: 340px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-btn, .primary-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="eyebrow">Maxwell's Equations · Electromagnetic Waves</div>
+    <h1>How a Changing Field Creates the Next One</h1>
+    <p class="subtitle">Electric and magnetic fields aren't two separate stories. A field that changes with time writes the next line of the other field — and chained together, that's what lets a wave cross empty space with no medium at all.</p>
+    <div class="mode-switch">
+      <button id="modeBtn1" class="mode-btn active">I · The Mechanism</button>
+      <button id="modeBtn2" class="mode-btn">II · The Traveling Wave</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="mechanismView" class="view active">
+      <div class="panels-row">
+
+        <div class="panel">
+          <div class="panel-title"><span class="tag e-tag">changing E → B</span> Displacement Current</div>
+          <canvas class="mech-canvas" id="capCanvas"></canvas>
+          <p class="panel-caption">No charge crosses this gap. But the electric field between the plates is changing — and Maxwell showed that a changing E field acts exactly like a current, producing a magnetic field looping around it. Watch the induced B (glowing dashed loop) peak when E is crossing zero — that's when it's changing fastest.</p>
+          <div class="formula">i<sub>d</sub> = ε₀ dΦ<sub>E</sub>/dt &nbsp;·&nbsp; ∮B·dl = μ₀(I + i<sub>d</sub>)</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span class="tag b-tag">changing B → E</span> Faraday's Law</div>
+          <canvas class="mech-canvas" id="indCanvas"></canvas>
+          <p class="panel-caption">A magnetic field threading this loop is growing and shrinking. That changing flux drives a circulating electric field around the loop — a real current, if it's a wire. Again, the induced effect peaks at B's zero-crossings, not its peaks.</p>
+          <div class="formula">∮E·dl = −dΦ<sub>B</sub>/dt</div>
+        </div>
+
+      </div>
+
+      <div class="bridge">
+        <p>Now take away the plates and the coil. In empty space, a changing E still creates a B. If that new B is itself changing, it creates a fresh E right next to it — which creates the next B, and so on. The disturbance regenerates itself and moves forward. No medium required.</p>
+        <button class="primary-btn" id="toWaveBtn">Watch it travel →</button>
+      </div>
+    </section>
+
+    <section id="waveView" class="view">
+      <div class="wave-stage">
+        <canvas id="waveCanvas"></canvas>
+        <div class="legend">
+          <div class="row"><span class="swatch" style="background:var(--e-color)"></span> Electric field (E)</div>
+          <div class="row"><span class="swatch" style="background:var(--b-color)"></span> Magnetic field (B)</div>
+          <div class="row"><span class="swatch" style="background:var(--axis)"></span> Direction of travel</div>
+          <button id="toggleFocus" class="focus-toggle" aria-pressed="false">λ/2 focus</button>
+          <button id="togglePolarizer" class="focus-toggle" aria-pressed="false">Polarizer</button>
+          <div id="polarizerRow" class="polarizer-row">
+            <input type="range" id="polarizerAngleSlider" min="0" max="90" step="1" value="0">
+            <span id="polarizerAngleLabel">0°</span>
+          </div>
+        </div>
+        <div class="hint">Drag left/right to tilt the view — see that E and B sit on perpendicular axes, both across the direction of travel.</div>
+        <div class="formula-card">
+          <div class="row1">
+            <span>c = 1/√(μ₀ε₀) ≈ 3.00×10⁸ m/s</span>
+            <span>E₀ = c·B₀</span>
+            <span>E ⊥ B ⊥ direction of travel</span>
+          </div>
+          <div class="row2">E and B share the same amplitude — B looks shorter here only because it's foreshortened along the depth axis. In real SI units, E (V/m) is actually ~3×10⁸ times larger than B (T).</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls-bar">
+    <button id="playBtn" aria-label="Play or pause">⏸</button>
+    <label>Speed
+      <input type="range" id="speedSlider" min="0.2" max="2.5" step="0.1" value="1">
+    </label>
+    <div class="field-toggles">
+      <span class="field-toggles-label">Show</span>
+      <button id="toggleE" class="field-toggle e-toggle on" aria-pressed="true" aria-label="Toggle electric field">E</button>
+      <button id="toggleB" class="field-toggle b-toggle on" aria-pressed="true" aria-label="Toggle magnetic field">B</button>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MONO = 'ui-monospace, "SF Mono", Consolas, monospace';
+
+  // ============================================================
+  // Shared animation clock
+  // ============================================================
+  var playing = true;
+  var speed = 1.0;
+  var t = 0;
+  var lastTime = performance.now();
+
+  var playBtn = document.getElementById('playBtn');
+  var speedSlider = document.getElementById('speedSlider');
+
+  function togglePlay() {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸' : '▶';
+  }
+  playBtn.addEventListener('click', togglePlay);
+  speedSlider.addEventListener('input', function (e) {
+    speed = parseFloat(e.target.value);
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+      e.preventDefault();
+      togglePlay();
+    }
+  });
+
+  // ============================================================
+  // Field visibility toggles (global — apply to every view)
+  // ============================================================
+  var showE = true, showB = true;
+  var toggleEBtn = document.getElementById('toggleE');
+  var toggleBBtn = document.getElementById('toggleB');
+  toggleEBtn.addEventListener('click', function () {
+    showE = !showE;
+    toggleEBtn.classList.toggle('on', showE);
+    toggleEBtn.setAttribute('aria-pressed', String(showE));
+  });
+  toggleBBtn.addEventListener('click', function () {
+    showB = !showB;
+    toggleBBtn.classList.toggle('on', showB);
+    toggleBBtn.setAttribute('aria-pressed', String(showB));
+  });
+
+  // ============================================================
+  // Mode switching
+  // ============================================================
+  var modeBtn1 = document.getElementById('modeBtn1');
+  var modeBtn2 = document.getElementById('modeBtn2');
+  var mechanismView = document.getElementById('mechanismView');
+  var waveView = document.getElementById('waveView');
+  var toWaveBtn = document.getElementById('toWaveBtn');
+
+  function showMechanism() {
+    mechanismView.classList.add('active');
+    waveView.classList.remove('active');
+    modeBtn1.classList.add('active');
+    modeBtn2.classList.remove('active');
+  }
+  function showWave() {
+    waveView.classList.add('active');
+    mechanismView.classList.remove('active');
+    modeBtn2.classList.add('active');
+    modeBtn1.classList.remove('active');
+  }
+  modeBtn1.addEventListener('click', showMechanism);
+  modeBtn2.addEventListener('click', showWave);
+  toWaveBtn.addEventListener('click', showWave);
+
+  // ============================================================
+  // Canvas 2D helpers
+  // ============================================================
+  function setupCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(1, rect.width);
+    var h = Math.max(1, rect.height);
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+    var angle = Math.atan2(y2 - y1, x2 - x1);
+    var len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 2) return;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    var headLen = Math.min(9, len * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // curved arrow following a fixed ~315° ellipse loop; `reverse` flips which
+  // end carries the arrowhead (and its orientation) to show the opposite sense,
+  // without changing the arc path itself (so the loop never collapses to a sliver)
+  function drawCurvedArrow(ctx, cx, cy, rx, ry, color, lw, reverse) {
+    var startAngle = -0.15, endAngle = Math.PI * 1.7;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, startAngle, endAngle, false);
+    ctx.stroke();
+
+    var angle = reverse ? startAngle : endAngle;
+    var ax = cx + rx * Math.cos(angle);
+    var ay = cy + ry * Math.sin(angle);
+    var dx = -rx * Math.sin(angle);
+    var dy = ry * Math.cos(angle);
+    if (reverse) { dx = -dx; dy = -dy; }
+    var tangent = Math.atan2(dy, dx);
+    var hl = Math.max(6, lw * 2.4);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - hl * Math.cos(tangent - Math.PI / 6), ay - hl * Math.sin(tangent - Math.PI / 6));
+    ctx.lineTo(ax - hl * Math.cos(tangent + Math.PI / 6), ay - hl * Math.sin(tangent + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawDashedEllipse(ctx, cx, cy, rx, ry, color) {
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSource(ctx, x, y, r, label) {
+    ctx.strokeStyle = '#5b6580';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    var n = 12;
+    for (var i = -n; i <= n; i++) {
+      var xx = x + (i / n) * r * 0.75;
+      var yy = y + (r * 0.42) * Math.sin((i / n) * Math.PI * 2);
+      if (i === -n) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#5b6580';
+    ctx.font = '10px ' + MONO;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + r + 15);
+  }
+
+  // ============================================================
+  // Panel 1: Displacement current (changing E -> circulating B)
+  // ============================================================
+  var capCanvas = document.getElementById('capCanvas');
+  var OMEGA_MECH = 2.0;
+  capCanvas.addEventListener('click', togglePlay);
+
+  function drawCapacitorPanel(t) {
+    var s = setupCanvas(capCanvas);
+    var ctx = s.ctx, w = s.w, h = s.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var E = Math.sin(OMEGA_MECH * t);   // field magnitude, -1..1
+    var dE = Math.cos(OMEGA_MECH * t);  // rate of change -> induced B
+
+    var srcX = w * 0.16, srcY = h * 0.5, srcR = Math.min(w, h) * 0.13;
+    var midX = w * 0.40;
+    var plateLeft = w * 0.52, plateRight = w * 0.86;
+    var cx = (plateLeft + plateRight) / 2;
+    var cy = h * 0.5;
+    var gap = h * 0.34;
+    var topY = cy - gap / 2, botY = cy + gap / 2;
+
+    drawSource(ctx, srcX, srcY, srcR, 'AC');
+
+    // wires (right-angle routing)
+    ctx.strokeStyle = '#3a4257';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(srcX + srcR, srcY - srcR * 0.55);
+    ctx.lineTo(midX, srcY - srcR * 0.55);
+    ctx.lineTo(midX, topY);
+    ctx.lineTo(plateLeft, topY);
+    ctx.moveTo(srcX + srcR, srcY + srcR * 0.55);
+    ctx.lineTo(midX, srcY + srcR * 0.55);
+    ctx.lineTo(midX, botY);
+    ctx.lineTo(plateLeft, botY);
+    ctx.stroke();
+
+    // plates
+    ctx.strokeStyle = '#c7cbd6';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(plateLeft, topY); ctx.lineTo(plateRight, topY);
+    ctx.moveTo(plateLeft, botY); ctx.lineTo(plateRight, botY);
+    ctx.stroke();
+
+    // induced B loop (dashed reference + glowing directional arc)
+    var loopRx = (plateRight - plateLeft) * 0.36;
+    var loopRy = gap * 0.36;
+    if (showB) {
+      drawDashedEllipse(ctx, cx, cy, loopRx, loopRy, 'rgba(62,166,255,0.25)');
+      var bIntensity = Math.abs(dE);
+      if (bIntensity > 0.04) {
+        ctx.globalAlpha = 0.35 + 0.65 * bIntensity;
+        drawCurvedArrow(ctx, cx, cy, loopRx, loopRy, '#3ea6ff', 1.5 + 2.5 * bIntensity, dE < 0);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // E field arrows between plates
+    if (showE) {
+      var xs = [cx - loopRx * 0.55, cx, cx + loopRx * 0.55];
+      var maxArrow = gap * 0.5 - 8;
+      for (var i = 0; i < xs.length; i++) {
+        var half = maxArrow * Math.abs(E);
+        if (half < 3) continue;
+        if (E >= 0) {
+          drawArrow(ctx, xs[i], cy + half, xs[i], cy - half, '#ff4d6d', 2.6);
+        } else {
+          drawArrow(ctx, xs[i], cy - half, xs[i], cy + half, '#ff4d6d', 2.6);
+        }
+      }
+    }
+
+    // labels
+    if (showE) {
+      ctx.fillStyle = '#ff4d6d';
+      ctx.font = 'bold 11px ' + MONO;
+      ctx.textAlign = 'left';
+      ctx.fillText('E', plateRight + 6, cy + 4);
+    }
+    if (showB) {
+      ctx.fillStyle = '#3ea6ff';
+      ctx.font = 'bold 11px ' + MONO;
+      ctx.textAlign = 'left';
+      ctx.fillText('B', cx + loopRx + 6, cy - loopRy - 2);
+    }
+  }
+
+  // ============================================================
+  // Panel 2: Faraday's law (changing B -> circulating E)
+  // ============================================================
+  var indCanvas = document.getElementById('indCanvas');
+  indCanvas.addEventListener('click', togglePlay);
+
+  function drawInductionPanel(t) {
+    var s = setupCanvas(indCanvas);
+    var ctx = s.ctx, w = s.w, h = s.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var B = Math.sin(OMEGA_MECH * t);
+    var dB = Math.cos(OMEGA_MECH * t);
+
+    var srcX = w * 0.18, srcY = h * 0.5, srcR = Math.min(w, h) * 0.13;
+    var ringCx = w * 0.66, ringCy = h * 0.55;
+    var ringRx = w * 0.20, ringRy = h * 0.135;
+
+    drawSource(ctx, srcX, srcY, srcR, 'AC coil');
+
+    // field lines reaching the ring, opacity tied to |B|
+    if (showB) {
+      ctx.strokeStyle = 'rgba(62,166,255,' + (0.18 + 0.5 * Math.abs(B)) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(srcX + srcR * 0.7, srcY - srcR * 0.5);
+      ctx.quadraticCurveTo(w * 0.42, h * 0.18, ringCx - ringRx * 0.5, ringCy - ringRy * 1.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(srcX + srcR * 0.7, srcY + srcR * 0.5);
+      ctx.quadraticCurveTo(w * 0.42, h * 0.82, ringCx - ringRx * 0.5, ringCy + ringRy * 1.1);
+      ctx.stroke();
+    }
+
+    // the wire ring itself (solid — this is a real conductor)
+    ctx.strokeStyle = '#c7cbd6';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(ringCx, ringCy, ringRx, ringRy, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // B arrows threading the ring
+    if (showB) {
+      var maxArrow = ringRy * 1.7;
+      var half = maxArrow * Math.abs(B);
+      var xOffsets = [-ringRx * 0.32, ringRx * 0.32];
+      for (var i = 0; i < xOffsets.length; i++) {
+        if (half < 3) continue;
+        var ax = ringCx + xOffsets[i];
+        if (B >= 0) {
+          drawArrow(ctx, ax, ringCy + half * 0.55, ax, ringCy - half * 0.55, '#3ea6ff', 2.6);
+        } else {
+          drawArrow(ctx, ax, ringCy - half * 0.55, ax, ringCy + half * 0.55, '#3ea6ff', 2.6);
+        }
+      }
+    }
+
+    // induced E / current circulating along the ring
+    if (showE) {
+      var eIntensity = Math.abs(dB);
+      if (eIntensity > 0.04) {
+        ctx.globalAlpha = 0.35 + 0.65 * eIntensity;
+        drawCurvedArrow(ctx, ringCx, ringCy, ringRx, ringRy, '#ff4d6d', 1.5 + 2.5 * eIntensity, dB < 0);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // labels
+    if (showB) {
+      ctx.fillStyle = '#3ea6ff';
+      ctx.font = 'bold 11px ' + MONO;
+      ctx.textAlign = 'left';
+      ctx.fillText('B', ringCx - 5, ringCy - ringRy - 10);
+    }
+    if (showE) {
+      ctx.fillStyle = '#ff4d6d';
+      ctx.font = 'bold 11px ' + MONO;
+      ctx.textAlign = 'left';
+      ctx.fillText('E', ringCx + ringRx + 6, ringCy + 4);
+    }
+  }
+
+  // ============================================================
+  // Mode II: traveling wave — Canvas 2D, oblique pseudo-3D projection.
+  // Same technique as the mechanism panels above: zero external
+  // dependencies, so nothing here can fail to load.
+  // ============================================================
+  var waveCanvasEl = document.getElementById('waveCanvas');
+  var X_MIN = -7, X_MAX = 7;
+  var N = 90;
+  var K = 1.0;
+  var BASE_OMEGA = 1.3;
+  var AMPLITUDE = 2.0;
+  var HALF_WAVELENGTH = Math.PI / K; // λ/2 = π/k
+
+  // viewing angle for the depth (B) axis — user-adjustable by dragging
+  var depthAngle = 50 * Math.PI / 180;
+  var MIN_ANGLE = 20 * Math.PI / 180, MAX_ANGLE = 72 * Math.PI / 180;
+  var waveDragging = false, waveLastX = 0, waveDownX = 0, waveDownY = 0, waveMoved = false;
+  var TAP_MOVE_THRESHOLD = 8; // px — below this, a touch counts as a tap, not a drag
+
+  waveCanvasEl.addEventListener('pointerdown', function (e) {
+    waveDragging = true;
+    waveMoved = false;
+    waveLastX = e.clientX;
+    waveDownX = e.clientX;
+    waveDownY = e.clientY;
+    waveCanvasEl.style.cursor = 'grabbing';
+    if (waveCanvasEl.setPointerCapture) waveCanvasEl.setPointerCapture(e.pointerId);
+  });
+  waveCanvasEl.addEventListener('pointermove', function (e) {
+    if (!waveDragging) return;
+    var dx = e.clientX - waveLastX;
+    waveLastX = e.clientX;
+    if (!waveMoved && (Math.abs(e.clientX - waveDownX) > TAP_MOVE_THRESHOLD || Math.abs(e.clientY - waveDownY) > TAP_MOVE_THRESHOLD)) {
+      waveMoved = true;
+    }
+    depthAngle = Math.min(MAX_ANGLE, Math.max(MIN_ANGLE, depthAngle - dx * 0.006));
+  });
+  function waveDragEnd() {
+    waveDragging = false;
+    waveCanvasEl.style.cursor = 'grab';
+    if (!waveMoved) togglePlay();
+  }
+  function waveDragCancel() { waveDragging = false; waveCanvasEl.style.cursor = 'grab'; }
+  waveCanvasEl.addEventListener('pointerup', waveDragEnd);
+  waveCanvasEl.addEventListener('pointercancel', waveDragCancel);
+
+
+  // focus toggle — zooms the visible axis down to exactly half a wavelength
+  var focusMode = false;
+  var toggleFocusBtn = document.getElementById('toggleFocus');
+  toggleFocusBtn.addEventListener('click', function () {
+    focusMode = !focusMode;
+    toggleFocusBtn.classList.toggle('on', focusMode);
+    toggleFocusBtn.setAttribute('aria-pressed', String(focusMode));
+  });
+
+  // polarizer — a filter placed across the wave; only the field component
+  // along its transmission axis gets through (Malus's Law: I = I0 cos^2 θ)
+  var polarizerOn = false;
+  var polarizerAngle = 0; // degrees from E's own axis: 0 = aligned (full pass), 90 = crossed (blocked)
+  var polarizerFrac = 0.55; // position along the visible axis, as a fraction 0..1
+  var togglePolarizerBtn = document.getElementById('togglePolarizer');
+  var polarizerRow = document.getElementById('polarizerRow');
+  var polarizerAngleSlider = document.getElementById('polarizerAngleSlider');
+  var polarizerAngleLabel = document.getElementById('polarizerAngleLabel');
+
+  togglePolarizerBtn.addEventListener('click', function () {
+    polarizerOn = !polarizerOn;
+    togglePolarizerBtn.classList.toggle('on', polarizerOn);
+    togglePolarizerBtn.setAttribute('aria-pressed', String(polarizerOn));
+    polarizerRow.classList.toggle('on', polarizerOn);
+  });
+  polarizerAngleSlider.addEventListener('input', function (e) {
+    polarizerAngle = parseFloat(e.target.value);
+    polarizerAngleLabel.textContent = Math.round(polarizerAngle) + '°';
+  });
+
+  var waveStarsCache = null;
+  function getWaveStars(w, h) {
+    if (waveStarsCache && waveStarsCache.w === w && waveStarsCache.h === h) return waveStarsCache.pts;
+    var pts = [];
+    for (var i = 0; i < 80; i++) {
+      pts.push({ x: Math.random() * w, y: Math.random() * h * 0.82, r: Math.random() * 1.1 + 0.3 });
+    }
+    waveStarsCache = { w: w, h: h, pts: pts };
+    return pts;
+  }
+
+  function strokePath(ctx, pts, from, to) {
+    ctx.beginPath();
+    for (var p = from; p <= to; p++) {
+      if (p === from) ctx.moveTo(pts[p].x, pts[p].y); else ctx.lineTo(pts[p].x, pts[p].y);
+    }
+    ctx.stroke();
+  }
+
+  function drawWaveScene(t) {
+    var s = setupCanvas(waveCanvasEl);
+    var ctx = s.ctx, w = s.w, h = s.h;
+    ctx.clearRect(0, 0, w, h);
+
+    // starfield — empty space, no medium needed
+    var stars = getWaveStars(w, h);
+    ctx.fillStyle = '#4a5570';
+    for (var si = 0; si < stars.length; si++) {
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(stars[si].x, stars[si].y, stars[si].r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    var originX = w * 0.08, originY = h * 0.56;
+    var axisLen = w * 0.80;
+    var scaleY = Math.min(w, h) * 0.15;
+    var bxFactor = Math.sin(depthAngle);
+    var byFactor = Math.cos(depthAngle) * 0.5;
+
+    // propagation axis
+    ctx.strokeStyle = '#5b6580';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(originX + axisLen, originY);
+    ctx.stroke();
+    drawArrow(ctx, originX + axisLen - 14, originY, originX + axisLen + 12, originY, '#8b93a7', 2.2);
+
+    var omega = BASE_OMEGA;
+    var viewXMin = focusMode ? -HALF_WAVELENGTH / 2 : X_MIN;
+    var viewXMax = focusMode ? HALF_WAVELENGTH / 2 : X_MAX;
+
+    // Ideal polarizer: only the field component along its transmission axis
+    // gets through. Amplitude therefore scales as cos(theta) (intensity as
+    // cos^2(theta) — Malus's Law), and the transmitted wave is re-polarized
+    // along that axis, so E and B both rotate by theta in the transverse plane.
+    var th = polarizerOn ? polarizerAngle * Math.PI / 180 : 0;
+    var cT = Math.cos(th), sT = Math.sin(th);
+    var transmission = cT * cT; // intensity ratio
+    var splitIdx = polarizerOn ? Math.ceil(polarizerFrac * N) : N + 1; // first sample past the filter
+    var postVisible = !polarizerOn || Math.abs(cT) * AMPLITUDE * scaleY >= 0.75;
+
+    var ePts = [], bPts = [];
+    for (var i = 0; i <= N; i++) {
+      var worldX = viewXMin + (viewXMax - viewXMin) * i / N;
+      var val = AMPLITUDE * Math.sin(K * worldX - omega * t);
+      var sx = originX + axisLen * (i / N);
+      // components of each field vector along the E-axis and along the B-axis
+      var eAlongE = val, eAlongB = 0, bAlongE = 0, bAlongB = val;
+      if (i >= splitIdx) {
+        eAlongE = val * cT * cT;   eAlongB = val * cT * sT;
+        bAlongE = -val * cT * sT;  bAlongB = val * cT * cT;
+      }
+      ePts.push({ x: sx + eAlongB * scaleY * bxFactor, y: originY - (eAlongE + eAlongB * byFactor) * scaleY });
+      bPts.push({ x: sx + bAlongB * scaleY * bxFactor, y: originY - (bAlongE + bAlongB * byFactor) * scaleY });
+    }
+
+    // curves are drawn in two pieces so nothing connects across the filter;
+    // past a fully blocking filter the second piece is not drawn at all
+    var preEnd = Math.min(splitIdx - 1, N);
+    var drawPost = postVisible && splitIdx <= N;
+
+    // B curve (depth axis) drawn first, so E reads as the nearer plane
+    if (showB) {
+      ctx.strokeStyle = '#3ea6ff';
+      ctx.lineWidth = 2.2;
+      strokePath(ctx, bPts, 0, preEnd);
+      if (drawPost) strokePath(ctx, bPts, splitIdx, N);
+    }
+
+    // E curve
+    if (showE) {
+      ctx.strokeStyle = '#ff4d6d';
+      ctx.lineWidth = 2.6;
+      strokePath(ctx, ePts, 0, preEnd);
+      if (drawPost) strokePath(ctx, ePts, splitIdx, N);
+    }
+
+    // sample field-vector arrows from the axis out to each curve
+    var step = Math.max(1, Math.round(N / 11));
+    for (var k = 0; k <= N; k += step) {
+      if (k >= splitIdx && !postVisible) continue;
+      var sx2 = originX + axisLen * (k / N);
+      if (showB) drawArrow(ctx, sx2, originY, bPts[k].x, bPts[k].y, '#3ea6ff', 1.7);
+      if (showE) drawArrow(ctx, sx2, originY, ePts[k].x, ePts[k].y, '#ff4d6d', 2);
+    }
+
+    // polarizer — a disc facing across the propagation axis, with a bold
+    // line marking its transmission axis
+    if (polarizerOn) {
+      var polX = originX + axisLen * polarizerFrac;
+      var discRy = scaleY * 1.5;
+      var discRx = scaleY * 0.26;
+
+      ctx.fillStyle = 'rgba(242,193,78,0.08)';
+      ctx.strokeStyle = 'rgba(242,193,78,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(polX, originY, discRx, discRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // transmission axis, drawn along the on-screen direction the transmitted
+      // E field oscillates in (0 deg = E's own axis, 90 deg = B's axis)
+      var axX = sT * bxFactor, axY = -(cT + sT * byFactor);
+      var axLen = Math.hypot(axX, axY) || 1;
+      var dirX = axX / axLen, dirY = axY / axLen;
+      var lineLen = discRy * 1.15;
+      ctx.strokeStyle = '#f2c14e';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(polX - dirX * lineLen / 2, originY - dirY * lineLen / 2);
+      ctx.lineTo(polX + dirX * lineLen / 2, originY + dirY * lineLen / 2);
+      ctx.stroke();
+
+      var pct = transmission * 100;
+      var pctText = pct >= 9.5 ? String(Math.round(pct)) : pct.toFixed(1);
+      ctx.fillStyle = '#f2c14e';
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.fillText('I = I\u2080cos\u00B2\u03B8 = ' + pctText + '%', polX, originY + discRy + 18);
+      if (!postVisible) ctx.fillText('blocked', polX, originY + discRy + 32);
+    }
+  }
+
+  // ============================================================
+  // Master animation loop
+  // ============================================================
+  function tick(now) {
+    requestAnimationFrame(tick);
+    var dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    if (playing) t += dt * speed;
+
+    if (mechanismView.classList.contains('active')) {
+      drawCapacitorPanel(t);
+      drawInductionPanel(t);
+    }
+    if (waveView.classList.contains('active')) {
+      drawWaveScene(t);
+    }
+  }
+  requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>

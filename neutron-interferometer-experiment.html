@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/neutron-interferometer-experiment.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neutron interferometer: the 4π spin experiment</title>
+<style>
+:root{--bg:#0a0f1e;--panel:#111830;--fg:#e9e4d4;--muted:#93a0bd;--line:#2a3558;--gold:#e8c872;--cyan:#6fd3e8;--pale:#9db4d6;--stars:1;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3eedf;--panel:#fbf8ee;--fg:#241f14;--muted:#6a6350;--line:#d3c9ad;--gold:#9a6b0c;--cyan:#0d7a92;--pale:#51688c;--stars:0;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f3eedf;--panel:#fbf8ee;--fg:#241f14;--muted:#6a6350;--line:#d3c9ad;--gold:#9a6b0c;--cyan:#0d7a92;--pale:#51688c;--stars:0;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Georgia,"Times New Roman",serif;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:24px;font-weight:400;margin:0;color:var(--gold)}
+p{margin:0}
+.sub{color:var(--muted);font-size:14px;font-style:italic;margin:2px 0 14px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+button{font:inherit;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
+button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input[type=range]{flex:1;min-width:100px;accent-color:var(--gold)}
+.val{color:var(--gold);min-width:92px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wrap{position:relative}
+#cv{width:100%;height:320px;display:block;touch-action:pan-y;cursor:grab}
+.lab{position:absolute;font-size:11px;color:var(--fg);pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;line-height:1.5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.stat b{display:block;font-size:24px;font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+#plot{width:100%;height:150px;display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.msg{margin:12px 0;min-height:48px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px}
+summary{cursor:pointer;color:var(--gold)}
+details p{margin-top:10px;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Neutron interferometer</h1>
+<p class="sub">The spin-rotation experiment. Drag the scene to orbit.</p>
+<div class="row" style="flex-wrap:wrap">
+  <button id="s5" aria-pressed="true">Neutron, spin ½</button>
+  <button id="s1" aria-pressed="false">Deuteron, spin 1</button>
+  <button id="s0" aria-pressed="false">Spin 0, no moment</button>
+</div>
+<div class="row">
+  <button id="scan" aria-pressed="false">Run scan</button>
+  <input type="range" id="a" min="0" max="100" value="0" step="0.5" aria-label="Magnetic field strength">
+  <span class="val" id="deg"></span>
+</div>
+<div class="stage">
+  <div class="wrap"><canvas id="cv" aria-label="3D neutron interferometer"></canvas><div id="labs"></div></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--gold)"></i>Wave sign +</span>
+    <span><i class="dot" style="background:var(--cyan)"></i>Wave sign −</span>
+    <span>Arrow on each wave: neutron spin</span>
+  </div>
+</div>
+<div class="stats">
+  <div class="stat"><span>³He counter O</span><b id="iO"></b><span id="nO"></span></div>
+  <div class="stat"><span>³He counter H</span><b id="iH"></b><span id="nH"></span></div>
+</div>
+<canvas id="plot" aria-label="Fraction of neutrons at counter O versus rotation angle"></canvas>
+<p class="msg" id="msg"></p>
+<details>
+<summary>Field notes</summary>
+<p>A reactor supplies thermal neutrons. A magnetic polarizer lines up their spins along z. A silicon crystal cut into three parallel blades splits each neutron wave into two paths and recombines them. A field along y, applied across one path only, turns that path’s spin by α = 2μBL/(ħv).</p>
+<p>The spin-½ wave on that path picks up e^(−iα/2). The counter at O sees an intensity that follows 1 + cos(α/2), so one full cycle needs α = 720°. Real beams have lower contrast than this ideal curve. A polarized spin-1 deuteron would repeat every 360°, and a spin-0 particle has no moment, so it ignores the field.</p>
+<p>Rauch and colleagues in Vienna reported this in 1975, and Werner’s group measured it again in 1979. Run scan steps the field and samples 60 neutrons per point, fast-forwarded.</p>
+</details>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var S=0.5,alpha=0,scan=null,pts=[],TH=Math.atan(0.3),cw=380,ch=320;
+var $=function(i){return document.getElementById(i)};
+var cs=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+var cv=$('cv'),sl=$('a');
+var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(40,1.2,0.1,90);
+scene.add(new THREE.AmbientLight(0xffffff,0.75));
+var dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(3,6,4);scene.add(dl);
+var sp=[];for(var i=0;i<240;i++){var u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),r=34+Math.random()*8;sp.push(r*Math.sin(v)*Math.cos(u),Math.abs(r*Math.cos(v))*0.8+3,r*Math.sin(v)*Math.sin(u));}
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+var stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.13,transparent:true,opacity:0.75}));scene.add(stars);
+var root=new THREE.Group();scene.add(root);
+var world=new THREE.Group();world.position.set(-1,0,0.6);root.add(world);
+var grid=new THREE.GridHelper(20,20,0x2a3558,0x2a3558);grid.position.set(1,-1,-0.6);grid.material.transparent=true;grid.material.opacity=0.45;world.add(grid);
+function V(x,z){return new THREE.Vector3(x,0,z)}
+var pre=[V(-6.5,-1.95),V(0,0)],pA=[V(0,0),V(3,0.9),V(6,0)],pB=[V(0,0),V(3,-0.9),V(6,0)],oO=[V(6,0),V(8.4,0.72)],oH=[V(6,0),V(8.4,-0.72)];
+function len(p){var s=0;for(var i=0;i<p.length-1;i++)s+=p[i].distanceTo(p[i+1]);return s;}
+var PRE=len(pre),SPL=len(pA),OUT=len(oO),DPOL=3.03,LEG=len(pA)/2;
+[pre,pA,pB,oO,oH].forEach(function(p){world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0x8d98b8})));});
+function box(w,h,d,c,x,y,z,ry,o){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,transparent:o<1,opacity:o,roughness:0.5}));m.position.set(x,y,z);m.rotation.y=ry||0;world.add(m);return m;}
+box(7.4,0.12,3.4,0x6b7699,3,-0.95,0,0,0.9);
+[0,3,6].forEach(function(x){box(0.12,1.8,3.2,0x9aa6c8,x,0,0,0,0.6);});
+var rc=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,1.4,24),new THREE.MeshStandardMaterial({color:0x5a6486}));rc.position.set(-7.3,0,-2.2);world.add(rc);
+var core=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,16),new THREE.MeshBasicMaterial({color:0x6fd3e8}));core.position.set(-7.3,0.75,-2.2);world.add(core);
+box(0.12,0.9,1.0,0xe8c872,-3.6,0,-1.08,-TH,1);
+box(0.95,0.35,0.7,0x7a86a8,1.485,0.55,-0.445,TH,1);
+box(0.95,0.35,0.7,0x7a86a8,1.485,-0.55,-0.445,TH,1);
+var barr=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(1.485,-0.35,-0.445),0.7,0x6fd3e8,0.18,0.11);world.add(barr);
+function counter(x,z){var m=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,1,16),new THREE.MeshStandardMaterial({color:0x9db4d6,emissive:new THREE.Color(0xf2d27a),emissiveIntensity:0}));m.position.set(x,0,z);world.add(m);return m;}
+var cO=counter(8.65,0.75),cH=counter(8.65,-0.75),fl=[0,0];
+var gold=new THREE.Color(0xf2d27a),cyan=new THREE.Color(0x6fd3e8);
+var POOL=10,shots=[];
+function ball(r,c){
+  var m=new THREE.Mesh(new THREE.SphereGeometry(r,14,14),new THREE.MeshBasicMaterial({color:c}));m.visible=false;
+  m.userData.ar=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,0),0.62,0x4fb6cf,0.2,0.12);m.add(m.userData.ar);world.add(m);return m;
+}
+for(var i=0;i<POOL;i++)shots.push({on:false,d:0,dest:0,dec:false,one:ball(0.14,0xf2d27a),gA:ball(0.12,0xf2d27a),gB:ball(0.12,0xf2d27a)});
+var tmp=new THREE.Vector3(),dv=new THREE.Vector3();
+function at(pts,d,out){
+  var i=0;
+  while(i<pts.length-1){
+    var L=pts[i].distanceTo(pts[i+1]);
+    if(d<=L||i===pts.length-2){out.lerpVectors(pts[i],pts[i+1],Math.min(d/L,1));return;}
+    d-=L;i++;
+  }
+}
+var PO=function(){return 0.5*(1+Math.cos(S*alpha*Math.PI/180))};
+var recent=[];
+var LB=[['Reactor',-7.3,1.3,-2.2],['Polarizer',-3.6,0.7,-1.08],['Crystal',3,1.1,1.5],['Field B',1.485,0.95,-0.445],['³He O',8.65,0.8,0.75],['³He H',8.65,0.8,-0.75]].map(function(a){
+  var el=document.createElement('div');el.className='lab';el.textContent=a[0];$('labs').appendChild(el);
+  return {el:el,p:new THREE.Vector3(a[1],a[2],a[3])};
+});
+function labels(){
+  root.updateMatrixWorld(true);
+  LB.forEach(function(l){tmp.copy(l.p);world.localToWorld(tmp);tmp.project(camera);l.el.style.left=((tmp.x+1)/2*cw)+'px';l.el.style.top=((1-tmp.y)/2*ch)+'px';});
+}
+function resize(){
+  cw=cv.clientWidth||380;ch=cv.clientHeight||320;
+  renderer.setSize(cw,ch,false);camera.aspect=cw/ch;
+  var t=Math.tan(20*Math.PI/180),D=Math.max(10,8.8/(t*camera.aspect));
+  camera.position.set(0,D*0.74,D*0.6);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  theme();
+}
+function theme(){stars.visible=cs('--stars')==='1';drawPlot();}
+function drawPlot(){
+  var p=$('plot'),dpr=window.devicePixelRatio||1,w=p.clientWidth,h=p.clientHeight;
+  p.width=w*dpr;p.height=h*dpr;
+  var c=p.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var L=34,R=12,T=14,B=26,pw=w-L-R,ph=h-T-B;
+  var X=function(a){return L+pw*a/720},Y=function(f){return T+ph*(1-f)};
+  c.strokeStyle=cs('--line');c.lineWidth=1;c.fillStyle=cs('--muted');c.font='12px Georgia,serif';
+  c.beginPath();c.moveTo(L,T);c.lineTo(L,T+ph);c.lineTo(L+pw,T+ph);c.stroke();
+  c.textAlign='center';
+  [0,360,720].forEach(function(a){c.beginPath();c.moveTo(X(a),T+ph);c.lineTo(X(a),T+ph+4);c.stroke();c.fillText(a+'°',X(a),h-8);});
+  c.textAlign='right';c.fillText('1',L-6,T+4);c.fillText('0',L-6,T+ph+4);
+  c.strokeStyle=cs('--gold');c.lineWidth=2;c.beginPath();
+  for(var a=0;a<=720;a+=4){var y=Y(0.5*(1+Math.cos(S*a*Math.PI/180)));a===0?c.moveTo(X(a),y):c.lineTo(X(a),y);}
+  c.stroke();
+  c.fillStyle=cs('--fg');pts.forEach(function(q){c.beginPath();c.arc(X(q.a),Y(q.f),3,0,6.2832);c.fill();});
+  c.fillStyle=cs('--cyan');c.beginPath();c.arc(X(alpha),Y(PO()),5.5,0,6.2832);c.fill();
+}
+function update(){
+  var a=Math.round(alpha),io=PO();
+  $('deg').textContent='B '+Math.round(alpha/7.2)+'%, α = '+a+'°';
+  $('iO').textContent=Math.round(io*100)+'%';
+  $('iH').textContent=Math.round((1-io)*100)+'%';
+  barr.setLength(0.25+0.55*alpha/720,0.18,0.11);
+  var m;
+  if(a===0)m='No field: the paths are in phase, so every neutron should reach counter O.';
+  else if(a===360)m=S===0.5?'The spin has turned a full circle, yet counter O reads 0. The wave on that path picked up a sign of −1.':S===1?'Spin 1 is back to +1 after 360°, so counter O is full again.':'Spin 0 has no moment, so the field does nothing and counter O stays full.';
+  else if(a===720)m='Field doubled: the sign is +1 again and counter O is full.';
+  else m=S===0.5?'The counts at O follow one cycle per 720° of spin rotation.':S===1?'For spin 1 the counts at O cycle every 360°.':'Spin 0 shows no change at any field.';
+  $('msg').textContent=m;
+  drawPlot();
+}
+function counts(){
+  var o=0;recent.forEach(function(x){if(x===0)o++});
+  $('nO').textContent='Expected share. Last '+recent.length+': '+o;
+  $('nH').textContent='Expected share. Last '+recent.length+': '+(recent.length-o);
+}
+function setSpin(s){S=s;$('s5').setAttribute('aria-pressed',s===0.5);$('s1').setAttribute('aria-pressed',s===1);$('s0').setAttribute('aria-pressed',s===0);pts=[];recent=[];counts();update();}
+$('s5').onclick=function(){setSpin(0.5)};$('s1').onclick=function(){setSpin(1)};$('s0').onclick=function(){setSpin(0)};
+sl.oninput=function(){alpha=7.2*(+sl.value);update();};
+$('scan').onclick=function(){
+  if(scan){scan=null;this.setAttribute('aria-pressed','false');this.textContent='Run scan';return;}
+  scan={i:0,t:0};pts=[];this.setAttribute('aria-pressed','true');this.textContent='Stop';
+};
+var drag=false,lx=0,ly=0;
+cv.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;ly=e.clientY;cv.style.cursor='grabbing'});
+window.addEventListener('pointerup',function(){drag=false;cv.style.cursor='grab'});
+window.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  root.rotation.y+=(e.clientX-lx)*0.008;
+  root.rotation.x=Math.max(-0.4,Math.min(0.5,root.rotation.x+(e.clientY-ly)*0.004));
+  lx=e.clientX;ly=e.clientY;
+});
+window.addEventListener('resize',resize);
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',theme);
+var V0=3.2,last=0,spawn=0,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(t){
+  var dt=Math.min(0.05,(t-last)/1000||0);last=t;
+  if(scan){
+    scan.t-=dt;
+    if(scan.t<=0){
+      scan.t=0.22;alpha=scan.i*15;sl.value=alpha/7.2;
+      var n=0;for(var k=0;k<60;k++)if(Math.random()<PO())n++;
+      pts.push({a:alpha,f:n/60});scan.i++;update();
+      if(scan.i>48){scan=null;var b=$('scan');b.setAttribute('aria-pressed','false');b.textContent='Run scan';}
+    }
+  }
+  spawn-=dt;
+  if(spawn<=0){
+    for(var i=0;i<POOL;i++){if(!shots[i].on){var s=shots[i];s.on=true;s.d=0;s.dec=false;break;}}
+    spawn=reduce?1.5:0.6;
+  }
+  shots.forEach(function(s){
+    if(!s.on)return;
+    s.d+=V0*dt;var d=s.d;
+    s.one.visible=s.gA.visible=s.gB.visible=false;
+    if(d<PRE){
+      at(pre,d,tmp);s.one.position.copy(tmp);s.one.visible=true;s.one.material.color.copy(gold);
+      s.one.userData.ar.visible=d>DPOL&&S>0;s.one.userData.ar.setDirection(dv.set(0,0,1));
+    }else if(d<PRE+SPL){
+      var k2=d-PRE;
+      at(pA,k2,tmp);s.gA.position.copy(tmp);s.gA.visible=true;s.gA.userData.ar.setDirection(dv.set(0,0,1));s.gA.userData.ar.visible=S>0;
+      var f=Math.max(0,Math.min(1,(k2-1.0)/1.1)),ph=alpha*Math.PI/180*f;
+      at(pB,k2,tmp);s.gB.position.copy(tmp);s.gB.visible=true;
+      s.gB.userData.ar.setDirection(dv.set(Math.sin(ph),0,Math.cos(ph)));s.gB.userData.ar.visible=S>0;
+      s.gB.material.color.copy(gold).lerp(cyan,(1-Math.cos(S*ph))/2);
+    }else if(d<PRE+SPL+OUT){
+      if(!s.dec){s.dec=true;s.dest=Math.random()<PO()?0:1;}
+      at(s.dest===0?oO:oH,d-PRE-SPL,tmp);s.one.position.copy(tmp);s.one.visible=true;
+      s.one.userData.ar.visible=false;s.one.material.color.set(s.dest===0?0xe8c872:0x9db4d6);
+    }else{
+      s.on=false;fl[s.dest]=1;recent.push(s.dest);if(recent.length>40)recent.shift();counts();
+    }
+  });
+  fl[0]=Math.max(0,fl[0]-dt*3);fl[1]=Math.max(0,fl[1]-dt*3);
+  cO.material.emissiveIntensity=fl[0];cH.material.emissiveIntensity=fl[1];
+  labels();renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+resize();update();counts();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

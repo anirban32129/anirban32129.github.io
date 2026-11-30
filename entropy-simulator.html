@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/entropy-simulator.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Entropy Simulator — Free Expansion &amp; the Second Law</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0d14;
+    --panel:#12161f;
+    --panel2:#171d2b;
+    --order:#4fd3e8;
+    --disorder:#ff9d4d;
+    --line:#262c3a;
+    --ink:#e8ecf2;
+    --dim:#8891a3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--order);color:var(--void);}
+  h1,h2,.display{font-family:'Space Grotesk',system-ui,sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  sub,sup{font-size:70%;}
+  :focus-visible{outline:2px solid var(--order);outline-offset:3px;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px;}
+
+  header.hero{padding:32px 20px 8px;text-align:center;}
+  header.hero .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--dim);margin-bottom:10px;
+  }
+  header.hero h1{
+    font-size:clamp(26px,5vw,42px);font-weight:700;margin:0 0 10px;letter-spacing:-0.01em;
+  }
+  header.hero h1 span{
+    background:linear-gradient(90deg,var(--order),var(--disorder));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header.hero p{max-width:560px;margin:0 auto;color:var(--dim);font-size:15px;}
+
+  section.lab{padding:26px 0 8px;}
+  .lab-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:900px){.lab-grid{grid-template-columns:1.4fr 1fr;}}
+
+  .stage-card,.hud-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;position:relative;
+  }
+  .stage-card{aspect-ratio:4/3;touch-action:none;}
+  #stage-canvas{width:100%;height:100%;display:block;cursor:grab;}
+  #stage-canvas:active{cursor:grabbing;}
+  .rotate-hint{
+    position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--dim);
+    background:rgba(10,13,20,.65);padding:6px 10px;border-radius:20px;pointer-events:none;
+    transition:opacity .4s;font-family:'JetBrains Mono',monospace;
+  }
+  .rotate-hint.hidden{opacity:0;}
+
+  .hud-card{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;}
+  .hud-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+  .hud-cells{background:var(--panel2);border-radius:10px;padding:10px 12px;border:1px solid var(--line);}
+  .hud-cells-label{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-bottom:8px;}
+  .cell-bars{display:flex;gap:4px;align-items:flex-end;height:56px;}
+  .cell-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .cell-bar .fill{width:100%;border-radius:1px 1px 0 0;background:var(--order);transition:height .15s linear,background .3s;min-height:2px;}
+  .cell-bar .count{font-size:9.5px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-top:4px;}
+
+  .hud-stat{background:var(--panel2);border-radius:10px;padding:10px 12px;border:1px solid var(--line);}
+  .hud-stat .val{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;transition:color .3s;word-break:break-all;}
+  .hud-stat .lab{font-size:11px;color:var(--dim);margin-top:2px;}
+
+  .graph-wrap{background:var(--panel2);border-radius:10px;border:1px solid var(--line);padding:8px 10px 4px;}
+  .graph-title{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-bottom:2px;}
+  #graph-canvas{width:100%;height:120px;display:block;}
+
+  .controls{
+    display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:16px;
+    padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .slider-group{display:flex;flex-direction:column;gap:4px;min-width:170px;flex:1;}
+  .slider-group label{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between;}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--line);outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--order);cursor:pointer;border:2px solid var(--void);}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--order);cursor:pointer;border:2px solid var(--void);}
+  .btn-row{display:flex;gap:10px;}
+  button{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:11px 20px;
+    border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    cursor:pointer;transition:transform .15s,background .2s,opacity .2s;
+  }
+  button:active{transform:scale(.96);}
+  button.primary{background:var(--order);color:var(--void);border-color:var(--order);}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+  section.why{padding:44px 0 8px;}
+  section.why h2{font-size:25px;margin:0 0 10px;}
+  section.why p.lead{color:var(--dim);max-width:640px;font-size:15px;}
+  .omega-row{display:grid;grid-template-columns:1fr;gap:10px;margin:22px 0 18px;}
+  @media(min-width:700px){.omega-row{grid-template-columns:repeat(3,1fr);}}
+  .omega-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .omega-card .k{font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+  .omega-card .v{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;margin-top:4px;word-break:break-all;}
+  .mm-summary{color:var(--dim);max-width:640px;font-size:14.5px;margin:14px 0 0;}
+  .mm-summary strong{color:var(--ink);}
+  .macro-spectrum{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px;}
+  .spectrum-title{font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em;}
+  .spectrum-row{display:flex;gap:10px;align-items:flex-end;height:90px;}
+  .spectrum-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .spectrum-bar .bar-fill{width:100%;border-radius:4px 4px 0 0;min-height:4px;}
+  .spectrum-bar .bar-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);margin-top:6px;}
+  .spectrum-bar .bar-omega{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);}
+  .spectrum-note{font-size:12.5px;color:var(--dim);margin-top:12px;}
+  .macro-micro{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px;}
+  @media(min-width:700px){.macro-micro{grid-template-columns:1fr 1fr;}}
+  .mm-example{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .mm-label{font-size:13px;color:var(--dim);margin-bottom:10px;}
+  .mm-label strong{color:var(--ink);}
+  .mm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .mm-chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  .mm-chip .l{color:var(--order);}
+  .mm-chip .r{color:var(--disorder);}
+  .mm-chip .bar{width:1px;height:12px;background:var(--line);}
+  .mm-note{font-size:12.5px;color:var(--dim);}
+  .mm-bridge{font-size:13.5px;color:var(--dim);margin-top:14px;font-style:italic;}
+  .boltzmann{
+    margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  }
+  .boltzmann .eq{
+    font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:600;
+    background:linear-gradient(90deg,var(--order),var(--disorder));-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .boltzmann p{margin:0;color:var(--dim);font-size:13.5px;flex:1;min-width:200px;}
+
+  section.formulas{padding:44px 0 8px;}
+  section.formulas h2{font-size:25px;margin:0 0 4px;}
+  section.formulas p.lead{color:var(--dim);font-size:15px;margin:0 0 22px;}
+  .formula-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:700px){.formula-grid{grid-template-columns:1fr 1fr;}}
+  .formula-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px;border-left:3px solid var(--order);}
+  .formula-card .name{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace;}
+  .formula-card .eq{font-family:'JetBrains Mono',monospace;font-size:17px;margin:6px 0;font-weight:600;}
+  .formula-card .note{font-size:13px;color:var(--dim);}
+
+  section.examples{padding:44px 0 20px;}
+  section.examples h2{font-size:21px;margin:0 0 16px;}
+  .ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  @media(min-width:700px){.ex-grid{grid-template-columns:repeat(4,1fr);}}
+  .ex-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:3px solid var(--disorder);}
+  .ex-card .t{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .ex-card .d{font-size:12.5px;color:var(--dim);}
+
+  @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Second Law of Thermodynamics</div>
+  <h1>Why gas never <span>un-spreads</span></h1>
+  <p>A box of particles, one gate, and the whole idea of entropy. Watch it happen below, then run it yourself.</p>
+</header>
+
+<section class="lab">
+  <div class="lab-grid">
+    <div class="stage-card">
+      <canvas id="stage-canvas"></canvas>
+      <div class="rotate-hint" id="rotate-hint">drag to rotate · pinch / scroll to zoom</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Live readout</div>
+      <div class="hud-cells">
+        <div class="hud-cells-label" id="hud-cells-label">occupancy</div>
+        <div class="cell-bars" id="cell-bars"></div>
+      </div>
+      <div class="hud-stat">
+        <div class="val mono" id="hud-omega">1</div>
+        <div class="lab">microstates Ω for this macrostate</div>
+      </div>
+      <div class="hud-stat">
+        <div class="val mono" id="hud-s">0.00</div>
+        <div class="lab">entropy, S / k<sub>B</sub> = ln Ω</div>
+      </div>
+      <div class="graph-wrap">
+        <div class="graph-title">ln Ω vs time since release</div>
+        <canvas id="graph-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="slider-group">
+      <label><span>n · particles</span><span id="particle-label">100</span></label>
+      <input type="range" id="particle-slider" min="20" max="1000" step="10" value="100">
+    </div>
+    <div class="slider-group">
+      <label><span>N · boxes/edge</span><span id="boxes-label">4</span></label>
+      <input type="range" id="boxes-slider" min="1" max="8" step="1" value="4">
+    </div>
+    <div class="slider-group">
+      <label><span>Speed</span><span id="speed-label">1.0×</span></label>
+      <input type="range" id="speed-slider" min="30" max="220" step="5" value="100">
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btn-release">Release</button>
+      <button id="btn-reset">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <h2>It's not a force. It's just counting.</h2>
+  <p class="lead">Nothing pushes the particles apart. Every exact arrangement is equally likely — there's just only <em>one</em> way to have all of them crowded on the left, and an almost unimaginable number of ways to have them spread across both halves. Once the gate opens, plain probability carries the system toward whichever split has the most microstates.</p>
+
+  <p class="mm-summary">A <strong>macrostate</strong> is what you can measure from the outside — just the count, "2 left, 2 right." A <strong>microstate</strong> is the full, exact arrangement — <em>which</em> particles are where. Many microstates can look like the same macrostate. Ω counts exactly how many.</p>
+
+  <div class="macro-spectrum">
+    <div class="spectrum-title">all 5 possible macrostates — 4 particles split across 2 cells</div>
+    <div class="spectrum-row">
+      <div class="spectrum-bar"><div class="bar-fill" style="height:17%;background:#4fd3e8"></div><div class="bar-label">4∣0</div><div class="bar-omega">Ω=1</div></div>
+      <div class="spectrum-bar"><div class="bar-fill" style="height:67%;background:#c1b083"></div><div class="bar-label">3∣1</div><div class="bar-omega">Ω=4</div></div>
+      <div class="spectrum-bar"><div class="bar-fill" style="height:100%;background:#ff9d4d"></div><div class="bar-label">2∣2</div><div class="bar-omega">Ω=6</div></div>
+      <div class="spectrum-bar"><div class="bar-fill" style="height:67%;background:#c1b083"></div><div class="bar-label">1∣3</div><div class="bar-omega">Ω=4</div></div>
+      <div class="spectrum-bar"><div class="bar-fill" style="height:17%;background:#4fd3e8"></div><div class="bar-label">0∣4</div><div class="bar-omega">Ω=1</div></div>
+    </div>
+    <div class="spectrum-note">16 microstates total (2⁴), spread unevenly across those 5 macrostates — the middle one alone holds more than a third of them. Zooming into two of the five below:</div>
+  </div>
+
+  <div class="macro-micro">
+    <div class="mm-example">
+      <div class="mm-label">Macrostate: <strong>2 left / 2 right</strong></div>
+      <div class="mm-chips">
+        <div class="mm-chip"><span class="l">A B</span><span class="bar"></span><span class="r">C D</span></div>
+        <div class="mm-chip"><span class="l">A C</span><span class="bar"></span><span class="r">B D</span></div>
+        <div class="mm-chip"><span class="l">A D</span><span class="bar"></span><span class="r">B C</span></div>
+        <div class="mm-chip"><span class="l">B C</span><span class="bar"></span><span class="r">A D</span></div>
+        <div class="mm-chip"><span class="l">B D</span><span class="bar"></span><span class="r">A C</span></div>
+        <div class="mm-chip"><span class="l">C D</span><span class="bar"></span><span class="r">A B</span></div>
+      </div>
+      <div class="mm-note">6 different microstates — 6 ways to choose <em>which</em> 2 of the 4 particles sit on the left. Same macrostate every time. Ω = 6.</div>
+    </div>
+    <div class="mm-example">
+      <div class="mm-label">Macrostate: <strong>4 left / 0 right</strong></div>
+      <div class="mm-chips">
+        <div class="mm-chip"><span class="l">A B C D</span><span class="bar"></span><span class="r">—</span></div>
+      </div>
+      <div class="mm-note">Only one microstate can look like this — there's no other way to arrange it. Ω = 1.</div>
+    </div>
+  </div>
+  <p class="mm-bridge">The box above works the same way, just arranged as a full 3D grid of cube cells instead of 2 — that's why Ω gets astronomically bigger once the particles spread out.</p>
+
+  <div class="omega-row">
+    <div class="omega-card"><div class="k">Ω — all in cell 0</div><div class="v">1</div></div>
+    <div class="omega-card"><div class="k">Ω — current macrostate</div><div class="v" id="why-omega-now">1</div></div>
+    <div class="omega-card"><div class="k">Ω — max-entropy macrostate</div><div class="v" id="why-omega-max">…</div></div>
+  </div>
+
+  <div class="boltzmann">
+    <div class="eq">S = k<sub>B</sub> ln Ω</div>
+    <p>Boltzmann's formula. More microstates behind a macrostate means more entropy — that's the entire definition. For a real mole of gas (N ≈ 6×10²³) this same logic, scaled up, is where ΔS = nR ln(V₂/V₁) comes from.</p>
+  </div>
+</section>
+
+<section class="formulas">
+  <h2>JEE formula reference</h2>
+  <p class="lead">Same idea, exam-ready.</p>
+  <div class="formula-grid">
+    <div class="formula-card"><div class="name">Definition</div><div class="eq">ΔS = Q<sub>rev</sub> / T</div><div class="note">Entropy change for heat exchanged reversibly at temperature T.</div></div>
+    <div class="formula-card"><div class="name">Second law</div><div class="eq">ΔS<sub>universe</sub> ≥ 0</div><div class="note">Equality only for reversible processes; every real process gives &gt; 0.</div></div>
+    <div class="formula-card"><div class="name">Isothermal (ideal gas)</div><div class="eq">ΔS = nR ln(V₂/V₁)</div><div class="note">Equivalently nR ln(P₁/P₂). Temperature constant.</div></div>
+    <div class="formula-card"><div class="name">Free expansion</div><div class="eq">ΔS = nR ln(V₂/V₁)</div><div class="note">Same formula as isothermal — S is a state function, even though Q = W = 0 in the actual process.</div></div>
+    <div class="formula-card"><div class="name">General process</div><div class="eq">ΔS = nC<sub>v</sub> ln(T₂/T₁) + nR ln(V₂/V₁)</div><div class="note">Both temperature and volume change.</div></div>
+    <div class="formula-card"><div class="name">Reversible adiabatic</div><div class="eq">ΔS = 0</div><div class="note">Isentropic — Q = 0 and reversible together give no entropy change.</div></div>
+    <div class="formula-card"><div class="name">Phase change</div><div class="eq">ΔS = L / T</div><div class="note">At the constant T of melting or boiling; L is latent heat.</div></div>
+    <div class="formula-card"><div class="name">Statistical (Boltzmann)</div><div class="eq">S = k<sub>B</sub> ln Ω</div><div class="note">The microscopic origin of every formula above.</div></div>
+  </div>
+</section>
+
+<section class="examples">
+  <h2>The same arrow of time, everywhere</h2>
+  <div class="ex-grid">
+    <div class="ex-card"><div class="t">Ice melting</div><div class="d">Rigid lattice → free-moving molecules. Far more ways to arrange the liquid.</div></div>
+    <div class="ex-card"><div class="t">Perfume in a room</div><div class="d">Exactly this simulation — a gas spreading to fill the volume available to it.</div></div>
+    <div class="ex-card"><div class="t">Salt in water</div><div class="d">Ordered crystal → dispersed ions. Dissolving is entropy-driven.</div></div>
+    <div class="ex-card"><div class="t">Heat: hot → cold</div><div class="d">Never spontaneously reverses. This is the Clausius statement of the 2nd law.</div></div>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+if(typeof THREE==='undefined'){
+  var stageEl=document.querySelector('.stage-card');
+  if(stageEl) stageEl.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8891a3;font-family:JetBrains Mono,monospace;font-size:13px;text-align:center;padding:20px;">Couldn\'t load the 3D library — check your internet connection and reload.</div>';
+  return;
+}
+
+/* ---------- math helpers ---------- */
+function factorial(n){ let r=1n; for(let i=2n;i<=BigInt(n);i++) r*=i; return r; }
+function multinomial(n,counts){
+  let denom=1n;
+  for(let i=0;i<counts.length;i++) denom*=factorial(counts[i]);
+  return factorial(n)/denom;
+}
+function maxMultinomial(n,numCells){
+  const q=Math.floor(n/numCells), r=n%numCells;
+  const counts=[];
+  for(let i=0;i<numCells;i++) counts.push(i<r?q+1:q);
+  return multinomial(n,counts);
+}
+function formatSci(bigVal){
+  if(bigVal===0n) return '0';
+  if(bigVal===1n) return '1';
+  const s=bigVal.toString();
+  const exp=s.length-1;
+  if(exp<3) return s;
+  const mantissa=s[0]+'.'+s.slice(1,4);
+  return mantissa+'\u00D710<sup>'+exp+'</sup>';
+}
+function lnBigInt(bigVal){
+  if(bigVal<=0n) return -Infinity;
+  const s=bigVal.toString();
+  const exp=s.length-1;
+  const lead=s.length<=15?s:s.slice(0,15);
+  const mantissa=Number(lead)/Math.pow(10,lead.length-1);
+  return Math.log(mantissa)+exp*Math.LN10;
+}
+function lerpColor(c1,c2,t){
+  t=Math.max(0,Math.min(1,t));
+  const r=Math.round(c1[0]+(c2[0]-c1[0])*t);
+  const g=Math.round(c1[1]+(c2[1]-c1[1])*t);
+  const b=Math.round(c1[2]+(c2[2]-c1[2])*t);
+  return 'rgb('+r+','+g+','+b+')';
+}
+function lerpColor01(c1,c2,t){
+  t=Math.max(0,Math.min(1,t));
+  return [
+    (c1[0]+(c2[0]-c1[0])*t)/255,
+    (c1[1]+(c2[1]-c1[1])*t)/255,
+    (c1[2]+(c2[2]-c1[2])*t)/255
+  ];
+}
+
+/* ---------- config ---------- */
+const HALF=4;
+const RADIUS=0.15;
+let numCells=4;
+let cellWidth=(HALF*2)/numCells;
+const ORDER_HEX=0x4fd3e8, DISORDER_HEX=0xff9d4d;
+const ORDER_RGB=[79,211,232], DISORDER_RGB=[255,157,77];
+const LINE_HEX=0x2e3548;
+const VOID_HEX=0x0a0d14;
+function cellIndex1(v){
+  return Math.max(0,Math.min(numCells-1,Math.floor((v+HALF)/cellWidth)));
+}
+function flatIndex(ix,iy,iz){
+  return (ix*numCells+iy)*numCells+iz;
+}
+
+let N=100;
+let speedMult=1.0;
+let released=false;
+let releaseAnimStart=null;
+let particles=[];
+let meshes=[];
+
+/* ---------- three.js scene ---------- */
+const canvas=document.getElementById('stage-canvas');
+const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(VOID_HEX);
+
+const camera=new THREE.PerspectiveCamera(48,1,0.1,100);
+let camRadius=16, camTheta=0.9, camPhi=1.15;
+function updateCameraPos(){
+  camera.position.set(
+    camRadius*Math.sin(camPhi)*Math.sin(camTheta),
+    camRadius*Math.cos(camPhi),
+    camRadius*Math.sin(camPhi)*Math.cos(camTheta)
+  );
+  camera.lookAt(0,0,0);
+}
+updateCameraPos();
+
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+const dirLight=new THREE.DirectionalLight(0xffffff,0.7);
+dirLight.position.set(6,10,8);
+scene.add(dirLight);
+const dirLight2=new THREE.DirectionalLight(0x8899ff,0.25);
+dirLight2.position.set(-6,-4,-8);
+scene.add(dirLight2);
+
+const boxGeo=new THREE.BoxGeometry(HALF*2,HALF*2,HALF*2);
+const boxEdges=new THREE.EdgesGeometry(boxGeo);
+const boxLines=new THREE.LineSegments(boxEdges,new THREE.LineBasicMaterial({color:LINE_HEX}));
+scene.add(boxLines);
+
+// three translucent gate faces, one per axis, sealing off the single starting cube at the (0,0,0) corner
+const gateGeo=new THREE.PlaneGeometry(1,1);
+const gateMat=new THREE.MeshBasicMaterial({color:0x9fb4d8,transparent:true,opacity:0.16,side:THREE.DoubleSide});
+const gateX=new THREE.Mesh(gateGeo,gateMat.clone());
+const gateY=new THREE.Mesh(gateGeo,gateMat.clone());
+const gateZ=new THREE.Mesh(gateGeo,gateMat.clone());
+gateY.rotation.x=Math.PI/2;
+scene.add(gateX,gateY,gateZ);
+
+// grid lines: one batched LineSegments per axis direction, rebuilt whenever numCells changes
+const gridLineMat=new THREE.LineBasicMaterial({color:0x4a5570,transparent:true,opacity:0.55});
+let gridLinesX=null, gridLinesY=null, gridLinesZ=null;
+function buildAxisLines(axis){
+  const positions=[];
+  for(let a=0;a<=numCells;a++){
+    const ca=-HALF+a*cellWidth;
+    for(let b=0;b<=numCells;b++){
+      const cb=-HALF+b*cellWidth;
+      if(axis==='x') positions.push(-HALF,ca,cb, HALF,ca,cb);
+      else if(axis==='y') positions.push(ca,-HALF,cb, ca,HALF,cb);
+      else positions.push(ca,cb,-HALF, ca,cb,HALF);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  return new THREE.LineSegments(geo,gridLineMat);
+}
+function rebuildGrid(){
+  [gridLinesX,gridLinesY,gridLinesZ].forEach(function(m){ if(m){ scene.remove(m); m.geometry.dispose(); } });
+  gridLinesX=buildAxisLines('x'); gridLinesY=buildAxisLines('y'); gridLinesZ=buildAxisLines('z');
+  scene.add(gridLinesX,gridLinesY,gridLinesZ);
+  const g=-HALF+cellWidth;
+  const cc=-HALF+cellWidth/2;
+  gateX.position.set(g,cc,cc); gateX.rotation.y=Math.PI/2; gateX.scale.set(cellWidth,cellWidth,1);
+  gateY.position.set(cc,g,cc); gateY.scale.set(cellWidth,cellWidth,1);
+  gateZ.position.set(cc,cc,g); gateZ.scale.set(cellWidth,cellWidth,1);
+}
+
+const sphereGeo=new THREE.SphereGeometry(RADIUS,8,6);
+
+function spawnParticles(n){
+  meshes.forEach(function(m){ scene.remove(m); m.material.dispose(); });
+  meshes=[]; particles=[];
+  const pad=RADIUS*1.6;
+  const padX=Math.min(pad,cellWidth*0.3);
+  for(let i=0;i<n;i++){
+    let pos,tries=0,ok=false;
+    do{
+      pos={
+        x:-HALF+padX+Math.random()*(cellWidth-2*padX),
+        y:-HALF+padX+Math.random()*(cellWidth-2*padX),
+        z:-HALF+padX+Math.random()*(cellWidth-2*padX)
+      };
+      ok=true;
+      for(let j=0;j<particles.length;j++){
+        const p=particles[j];
+        const dx=p.pos.x-pos.x,dy=p.pos.y-pos.y,dz=p.pos.z-pos.z;
+        if(dx*dx+dy*dy+dz*dz<(2.05*RADIUS)*(2.05*RADIUS)){ ok=false; break; }
+      }
+      tries++;
+    }while(!ok&&tries<150);
+    const speed=1.3+Math.random()*1.3;
+    const th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+    const vel={
+      x:speed*Math.sin(ph)*Math.cos(th),
+      y:speed*Math.sin(ph)*Math.sin(th),
+      z:speed*Math.cos(ph)
+    };
+    particles.push({pos:pos,vel:vel,cell:0});
+    const mat=new THREE.MeshStandardMaterial({color:ORDER_HEX,emissive:ORDER_HEX,emissiveIntensity:0.75,roughness:0.35,metalness:0.05});
+    const mesh=new THREE.Mesh(sphereGeo,mat);
+    mesh.position.set(pos.x,pos.y,pos.z);
+    scene.add(mesh);
+    meshes.push(mesh);
+  }
+}
+
+/* ---------- physics ---------- */
+function resolveCollision(p1,p2){
+  const dx=p2.pos.x-p1.pos.x,dy=p2.pos.y-p1.pos.y,dz=p2.pos.z-p1.pos.z;
+  const dist2=dx*dx+dy*dy+dz*dz;
+  const minDist=2*RADIUS;
+  if(dist2>=minDist*minDist||dist2===0) return;
+  const dist=Math.sqrt(dist2);
+  const nx=dx/dist,ny=dy/dist,nz=dz/dist;
+  const rvx=p1.vel.x-p2.vel.x,rvy=p1.vel.y-p2.vel.y,rvz=p1.vel.z-p2.vel.z;
+  const vAlong=rvx*nx+rvy*ny+rvz*nz;
+  if(vAlong>=0){
+    p1.vel.x-=vAlong*nx; p1.vel.y-=vAlong*ny; p1.vel.z-=vAlong*nz;
+    p2.vel.x+=vAlong*nx; p2.vel.y+=vAlong*ny; p2.vel.z+=vAlong*nz;
+  }
+  const overlap=minDist-dist, corr=overlap/2;
+  p1.pos.x-=nx*corr; p1.pos.y-=ny*corr; p1.pos.z-=nz*corr;
+  p2.pos.x+=nx*corr; p2.pos.y+=ny*corr; p2.pos.z+=nz*corr;
+}
+function reflectWalls(p){
+  const lim=released?HALF:(-HALF+cellWidth);
+  if(p.pos.x-RADIUS<-HALF){ p.pos.x=-HALF+RADIUS; p.vel.x=Math.abs(p.vel.x); }
+  if(p.pos.x+RADIUS>lim){ p.pos.x=lim-RADIUS; p.vel.x=-Math.abs(p.vel.x); }
+  if(p.pos.y-RADIUS<-HALF){ p.pos.y=-HALF+RADIUS; p.vel.y=Math.abs(p.vel.y); }
+  if(p.pos.y+RADIUS>lim){ p.pos.y=lim-RADIUS; p.vel.y=-Math.abs(p.vel.y); }
+  if(p.pos.z-RADIUS<-HALF){ p.pos.z=-HALF+RADIUS; p.vel.z=Math.abs(p.vel.z); }
+  if(p.pos.z+RADIUS>lim){ p.pos.z=lim-RADIUS; p.vel.z=-Math.abs(p.vel.z); }
+}
+function stepPhysics(dt){
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    p.pos.x+=p.vel.x*dt; p.pos.y+=p.vel.y*dt; p.pos.z+=p.vel.z*dt;
+    reflectWalls(p);
+  }
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      resolveCollision(particles[i],particles[j]);
+    }
+  }
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i], mesh=meshes[i];
+    mesh.position.set(p.pos.x,p.pos.y,p.pos.z);
+    const ix=cellIndex1(p.pos.x), iy=cellIndex1(p.pos.y), iz=cellIndex1(p.pos.z);
+    const cell=flatIndex(ix,iy,iz);
+    if(cell!==p.cell){
+      p.cell=cell;
+      const t=(ix+iy+iz)/(3*Math.max(1,numCells-1));
+      const rgb=lerpColor01(ORDER_RGB,DISORDER_RGB,t);
+      mesh.material.color.setRGB(rgb[0],rgb[1],rgb[2]);
+      mesh.material.emissive.setRGB(rgb[0],rgb[1],rgb[2]);
+    }
+  }
+}
+
+/* ---------- camera controls ---------- */
+const activePointers=new Map();
+let dragLast=null;
+let pinchStartDist=null, pinchStartRadius=null;
+const hint=document.getElementById('rotate-hint');
+let hintHidden=false;
+function hideHint(){ if(!hintHidden){ hint.classList.add('hidden'); hintHidden=true; } }
+
+canvas.addEventListener('pointerdown',function(e){
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(activePointers.size===1){ dragLast={x:e.clientX,y:e.clientY}; }
+  if(activePointers.size===2){
+    const pts=Array.from(activePointers.values());
+    pinchStartDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    pinchStartRadius=camRadius;
+  }
+});
+canvas.addEventListener('pointermove',function(e){
+  if(!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  hideHint();
+  if(activePointers.size===1&&dragLast){
+    const dx=e.clientX-dragLast.x, dy=e.clientY-dragLast.y;
+    camTheta-=dx*0.006;
+    camPhi=Math.max(0.25,Math.min(Math.PI-0.25,camPhi-dy*0.006));
+    dragLast={x:e.clientX,y:e.clientY};
+    updateCameraPos();
+  } else if(activePointers.size===2&&pinchStartDist){
+    const pts=Array.from(activePointers.values());
+    const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    camRadius=Math.max(9,Math.min(30,pinchStartRadius*(pinchStartDist/dist)));
+    updateCameraPos();
+  }
+});
+function endPointer(e){
+  activePointers.delete(e.pointerId);
+  if(activePointers.size<1) dragLast=null;
+  if(activePointers.size<2) pinchStartDist=null;
+  if(activePointers.size===1){ dragLast=Array.from(activePointers.values())[0]; }
+}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  hideHint();
+  camRadius=Math.max(9,Math.min(30,camRadius+e.deltaY*0.01));
+  updateCameraPos();
+},{passive:false});
+
+/* ---------- resize ---------- */
+function resizeStage(){
+  const rect=canvas.getBoundingClientRect();
+  const w=Math.max(1,rect.width), h=Math.max(1,rect.height);
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resizeStage);
+
+/* ---------- HUD + graph ---------- */
+const cellBarsContainer=document.getElementById('cell-bars');
+const cellsLabelEl=document.getElementById('hud-cells-label');
+let showCellLabels=(numCells*numCells*numCells)<=10;
+let cellFillEls=[], cellCountEls=[];
+function rebuildCellBars(){
+  const totalCells=numCells*numCells*numCells;
+  cellBarsContainer.innerHTML='';
+  cellBarsContainer.style.gap=totalCells>40?'1px':(totalCells>20?'2px':'4px');
+  showCellLabels=totalCells<=10;
+  cellFillEls=[]; cellCountEls=[];
+  for(let i=0;i<totalCells;i++){
+    const bar=document.createElement('div');
+    bar.className='cell-bar';
+    const fill=document.createElement('div');
+    fill.className='fill';
+    bar.appendChild(fill);
+    cellFillEls.push(fill);
+    if(showCellLabels){
+      const count=document.createElement('div');
+      count.className='count';
+      count.textContent='0';
+      bar.appendChild(count);
+      cellCountEls.push(count);
+    } else {
+      cellCountEls.push(null);
+    }
+    cellBarsContainer.appendChild(bar);
+  }
+  cellsLabelEl.textContent=
+    'occupancy \u2014 '+numCells+'\u00B3 = '+totalCells+' cubes, '+cellWidth+' unit'+(cellWidth===1?'':'s')+' per edge';
+}
+const hudOmega=document.getElementById('hud-omega');
+const hudS=document.getElementById('hud-s');
+const whyOmegaNow=document.getElementById('why-omega-now');
+const whyOmegaMax=document.getElementById('why-omega-max');
+const graphCanvas=document.getElementById('graph-canvas');
+const gctx=graphCanvas.getContext('2d');
+
+let history=[];
+let simTime=0;
+
+function cellCounts(){
+  const total=numCells*numCells*numCells;
+  const counts=new Array(total).fill(0);
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i];
+    counts[flatIndex(cellIndex1(p.pos.x),cellIndex1(p.pos.y),cellIndex1(p.pos.z))]++;
+  }
+  return counts;
+}
+
+function refreshHUD(){
+  const counts=cellCounts();
+  const omega=multinomial(N,counts);
+  const omegaMax=maxMultinomial(N,numCells*numCells*numCells);
+  const lnOmega=lnBigInt(omega);
+  const lnOmegaMax=lnBigInt(omegaMax);
+  const frac=lnOmegaMax>0?lnOmega/lnOmegaMax:0;
+  const color=lerpColor(ORDER_RGB,DISORDER_RGB,frac);
+
+  const maxCount=Math.max(1,...counts);
+  const totalCells=numCells*numCells*numCells;
+  for(let i=0;i<totalCells;i++){
+    const pct=6+(counts[i]/maxCount)*88;
+    cellFillEls[i].style.height=pct+'%';
+    cellFillEls[i].style.background=color;
+    if(cellCountEls[i]) cellCountEls[i].textContent=counts[i];
+  }
+  hudOmega.innerHTML=formatSci(omega);
+  hudOmega.style.color=color;
+  hudS.textContent=lnOmega.toFixed(2);
+  hudS.style.color=color;
+  whyOmegaNow.innerHTML=formatSci(omega);
+  whyOmegaMax.innerHTML=formatSci(omegaMax);
+
+  if(released){
+    history.push({t:simTime,ln:lnOmega});
+    if(history.length>400) history.shift();
+  }
+  drawGraph(lnOmegaMax);
+}
+
+function drawGraph(lnOmegaMax){
+  const w=graphCanvas.clientWidth, h=graphCanvas.clientHeight;
+  const dpr=window.devicePixelRatio||1;
+  const targetW=Math.round(w*dpr), targetH=Math.round(h*dpr);
+  if(graphCanvas.width!==targetW||graphCanvas.height!==targetH){
+    graphCanvas.width=targetW; graphCanvas.height=targetH;
+  }
+  gctx.setTransform(dpr,0,0,dpr,0,0);
+  gctx.clearRect(0,0,w,h);
+
+  const padL=6,padR=6,padT=10,padB=16;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const maxY=Math.max(lnOmegaMax,1);
+
+  gctx.strokeStyle='rgba(255,255,255,0.18)';
+  gctx.setLineDash([4,4]);
+  gctx.beginPath();
+  gctx.moveTo(padL,padT);
+  gctx.lineTo(w-padR,padT);
+  gctx.stroke();
+  gctx.setLineDash([]);
+
+  gctx.strokeStyle='rgba(255,255,255,0.12)';
+  gctx.beginPath();
+  gctx.moveTo(padL,h-padB);
+  gctx.lineTo(w-padR,h-padB);
+  gctx.stroke();
+
+  if(history.length<2){
+    gctx.fillStyle='rgba(255,255,255,0.32)';
+    gctx.font='11px JetBrains Mono, monospace';
+    gctx.fillText(released?'collecting\u2026':'press Release to begin',padL,h-padB-6);
+    return;
+  }
+
+  const tMax=history[history.length-1].t;
+  const tMin=Math.max(0,tMax-30);
+  gctx.beginPath();
+  let started=false;
+  for(let i=0;i<history.length;i++){
+    const pt=history[i];
+    if(pt.t<tMin) continue;
+    const x=padL+((pt.t-tMin)/Math.max(1,tMax-tMin))*plotW;
+    const y=padT+plotH*(1-pt.ln/maxY);
+    if(!started){ gctx.moveTo(x,y); started=true; } else { gctx.lineTo(x,y); }
+  }
+  const lastFrac=history[history.length-1].ln/maxY;
+  gctx.strokeStyle=lerpColor(ORDER_RGB,DISORDER_RGB,lastFrac);
+  gctx.lineWidth=2;
+  gctx.stroke();
+}
+
+/* ---------- controls wiring ---------- */
+const particleSlider=document.getElementById('particle-slider');
+const particleLabel=document.getElementById('particle-label');
+const boxesSlider=document.getElementById('boxes-slider');
+const boxesLabel=document.getElementById('boxes-label');
+const speedSlider=document.getElementById('speed-slider');
+const speedLabel=document.getElementById('speed-label');
+const btnRelease=document.getElementById('btn-release');
+const btnReset=document.getElementById('btn-reset');
+
+particleSlider.addEventListener('input',function(){ particleLabel.textContent=particleSlider.value; });
+particleSlider.addEventListener('change',function(){ N=parseInt(particleSlider.value,10); resetSim(); });
+boxesSlider.addEventListener('input',function(){ boxesLabel.textContent=boxesSlider.value; });
+boxesSlider.addEventListener('change',function(){
+  numCells=parseInt(boxesSlider.value,10);
+  cellWidth=(HALF*2)/numCells;
+  rebuildGrid();
+  rebuildCellBars();
+  resetSim();
+});
+speedSlider.addEventListener('input',function(){
+  const pct=parseInt(speedSlider.value,10);
+  speedMult=pct/100;
+  speedLabel.textContent=speedMult.toFixed(1)+'\u00D7';
+});
+
+function resetSim(){
+  released=false; releaseAnimStart=null;
+  history=[]; simTime=0;
+  spawnParticles(N);
+  [gateX,gateY,gateZ].forEach(function(g){ g.visible=true; g.material.opacity=0.16; });
+  btnRelease.disabled=false;
+  refreshHUD();
+}
+function doRelease(){
+  if(released) return;
+  released=true;
+  releaseAnimStart=performance.now();
+  btnRelease.disabled=true;
+}
+btnRelease.addEventListener('click',doRelease);
+btnReset.addEventListener('click',resetSim);
+
+/* ---------- main loop ---------- */
+let lastTime=null;
+let hudAccum=0;
+function animate(now){
+  requestAnimationFrame(animate);
+  if(lastTime===null) lastTime=now;
+  let dt=(now-lastTime)/1000;
+  dt=Math.min(dt,0.05);
+  lastTime=now;
+
+  if(releaseAnimStart!==null){
+    const p=Math.min(1,(now-releaseAnimStart)/500);
+    const op=0.16*(1-p);
+    gateX.material.opacity=op; gateY.material.opacity=op; gateZ.material.opacity=op;
+    if(p>=1){ gateX.visible=false; gateY.visible=false; gateZ.visible=false; releaseAnimStart=null; }
+  }
+
+  const simDt=dt*speedMult;
+  stepPhysics(simDt);
+  if(released) simTime+=simDt;
+
+  hudAccum+=dt;
+  if(hudAccum>0.1){ hudAccum=0; refreshHUD(); }
+
+  renderer.render(scene,camera);
+}
+
+/* ---------- init ---------- */
+rebuildGrid();
+rebuildCellBars();
+resizeStage();
+spawnParticles(N);
+refreshHUD();
+requestAnimationFrame(animate);
+
+})();
+</script>
+</body>
+</html>

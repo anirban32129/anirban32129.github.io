@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/cyclotron_simulator.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyclotron — Resonant Particle Acceleration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.webgpu.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+  :root{
+    --bg:#070a0f; --panel:#0e131c; --panel2:#121927; --border:#1c2635;
+    --text:#e8edf5; --text-dim:#7c8798; --cyan:#3ecfe0; --amber:#ff9d4d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+    -webkit-tap-highlight-color:transparent;}
+  body{padding:14px 14px 44px;}
+  .wrap{max-width:760px;margin:0 auto;}
+  .layout{display:grid;grid-template-columns:1fr;gap:12px;}
+  .side-col{display:flex;flex-direction:column;gap:12px;}
+  @media (min-width:860px){
+    .wrap{max-width:1120px;}
+    .layout{grid-template-columns:1fr 340px;align-items:start;}
+    .side-col{position:sticky;top:14px;}
+  }
+  .note{font-size:0.85rem;line-height:1.6;color:var(--text);margin:0 0 10px;}
+  .note:last-child{margin-bottom:0;}
+  .note b{font-weight:600;}
+  .note-list{margin:0;padding-left:18px;font-size:0.85rem;line-height:1.6;color:var(--text);}
+  .note-list li{margin-bottom:8px;}
+  .note-list li:last-child{margin-bottom:0;}
+  h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.55rem;
+    margin:4px 0 2px;letter-spacing:-0.01em;}
+  .tag{color:var(--text-dim);font-size:0.83rem;margin:0 0 16px;}
+
+  .panel{background:linear-gradient(180deg, var(--panel2), var(--panel));
+    border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:0.76rem;letter-spacing:0.08em;
+    text-transform:uppercase;color:var(--text-dim);margin:0 0 10px;font-weight:600;}
+
+  .canvas3d-container{width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%, #101823, #05070b 75%);touch-action:none;position:relative;}
+  .canvas3d-container canvas{display:block;width:100%!important;height:100%!important;}
+  .fallback-note{display:none;font-size:0.78rem;line-height:1.4;color:var(--text-dim);padding:10px 2px 0;}
+  .three-failed .canvas3d-container{display:none;}
+  .three-failed .fallback-note{display:block;}
+
+  .viewer-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  button{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:0.82rem;color:var(--text);
+    background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  button:active{transform:scale(0.97);}
+  button.primary{background:linear-gradient(135deg,var(--cyan),#2a9fb0);color:#052026;border:none;}
+  button.toggle.on{background:linear-gradient(135deg,var(--amber),#c96f24);color:#2b1400;border:none;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
+  .stat{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;}
+  .stat .lbl{font-size:0.66rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;}
+  .stat .val{font-family:'IBM Plex Mono',monospace;font-size:1rem;margin-top:3px;color:var(--text);}
+  .stat.energy .val{color:var(--amber);}
+  .stat.field .val{color:var(--cyan);}
+
+  canvas.scope{width:100%;height:78px;display:block;border-radius:8px;background:#05070b;border:1px solid var(--border);}
+
+  .ctrl-group{margin-bottom:16px;}
+  .ctrl-group:last-child{margin-bottom:0;}
+  .ctrl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px;}
+  .ctrl-row label{font-size:0.83rem;color:var(--text);font-weight:500;}
+  .ctrl-row .readout{font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--cyan);white-space:nowrap;}
+
+  input[type=range]{width:100%;height:30px;-webkit-appearance:none;background:transparent;display:block;}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--border);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--cyan);border:3px solid #06171b;margin-top:-8px;box-shadow:0 0 0 1px rgba(62,207,224,0.35);}
+  input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--border);}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--cyan);border:3px solid #06171b;}
+
+  select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:9px;
+    padding:11px 10px;font-family:'IBM Plex Sans',sans-serif;font-size:0.88rem;}
+
+  canvas.schematic{width:100%;aspect-ratio:1/1;display:block;border-radius:10px;background:#05070b;border:1px solid var(--border);}
+
+  .formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;}
+  .formula-grid div{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;
+    font-family:'IBM Plex Mono',monospace;font-size:0.85rem;color:var(--text);}
+  .formula-grid .desc{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:0.7rem;
+    color:var(--cyan);margin-top:4px;}
+
+  .adv-toggle{font-size:0.78rem;color:var(--text-dim);cursor:pointer;user-select:none;}
+  .adv-body{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
+  .adv-body.open{display:block;}
+
+  footer{text-align:center;color:var(--text-dim);font-size:0.72rem;margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cyclotron</h1>
+  <p class="tag">Resonant acceleration in a uniform magnetic field — Class XII electromagnetism</p>
+
+  <div class="layout">
+  <main class="main-col">
+
+  <div class="panel viewer3d-wrap" id="viewer3dWrap">
+    <div class="canvas3d-container" id="c3dContainer"></div>
+    <p class="fallback-note">3D rendering isn't available on this device, so the top-down schematic below is doing the work instead — the physics driving it is identical.</p>
+    <div class="viewer-controls">
+      <button class="primary" id="btnPlay">Pause</button>
+      <button id="btnReset">Reset</button>
+      <button class="toggle" id="btnBeam">Beam mode</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Live readout — tracked particle</h2>
+    <div class="stat-grid">
+      <div class="stat field"><div class="lbl">Orbit radius</div><div class="val" id="statR">0.000 m</div></div>
+      <div class="stat"><div class="lbl">Speed</div><div class="val" id="statSpeed">—</div></div>
+      <div class="stat energy"><div class="lbl">Kinetic energy</div><div class="val" id="statKE">—</div></div>
+      <div class="stat"><div class="lbl">Revolutions to exit</div><div class="val" id="statRevs">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Gap voltage · V(t) = V₀ cos(ωt)</h2>
+    <canvas class="scope" id="scopeCanvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>Controls</h2>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><label>Particle</label></div>
+      <select id="selParticle">
+        <option value="proton">Proton — p⁺</option>
+        <option value="deuteron">Deuteron — d⁺</option>
+        <option value="alpha">Alpha particle — α²⁺</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><label>Magnetic field B</label><span class="readout" id="rdB">1.00 T</span></div>
+      <input type="range" id="sldB" min="0.2" max="2.5" step="0.05" value="1.0">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><label>Revolutions before extraction</label><span class="readout" id="rdN">15 turns</span></div>
+      <input type="range" id="sldN" min="3" max="45" step="1" value="15">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><label>Dee radius R</label><span class="readout" id="rdR">0.30 m</span></div>
+      <input type="range" id="sldR" min="0.10" max="0.50" step="0.01" value="0.30">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><label>Animation speed</label><span class="readout" id="rdSpeed">1.00 rev/s</span></div>
+      <input type="range" id="sldSpeed" min="0.25" max="4" step="0.25" value="1">
+    </div>
+    <div class="ctrl-group">
+      <div class="adv-toggle" id="advToggle">▸ Advanced — detune the RF drive off resonance</div>
+      <div class="adv-body" id="advBody">
+        <div class="ctrl-row"><label>Drive frequency offset</label><span class="readout" id="rdDetune">0%</span></div>
+        <input type="range" id="sldDetune" min="-30" max="30" step="1" value="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Top-down schematic</h2>
+    <canvas class="schematic" id="schematicCanvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>Formulas, with live values for the settings above</h2>
+    <div class="formula-grid">
+      <div>ω&nbsp;=&nbsp;qB/m<span class="desc">independent of speed or radius</span></div>
+      <div>f&nbsp;=&nbsp;qB/2πm<span class="desc" id="fmlFreq">—</span></div>
+      <div>T&nbsp;=&nbsp;2πm/qB<span class="desc" id="fmlPeriod">—</span></div>
+      <div>v_max&nbsp;=&nbsp;qBR/m<span class="desc" id="fmlVmax">—</span></div>
+      <div>KE_max&nbsp;=&nbsp;q²B²R²/2m<span class="desc" id="fmlKEmax">—</span></div>
+      <div>V₀&nbsp;=&nbsp;KE_max/2qN<span class="desc" id="fmlV0">—</span></div>
+      <div>r&nbsp;=&nbsp;mv/qB<span class="desc">orbit radius grows with speed</span></div>
+    </div>
+  </div>
+
+  </main>
+
+  <aside class="side-col">
+    <div class="panel">
+      <h2>What you're looking at</h2>
+      <p class="note">The two grey plates are the <b>dees</b> — hollow electrodes where the particle just coasts in a circle, steered by the magnetic field. The glowing strip between them is the <b>gap</b>, the only place an electric field exists; its colour and brightness track the field as it oscillates. The particle's own colour shows its <b>current energy</b> — blue near the centre, shifting toward white-hot as it speeds up. The three small arrows mark the magnetic field, pointing straight up through the whole setup.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Why it works</h2>
+      <p class="note">A magnetic field alone can't speed a particle up — the force <i>qv</i>×<i>B</i> is always perpendicular to the velocity, so it only bends the path. The cyclotron adds an electric field, but only in the gap, flipping direction every time the particle is about to cross it. Each crossing gives a small push; the magnetic field's only job is to curve the particle back around for the next one.</p>
+      <p class="note">The trick that makes it practical: balancing the magnetic force against the centripetal force, <i>qvB</i>&nbsp;=&nbsp;<i>mv</i>²/<i>r</i>, gives <i>r</i>&nbsp;=&nbsp;<i>mv</i>/<i>qB</i> — the radius grows with speed, as expected. But the time for one full circle, <i>T</i>&nbsp;=&nbsp;2π<i>r</i>/<i>v</i>, works out to 2π<i>m</i>/<i>qB</i> — the <i>v</i> cancels. Every circle takes the same time, however fast the particle is already going. That's why one fixed-frequency oscillator keeps working the whole way out: the particle is always back at the gap exactly on the beat.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Where it breaks down</h2>
+      <p class="note">This only holds while mass stays constant. Push the particle fast enough and relativity raises its effective mass, which lengthens <i>T</i> — the particle starts arriving at the gap late, drifts out of phase, and eventually gets slowed instead of pushed. That caps how much energy a fixed-frequency cyclotron can reach.</p>
+      <p class="note">It's also why this works well for protons, deuterons, and alpha particles but poorly for electrons: an electron's mass is about 1800× smaller, so it turns relativistic at a tiny fraction of the energy a proton would need. Synchrocyclotrons (which slowly lower the drive frequency) and synchrotrons (which ramp the field instead) are the usual fix, and the usual next machine students meet after this one.</p>
+    </div>
+
+    <div class="panel">
+      <h2>JEE watch-outs</h2>
+      <ul class="note-list">
+        <li>"Independent of speed" applies to the period and frequency only — radius and speed both grow throughout the run. A question can ask about either and expects very different reasoning.</li>
+        <li>Given just B, q, m, and R(max), you can find v_max, KE_max, f, and T without ever knowing the voltage — the voltage only sets how many revolutions it takes to get there, not the final energy.</li>
+        <li>Direction of circulation flips with the sign of the charge — work it out from qv×B rather than assuming a direction.</li>
+        <li>The cyclotron frequency and the oscillator's drive frequency are the same number only at resonance. The detuning slider in Controls shows what happens once they're not.</li>
+      </ul>
+    </div>
+  </aside>
+  </div>
+
+  <footer>Animation time is stretched — real cyclotron periods are tens of nanoseconds. Displayed frequencies, periods, and energies are the true physical values.</footer>
+</div>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   PHYSICS CONSTANTS & STATE
+   Single source of truth. The 3D scene, the 2D schematic, and
+   the oscilloscope are all just different views onto `particles`.
+   ============================================================ */
+const PARTICLE_TYPES = {
+  proton:   { q: 1.602176634e-19, m: 1.67262192369e-27 },
+  deuteron: { q: 1.602176634e-19, m: 3.3435837724e-27 },
+  alpha:    { q: 3.204353268e-19, m: 6.6446573357e-27 },
+};
+
+const state = {
+  particleKey: 'proton',
+  B: 1.0,        // tesla
+  targetRevs: 15,// target revolutions before extraction — drives V0 (see currentV0)
+  R: 0.30,       // dee radius, m
+  animSpeed: 1.0,// visual revolutions per second
+  detune: 0,     // % drive frequency offset from resonance
+  beamMode: false,
+  running: true,
+  simTime: 0,    // accumulated true physical time, s
+};
+
+const NUM_BEAM = 220;
+const GAP_FRACTION = 0.028;     // gapHalfWidth = GAP_FRACTION * R
+const SUBSTEPS_PER_REV = 90;
+const TRAIL_LEN = 190;
+const BEAD_STRIDE = 4;
+const MAX_BEADS = Math.ceil(TRAIL_LEN/BEAD_STRIDE);
+const MAX_DT = 0.05;
+
+let particles = [];   // {x,z,vx,vz,phase,exited,exitPulse}
+let heroTrail = [];   // {x,z,spd}
+let heroExitTimer = 0;
+
+function currentParticle(){ return PARTICLE_TYPES[state.particleKey]; }
+function omega(){ const p=currentParticle(); return p.q*state.B/p.m; }
+function driveOmega(){ return omega()*(1+state.detune/100); }
+function freqHz(){ return omega()/(2*Math.PI); }
+function periodS(){ return 2*Math.PI/omega(); }
+function gapHalf(){ return GAP_FRACTION*state.R; }
+function keMaxJ(){ const p=currentParticle(); return (p.q*p.q*state.B*state.B*state.R*state.R)/(2*p.m); }
+function keMaxEV(){ return keMaxJ()/currentParticle().q; }
+function vMax(){ const p=currentParticle(); return p.q*state.B*state.R/p.m; }
+function currentV0(){ return keMaxJ()/(2*currentParticle().q*state.targetRevs); }
+function estRevs(){ return keMaxJ()/(2*currentParticle().q*currentV0()); }
+
+function smoothstep(e0,e1,x){ const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0))); return t*t*(3-2*t); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+function makeParticle(phase){
+  return { x:0, z:0, vx:0, vz:0, phase, exited:false, exitPulse:0 };
+}
+
+function resetSim(){
+  state.simTime = 0;
+  heroExitTimer = 0;
+  const n = state.beamMode ? NUM_BEAM : 1;
+  particles = [ makeParticle(0) ]; // hero always starts at peak field, phase 0
+  for(let i=1;i<n;i++){ particles.push(makeParticle(Math.random()*Math.PI*2)); }
+  heroTrail = [];
+  updateReadouts();
+}
+
+/* Boris pusher: exact energy-conserving rotation for the magnetic
+   part, explicit half-kicks for the (occasional) electric part.
+   Motion is confined to the horizontal x-z plane; B = (0,B,0). */
+function borisStep(p, dt, q, m, B, Ez){
+  const k = (q*dt)/(2*m);
+  const vmx = p.vx, vmz = p.vz + k*Ez;
+  const t = k*B;
+  const vpx = vmx - vmz*t;
+  const vpz = vmz + vmx*t;
+  const s = 2*t/(1+t*t);
+  const vplusx = vmx - vpz*s;
+  const vplusz = vmz + vpx*s;
+  p.vx = vplusx;
+  p.vz = vplusz + k*Ez;
+  p.x += p.vx*dt;
+  p.z += p.vz*dt;
+}
+
+function gapField(p, simTime){
+  const g = gapHalf();
+  const spatial = 1 - smoothstep(g*0.6, g*1.3, Math.abs(p.z));
+  if(spatial<=0) return 0;
+  const E0 = currentV0()/(2*g);
+  return E0*Math.cos(driveOmega()*simTime + p.phase)*spatial;
+}
+
+function physicsFrame(dtRealRaw){
+  const dtReal = Math.min(Math.max(dtRealRaw,0), MAX_DT);
+
+  if(state.running){
+    const T = periodS();
+    const simDtTotal = T*state.animSpeed*dtReal;
+    const physicsDt = T/SUBSTEPS_PER_REV;
+    let nSub = Math.max(1, Math.round(simDtTotal/physicsDt));
+    nSub = Math.min(nSub, 400);
+    const stepDt = simDtTotal/nSub;
+    const q = currentParticle().q, m = currentParticle().m, B = state.B;
+
+    for(let s=0;s<nSub;s++){
+      state.simTime += stepDt;
+      for(const p of particles){
+        if(p.exited) continue;
+        const Ez = gapField(p, state.simTime);
+        borisStep(p, stepDt, q, m, B, Ez);
+        if(Math.hypot(p.x,p.z) >= state.R){ p.exited = true; p.exitPulse = 1.0; }
+      }
+      const hero = particles[0];
+      if(!hero.exited){
+        heroTrail.push({x:hero.x, z:hero.z, spd:Math.hypot(hero.vx,hero.vz)});
+        if(heroTrail.length>TRAIL_LEN) heroTrail.shift();
+      }
+    }
+
+    for(let i=1;i<particles.length;i++){
+      const p = particles[i];
+      if(p.exited){
+        p.exitPulse = Math.max(0, p.exitPulse - dtReal*3);
+        if(p.exitPulse<=0){ Object.assign(p, makeParticle(Math.random()*Math.PI*2)); }
+      }
+    }
+    const hero = particles[0];
+    if(hero.exited){
+      heroExitTimer += dtReal;
+      hero.exitPulse = Math.max(0, hero.exitPulse - dtReal*1.1);
+      if(heroExitTimer > 2.2){ resetSim(); }
+    } else {
+      heroExitTimer = 0;
+    }
+  }
+  updateReadouts();
+}
+
+/* ============================================================
+   FORMATTING + READOUTS
+   ============================================================ */
+function setText(id,val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+function formatFreq(f){ return f>=1e6 ? (f/1e6).toFixed(2)+' MHz' : f>=1e3 ? (f/1e3).toFixed(2)+' kHz' : f.toFixed(1)+' Hz'; }
+function formatTime(t){ return t<1e-6 ? (t*1e9).toFixed(1)+' ns' : t<1e-3 ? (t*1e6).toFixed(2)+' µs' : (t*1e3).toFixed(2)+' ms'; }
+function formatEnergy(eV){ return eV>=1e6 ? (eV/1e6).toFixed(2)+' MeV' : eV>=1e3 ? (eV/1e3).toFixed(2)+' keV' : eV.toFixed(0)+' eV'; }
+function formatSpeed(v){ return (v/1e6).toFixed(2)+' ×10⁶ m/s'; }
+function formatVoltage(v){ return v>=1e6 ? (v/1e6).toFixed(2)+' MV' : v>=1e3 ? (v/1e3).toFixed(1)+' kV' : v.toFixed(0)+' V'; }
+
+function updateReadouts(){
+  const hero = particles[0];
+  const spd = Math.hypot(hero.vx,hero.vz);
+  const rho = Math.hypot(hero.x,hero.z);
+  const keEV = (0.5*currentParticle().m*spd*spd)/currentParticle().q;
+  setText('statR', hero.exited ? 'extracted' : rho.toFixed(3)+' m');
+  setText('statSpeed', hero.exited ? '—' : formatSpeed(spd));
+  setText('statKE', formatEnergy(keEV) + (hero.exited?' (final)':''));
+  setText('statRevs', estRevs().toFixed(1));
+  setText('fmlFreq', formatFreq(freqHz()));
+  setText('fmlPeriod', formatTime(periodS()));
+  setText('fmlVmax', formatSpeed(vMax()));
+  setText('fmlKEmax', formatEnergy(keMaxEV()));
+  setText('fmlV0', formatVoltage(currentV0()));
+}
+
+function speedColor(spd){
+  const t = Math.min(1, spd/Math.max(1,vMax()));
+  const stops = [[0.15,0.35,0.9],[0.25,0.85,0.95],[1.0,0.62,0.25],[1.0,0.95,0.85]];
+  const sc = t*(stops.length-1);
+  const i0 = Math.floor(sc), i1 = Math.min(stops.length-1,i0+1), lt = sc-i0;
+  return [lerp(stops[i0][0],stops[i1][0],lt), lerp(stops[i0][1],stops[i1][1],lt), lerp(stops[i0][2],stops[i1][2],lt)];
+}
+
+/* ============================================================
+   THREE.JS — WebGPU with automatic WebGL2 fallback (built into
+   WebGPURenderer itself). Everything here is best-effort: if it
+   throws at any point, we fall back to the 2D schematic only.
+   ============================================================ */
+let renderer, scene, camera, controls;
+let heroMesh, heroHalo, heroHalo2, heroLine, gapMat;
+let beamCore, beamHalo, trailBeads;
+let threeReady = false;
+const _tmpMat = new THREE.Matrix4();
+const _tmpColor = new THREE.Color();
+
+function buildScene(){
+  const gapAngle = 0.055;
+  const deeThickness = 0.05;
+
+  const deeGeo = new THREE.CylinderGeometry(1.0,1.0,deeThickness,64,1,false, gapAngle, Math.PI-2*gapAngle);
+  const deeMat = new THREE.MeshPhysicalMaterial({ color:0x8fa4b8, metalness:0.8, roughness:0.32, clearcoat:0.5, clearcoatRoughness:0.25 });
+  const deeA = new THREE.Mesh(deeGeo, deeMat);
+  const deeB = new THREE.Mesh(deeGeo, deeMat);
+  deeB.rotation.y = Math.PI;
+  scene.add(deeA, deeB);
+
+  const gapGeo = new THREE.CylinderGeometry(1.0,1.0,deeThickness*1.4,24,1,false, -gapAngle, gapAngle*2);
+  gapMat = new THREE.MeshBasicMaterial({ color:0x3ecfe0, transparent:true, opacity:0.7 });
+  const gapIndA = new THREE.Mesh(gapGeo, gapMat);
+  const gapIndB = new THREE.Mesh(gapGeo, gapMat);
+  gapIndB.rotation.y = Math.PI;
+  scene.add(gapIndA, gapIndB);
+
+  const ambient = new THREE.AmbientLight(0x445566, 1.4);
+  const dLight = new THREE.DirectionalLight(0xffffff, 3.2);
+  dLight.position.set(2,3,1.5);
+  const rim = new THREE.PointLight(0x3ecfe0, 9, 9);
+  rim.position.set(-1.5,1.0,-1.2);
+  const rim2 = new THREE.PointLight(0xff9d4d, 6, 8);
+  rim2.position.set(1.6,0.9,1.1);
+  scene.add(ambient, dLight, rim, rim2);
+
+  const grid = new THREE.GridHelper(3.2, 24, 0x223047, 0x121a26);
+  grid.position.y = -0.03;
+  scene.add(grid);
+
+  const arrowDir = new THREE.Vector3(0,1,0);
+  [[1.35,0],[-1.35,0],[0,1.35]].forEach(([ax,az])=>{
+    const arrow = new THREE.ArrowHelper(arrowDir, new THREE.Vector3(ax,0,az), 0.34, 0x3ecfe0, 0.09, 0.05);
+    scene.add(arrow);
+  });
+
+  const heroGeo = new THREE.SphereGeometry(0.02,16,16);
+  const heroMat = new THREE.MeshBasicMaterial({ color:0x5b8cff });
+  heroMesh = new THREE.Mesh(heroGeo, heroMat);
+  const haloGeo = new THREE.SphereGeometry(0.048,16,16);
+  const haloMat = new THREE.MeshBasicMaterial({ color:0x5b8cff, transparent:true, opacity:0.32, blending:THREE.AdditiveBlending, depthWrite:false });
+  heroHalo = new THREE.Mesh(haloGeo, haloMat);
+  const halo2Geo = new THREE.SphereGeometry(0.09,16,16);
+  const halo2Mat = new THREE.MeshBasicMaterial({ color:0x5b8cff, transparent:true, opacity:0.13, blending:THREE.AdditiveBlending, depthWrite:false });
+  heroHalo2 = new THREE.Mesh(halo2Geo, halo2Mat);
+  heroMesh.add(heroHalo, heroHalo2);
+  scene.add(heroMesh);
+
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_LEN*3),3));
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_LEN*3),3));
+  trailGeo.setDrawRange(0,0);
+  const trailMat = new THREE.LineBasicMaterial({ vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false });
+  heroLine = new THREE.Line(trailGeo, trailMat);
+  scene.add(heroLine);
+
+  const beadGeo = new THREE.SphereGeometry(0.016,8,6);
+  const beadMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false });
+  trailBeads = new THREE.InstancedMesh(beadGeo, beadMat, MAX_BEADS);
+  trailBeads.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BEADS*3), 3);
+  scene.add(trailBeads);
+
+  const beamCoreGeo = new THREE.SphereGeometry(0.011,8,6);
+  const beamCoreMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false });
+  beamCore = new THREE.InstancedMesh(beamCoreGeo, beamCoreMat, NUM_BEAM);
+  beamCore.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NUM_BEAM*3), 3);
+  beamCore.visible = false;
+  scene.add(beamCore);
+
+  const beamHaloGeo = new THREE.SphereGeometry(0.028,8,6);
+  const beamHaloMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false });
+  beamHalo = new THREE.InstancedMesh(beamHaloGeo, beamHaloMat, NUM_BEAM);
+  beamHalo.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NUM_BEAM*3), 3);
+  beamHalo.visible = false;
+  scene.add(beamHalo);
+}
+
+async function initThree(container){
+  try{
+    if(typeof THREE.WebGPURenderer !== 'function') throw new Error('WebGPURenderer not present in this build');
+    renderer = new THREE.WebGPURenderer({ antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setSize(container.clientWidth||300, container.clientHeight||300);
+    renderer.setClearColor(0x000000,0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    await renderer.init();
+    container.appendChild(renderer.domElement);
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(50, (container.clientWidth||300)/(container.clientHeight||300), 0.01, 100);
+    camera.position.set(1.5,1.3,1.6);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 4.5;
+    controls.maxPolarAngle = Math.PI*0.49;
+    controls.target.set(0,0,0);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.6;
+
+    buildScene();
+    threeReady = true;
+
+    if(window.ResizeObserver){
+      const ro = new ResizeObserver(()=>onResize(container));
+      ro.observe(container);
+    }
+    window.addEventListener('resize', ()=>onResize(container));
+  }catch(err){
+    console.warn('3D view unavailable, falling back to the 2D schematic:', err);
+    threeReady = false;
+    document.getElementById('viewer3dWrap').classList.add('three-failed');
+  }
+}
+
+function onResize(container){
+  if(!threeReady) return;
+  const w=container.clientWidth, h=container.clientHeight;
+  if(w<=0||h<=0) return;
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+}
+
+function syncThreeFromParticles(){
+  if(!threeReady) return;
+  const scale = 1.0/state.R;
+  const hero = particles[0];
+
+  if(!hero.exited){
+    heroMesh.visible = true;
+    heroMesh.position.set(hero.x*scale, 0, hero.z*scale);
+    const [r,g,b] = speedColor(Math.hypot(hero.vx,hero.vz));
+    heroMesh.material.color.setRGB(r,g,b);
+    heroHalo.material.color.setRGB(r,g,b);
+    heroHalo2.material.color.setRGB(r,g,b);
+  } else {
+    heroMesh.visible = false;
+  }
+
+  beamCore.visible = state.beamMode;
+  beamHalo.visible = state.beamMode;
+  if(state.beamMode){
+    for(let i=1;i<particles.length;i++){
+      const p = particles[i];
+      const slot = i-1;
+      if(p.exited){
+        _tmpMat.makeTranslation(0,-50,0);
+        beamCore.setMatrixAt(slot, _tmpMat);
+        beamHalo.setMatrixAt(slot, _tmpMat);
+      } else {
+        _tmpMat.makeTranslation(p.x*scale, 0, p.z*scale);
+        beamCore.setMatrixAt(slot, _tmpMat);
+        beamHalo.setMatrixAt(slot, _tmpMat);
+        const [r,g,b]=speedColor(Math.hypot(p.vx,p.vz));
+        _tmpColor.setRGB(r,g,b);
+        beamCore.setColorAt(slot, _tmpColor);
+        beamHalo.setColorAt(slot, _tmpColor);
+      }
+    }
+    beamCore.instanceMatrix.needsUpdate = true;
+    beamHalo.instanceMatrix.needsUpdate = true;
+    if(beamCore.instanceColor) beamCore.instanceColor.needsUpdate = true;
+    if(beamHalo.instanceColor) beamHalo.instanceColor.needsUpdate = true;
+  }
+
+  const n = heroTrail.length;
+  const tPos = heroLine.geometry.attributes.position;
+  const tCol = heroLine.geometry.attributes.color;
+  for(let i=0;i<TRAIL_LEN;i++){
+    const idx=i*3;
+    if(i<n){
+      const pt = heroTrail[i];
+      const fade = (i+1)/n;
+      const [r,g,b] = speedColor(pt.spd);
+      tPos.array[idx]=pt.x*scale; tPos.array[idx+1]=0.002; tPos.array[idx+2]=pt.z*scale;
+      tCol.array[idx]=r*fade; tCol.array[idx+1]=g*fade; tCol.array[idx+2]=b*fade;
+    } else {
+      tPos.array[idx]=0; tPos.array[idx+1]=-999; tPos.array[idx+2]=0;
+      tCol.array[idx]=0; tCol.array[idx+1]=0; tCol.array[idx+2]=0;
+    }
+  }
+  tPos.needsUpdate=true; tCol.needsUpdate=true;
+  heroLine.geometry.setDrawRange(0, Math.max(2,n));
+
+  const beadCount = Math.min(MAX_BEADS, Math.floor(n/BEAD_STRIDE));
+  for(let bi=0; bi<MAX_BEADS; bi++){
+    if(bi<beadCount){
+      const idx = Math.max(0, n-1-bi*BEAD_STRIDE);
+      const pt = heroTrail[idx];
+      const fade = 1 - bi/beadCount;
+      const [r,g,b] = speedColor(pt.spd);
+      _tmpMat.makeTranslation(pt.x*scale, 0.004, pt.z*scale);
+      trailBeads.setMatrixAt(bi, _tmpMat);
+      _tmpColor.setRGB(r*fade, g*fade, b*fade);
+      trailBeads.setColorAt(bi, _tmpColor);
+    } else {
+      _tmpMat.makeTranslation(0,-999,0);
+      trailBeads.setMatrixAt(bi, _tmpMat);
+    }
+  }
+  trailBeads.instanceMatrix.needsUpdate = true;
+  if(trailBeads.instanceColor) trailBeads.instanceColor.needsUpdate = true;
+
+  const phase = Math.cos(driveOmega()*state.simTime);
+  const mixT = (phase+1)/2;
+  gapMat.color.setRGB(lerp(0.243,1.0,mixT), lerp(0.812,0.616,mixT), lerp(0.878,0.302,mixT));
+  gapMat.opacity = 0.5 + 0.4*Math.abs(phase);
+}
+
+/* ============================================================
+   2D SCHEMATIC — plain Canvas2D, textbook top-down view.
+   Runs independently of the 3D scene so the demo always shows
+   something, even where WebGPU/WebGL both fail.
+   ============================================================ */
+const schematicCanvas = document.getElementById('schematicCanvas');
+const schematicCtx = schematicCanvas.getContext('2d');
+const scopeCanvas = document.getElementById('scopeCanvas');
+const scopeCtx = scopeCanvas.getContext('2d');
+
+function fitCanvasToDisplay(canvas){
+  const dpr = Math.min(window.devicePixelRatio||1,2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1,Math.round(rect.width*dpr));
+  const h = Math.max(1,Math.round(rect.height*dpr));
+  if(canvas.width!==w || canvas.height!==h){ canvas.width=w; canvas.height=h; }
+}
+
+function draw2DSchematic(){
+  fitCanvasToDisplay(schematicCanvas);
+  const ctx = schematicCtx;
+  const w = schematicCanvas.width, h = schematicCanvas.height;
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2;
+  const pxR = Math.min(w,h)*0.42;
+  const gpx = (gapHalf()/state.R)*pxR;
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,pxR,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle='rgba(62,207,224,0.09)';
+  ctx.fillRect(cx-pxR-4, cy-pxR-4, 2*pxR+8, (pxR+4)-gpx);
+  ctx.fillStyle='rgba(255,157,77,0.09)';
+  ctx.fillRect(cx-pxR-4, cy+gpx, 2*pxR+8, (pxR+4)-gpx);
+  ctx.restore();
+
+  ctx.beginPath(); ctx.arc(cx,cy,pxR,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,168,196,0.4)'; ctx.lineWidth=Math.max(1,w*0.0025); ctx.stroke();
+
+  ctx.strokeStyle='rgba(255,255,255,0.16)'; ctx.setLineDash([w*0.01,w*0.01]);
+  ctx.beginPath(); ctx.moveTo(cx-pxR,cy-gpx); ctx.lineTo(cx+pxR,cy-gpx);
+  ctx.moveTo(cx-pxR,cy+gpx); ctx.lineTo(cx+pxR,cy+gpx); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='rgba(150,168,196,0.7)';
+  ctx.font = `${Math.round(w*0.032)}px "IBM Plex Mono", monospace`;
+  ctx.textAlign='center';
+  ctx.fillText('D₁', cx, cy-pxR*0.55);
+  ctx.fillText('D₂', cx, cy+pxR*0.62);
+
+  ctx.fillStyle='rgba(62,207,224,0.55)';
+  ctx.font = `${Math.round(w*0.028)}px "IBM Plex Mono", monospace`;
+  const bDotR = Math.max(1.4, w*0.0035);
+  for(let gx=-2;gx<=2;gx++){
+    for(let gy=-2;gy<=2;gy++){
+      const px = cx+gx*pxR*0.32, py = cy+gy*pxR*0.32;
+      if(Math.hypot(px-cx,py-cy) > pxR*0.92) continue;
+      ctx.beginPath(); ctx.arc(px,py,bDotR*2.2,0,Math.PI*2); ctx.strokeStyle='rgba(62,207,224,0.35)'; ctx.lineWidth=1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px,py,bDotR,0,Math.PI*2); ctx.fillStyle='rgba(62,207,224,0.5)'; ctx.fill();
+    }
+  }
+
+  const toPx = (x,z)=>[cx+(x/state.R)*pxR, cy-(z/state.R)*pxR];
+
+  if(heroTrail.length>1){
+    ctx.beginPath();
+    for(let i=0;i<heroTrail.length;i++){
+      const [px,py] = toPx(heroTrail[i].x, heroTrail[i].z);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    const [r,g,b] = speedColor(heroTrail[heroTrail.length-1].spd);
+    ctx.strokeStyle = `rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},0.8)`;
+    ctx.lineWidth = Math.max(1.2,w*0.004);
+    ctx.stroke();
+  }
+
+  if(state.beamMode){
+    for(let i=1;i<particles.length;i++){
+      const p = particles[i];
+      if(p.exited) continue;
+      const [px,py] = toPx(p.x,p.z);
+      const [r,g,b] = speedColor(Math.hypot(p.vx,p.vz));
+      ctx.beginPath(); ctx.arc(px,py,Math.max(1,w*0.0055),0,Math.PI*2);
+      ctx.fillStyle = `rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
+      ctx.fill();
+    }
+  }
+
+  const hero = particles[0];
+  if(!hero.exited){
+    const [px,py] = toPx(hero.x,hero.z);
+    const [r,g,b] = speedColor(Math.hypot(hero.vx,hero.vz));
+    ctx.beginPath(); ctx.arc(px,py,Math.max(2,w*0.011),0,Math.PI*2);
+    ctx.fillStyle = `rgb(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)})`;
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = w*0.02;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawOscilloscope(){
+  fitCanvasToDisplay(scopeCanvas);
+  const ctx = scopeCtx;
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ const y=h*i/4; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2);
+  ctx.strokeStyle='rgba(255,255,255,0.14)'; ctx.stroke();
+
+  const T = periodS();
+  const windowT = T*3;
+  const N = 220;
+  ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const tt = state.simTime - windowT*(1-i/N);
+    const val = Math.cos(driveOmega()*tt);
+    const px = (i/N)*w, py = h/2 - val*(h*0.4);
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#ff9d4d'; ctx.lineWidth=Math.max(1.4,w*0.003); ctx.stroke();
+
+  const curVal = Math.cos(driveOmega()*state.simTime);
+  ctx.beginPath(); ctx.arc(w-2, h/2-curVal*(h*0.4), Math.max(2.5,w*0.006),0,Math.PI*2);
+  ctx.fillStyle='#fff'; ctx.fill();
+}
+
+/* ============================================================
+   UI WIRING
+   ============================================================ */
+function setupUI(){
+  const bind = (sliderId, readoutId, fmt, onChange, resets)=>{
+    const s = document.getElementById(sliderId), r = document.getElementById(readoutId);
+    s.addEventListener('input', ()=>{
+      onChange(parseFloat(s.value));
+      r.textContent = fmt(parseFloat(s.value));
+      if(resets) resetSim();
+    });
+  };
+
+  bind('sldB','rdB', v=>v.toFixed(2)+' T', v=>state.B=v, true);
+  bind('sldN','rdN', v=>Math.round(v)+(Math.round(v)===1?' turn':' turns'), v=>state.targetRevs=Math.round(v), true);
+  bind('sldR','rdR', v=>v.toFixed(2)+' m', v=>state.R=v, true);
+  bind('sldSpeed','rdSpeed', v=>v.toFixed(2)+' rev/s', v=>state.animSpeed=v, false);
+  bind('sldDetune','rdDetune', v=>(v>0?'+':'')+v+'%', v=>state.detune=v, false);
+
+  document.getElementById('selParticle').addEventListener('change', (e)=>{
+    state.particleKey = e.target.value;
+    resetSim();
+  });
+
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.addEventListener('click', ()=>{
+    state.running = !state.running;
+    btnPlay.textContent = state.running ? 'Pause' : 'Play';
+  });
+
+  document.getElementById('btnReset').addEventListener('click', resetSim);
+
+  const btnBeam = document.getElementById('btnBeam');
+  btnBeam.addEventListener('click', ()=>{
+    state.beamMode = !state.beamMode;
+    btnBeam.classList.toggle('on', state.beamMode);
+    btnBeam.textContent = state.beamMode ? 'Beam mode: on' : 'Beam mode';
+    resetSim();
+  });
+
+  const advToggle = document.getElementById('advToggle');
+  const advBody = document.getElementById('advBody');
+  advToggle.addEventListener('click', ()=>{
+    const open = advBody.classList.toggle('open');
+    advToggle.textContent = (open?'▾':'▸') + ' Advanced — detune the RF drive off resonance';
+  });
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+let lastT = performance.now();
+function frame(now){
+  const dtReal = (now-lastT)/1000;
+  lastT = now;
+  physicsFrame(dtReal);
+  if(threeReady){
+    try{
+      syncThreeFromParticles();
+      controls.update();
+      renderer.render(scene,camera);
+    }catch(err){
+      console.warn('3D render failed, switching to the 2D schematic:', err);
+      threeReady = false;
+      document.getElementById('viewer3dWrap').classList.add('three-failed');
+    }
+  }
+  draw2DSchematic();
+  drawOscilloscope();
+  requestAnimationFrame(frame);
+}
+
+setupUI();
+resetSim();
+initThree(document.getElementById('c3dContainer'));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

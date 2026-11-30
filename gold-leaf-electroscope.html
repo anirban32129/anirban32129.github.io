@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/gold-leaf-electroscope.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>The Gold-Leaf Electroscope — Interactive Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d120e;
+  --bg-vign:#060907;
+  --panel:#141a14;
+  --panel-2:#182018;
+  --brass:#c9a24b;
+  --brass-bright:#e7c977;
+  --brass-dim:#7d6636;
+  --line:#332d20;
+  --parchment:#ece4d3;
+  --ink-dim:#9a9583;
+  --positive:#c1652f;
+  --positive-bright:#e08a54;
+  --negative:#5b84a6;
+  --negative-bright:#82aecb;
+  --radius:4px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -10%, #1b2419 0%, var(--bg) 55%, var(--bg-vign) 100%);
+  color:var(--parchment);
+  font-family:'Spectral', Georgia, serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.app-header{
+  padding:22px 20px 14px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.22em;
+  color:var(--brass-dim);
+  text-transform:uppercase;
+}
+.app-header h1{
+  font-family:'Cormorant Garamond', serif;
+  font-weight:600;
+  font-size:clamp(28px,5vw,42px);
+  margin:6px 0 4px;
+  color:var(--brass-bright);
+  letter-spacing:0.01em;
+}
+.app-header p{
+  margin:0;
+  font-style:italic;
+  color:var(--ink-dim);
+  font-size:14px;
+}
+.layout{
+  display:flex;
+  flex-direction:column;
+  max-width:1400px;
+  margin:0 auto;
+}
+@media(min-width:900px){
+  .layout{flex-direction:row; align-items:stretch; min-height:calc(100vh - 96px);}
+}
+.viewport-pane{
+  position:relative;
+  height:46vh;
+  min-height:320px;
+  background:radial-gradient(ellipse at 50% 40%, #1a2318 0%, #0b0f0a 70%);
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+@media(min-width:900px){
+  .viewport-pane{flex:1 1 62%; height:auto; border-bottom:none; border-right:1px solid var(--line);}
+}
+#canvas-container{position:absolute; inset:0;}
+#canvas-container canvas{display:block; width:100%; height:100%;}
+.viewport-hint{
+  position:absolute;
+  left:14px; bottom:12px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:0.05em;
+  color:rgba(236,228,211,0.55);
+  background:rgba(10,13,9,0.45);
+  padding:5px 9px;
+  border:1px solid rgba(201,162,75,0.25);
+  border-radius:var(--radius);
+  transition:opacity 0.6s ease;
+  pointer-events:none;
+}
+.viewport-hint.hidden{opacity:0;}
+.autorotate-toggle{
+  position:absolute;
+  top:12px; right:14px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:0.05em;
+  color:var(--ink-dim);
+  background:rgba(10,13,9,0.55);
+  border:1px solid rgba(201,162,75,0.3);
+  border-radius:var(--radius);
+  padding:6px 10px;
+  cursor:pointer;
+  transition:color .15s ease, border-color .15s ease, background .15s ease;
+}
+.autorotate-toggle[aria-pressed="true"]{
+  color:var(--brass-bright);
+  border-color:var(--brass-dim);
+  background:rgba(201,162,75,0.12);
+}
+.autorotate-toggle:hover{color:var(--parchment);}
+.control-pane{
+  flex:0 0 auto;
+  padding:18px 18px 40px;
+  background:var(--panel);
+}
+@media(min-width:900px){
+  .control-pane{flex:0 0 38%; max-width:460px; overflow-y:auto;}
+}
+.panel-block{
+  position:relative;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px 15px 15px;
+  margin-bottom:14px;
+}
+.panel-block::before, .panel-block::after{
+  content:'';
+  position:absolute;
+  width:5px;height:5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, var(--brass-bright), var(--brass-dim));
+  top:6px;
+}
+.panel-block::before{left:6px;}
+.panel-block::after{right:6px;}
+.sticky-explain{
+  position:sticky;
+  top:10px;
+  z-index:5;
+  box-shadow:0 10px 24px rgba(0,0,0,0.4);
+}
+.block-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--brass-dim);
+  margin:0 0 10px;
+}
+.mode-tabs{display:flex; gap:6px;}
+.mode-tab{
+  flex:1;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--ink-dim);
+  font-family:'Spectral',serif;
+  font-size:13px;
+  padding:8px 4px;
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:border-color .15s ease, color .15s ease, background .15s ease;
+}
+.mode-tab[aria-pressed="true"]{
+  color:var(--brass-bright);
+  border-color:var(--brass-dim);
+  background:rgba(201,162,75,0.08);
+}
+.mode-tab:hover{color:var(--parchment);}
+.rod-toggle{display:flex; gap:6px; margin-bottom:12px;}
+.rod-btn{
+  flex:1;
+  padding:9px 6px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:transparent;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.04em;
+  cursor:pointer;
+  color:var(--ink-dim);
+  transition:all .15s ease;
+}
+.rod-btn.positive[aria-pressed="true"]{border-color:var(--positive); color:var(--positive-bright); background:rgba(193,101,47,0.1);}
+.rod-btn.negative[aria-pressed="true"]{border-color:var(--negative); color:var(--negative-bright); background:rgba(91,132,166,0.1);}
+.slider-row{margin-bottom:4px;}
+.slider-row label{
+  display:flex; justify-content:space-between;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--ink-dim);
+  margin-bottom:6px;
+}
+input[type="range"]{width:100%; accent-color:var(--brass); height:4px;}
+.action-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.btn{
+  font-family:'Spectral',serif;
+  font-size:13.5px;
+  padding:9px 14px;
+  border-radius:var(--radius);
+  border:1px solid var(--brass-dim);
+  background:linear-gradient(180deg, rgba(201,162,75,0.14), rgba(201,162,75,0.04));
+  color:var(--brass-bright);
+  cursor:pointer;
+  transition:transform .08s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--brass-dim) inset;}
+.btn:active:not(:disabled){transform:translateY(1px);}
+.btn:disabled{opacity:0.32; cursor:not-allowed;}
+.btn.secondary{border-color:var(--line); background:transparent; color:var(--ink-dim);}
+.btn.full{width:100%;}
+.gauges{display:flex; gap:10px;}
+.gauge{
+  flex:1;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:10px 10px 9px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(201,162,75,0.05), transparent 70%);
+  text-align:center;
+}
+.gauge-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:0.14em;
+  color:var(--brass-dim);
+  text-transform:uppercase;
+}
+.gauge-value{font-family:'IBM Plex Mono',monospace; font-size:20px; margin-top:4px; color:var(--parchment);}
+.gauge-value.pos{color:var(--positive-bright);}
+.gauge-value.neg{color:var(--negative-bright);}
+.explain{font-size:14.5px; line-height:1.55; color:var(--parchment);}
+.explain .status{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--brass);
+  margin-bottom:7px;
+}
+.step-indicator{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-dim); margin-bottom:8px;}
+.hint-text{font-size:12.5px; color:var(--ink-dim); font-style:italic; margin-top:8px;}
+:focus-visible{outline:2px solid var(--brass-bright); outline-offset:2px;}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+.load-error{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:30px;
+  font-family:'Spectral',serif;
+  color:var(--ink-dim);
+  font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="eyebrow">Electrostatics &middot; Demonstration Apparatus</div>
+  <h1>The Gold-Leaf Electroscope</h1>
+  <p>An interactive bell-jar electroscope — charge it, discharge it, and test unknown charges</p>
+</header>
+
+<div class="layout">
+  <div class="viewport-pane">
+    <div id="canvas-container"></div>
+    <button class="autorotate-toggle" id="autorotate-toggle" aria-pressed="true">&#8635; Auto-Rotate: On</button>
+    <div class="viewport-hint" id="viewport-hint">Drag to rotate &middot; Scroll or pinch to zoom</div>
+  </div>
+
+  <div class="control-pane">
+
+    <div class="panel-block sticky-explain">
+      <div class="block-label">What&rsquo;s Happening</div>
+      <div class="explain" id="explain-text">
+        <span class="status">Neutral</span>
+        The electroscope carries no charge and its leaves hang straight down. Choose a rod above, then charge the electroscope by contact or induction.
+      </div>
+    </div>
+
+    <div class="panel-block">
+      <div class="block-label">Mode</div>
+      <div class="mode-tabs" role="group" aria-label="Interaction mode">
+        <button class="mode-tab" data-mode="contact" aria-pressed="true">Contact</button>
+        <button class="mode-tab" data-mode="induction" aria-pressed="false">Induction</button>
+        <button class="mode-tab" data-mode="test" aria-pressed="false">Test Charge</button>
+      </div>
+    </div>
+
+    <div class="panel-block">
+      <div class="block-label">Charging Rod</div>
+      <div class="rod-toggle">
+        <button class="rod-btn positive" data-sign="1" aria-pressed="true">+ Glass Rod</button>
+        <button class="rod-btn negative" data-sign="-1" aria-pressed="false">&minus; Ebonite Rod</button>
+      </div>
+
+      <div class="slider-row" id="charge-slider-row">
+        <label><span>Rod charge strength</span><span id="charge-slider-value">6</span></label>
+        <input type="range" id="charge-slider" min="1" max="10" step="1" value="6">
+      </div>
+
+      <div class="action-row" id="actions-contact">
+        <button class="btn" id="btn-contact-touch">Touch Knob with Rod</button>
+        <button class="btn secondary" id="btn-contact-remove" disabled>Remove Rod</button>
+      </div>
+
+      <div class="action-row" id="actions-induction" style="display:none;">
+        <button class="btn" id="btn-induction-next">Bring Rod Near</button>
+        <button class="btn secondary" id="btn-induction-remove" style="display:none;">Remove Rod (No Earth)</button>
+      </div>
+      <div class="step-indicator" id="induction-step-label" style="display:none;"></div>
+
+      <div class="action-row" id="actions-test" style="display:none;">
+        <button class="btn" id="btn-test-near">Bring Known Rod Near</button>
+        <button class="btn secondary" id="btn-test-remove" disabled>Remove Rod</button>
+      </div>
+      <div class="hint-text" id="test-hint" style="display:none;">Charge the electroscope first, using Contact or Induction mode, before testing.</div>
+    </div>
+
+    <div class="panel-block">
+      <div class="block-label">Electroscope State</div>
+      <div class="gauges">
+        <div class="gauge">
+          <div class="gauge-label">Net Charge</div>
+          <div class="gauge-value" id="gauge-charge">0.0</div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label">Leaf Angle</div>
+          <div class="gauge-value" id="gauge-angle">0°</div>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn secondary" id="btn-discharge">Discharge (Earth)</button>
+        <button class="btn secondary" id="btn-reset">Reset Scene</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var container = document.getElementById('canvas-container');
+  if (typeof THREE === 'undefined') {
+    container.innerHTML = '<div class="load-error">The 3D library failed to load.<br>Check your internet connection and reload the page.</div>';
+    return;
+  }
+
+  function degToRad(d){ return d * Math.PI / 180; }
+  function lerp(a,b,t){ return a + (b-a)*t; }
+  function sign(x){ return x>0?1:(x<0?-1:0); }
+  function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---------- Renderer / Scene / Camera ----------
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, container.clientWidth/container.clientHeight, 0.1, 100);
+
+  var renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (renderer.outputEncoding !== undefined && THREE.sRGBEncoding !== undefined) {
+    renderer.outputEncoding = THREE.sRGBEncoding;
+  }
+  container.appendChild(renderer.domElement);
+
+  // ---------- Lights ----------
+  scene.add(new THREE.AmbientLight(0x8fa0a8, 0.55));
+
+  var key = new THREE.DirectionalLight(0xfff0d6, 0.95);
+  key.position.set(3.2, 5.5, 3.8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024,1024);
+  key.shadow.camera.left = -3.5;
+  key.shadow.camera.right = 3.5;
+  key.shadow.camera.top = 3.5;
+  key.shadow.camera.bottom = -3.5;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0015;
+  scene.add(key);
+
+  var fill = new THREE.PointLight(0x88aac2, 0.35);
+  fill.position.set(-3.5, 2.5, -2.5);
+  scene.add(fill);
+
+  var rim = new THREE.DirectionalLight(0xc9a24b, 0.25);
+  rim.position.set(-1.5, 1.8, -4);
+  scene.add(rim);
+
+  // ---------- Ground plane ----------
+  var floor = new THREE.Mesh(
+    new THREE.CircleGeometry(7, 48),
+    new THREE.MeshStandardMaterial({color:0x0c100c, roughness:0.95, metalness:0.0})
+  );
+  floor.rotation.x = -Math.PI/2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // ---------- Apparatus ----------
+  var rig = new THREE.Group();
+  scene.add(rig);
+
+  var baseHeight = 0.16;
+  var base = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.55, 1.62, baseHeight, 40),
+    new THREE.MeshStandardMaterial({color:0x3a2a1a, roughness:0.75, metalness:0.05})
+  );
+  base.position.y = baseHeight/2;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  rig.add(base);
+
+  var jarGroup = new THREE.Group();
+  jarGroup.position.y = baseHeight;
+  rig.add(jarGroup);
+
+  var profilePts = [
+    new THREE.Vector2(1.40, 0.00),
+    new THREE.Vector2(1.42, 0.06),
+    new THREE.Vector2(1.38, 0.25),
+    new THREE.Vector2(1.28, 0.55),
+    new THREE.Vector2(1.12, 0.90),
+    new THREE.Vector2(0.92, 1.20),
+    new THREE.Vector2(0.68, 1.48),
+    new THREE.Vector2(0.45, 1.70),
+    new THREE.Vector2(0.26, 1.86),
+    new THREE.Vector2(0.16, 1.96),
+    new THREE.Vector2(0.15, 2.05),
+    new THREE.Vector2(0.15, 2.12)
+  ];
+  var jar = new THREE.Mesh(
+    new THREE.LatheGeometry(profilePts, 48),
+    new THREE.MeshStandardMaterial({
+      color:0x9fc2c9, transparent:true, opacity:0.16, roughness:0.12,
+      metalness:0.0, side:THREE.DoubleSide, depthWrite:false
+    })
+  );
+  jarGroup.add(jar);
+
+  var brassMat = new THREE.MeshStandardMaterial({color:0xc9a24b, roughness:0.28, metalness:0.85});
+
+  var rodBottomY = 0.55;
+  var rodTopY = 2.12;
+  var rod = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.045, rodTopY-rodBottomY, 16),
+    brassMat
+  );
+  rod.position.y = (rodTopY+rodBottomY)/2;
+  rod.castShadow = true;
+  jarGroup.add(rod);
+
+  var stopper = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.19, 0.16, 0.14, 20),
+    new THREE.MeshStandardMaterial({color:0x2a2420, roughness:0.9})
+  );
+  stopper.position.y = 2.0;
+  jarGroup.add(stopper);
+
+  var knobGroup = new THREE.Group();
+  knobGroup.position.y = rodTopY + 0.26;
+  jarGroup.add(knobGroup);
+
+  var knob = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), brassMat);
+  knob.castShadow = true;
+  knobGroup.add(knob);
+
+  var knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.28,12), brassMat);
+  knobStem.position.y = -0.14;
+  knobGroup.add(knobStem);
+
+  var leafPivotY = rodBottomY;
+  var leafLength = 0.78;
+  var leafWidth = 0.30;
+  var goldMat = new THREE.MeshStandardMaterial({color:0xdfc35a, roughness:0.35, metalness:0.75, side:THREE.DoubleSide});
+
+  function makeLeaf(){
+    var pivot = new THREE.Group();
+    pivot.position.set(0, leafPivotY, 0);
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, leafLength, 0.012), goldMat);
+    mesh.position.y = -leafLength/2;
+    mesh.castShadow = true;
+    pivot.add(mesh);
+    jarGroup.add(pivot);
+    return pivot;
+  }
+  var leafL = makeLeaf();
+  var leafR = makeLeaf();
+
+  // External test rod
+  var testRodGroup = new THREE.Group();
+  rig.add(testRodGroup);
+  var glassRodMat = new THREE.MeshStandardMaterial({color:0xe6ddc8, roughness:0.25, metalness:0.05, transparent:true, opacity:0.85});
+  var eboniteRodMat = new THREE.MeshStandardMaterial({color:0x231e2b, roughness:0.35, metalness:0.1});
+  var testRod = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.5,16), glassRodMat);
+  testRod.rotation.z = Math.PI/2;
+  testRod.castShadow = true;
+  testRodGroup.add(testRod);
+  var testRodTip = new THREE.Mesh(new THREE.SphereGeometry(0.09,16,12), glassRodMat);
+  testRodTip.position.x = -0.75;
+  testRodGroup.add(testRodTip);
+
+  var knobWorldY = baseHeight + rodTopY + 0.26;
+  var rodAwayX = 4.4, rodNearX = 0.62, rodTouchX = 0.27;
+  testRodGroup.position.set(rodAwayX, knobWorldY, 0);
+
+  // Earth (ground) wire and clip
+  var groundGroup = new THREE.Group();
+  rig.add(groundGroup);
+  var wire = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018,0.018,1.6,8),
+    new THREE.MeshStandardMaterial({color:0x1c1c1c, roughness:0.6, metalness:0.3})
+  );
+  wire.position.y = 0.8;
+  groundGroup.add(wire);
+  var clip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075,12,10),
+    new THREE.MeshStandardMaterial({color:0x555555, roughness:0.4, metalness:0.7})
+  );
+  groundGroup.add(clip);
+  var groundAwayY = knobWorldY + 1.6;
+  var groundTouchY = knobWorldY + 0.02;
+  groundGroup.position.set(0.03, groundAwayY, -0.28);
+
+  // ---------- Charge symbol sprites ----------
+  function makeSymbolTexture(pos){
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    var ctx = c.getContext('2d');
+    ctx.font = '600 46px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pos ? '#e08a54' : '#82aecb';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 6;
+    ctx.fillText(pos ? '+' : String.fromCharCode(8722), 32, 34);
+    return new THREE.CanvasTexture(c);
+  }
+  var posTex = makeSymbolTexture(true);
+  var negTex = makeSymbolTexture(false);
+
+  function makeSprite(){
+    var mat = new THREE.SpriteMaterial({map:posTex, transparent:true, depthWrite:false});
+    var s = new THREE.Sprite(mat);
+    s.scale.set(0.16,0.16,0.16);
+    s.visible = false;
+    return s;
+  }
+  function setSymbolSign(sprite, sgn){ sprite.material.map = sgn>0 ? posTex : negTex; }
+
+  var knobSlots = [
+    new THREE.Vector3(0.18,0.12,0.16),
+    new THREE.Vector3(-0.20,0.05,0.14),
+    new THREE.Vector3(0.02,0.20,-0.20)
+  ];
+  var knobSymbols = knobSlots.map(function(p){
+    var sp = makeSprite(); sp.position.copy(p); knobGroup.add(sp); return sp;
+  });
+
+  function leafSlotPositions(){
+    return [
+      new THREE.Vector3(0,-0.18,0.02),
+      new THREE.Vector3(0,-0.40,0.02),
+      new THREE.Vector3(0,-0.62,0.02)
+    ];
+  }
+  var leafLSymbols = leafSlotPositions().map(function(p){
+    var sp = makeSprite(); sp.position.copy(p); leafL.add(sp); return sp;
+  });
+  var leafRSymbols = leafSlotPositions().map(function(p){
+    var sp = makeSprite(); sp.position.copy(p); leafR.add(sp); return sp;
+  });
+
+  function updateSymbols(knobSign, leafSign, mag01){
+    var nKnob = knobSign===0 ? 0 : Math.round(mag01*knobSymbols.length);
+    var nLeaf = leafSign===0 ? 0 : Math.round(mag01*leafLSymbols.length);
+    knobSymbols.forEach(function(sp,i){
+      sp.visible = i<nKnob;
+      if(sp.visible) setSymbolSign(sp, knobSign);
+    });
+    leafLSymbols.forEach(function(sp,i){
+      sp.visible = i<nLeaf;
+      if(sp.visible) setSymbolSign(sp, leafSign);
+    });
+    leafRSymbols.forEach(function(sp,i){
+      sp.visible = i<nLeaf;
+      if(sp.visible) setSymbolSign(sp, leafSign);
+    });
+  }
+
+  // ---------- Hand-rolled camera controls ----------
+  var camTarget = new THREE.Vector3(0, 1.3, 0);
+  var camRadius = 6.6, camTheta = 0.65, camPhi = 1.15;
+  var dragging = false, lastX = 0, lastY = 0, autoRotate = !reduceMotion;
+  var hintHidden = false;
+
+  function updateCameraFromSpherical(){
+    var sinPhi = Math.sin(camPhi);
+    camera.position.x = camTarget.x + camRadius*sinPhi*Math.sin(camTheta);
+    camera.position.y = camTarget.y + camRadius*Math.cos(camPhi);
+    camera.position.z = camTarget.z + camRadius*sinPhi*Math.cos(camTheta);
+    camera.lookAt(camTarget);
+  }
+  updateCameraFromSpherical();
+
+  function hideHint(){
+    if(hintHidden) return;
+    hintHidden = true;
+    var hint = document.getElementById('viewport-hint');
+    if(hint) hint.classList.add('hidden');
+  }
+  function showHint(){
+    hintHidden = false;
+    var hint = document.getElementById('viewport-hint');
+    if(hint) hint.classList.remove('hidden');
+  }
+
+  var dom = renderer.domElement;
+  dom.style.touchAction = 'none';
+
+  dom.addEventListener('pointerdown', function(e){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    autoRotate = false;
+    hideHint();
+    try{ dom.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  dom.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var dx = e.clientX-lastX, dy = e.clientY-lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    camTheta -= dx*0.006;
+    camPhi = clamp(camPhi - dy*0.006, 0.35, 1.5);
+    updateCameraFromSpherical();
+  });
+  window.addEventListener('pointerup', function(){ dragging = false; });
+  dom.addEventListener('wheel', function(e){
+    e.preventDefault();
+    camRadius = clamp(camRadius + e.deltaY*0.0035, 3.4, 10.5);
+    autoRotate = false;
+    hideHint();
+    updateCameraFromSpherical();
+  }, {passive:false});
+
+  var pinchStartDist = null, pinchStartRadius = null;
+  function touchDist(t){
+    var dx = t[0].clientX-t[1].clientX, dy = t[0].clientY-t[1].clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+  dom.addEventListener('touchstart', function(e){
+    if(e.touches.length===2){
+      dragging = false;
+      pinchStartDist = touchDist(e.touches);
+      pinchStartRadius = camRadius;
+    }
+  }, {passive:true});
+  dom.addEventListener('touchmove', function(e){
+    if(e.touches.length===2 && pinchStartDist){
+      var d = touchDist(e.touches);
+      camRadius = clamp(pinchStartRadius * (pinchStartDist/d), 3.4, 10.5);
+      autoRotate = false;
+      hideHint();
+      updateCameraFromSpherical();
+    }
+  }, {passive:true});
+  dom.addEventListener('touchend', function(e){
+    if(e.touches.length<2) pinchStartDist = null;
+  }, {passive:true});
+
+  // ---------- Simulation state ----------
+  var MAX_ANGLE = 74;
+  function angleFromMagnitude(m){
+    m = Math.max(0,m);
+    return MAX_ANGLE * (1 - Math.exp(-0.32*m));
+  }
+
+  var S = {
+    mode:'contact',
+    charge:0,
+    rodSign:1,
+    rodAmount:6,
+    rodVisibleSign:1,
+    displayAngle:0,
+    targetAngle:0,
+    rodT:0, rodTargetT:0,
+    groundT:0, groundTargetT:0,
+    inductionStep:0,
+    testActive:false
+  };
+
+  function computeTarget(){
+    if(S.mode==='induction'){
+      if(S.inductionStep===0) return 0;
+      if(S.inductionStep===1) return angleFromMagnitude(S.rodAmount);
+      if(S.inductionStep===2) return 0;
+      if(S.inductionStep===3) return 0;
+      if(S.inductionStep===4) return angleFromMagnitude(Math.abs(S.charge));
+    }
+    if(S.mode==='test' && S.testActive && S.charge!==0){
+      var same = sign(S.rodSign)===sign(S.charge);
+      var boost = same ? 2.4 : -2.4;
+      return angleFromMagnitude(Math.abs(S.charge)+boost);
+    }
+    return angleFromMagnitude(Math.abs(S.charge));
+  }
+  function refreshTarget(){ S.targetAngle = computeTarget(); }
+
+  // ---------- UI ----------
+  var el = {
+    modeTabs: Array.prototype.slice.call(document.querySelectorAll('.mode-tab')),
+    rodBtns: Array.prototype.slice.call(document.querySelectorAll('.rod-btn')),
+    sliderRow: document.getElementById('charge-slider-row'),
+    slider: document.getElementById('charge-slider'),
+    sliderVal: document.getElementById('charge-slider-value'),
+    actionsContact: document.getElementById('actions-contact'),
+    actionsInduction: document.getElementById('actions-induction'),
+    actionsTest: document.getElementById('actions-test'),
+    inductionStepLabel: document.getElementById('induction-step-label'),
+    testHint: document.getElementById('test-hint'),
+    btnContactTouch: document.getElementById('btn-contact-touch'),
+    btnContactRemove: document.getElementById('btn-contact-remove'),
+    btnInductionNext: document.getElementById('btn-induction-next'),
+    btnInductionRemove: document.getElementById('btn-induction-remove'),
+    btnTestNear: document.getElementById('btn-test-near'),
+    btnTestRemove: document.getElementById('btn-test-remove'),
+    btnDischarge: document.getElementById('btn-discharge'),
+    btnReset: document.getElementById('btn-reset'),
+    gaugeCharge: document.getElementById('gauge-charge'),
+    gaugeAngle: document.getElementById('gauge-angle'),
+    explain: document.getElementById('explain-text'),
+    autoRotateToggle: document.getElementById('autorotate-toggle')
+  };
+
+  function setExplain(status, text){
+    el.explain.innerHTML = '<span class="status">'+status+'</span>'+text;
+  }
+
+  var INDUCTION_LABELS = ['Bring Rod Near','Earth the Knob','Remove Earth Wire','Remove Rod','Start Over'];
+
+  function updateUI(){
+    el.modeTabs.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.mode===S.mode); });
+    el.rodBtns.forEach(function(b){ b.setAttribute('aria-pressed', Number(b.dataset.sign)===S.rodSign); });
+
+    el.actionsContact.style.display = S.mode==='contact' ? 'flex' : 'none';
+    el.actionsInduction.style.display = S.mode==='induction' ? 'flex' : 'none';
+    el.inductionStepLabel.style.display = S.mode==='induction' ? 'block' : 'none';
+    el.actionsTest.style.display = S.mode==='test' ? 'flex' : 'none';
+    el.testHint.style.display = (S.mode==='test' && S.charge===0) ? 'block' : 'none';
+    el.sliderRow.style.display = S.mode==='test' ? 'none' : 'block';
+
+    if(S.mode==='induction'){
+      el.btnInductionNext.textContent = INDUCTION_LABELS[S.inductionStep];
+      el.inductionStepLabel.textContent = S.inductionStep>=4 ? 'Complete' : ('Step '+(S.inductionStep+1)+' of 4');
+      el.btnInductionRemove.style.display = S.inductionStep===1 ? 'inline-block' : 'none';
+    }
+    if(S.mode==='contact'){
+      el.btnContactTouch.disabled = S.rodT>=1.5;
+      el.btnContactRemove.disabled = S.rodT<1.5;
+    }
+    if(S.mode==='test'){
+      var disabled = S.charge===0;
+      el.btnTestNear.disabled = disabled || S.testActive;
+      el.btnTestRemove.disabled = !S.testActive;
+    }
+
+    el.gaugeCharge.textContent = (S.charge>0?'+':'') + S.charge.toFixed(1);
+    el.gaugeCharge.className = 'gauge-value ' + (S.charge>0?'pos':(S.charge<0?'neg':''));
+    el.gaugeAngle.textContent = Math.round(S.displayAngle)+'°';
+
+    el.autoRotateToggle.setAttribute('aria-pressed', autoRotate);
+    el.autoRotateToggle.innerHTML = autoRotate ? '&#8635; Auto-Rotate: On' : '&#8635; Auto-Rotate: Off';
+  }
+
+  function switchMode(mode){
+    if(S.mode===mode) return;
+    S.mode = mode;
+    S.rodTargetT = 0;
+    S.groundTargetT = 0;
+    S.inductionStep = 0;
+    S.testActive = false;
+    refreshTarget();
+    if(mode==='contact') setExplain('Contact charging', 'Touch the knob directly with a charged rod. Charge flows onto the conductor and spreads over the whole electroscope, so the leaves stay diverged even after the rod is taken away.');
+    if(mode==='induction') setExplain('Induction charging', 'Bring a charged rod close without touching, then work through each step below. Induction leaves the electroscope charged opposite in sign to the rod, without any direct contact.');
+    if(mode==='test') setExplain('Testing an unknown charge', 'With the electroscope already charged, bring a rod of known sign near the knob. If the leaves open further, the charges match. If they fall slightly, the charges are opposite.');
+    updateUI();
+  }
+  el.modeTabs.forEach(function(b){ b.addEventListener('click', function(){ switchMode(b.dataset.mode); }); });
+
+  el.autoRotateToggle.addEventListener('click', function(){
+    autoRotate = !autoRotate;
+    updateUI();
+  });
+
+  el.rodBtns.forEach(function(b){
+    b.addEventListener('click', function(){ S.rodSign = Number(b.dataset.sign); updateUI(); });
+  });
+
+  el.slider.addEventListener('input', function(){
+    S.rodAmount = Number(el.slider.value);
+    el.sliderVal.textContent = S.rodAmount;
+    if(S.mode==='induction' && S.inductionStep===1) refreshTarget();
+  });
+
+  el.btnContactTouch.addEventListener('click', function(){
+    S.rodTargetT = 2;
+    S.rodVisibleSign = S.rodSign;
+    updateUI();
+    setTimeout(function(){
+      S.charge = clamp(S.charge + S.rodSign*S.rodAmount, -10, 10);
+      refreshTarget();
+      setExplain('Charged by contact', 'Charge transferred directly onto the electroscope. Both leaves now carry the same sign of charge and repel each other, so they swing apart by about '+Math.round(S.targetAngle)+'&deg;.');
+      updateUI();
+    }, 550);
+  });
+  el.btnContactRemove.addEventListener('click', function(){
+    S.rodTargetT = 0;
+    setExplain('Rod removed', 'The charge that transferred onto the electroscope stays behind, since it now sits on an isolated conductor. The leaves remain diverged.');
+    updateUI();
+  });
+
+  el.btnInductionNext.addEventListener('click', function(){
+    S.rodVisibleSign = S.rodSign;
+    var step = S.inductionStep;
+    if(step===0){
+      S.inductionStep = 1;
+      S.rodTargetT = 1;
+      refreshTarget();
+      setExplain('Step 1 of 4 &mdash; Rod brought near', 'Free electrons are pushed away from the approaching rod. Opposite charge gathers near the knob and the same-sign charge gathers on the leaves. The two leaves now repel &mdash; but the electroscope&rsquo;s total charge is still zero; this is charge separation, not new charge.');
+    } else if(step===1){
+      S.inductionStep = 2;
+      S.groundTargetT = 1;
+      refreshTarget();
+      setExplain('Step 2 of 4 &mdash; Knob earthed', 'A wire now connects the knob to the earth while the rod stays near. The charge that had gathered on the leaves flows away to earth, so the leaves fall back together. The opposite charge remains trapped near the knob, held there by the rod outside.');
+    } else if(step===2){
+      S.inductionStep = 3;
+      S.groundTargetT = 0;
+      refreshTarget();
+      setExplain('Step 3 of 4 &mdash; Earth wire removed', 'With the earth connection broken, the charge now held near the knob can no longer escape or be replenished. The rod is still holding it in place, so the leaves stay collapsed for now.');
+    } else if(step===3){
+      S.inductionStep = 4;
+      S.rodTargetT = 0;
+      S.charge = clamp(-S.rodSign*S.rodAmount, -10, 10);
+      refreshTarget();
+      var sgn = S.charge>0 ? 'positive' : 'negative';
+      setExplain('Step 4 of 4 &mdash; Rod removed', 'With the rod gone, the trapped charge is free to spread over the whole electroscope again, reaching the leaves. They diverge once more &mdash; this time permanently, carrying a '+sgn+' charge, opposite in sign to the rod used to induce it.');
+    } else {
+      S.inductionStep = 0;
+      S.rodTargetT = 0;
+      S.groundTargetT = 0;
+      refreshTarget();
+      setExplain('Induction charging', 'Bring a charged rod close without touching, then work through each step below.');
+    }
+    updateUI();
+  });
+
+  el.btnInductionRemove.addEventListener('click', function(){
+    S.inductionStep = 0;
+    S.rodTargetT = 0;
+    refreshTarget();
+    setExplain('Rod removed &mdash; no earth used', 'Without ever connecting the knob to earth, the separated charges simply recombine once the rod is taken away. No net charge is left behind, so the leaves fall back to neutral.');
+    updateUI();
+  });
+
+  el.btnTestNear.addEventListener('click', function(){
+    if(S.charge===0) return;
+    S.testActive = true;
+    S.rodTargetT = 1;
+    S.rodVisibleSign = S.rodSign;
+    refreshTarget();
+    var same = sign(S.rodSign)===sign(S.charge);
+    setExplain(same ? 'Charges match' : 'Charges are opposite', same
+      ? 'The rod pushes more of the same-sign charge onto the leaves, so they open further. Since the leaves diverge more, the unknown charge on the electroscope has the same sign as this rod.'
+      : 'The rod attracts some charge back toward the knob, so the leaves fall slightly. Since the leaves collapse a little, the unknown charge on the electroscope is opposite in sign to this rod.');
+    updateUI();
+  });
+  el.btnTestRemove.addEventListener('click', function(){
+    S.testActive = false;
+    S.rodTargetT = 0;
+    refreshTarget();
+    setExplain('Rod removed', 'Bringing the rod near only tested the charge without touching it, so the electroscope&rsquo;s actual stored charge is unchanged.');
+    updateUI();
+  });
+
+  el.btnDischarge.addEventListener('click', function(){
+    S.charge = 0;
+    S.rodTargetT = 0;
+    S.groundTargetT = 1;
+    S.testActive = false;
+    S.inductionStep = 0;
+    refreshTarget();
+    setExplain('Discharged', 'Touching the knob to earth lets any excess charge flow away completely. The electroscope returns to a neutral state and the leaves hang straight down.');
+    updateUI();
+    setTimeout(function(){ S.groundTargetT = 0; }, 700);
+  });
+  el.btnReset.addEventListener('click', function(){
+    S.charge = 0; S.mode = 'contact'; S.rodSign = 1; S.rodAmount = 6;
+    S.rodTargetT = 0; S.groundTargetT = 0; S.testActive = false; S.inductionStep = 0;
+    el.slider.value = 6;
+    el.sliderVal.textContent = 6;
+    camRadius = 6.6; camTheta = 0.65; camPhi = 1.15;
+    autoRotate = !reduceMotion;
+    updateCameraFromSpherical();
+    showHint();
+    refreshTarget();
+    setExplain('Neutral', 'The electroscope carries no charge and its leaves hang straight down. Choose a rod above, then charge the electroscope by contact or induction.');
+    updateUI();
+  });
+
+  // ---------- Resize ----------
+  window.addEventListener('resize', function(){
+    camera.aspect = container.clientWidth/container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  // ---------- Animation loop ----------
+  var lastTime = performance.now();
+  function animate(now){
+    requestAnimationFrame(animate);
+    var dt = Math.min(0.05, (now-lastTime)/1000);
+    lastTime = now;
+
+    var angleFactor = reduceMotion ? 1 : Math.min(1, dt*5.5);
+    S.displayAngle += (S.targetAngle - S.displayAngle) * angleFactor;
+    var rad = degToRad(S.displayAngle);
+    leafL.rotation.z = rad;
+    leafR.rotation.z = -rad;
+
+    var rodFactor = reduceMotion ? 1 : Math.min(1, dt*4.5);
+    S.rodT += (S.rodTargetT - S.rodT) * rodFactor;
+    var rx = S.rodT<=1 ? lerp(rodAwayX, rodNearX, S.rodT) : lerp(rodNearX, rodTouchX, S.rodT-1);
+    testRodGroup.position.x = rx;
+    var activeRodMat = S.rodVisibleSign>0 ? glassRodMat : eboniteRodMat;
+    if(testRod.material!==activeRodMat){ testRod.material = activeRodMat; testRodTip.material = activeRodMat; }
+
+    var groundFactor = reduceMotion ? 1 : Math.min(1, dt*4.5);
+    S.groundT += (S.groundTargetT - S.groundT) * groundFactor;
+    groundGroup.position.y = lerp(groundAwayY, groundTouchY, S.groundT);
+
+    var mag01 = Math.min(1, Math.abs(S.charge)/10);
+    if(S.mode==='induction' && S.inductionStep===1){
+      updateSymbols(-S.rodSign, S.rodSign, Math.min(1, S.rodAmount/10));
+    } else if(S.mode==='induction' && (S.inductionStep===2 || S.inductionStep===3)){
+      updateSymbols(-S.rodSign, 0, 1);
+    } else {
+      updateSymbols(sign(S.charge), sign(S.charge), mag01);
+    }
+
+    if(autoRotate){
+      camTheta += dt*0.12;
+      updateCameraFromSpherical();
+    }
+
+    updateUI();
+    renderer.render(scene, camera);
+  }
+  refreshTarget();
+  updateUI();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

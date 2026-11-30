@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/kirchhoffs-laws-3d.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kirchhoff's Laws — 3D Circuit Lab</title>
+<style>
+:root{
+  --bg:#070b0a;
+  --panel:rgba(13,19,17,0.86);
+  --panel-border:rgba(94,255,166,0.16);
+  --current:#39ff88;
+  --emf:#ffb020;
+  --resistor:#ff5a4e;
+  --text:#d9f5e8;
+  --text-dim:#7fa895;
+  --mono:'SF Mono','Cascadia Code',Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:var(--sans);}
+#canvas-container{position:fixed;inset:0;touch-action:none;}
+#canvas-container canvas{display:block;cursor:grab;}
+#canvas-container canvas:active{cursor:grabbing;}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;z-index:20;background:var(--bg);transition:opacity .4s ease;}
+#ui{position:fixed;top:0;left:0;bottom:0;width:336px;padding:22px 20px 16px;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--panel-border);box-shadow:24px 0 48px rgba(0,0,0,.35);overflow-y:auto;z-index:10;color:var(--text);}
+#ui::-webkit-scrollbar{width:6px;}
+#ui::-webkit-scrollbar-thumb{background:rgba(94,255,166,.2);border-radius:3px;}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;}
+h1{font-size:21px;line-height:1.25;margin:6px 0 18px;font-weight:650;letter-spacing:-.01em;}
+h1 span{display:block;font-size:12.5px;font-weight:500;color:var(--text-dim);margin-top:3px;letter-spacing:.02em;}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;}
+.mode-btn{font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--text-dim);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:9px 6px;cursor:pointer;transition:all .15s ease;}
+.mode-btn:hover{color:var(--text);border-color:rgba(94,255,166,.35);}
+.mode-btn.active{color:#04140c;background:var(--current);border-color:var(--current);box-shadow:0 0 16px rgba(57,255,136,.35);}
+.panel{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px;margin-bottom:14px;}
+.I-row{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--mono);font-size:13px;padding:3px 0;}
+.I-row span{color:var(--text-dim);}
+.I-row b{font-size:14px;font-weight:600;}
+.I-row em{font-style:normal;font-size:9px;color:var(--resistor);margin-left:6px;text-transform:uppercase;letter-spacing:.04em;}
+.eq-title{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);}
+.eq-explain{font-size:12px;color:var(--text);margin-top:6px;line-height:1.5;}
+.eq{font-family:var(--mono);font-size:15px;margin-top:6px;color:var(--current);}
+.eq-sub{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.5;word-break:break-word;}
+.group-label{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin:2px 0 10px;}
+.slider-row{margin-bottom:14px;}
+.slider-row:last-child{margin-bottom:0;}
+.slider-row label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:7px;color:var(--text);}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.14);outline:none;margin:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--emf);box-shadow:0 0 8px rgba(255,176,32,.6);cursor:pointer;border:2px solid #0c0f0d;}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--emf);box-shadow:0 0 8px rgba(255,176,32,.6);cursor:pointer;border:2px solid #0c0f0d;}
+.slider-row[data-accent="resistor"] input[type=range]::-webkit-slider-thumb{background:var(--resistor);box-shadow:0 0 8px rgba(255,90,78,.6);}
+.slider-row[data-accent="resistor"] input[type=range]::-moz-range-thumb{background:var(--resistor);box-shadow:0 0 8px rgba(255,90,78,.6);}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--text-dim);margin-bottom:12px;}
+.legend span{display:flex;align-items:center;gap:8px;}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.hint{font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:center;opacity:.6;}
+@media (max-width:760px){
+  #ui{top:auto;left:0;right:0;bottom:0;width:100%;max-height:50vh;border-right:none;border-top:1px solid var(--panel-border);box-shadow:0 -20px 40px rgba(0,0,0,.4);padding:14px 16px 14px;}
+  h1{font-size:18px;margin-bottom:12px;}
+  .modes{grid-template-columns:repeat(4,1fr);margin-bottom:12px;}
+  .mode-btn{font-size:10px;padding:8px 4px;}
+}
+</style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+<div id="loading">Building circuit…</div>
+
+<div id="ui">
+  <div class="eyebrow">Current Electricity · JEE</div>
+  <h1>Kirchhoff's Laws<span>Interactive 3D Circuit Lab</span></h1>
+
+  <div class="modes">
+    <button class="mode-btn active" data-mode="free">Free Flow</button>
+    <button class="mode-btn" data-mode="kcl">Junction · KCL</button>
+    <button class="mode-btn" data-mode="loop1">Loop 1 · KVL</button>
+    <button class="mode-btn" data-mode="loop2">Loop 2 · KVL</button>
+  </div>
+
+  <div class="panel" id="readout"></div>
+
+  <div class="panel">
+    <div class="group-label">Cell 1 — left branch</div>
+    <div class="slider-row" data-accent="emf">
+      <label>ε₁ <b id="v-e1">4.0</b> V</label>
+      <input type="range" id="s-e1" min="0" max="10" step="0.1" value="4">
+    </div>
+    <div class="slider-row" data-accent="resistor">
+      <label>r₁ (internal) <b id="v-r1">2.0</b> Ω</label>
+      <input type="range" id="s-r1" min="0.5" max="10" step="0.1" value="2">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="group-label">Cell 2 — right branch</div>
+    <div class="slider-row" data-accent="emf">
+      <label>ε₂ <b id="v-e2">2.0</b> V</label>
+      <input type="range" id="s-e2" min="0" max="10" step="0.1" value="2">
+    </div>
+    <div class="slider-row" data-accent="resistor">
+      <label>r₂ (internal) <b id="v-r2">4.0</b> Ω</label>
+      <input type="range" id="s-r2" min="0.5" max="10" step="0.1" value="4">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="group-label">External — middle branch</div>
+    <div class="slider-row" data-accent="resistor">
+      <label>R <b id="v-R">10.0</b> Ω</label>
+      <input type="range" id="s-R" min="1" max="20" step="0.1" value="10">
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--current)"></i>Current flow (particles)</span>
+    <span><i style="background:var(--emf)"></i>EMF source</span>
+    <span><i style="background:var(--resistor)"></i>Resistance</span>
+  </div>
+
+  <div class="hint">drag to orbit · scroll to zoom</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+try{
+
+/* ================= STATE ================= */
+var params = {e1:4, e2:2, r1:2, r2:4, R:10};
+var currents = {I1:0, I2:0, I3:0};
+var currentMode = 'free';
+var loopElapsed = 0;
+var labelSprites = {};
+
+/* ================= PHYSICS ================= */
+// Two ideal cells (e1,r1) and (e2,r2) feeding a common external resistor R,
+// joined at nodes A (top) and B (bottom). I1, I2 assumed to flow B->A through
+// each cell; I3 = I1+I2 flows A->B through R.
+//   (r1+R)*I1 +      R*I2 = e1
+//        R*I1 + (r2+R)*I2 = e2
+function recompute(){
+  var e1=params.e1, e2=params.e2, r1=params.r1, r2=params.r2, R=params.R;
+  var a11=r1+R, a12=R, a21=R, a22=r2+R;
+  var det = a11*a22 - a12*a21;
+  if(Math.abs(det)<1e-9) det = 1e-9;
+  currents.I1 = (e1*a22 - a12*e2)/det;
+  currents.I2 = (a11*e2 - a21*e1)/det;
+  currents.I3 = currents.I1 + currents.I2;
+  refreshLabels();
+  refreshReadout();
+}
+
+// Schematic potential trace around a loop, s in [0,1]. Branch portion (cell +
+// internal resistance) occupies s in [0, 0.6]; the shared R portion occupies
+// s in [0.6, 1]. Flat along ideal wire, stepped rise/drop at each component —
+// an oscilloscope-style read of the loop rule.
+function potentialAt(s, loopKey){
+  var eps, I, r;
+  if(loopKey==='loop1'){ eps=params.e1; I=currents.I1; r=params.r1; }
+  else { eps=params.e2; I=currents.I2; r=params.r2; }
+  var I3=currents.I3, R=params.R;
+  var branchSpan=0.6;
+  if(s<branchSpan){
+    var u=s/branchSpan;
+    if(u<0.15) return 0;
+    if(u<0.35) return eps*((u-0.15)/0.20);
+    if(u<0.55) return eps;
+    if(u<0.85) return eps - I*r*((u-0.55)/0.30);
+    return eps - I*r;
+  } else {
+    var u2=(s-branchSpan)/(1-branchSpan);
+    var start = eps - I*r;
+    if(u2<0.25) return start;
+    if(u2<0.75) return start - I3*R*((u2-0.25)/0.50);
+    return start - I3*R;
+  }
+}
+
+function fmtI(v){
+  if(Math.abs(v)<0.005) return '0.00';
+  return (v<0?'\u2212':'') + Math.abs(v).toFixed(2);
+}
+
+function refreshReadout(){
+  var I1=currents.I1, I2=currents.I2, I3=currents.I3;
+  var html = ''
+    +'<div class="I-row"><span>I\u2081 (cell 1)</span><b>'+fmtI(I1)+' A</b>'+(I1<-0.005?'<em>reversed</em>':'')+'</div>'
+    +'<div class="I-row"><span>I\u2082 (cell 2)</span><b>'+fmtI(I2)+' A</b>'+(I2<-0.005?'<em>reversed</em>':'')+'</div>'
+    +'<div class="I-row"><span>I\u2083 (through R)</span><b>'+fmtI(I3)+' A</b>'+(I3<-0.005?'<em>reversed</em>':'')+'</div>';
+  var eq;
+  if(currentMode==='kcl'){
+    eq = '<div class="eq-title">Junction Rule @ Node A</div>'
+       + '<div class="eq-explain">Charge can\u2019t pile up at a junction \u2014 whatever current flows in must flow back out. That\u2019s conservation of charge.</div>'
+       + '<div class="eq">I\u2081 + I\u2082 = I\u2083</div>'
+       + '<div class="eq-sub">'+fmtI(I1)+' + ('+fmtI(I2)+') = '+fmtI(I3)+' A</div>';
+  } else if(currentMode==='loop1'){
+    var chk1 = params.e1 - I1*params.r1 - I3*params.R;
+    eq = '<div class="eq-title">Loop Rule \u2014 Loop 1</div>'
+       + '<div class="eq-explain">Walk the loop and add every EMF rise and IR drop as you go \u2014 arrive back where you started with zero net change. That\u2019s conservation of energy.</div>'
+       + '<div class="eq">\u03B5\u2081 \u2212 I\u2081r\u2081 \u2212 I\u2083R = 0</div>'
+       + '<div class="eq-sub">'+params.e1.toFixed(2)+' \u2212 ('+fmtI(I1)+')('+params.r1.toFixed(2)+') \u2212 ('+fmtI(I3)+')('+params.R.toFixed(2)+') \u2248 '+chk1.toFixed(2)+' V</div>';
+  } else if(currentMode==='loop2'){
+    var chk2 = params.e2 - I2*params.r2 - I3*params.R;
+    eq = '<div class="eq-title">Loop Rule \u2014 Loop 2</div>'
+       + '<div class="eq-explain">Same rule, other loop: total EMF gained equals total IR lost by the time you\u2019re back at the start.</div>'
+       + '<div class="eq">\u03B5\u2082 \u2212 I\u2082r\u2082 \u2212 I\u2083R = 0</div>'
+       + '<div class="eq-sub">'+params.e2.toFixed(2)+' \u2212 ('+fmtI(I2)+')('+params.r2.toFixed(2)+') \u2212 ('+fmtI(I3)+')('+params.R.toFixed(2)+') \u2248 '+chk2.toFixed(2)+' V</div>';
+  } else {
+    eq = '<div class="eq-title">Free Flow</div>'
+       + '<div class="eq-explain">Kirchhoff\u2019s two rules solve any multi-loop circuit \u2014 KCL balances current at each junction, KVL balances potential around each loop. Pick a mode above to isolate one.</div>'
+       + '<div class="eq-sub">Particles trace real current direction and relative magnitude in every branch. A negative current means the actual flow opposes the assumed direction.</div>';
+  }
+  document.getElementById('readout').innerHTML = html+eq;
+}
+
+/* ================= THREE.JS SETUP ================= */
+var scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070b0a, 0.045);
+
+var camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setClearColor(0x070b0a, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x1c2a22, 0.65));
+var keyLight = new THREE.DirectionalLight(0xbfe8d0, 0.7);
+keyLight.position.set(4,8,6);
+scene.add(keyLight);
+var rimGreen = new THREE.PointLight(0x39ff88, 1.4, 18);
+rimGreen.position.set(0.8,3.2,3.2);
+scene.add(rimGreen);
+var rimAmber = new THREE.PointLight(0xffb020, 0.9, 14);
+rimAmber.position.set(-3,-0.5,4);
+scene.add(rimAmber);
+
+var grid = new THREE.GridHelper(22,24,0x1c3327,0x0d1512);
+grid.position.set(0.8,-3.5,0);
+scene.add(grid);
+var floorDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(10,48),
+  new THREE.MeshBasicMaterial({color:0x060a08})
+);
+floorDisc.rotation.x = -Math.PI/2;
+floorDisc.position.set(0.8,-3.52,0);
+scene.add(floorDisc);
+
+var circuitGroup = new THREE.Group();
+circuitGroup.position.set(0.8,0,0);
+scene.add(circuitGroup);
+
+/* ================= LABEL SPRITES ================= */
+function makeTextSprite(text, opts){
+  opts = opts||{};
+  var fontSize = opts.fontSize||46;
+  var color = opts.color||'#d9f5e8';
+  var sizeMul = opts.sizeMul||1;
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d');
+  ctx.font = 'bold '+fontSize+'px "SF Mono",Consolas,monospace';
+  var mw = Math.ceil(ctx.measureText(text).width);
+  canvas.width = mw+40;
+  canvas.height = fontSize+40;
+  ctx.font = 'bold '+fontSize+'px "SF Mono",Consolas,monospace';
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, canvas.width/2, canvas.height/2);
+  var tex = new THREE.CanvasTexture(canvas);
+  var mat = new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false});
+  var sprite = new THREE.Sprite(mat);
+  var aspect = canvas.width/canvas.height;
+  sprite.scale.set(0.6*aspect*sizeMul, 0.6*sizeMul, 1);
+  return sprite;
+}
+function updateTextSprite(sprite, text, color){
+  var fontSize = 46;
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d');
+  ctx.font = 'bold '+fontSize+'px "SF Mono",Consolas,monospace';
+  var mw = Math.ceil(ctx.measureText(text).width);
+  canvas.width = mw+40;
+  canvas.height = fontSize+40;
+  ctx.font = 'bold '+fontSize+'px "SF Mono",Consolas,monospace';
+  ctx.fillStyle = color||'#d9f5e8';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, canvas.width/2, canvas.height/2);
+  var tex = new THREE.CanvasTexture(canvas);
+  if(sprite.material.map) sprite.material.map.dispose();
+  sprite.material.map = tex;
+  sprite.material.needsUpdate = true;
+  var aspect = canvas.width/canvas.height;
+  sprite.scale.set(sprite.scale.y*aspect, sprite.scale.y, 1);
+}
+function addLabel(name, text, position, color){
+  var s = makeTextSprite(text, {color:color, sizeMul:0.85});
+  s.position.copy(position);
+  circuitGroup.add(s);
+  labelSprites[name] = s;
+}
+function setLabel(name, text){
+  var s = labelSprites[name];
+  if(s) updateTextSprite(s, text, s.material.map ? undefined : undefined);
+}
+function refreshLabels(){
+  setLabel('e1','\u03B5\u2081='+params.e1.toFixed(1)+'V');
+  setLabel('r1','r\u2081='+params.r1.toFixed(1)+'\u03A9');
+  setLabel('e2','\u03B5\u2082='+params.e2.toFixed(1)+'V');
+  setLabel('r2','r\u2082='+params.r2.toFixed(1)+'\u03A9');
+  setLabel('R','R='+params.R.toFixed(1)+'\u03A9');
+}
+
+/* ================= GEOMETRY PRIMITIVES ================= */
+function buildWire(p0, p1, radius, color){
+  radius = radius||0.045; color = color||0x24352d;
+  var dir = new THREE.Vector3().subVectors(p1,p0);
+  var len = dir.length();
+  var geo = new THREE.CylinderGeometry(radius,radius,len,8);
+  var mat = new THREE.MeshStandardMaterial({color:color, metalness:0.65, roughness:0.4});
+  var mesh = new THREE.Mesh(geo,mat);
+  var mid = new THREE.Vector3().addVectors(p0,p1).multiplyScalar(0.5);
+  mesh.position.copy(mid);
+  var ndir = dir.clone().normalize();
+  var quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), ndir);
+  mesh.quaternion.copy(quat);
+  return mesh;
+}
+function buildResistorZigzag(p0, p1){
+  var peakOffset=0.32, nZig=6, radius=0.048, color=0xff5a4e;
+  var leadFrac=0.15;
+  var zigStart = p0.clone().lerp(p1, leadFrac);
+  var zigEnd = p0.clone().lerp(p1, 1-leadFrac);
+  var pts=[p0.clone(), zigStart.clone()];
+  for(var i=1;i<nZig;i++){
+    var t=i/nZig;
+    var base = zigStart.clone().lerp(zigEnd,t);
+    base.x += (i%2===1? 1:-1)*peakOffset;
+    pts.push(base);
+  }
+  pts.push(zigEnd.clone(), p1.clone());
+  var curve = new THREE.CatmullRomCurve3(pts);
+  var geo = new THREE.TubeGeometry(curve, 48, radius, 8, false);
+  var mat = new THREE.MeshStandardMaterial({color:color, emissive:color, emissiveIntensity:0.45, metalness:0.25, roughness:0.5});
+  return new THREE.Mesh(geo,mat);
+}
+function buildBattery(center, dir, height){
+  height = height||0.65;
+  var group = new THREE.Group();
+  var bodyH = height*0.72, capH = height*0.28;
+  var body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22,0.22,bodyH,20),
+    new THREE.MeshStandardMaterial({color:0x141c18, metalness:0.55, roughness:0.4})
+  );
+  group.add(body);
+  var cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12,0.17,capH,20),
+    new THREE.MeshStandardMaterial({color:0xffb020, emissive:0xffb020, emissiveIntensity:0.55, metalness:0.75, roughness:0.3})
+  );
+  cap.position.y = bodyH/2 + capH/2;
+  group.add(cap);
+  var quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  group.quaternion.copy(quat);
+  group.position.copy(center);
+  return group;
+}
+function buildNode(position){
+  var geo = new THREE.SphereGeometry(0.16,24,24);
+  var mat = new THREE.MeshStandardMaterial({color:0x39ff88, emissive:0x39ff88, emissiveIntensity:0.85});
+  var mesh = new THREE.Mesh(geo,mat);
+  mesh.position.copy(position);
+  return mesh;
+}
+
+/* ================= BRANCH BUILDERS ================= */
+var NODE_A = new THREE.Vector3(0,2.6,0);
+var NODE_B = new THREE.Vector3(0,-2.6,0);
+
+function buildSideBranch(x){
+  var bottom = new THREE.Vector3(x,-2.6,0);
+  var top = new THREE.Vector3(x,2.6,0);
+  var battBottom = new THREE.Vector3(x,-1.65,0);
+  var battTop = new THREE.Vector3(x,-0.95,0);
+  var resBottom = new THREE.Vector3(x,-0.35,0);
+  var resTop = new THREE.Vector3(x,0.75,0);
+
+  var group = new THREE.Group();
+  group.add(buildWire(NODE_B, bottom));
+  group.add(buildWire(bottom, battBottom));
+  group.add(buildBattery(battBottom.clone().lerp(battTop,0.5), new THREE.Vector3(0,1,0), battTop.distanceTo(battBottom)));
+  group.add(buildWire(battTop, resBottom));
+  group.add(buildResistorZigzag(resBottom, resTop));
+  group.add(buildWire(resTop, top));
+  group.add(buildWire(top, NODE_A));
+
+  var pathPts = [NODE_B.clone(), bottom.clone(), battBottom.clone(), battTop.clone(), resBottom.clone(), resTop.clone(), top.clone(), NODE_A.clone()];
+  var curve = new THREE.CatmullRomCurve3(pathPts);
+
+  return {
+    group: group,
+    curve: curve,
+    pathPts: pathPts,
+    battMid: battBottom.clone().lerp(battTop,0.5),
+    resMid: resBottom.clone().lerp(resTop,0.5)
+  };
+}
+function buildMiddleBranch(){
+  var resTop = new THREE.Vector3(0,0.6,0);
+  var resBottom = new THREE.Vector3(0,-0.6,0);
+  var group = new THREE.Group();
+  group.add(buildWire(NODE_A, resTop));
+  group.add(buildResistorZigzag(resTop, resBottom));
+  group.add(buildWire(resBottom, NODE_B));
+
+  var pathPts = [NODE_A.clone(), resTop.clone(), resBottom.clone(), NODE_B.clone()];
+  var curve = new THREE.CatmullRomCurve3(pathPts);
+
+  return {
+    group: group,
+    curve: curve,
+    pathPts: pathPts,
+    resMid: resTop.clone().lerp(resBottom,0.5)
+  };
+}
+
+var branch1 = buildSideBranch(-2.6);
+var branch2 = buildSideBranch(2.6);
+var branchMid = buildMiddleBranch();
+circuitGroup.add(branch1.group, branch2.group, branchMid.group);
+
+var nodeA = buildNode(NODE_A);
+var nodeB = buildNode(NODE_B);
+circuitGroup.add(nodeA, nodeB);
+var labelA = makeTextSprite('A', {fontSize:52, sizeMul:1.1});
+labelA.position.set(0, 3.05, 0);
+circuitGroup.add(labelA);
+var labelB = makeTextSprite('B', {fontSize:52, sizeMul:1.1});
+labelB.position.set(0, -3.05, 0);
+circuitGroup.add(labelB);
+
+addLabel('e1', '\u03B5\u2081='+params.e1.toFixed(1)+'V', branch1.battMid.clone().add(new THREE.Vector3(-0.62,0,0)), '#ffb020');
+addLabel('r1', 'r\u2081='+params.r1.toFixed(1)+'\u03A9', branch1.resMid.clone().add(new THREE.Vector3(-0.62,0,0)), '#ff5a4e');
+addLabel('e2', '\u03B5\u2082='+params.e2.toFixed(1)+'V', branch2.battMid.clone().add(new THREE.Vector3(0.62,0,0)), '#ffb020');
+addLabel('r2', 'r\u2082='+params.r2.toFixed(1)+'\u03A9', branch2.resMid.clone().add(new THREE.Vector3(0.62,0,0)), '#ff5a4e');
+addLabel('R', 'R='+params.R.toFixed(1)+'\u03A9', branchMid.resMid.clone().add(new THREE.Vector3(0.62,0,0)), '#ff5a4e');
+
+/* ================= LOOP CURVES + MARKER ================= */
+var loop1Curve = new THREE.CatmullRomCurve3(branch1.pathPts.concat(branchMid.pathPts.slice(1)));
+var loop2Curve = new THREE.CatmullRomCurve3(branch2.pathPts.concat(branchMid.pathPts.slice(1)));
+
+var loopMarker = new THREE.Mesh(
+  new THREE.SphereGeometry(0.12,16,16),
+  new THREE.MeshBasicMaterial({color:0xd9f5e8, toneMapped:false})
+);
+loopMarker.visible = false;
+circuitGroup.add(loopMarker);
+
+/* ================= HOLO POTENTIAL PANEL ================= */
+var holoCanvas = document.createElement('canvas');
+holoCanvas.width = 512; holoCanvas.height = 300;
+var holoCtx = holoCanvas.getContext('2d');
+var holoTexture = new THREE.CanvasTexture(holoCanvas);
+var holoMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.7,1.55),
+  new THREE.MeshBasicMaterial({map:holoTexture, transparent:true, side:THREE.DoubleSide, toneMapped:false})
+);
+holoMesh.position.set(0, 4.55, 0.5);
+holoMesh.rotation.x = -0.32;
+holoMesh.visible = false;
+circuitGroup.add(holoMesh);
+
+function drawHoloGraph(sCursor, loopKey){
+  var w=holoCanvas.width, h=holoCanvas.height;
+  holoCtx.clearRect(0,0,w,h);
+  holoCtx.fillStyle='rgba(8,14,12,0.62)';
+  holoCtx.fillRect(0,0,w,h);
+  holoCtx.strokeStyle='rgba(90,255,160,0.14)';
+  holoCtx.lineWidth=1;
+  var i,j;
+  for(i=0;i<=8;i++){
+    var gx=i/8*w;
+    holoCtx.beginPath(); holoCtx.moveTo(gx,0); holoCtx.lineTo(gx,h); holoCtx.stroke();
+  }
+  for(j=0;j<=4;j++){
+    var gy=j/4*h;
+    holoCtx.beginPath(); holoCtx.moveTo(0,gy); holoCtx.lineTo(w,gy); holoCtx.stroke();
+  }
+  var N=120, vals=[], vmax=0.001;
+  for(i=0;i<=N;i++){
+    var v=potentialAt(i/N, loopKey);
+    vals.push(v);
+    vmax=Math.max(vmax,Math.abs(v));
+  }
+  vmax*=1.3;
+  var padTop=26,padBot=26,padL=40,padR=12;
+  var plotW=w-padL-padR, plotH=h-padTop-padBot;
+  function xAt(s){return padL+s*plotW;}
+  function yAt(v){return padTop+plotH*(1-(v+vmax)/(2*vmax));}
+  holoCtx.strokeStyle='rgba(217,245,232,0.35)';
+  holoCtx.beginPath(); holoCtx.moveTo(padL,yAt(0)); holoCtx.lineTo(w-padR,yAt(0)); holoCtx.stroke();
+  holoCtx.strokeStyle='#39ff88';
+  holoCtx.lineWidth=2.5;
+  holoCtx.shadowColor='#39ff88';
+  holoCtx.shadowBlur=9;
+  holoCtx.beginPath();
+  for(i=0;i<=N;i++){
+    var px=xAt(i/N), py=yAt(vals[i]);
+    if(i===0) holoCtx.moveTo(px,py); else holoCtx.lineTo(px,py);
+  }
+  holoCtx.stroke();
+  holoCtx.shadowBlur=0;
+  var cx=xAt(sCursor);
+  var curV=potentialAt(sCursor,loopKey);
+  holoCtx.strokeStyle='#d9f5e8';
+  holoCtx.lineWidth=1.4;
+  holoCtx.beginPath(); holoCtx.moveTo(cx,padTop); holoCtx.lineTo(cx,h-padBot); holoCtx.stroke();
+  holoCtx.fillStyle='#d9f5e8';
+  holoCtx.beginPath(); holoCtx.arc(cx,yAt(curV),4,0,Math.PI*2); holoCtx.fill();
+  holoCtx.font='13px "SF Mono",Consolas,monospace';
+  holoCtx.fillStyle='#7fa895';
+  holoCtx.textAlign='left';
+  holoCtx.fillText('Potential around loop', padL, 16);
+  holoCtx.textAlign='right';
+  holoCtx.fillText(curV.toFixed(2)+' V', w-padR, 16);
+  holoCtx.fillStyle='#7fa895';
+  holoCtx.textAlign='center';
+  holoCtx.fillText('B', padL, h-8);
+  holoCtx.fillText('A', padL+plotW*0.6, h-8);
+  holoCtx.fillText('B', w-padR, h-8);
+  holoTexture.needsUpdate = true;
+}
+
+/* ================= CURRENT PARTICLES ================= */
+function makeParticles(count){
+  var arr=[];
+  for(var i=0;i<count;i++){
+    var mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055,10,10),
+      new THREE.MeshBasicMaterial({color:0x39ff88, toneMapped:false})
+    );
+    mesh.userData.t = i/count;
+    circuitGroup.add(mesh);
+    arr.push(mesh);
+  }
+  return arr;
+}
+var particles1 = makeParticles(7);
+var particles2 = makeParticles(7);
+var particlesMid = makeParticles(7);
+
+function speedFor(I){
+  return Math.sign(I)*Math.sqrt(Math.abs(I))*0.22;
+}
+function updateParticles(dt){
+  var sets = [
+    [particles1, branch1.curve, currents.I1],
+    [particles2, branch2.curve, currents.I2],
+    [particlesMid, branchMid.curve, currents.I3]
+  ];
+  for(var s=0;s<sets.length;s++){
+    var arr=sets[s][0], curve=sets[s][1], spd=speedFor(sets[s][2]);
+    for(var p=0;p<arr.length;p++){
+      var mesh=arr[p];
+      var t = mesh.userData.t + dt*spd;
+      t = ((t%1)+1)%1;
+      mesh.userData.t = t;
+      mesh.position.copy(curve.getPointAt(Math.min(t,0.999999)));
+    }
+  }
+}
+function updateLoopMode(dt){
+  loopElapsed += dt;
+  var period=6.0;
+  var s=(loopElapsed%period)/period;
+  var curve = currentMode==='loop1'? loop1Curve : loop2Curve;
+  loopMarker.position.copy(curve.getPointAt(Math.min(s,0.999999)));
+  drawHoloGraph(s, currentMode);
+}
+
+/* ================= MODE SWITCHING ================= */
+function updateModeVisuals(){
+  var isLoop = currentMode==='loop1'||currentMode==='loop2';
+  loopMarker.visible = isLoop;
+  holoMesh.visible = isLoop;
+}
+var modeButtons = document.querySelectorAll('.mode-btn');
+for(var mb=0; mb<modeButtons.length; mb++){
+  modeButtons[mb].addEventListener('click', function(e){
+    for(var k=0;k<modeButtons.length;k++) modeButtons[k].classList.remove('active');
+    e.currentTarget.classList.add('active');
+    currentMode = e.currentTarget.getAttribute('data-mode');
+    loopElapsed = 0;
+    updateModeVisuals();
+    refreshReadout();
+  });
+}
+
+/* ================= SLIDERS ================= */
+['e1','e2','r1','r2','R'].forEach(function(key){
+  var input = document.getElementById('s-'+key);
+  var valEl = document.getElementById('v-'+key);
+  input.addEventListener('input', function(k, el){
+    return function(){
+      params[k] = parseFloat(this.value);
+      el.textContent = params[k].toFixed(1);
+      recompute();
+    };
+  }(key, valEl));
+});
+
+/* ================= CAMERA (custom orbit) ================= */
+var camTarget = new THREE.Vector3(0.8, 0.3, 0);
+var camRadius = 9.8, camTheta = 0.55, camPhi = 1.15;
+function updateCameraPosition(){
+  var sp = Math.sin(camPhi);
+  camera.position.set(
+    camTarget.x + camRadius*sp*Math.sin(camTheta),
+    camTarget.y + camRadius*Math.cos(camPhi),
+    camTarget.z + camRadius*sp*Math.cos(camTheta)
+  );
+  camera.lookAt(camTarget);
+}
+var isDragging=false, lastX=0, lastY=0;
+renderer.domElement.addEventListener('pointerdown', function(e){
+  isDragging=true; lastX=e.clientX; lastY=e.clientY;
+});
+window.addEventListener('pointerup', function(){ isDragging=false; });
+window.addEventListener('pointercancel', function(){ isDragging=false; });
+window.addEventListener('pointermove', function(e){
+  if(!isDragging) return;
+  var dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  camTheta -= dx*0.0062;
+  camPhi -= dy*0.0062;
+  camPhi = Math.max(0.28, Math.min(Math.PI-0.28, camPhi));
+  updateCameraPosition();
+});
+renderer.domElement.addEventListener('wheel', function(e){
+  e.preventDefault();
+  camRadius += e.deltaY*0.0012*camRadius;
+  camRadius = Math.max(4.5, Math.min(20, camRadius));
+  updateCameraPosition();
+}, {passive:false});
+
+function onResize(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', onResize);
+
+/* ================= ANIMATE ================= */
+var clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  var elapsed = clock.elapsedTime;
+  updateParticles(dt);
+  if(currentMode==='kcl'){
+    var pulse = 0.6+0.5*Math.sin(elapsed*3);
+    nodeA.material.emissiveIntensity = pulse;
+    nodeA.scale.setScalar(1+0.18*Math.sin(elapsed*3));
+  } else {
+    nodeA.material.emissiveIntensity = 0.85;
+    nodeA.scale.setScalar(1);
+  }
+  if(currentMode==='loop1'||currentMode==='loop2'){
+    updateLoopMode(dt);
+  }
+  renderer.render(scene,camera);
+}
+
+/* ================= INIT ================= */
+recompute();
+updateModeVisuals();
+refreshReadout();
+updateCameraPosition();
+var loadingEl = document.getElementById('loading');
+loadingEl.style.opacity='0';
+setTimeout(function(){ loadingEl.style.display='none'; }, 400);
+animate();
+
+}catch(err){
+  var l = document.getElementById('loading');
+  if(l){ l.textContent = 'Could not start the 3D scene: '+err.message; l.style.opacity='1'; }
+  console.error(err);
+}
+})();
+</script>
+</body>
+</html>

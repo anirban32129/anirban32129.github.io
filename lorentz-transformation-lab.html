@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/lorentz-transformation-lab.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lorentz Transformation Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12;
+  --bg-panel:#0f1420;
+  --bg-panel-2:#131928;
+  --line:#1e2635;
+  --line-soft:#161c2a;
+  --text:#dbe4f0;
+  --text-dim:#7d8aa3;
+  --text-faint:#4b5568;
+  --ground:#8a94a8;
+  --frameA:#5fe0c8;
+  --frameA-dim:#2a5850;
+  --frameB:#f2a154;
+  --frameB-dim:#5a4126;
+  --danger:#f2637a;
+  --grid:#161d2b;
+  --focus:#5fe0c8;
+  --radius:3px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:'Space Grotesk',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit;}
+::selection{background:var(--frameA-dim);color:#fff;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{
+  outline:2px solid var(--focus); outline-offset:1px;
+}
+
+#app{display:grid; grid-template-columns: 340px 1fr; grid-template-rows: 56px 1fr; height:100vh; width:100vw;}
+
+/* ---------- Header ---------- */
+header{
+  grid-column:1/3; grid-row:1;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 18px; border-bottom:1px solid var(--line); background:var(--bg-panel);
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.cone{width:22px;height:22px; position:relative; flex:none;}
+.cone svg{width:100%;height:100%;display:block;}
+.brand-text h1{font-size:15px; font-weight:600; margin:0; letter-spacing:.01em;}
+.brand-text span{font-size:10.5px; color:var(--text-dim); font-family:'IBM Plex Mono',monospace; letter-spacing:.04em;}
+.renderer-badge{
+  font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim);
+  border:1px solid var(--line); padding:5px 10px; border-radius:var(--radius);
+  display:flex; align-items:center; gap:7px;
+}
+.renderer-dot{width:6px;height:6px;border-radius:50%; background:var(--frameA); box-shadow:0 0 6px var(--frameA);}
+.renderer-dot.gl{background:var(--frameB); box-shadow:0 0 6px var(--frameB);}
+
+/* ---------- Sidebar ---------- */
+#sidebar{
+  grid-column:1; grid-row:2; overflow-y:auto; background:var(--bg-panel);
+  border-right:1px solid var(--line); padding:16px 16px 60px;
+}
+.section{margin-bottom:20px;}
+.section-title{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--text-faint); margin:0 0 9px; display:flex; align-items:center; gap:6px;
+}
+.section-title .num{color:var(--text-dim);}
+
+.seg{display:flex; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+.seg button{
+  flex:1; background:var(--bg-panel-2); color:var(--text-dim); border:none; padding:8px 6px;
+  font-size:12px; cursor:pointer; border-right:1px solid var(--line); transition:.12s;
+}
+.seg button:last-child{border-right:none;}
+.seg button.active{background:var(--frameA-dim); color:var(--frameA);}
+.seg button:hover:not(.active){color:var(--text);}
+
+select{
+  width:100%; background:var(--bg-panel-2); color:var(--text); border:1px solid var(--line);
+  border-radius:var(--radius); padding:8px 8px; font-size:12.5px; font-family:inherit; cursor:pointer;
+}
+
+.field{margin-bottom:9px;}
+.field label{display:block; font-size:11px; color:var(--text-dim); margin-bottom:4px; font-family:'IBM Plex Mono',monospace;}
+.field input[type=number], .field input[type=text]{
+  width:100%; background:var(--bg-panel-2); color:var(--text); border:1px solid var(--line);
+  border-radius:var(--radius); padding:7px 8px; font-size:12.5px; font-family:'IBM Plex Mono',monospace;
+}
+.slidernum{display:flex; align-items:center; gap:8px;}
+.slidernum input[type=range]{
+  flex:1; height:3px; accent-color:var(--frameA); background:transparent; min-width:0;
+}
+.slidernum input[type=number]{
+  width:74px; flex:none; background:var(--bg-panel-2); color:var(--text); border:1px solid var(--line);
+  border-radius:var(--radius); padding:6px 6px; font-size:12px; font-family:'IBM Plex Mono',monospace;
+}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+
+.frame-block{border:1px solid var(--line); border-radius:var(--radius); padding:11px; margin-bottom:10px; background:var(--bg-panel-2);}
+.frame-block.A{border-left:3px solid var(--frameA);}
+.frame-block.B{border-left:3px solid var(--frameB);}
+.frame-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;}
+.frame-head b{font-size:12px;}
+.frame-block.A .frame-head b{color:var(--frameA);}
+.frame-block.B .frame-head b{color:var(--frameB);}
+.unit-pick{display:flex; gap:0; font-family:'IBM Plex Mono',monospace; font-size:10px;}
+.unit-pick button{background:none;border:1px solid var(--line); color:var(--text-faint); padding:3px 6px; cursor:pointer;}
+.unit-pick button:first-child{border-radius:3px 0 0 3px;}
+.unit-pick button:last-child{border-radius:0 3px 3px 0; border-left:none;}
+.unit-pick button.active{color:var(--text); background:var(--line-soft);}
+
+.mode-pick{display:flex; gap:6px; margin-bottom:8px;}
+.mode-pick button{flex:1; background:none; border:1px solid var(--line); color:var(--text-faint); font-size:10.5px; padding:5px; border-radius:3px; cursor:pointer; font-family:'IBM Plex Mono',monospace;}
+.mode-pick button.active{color:var(--text); border-color:var(--text-dim);}
+
+.err{color:var(--danger); font-size:10.5px; font-family:'IBM Plex Mono',monospace; margin-top:4px; min-height:13px;}
+
+.toggle-list{display:flex; flex-direction:column; gap:6px;}
+.toggle{
+  display:flex; align-items:center; justify-content:space-between; padding:8px 10px;
+  border:1px solid var(--line); border-radius:var(--radius); background:var(--bg-panel-2); cursor:pointer;
+  font-size:12px; color:var(--text-dim); user-select:none;
+}
+.toggle.on{color:var(--text); border-color:var(--text-dim);}
+.toggle .dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+.toggle.on .dot{background:var(--frameA); box-shadow:0 0 5px var(--frameA);}
+
+.readout{display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:12px; padding:3px 0; color:var(--text-dim);}
+.readout b{color:var(--text); font-weight:500;}
+
+/* ---------- Main viewport ---------- */
+#main{grid-column:2; grid-row:2; display:grid; grid-template-rows: 1fr auto; position:relative; overflow:hidden; background:var(--bg);}
+#canvas-wrap{position:relative; overflow:hidden;}
+#canvas-wrap canvas{display:block; width:100%; height:100%;}
+#compare-wrap{position:absolute; inset:0; display:none; grid-template-columns:1fr 1fr; gap:1px; background:var(--line);}
+#compare-wrap.on{display:grid;}
+.compare-pane{position:relative; background:var(--bg); overflow:hidden;}
+.compare-pane canvas{width:100%;height:100%; display:block;}
+.compare-label{position:absolute; top:10px; left:12px; font-family:'IBM Plex Mono',monospace; font-size:11px; padding:4px 8px; border-radius:3px; z-index:3; letter-spacing:.03em;}
+.compare-pane.A .compare-label{color:var(--frameA); background:rgba(95,224,200,.08); border:1px solid var(--frameA-dim);}
+.compare-pane.B .compare-label{color:var(--frameB); background:rgba(242,161,84,.08); border:1px solid var(--frameB-dim);}
+
+.hud{position:absolute; z-index:4; pointer-events:none;}
+.hud-top{top:12px; left:14px; display:flex; flex-direction:column; gap:5px; pointer-events:none;}
+.hud-badge{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim); background:rgba(15,20,32,.72); border:1px solid var(--line); padding:5px 9px; border-radius:3px; backdrop-filter:blur(4px);}
+.hud-badge b{color:var(--text);}
+
+.viewport-controls{position:absolute; top:12px; right:14px; z-index:5; display:flex; gap:6px; pointer-events:auto;}
+.vbtn{width:30px;height:30px; background:rgba(15,20,32,.8); border:1px solid var(--line); color:var(--text-dim); border-radius:3px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);}
+.vbtn:hover{color:var(--text); border-color:var(--text-dim);}
+
+.velocity-arrow-label{position:absolute; z-index:4; font-family:'IBM Plex Mono',monospace; font-size:10.5px; pointer-events:none;}
+
+#inspector{
+  position:absolute; z-index:6; background:var(--bg-panel); border:1px solid var(--line); border-radius:4px;
+  padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; min-width:210px; display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+#inspector.on{display:block;}
+#inspector h4{margin:0 0 8px; font-size:10px; letter-spacing:.06em; color:var(--text-faint); text-transform:uppercase; font-family:'IBM Plex Mono',monospace;}
+#inspector .row{display:flex; justify-content:space-between; padding:2px 0; color:var(--text-dim);}
+#inspector .row b{color:var(--text);}
+#inspector .close{position:absolute; top:8px; right:9px; color:var(--text-faint); cursor:pointer; background:none; border:none; font-size:14px;}
+#inspector hr{border:none; border-top:1px solid var(--line); margin:8px 0;}
+
+/* ---------- Bottom bar ---------- */
+#bottombar{border-top:1px solid var(--line); background:var(--bg-panel); padding:12px 20px 14px; display:flex; flex-direction:column; gap:10px;}
+.time-row{display:flex; align-items:center; gap:12px;}
+.time-row label{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-faint); letter-spacing:.05em; flex:none;}
+.time-row input[type=range]{flex:1; accent-color:var(--frameA); height:4px;}
+.time-val{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text); width:110px; text-align:right; flex:none;}
+.playbtns{display:flex; gap:6px; flex:none;}
+.playbtns button{
+  background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text-dim); width:32px; height:32px;
+  border-radius:3px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+.playbtns button:hover{color:var(--text);}
+.playbtns button.active{color:var(--frameA); border-color:var(--frameA-dim);}
+
+.readout-strip{display:flex; flex-wrap:wrap; gap:18px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim);}
+.readout-strip b{color:var(--text); font-weight:500;}
+.readout-strip .k{color:var(--text-faint); margin-right:5px;}
+
+.toolbar{display:flex; flex-wrap:wrap; gap:7px;}
+.toolbar button{
+  background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text-dim); font-size:11px;
+  padding:7px 11px; border-radius:3px; cursor:pointer; font-family:'IBM Plex Mono',monospace; letter-spacing:.02em;
+}
+.toolbar button.active{color:var(--frameA); border-color:var(--frameA-dim); background:var(--frameA-dim);}
+.toolbar button:hover:not(.active){color:var(--text);}
+
+/* ---------- Math panel ---------- */
+#mathpanel{
+  position:absolute; right:0; top:0; bottom:0; width:380px; background:var(--bg-panel); border-left:1px solid var(--line);
+  transform:translateX(100%); transition:transform .22s ease; z-index:8; overflow-y:auto; padding:18px;
+}
+#mathpanel.on{transform:translateX(0);}
+#mathpanel h3{font-size:13px; margin:18px 0 8px; color:var(--text); display:flex; justify-content:space-between; align-items:center;}
+#mathpanel h3:first-child{margin-top:0;}
+#mathpanel .close{background:none; border:none; color:var(--text-faint); font-size:16px; cursor:pointer; float:right;}
+.matrix{font-family:'IBM Plex Mono',monospace; font-size:11.5px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:3px; padding:10px; overflow-x:auto; white-space:pre; color:var(--text-dim); line-height:1.7;}
+.matrix b{color:var(--text);}
+.eq-note{font-size:11px; color:var(--text-faint); margin:6px 0 0; line-height:1.5;}
+
+.error-banner{
+  position:absolute; top:0; left:0; right:0; background:#3a1620; color:#f2a3b0; font-family:'IBM Plex Mono',monospace;
+  font-size:12px; padding:8px 14px; z-index:20; display:none; border-bottom:1px solid var(--danger);
+}
+.error-banner.on{display:block;}
+
+@media (max-width: 860px){
+  #app{grid-template-columns:1fr; grid-template-rows:56px auto 1fr;}
+  #sidebar{grid-column:1; grid-row:2; max-height:42vh;}
+  #main{grid-column:1; grid-row:3;}
+  #mathpanel{width:100%;}
+}
+@media (prefers-reduced-motion: reduce){
+  #mathpanel{transition:none;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <div class="cone">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 L21 20 L3 20 Z" stroke="#5fe0c8" stroke-width="1.1" fill="none"/>
+          <path d="M12 2 L21 20 L3 20 Z" stroke="#f2a154" stroke-width="1.1" fill="none" transform="translate(0,0) scale(1,-0.001)" opacity="0"/>
+          <line x1="12" y1="2" x2="12" y2="20" stroke="#3a4457" stroke-width=".7"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lorentz Transformation Lab</h1>
+        <span>SPECIAL RELATIVITY · REFERENCE FRAMES · SPACETIME</span>
+      </div>
+    </div>
+    <div class="renderer-badge"><span class="renderer-dot" id="rendererDot"></span><span>RENDERER: <b id="rendererName" class="mono">—</b></span></div>
+  </header>
+
+  <div id="sidebar">
+
+    <div class="section">
+      <div class="section-title"><span class="num">01</span> DIMENSION</div>
+      <div class="seg" id="dimSeg">
+        <button data-v="1D" class="active">1D</button>
+        <button data-v="2D">2D</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="num">02</span> SHAPE</div>
+      <select id="shapeSelect"></select>
+      <div id="shapeParams" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="num">03</span> FRAMES · VELOCITY OF A, B RELATIVE TO GROUND</div>
+
+      <div class="frame-block A">
+        <div class="frame-head"><b>FRAME A</b>
+          <div class="unit-pick" id="unitA">
+            <button data-u="c" class="active">c</button>
+            <button data-u="kms">km/s</button>
+            <button data-u="ms">m/s</button>
+          </div>
+        </div>
+        <div class="mode-pick" id="modeA">
+          <button data-m="polar" class="active">SPEED + DIRECTION</button>
+          <button data-m="cart">CARTESIAN (vx, vy)</button>
+        </div>
+        <div id="inputsA"></div>
+        <div class="err" id="errA"></div>
+      </div>
+
+      <div class="frame-block B">
+        <div class="frame-head"><b>FRAME B</b>
+          <div class="unit-pick" id="unitB">
+            <button data-u="c" class="active">c</button>
+            <button data-u="kms">km/s</button>
+            <button data-u="ms">m/s</button>
+          </div>
+        </div>
+        <div class="mode-pick" id="modeB">
+          <button data-m="polar" class="active">SPEED + DIRECTION</button>
+          <button data-m="cart">CARTESIAN (vx, vy)</button>
+        </div>
+        <div id="inputsB"></div>
+        <div class="err" id="errB"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="num">04</span> OBSERVER</div>
+      <div class="seg" id="observerSeg">
+        <button data-v="GROUND" class="active">GROUND</button>
+        <button data-v="A">FRAME A</button>
+        <button data-v="B">FRAME B</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="num">05</span> DISPLAY</div>
+      <div class="toggle-list">
+        <div class="toggle" id="tg-original"><span>Show original (rest) shape</span><span class="dot"></span></div>
+        <div class="toggle" id="tg-compare"><span>Compare A / B</span><span class="dot"></span></div>
+        <div class="toggle" id="tg-length"><span>Length contraction overlay</span><span class="dot"></span></div>
+        <div class="toggle" id="tg-reverse"><span>Show inverse (Λ⁻¹)</span><span class="dot"></span></div>
+        <div class="toggle" id="tg-spacetime"><span>3D spacetime view (ct axis)</span><span class="dot"></span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="num">06</span> LIVE VALUES · SELECTED OBSERVER</div>
+      <div id="liveReadouts" class="mono"></div>
+    </div>
+
+  </div>
+
+  <div id="main">
+    <div id="canvas-wrap">
+      <div class="error-banner" id="errorBanner"></div>
+      <div class="hud hud-top">
+        <div class="hud-badge">β = <b id="hudBeta" class="mono">0.000</b> &nbsp; γ = <b id="hudGamma" class="mono">1.000</b></div>
+        <div class="hud-badge" id="hudSimul">t′ = <b class="mono">0.00</b> (simultaneity slice, observer frame)</div>
+        <div class="hud-badge" id="hudLength" style="display:none;">L₀ = <b id="hudL0" class="mono">0.000</b> &nbsp; L = L₀/γ = <b id="hudL" class="mono">0.000</b> &nbsp;<span style="color:var(--text-faint);">(ruler from origin)</span></div>
+        <div class="hud-badge" id="hud3DLegend" style="display:none;"><span style="color:var(--text-faint);">gray = worldlines (rest, static in Ground) · tilted plane = t′ const · faint cone = light-speed limit</span></div>
+      </div>
+      <div class="viewport-controls">
+        <button class="vbtn" id="zoomIn" title="Zoom in">+</button>
+        <button class="vbtn" id="zoomOut" title="Zoom out">−</button>
+        <button class="vbtn" id="zoomReset" title="Reset view">⤢</button>
+      </div>
+      <div id="inspector">
+        <button class="close" id="inspClose">✕</button>
+        <h4>ORIGINAL EVENT (GROUND)</h4>
+        <div class="row"><span>ct</span><b id="insCt0">0.000</b></div>
+        <div class="row"><span>x</span><b id="insX0">0.000</b></div>
+        <div class="row"><span>y</span><b id="insY0">0.000</b></div>
+        <hr>
+        <h4>TRANSFORMED EVENT (OBSERVER)</h4>
+        <div class="row"><span>ct′</span><b id="insCt1">0.000</b></div>
+        <div class="row"><span>x′</span><b id="insX1">0.000</b></div>
+        <div class="row"><span>y′</span><b id="insY1">0.000</b></div>
+        <div class="eq-note">X′ = Λ X, vertex worldline sampled at target t′</div>
+      </div>
+    </div>
+    <div id="compare-wrap">
+      <div class="compare-pane A"><span class="compare-label">FRAME A · t_A</span><div id="compareA"></div></div>
+      <div class="compare-pane B"><span class="compare-label">FRAME B · t_B</span><div id="compareB"></div></div>
+    </div>
+
+    <div id="mathpanel">
+      <button class="close" id="mathClose">✕</button>
+      <h3>Mathematics</h3>
+      <div id="mathContent" class="mono"></div>
+    </div>
+
+    <div id="bottombar">
+      <div class="time-row">
+        <label>TIME</label>
+        <input type="range" id="timeSlider" min="-5" max="5" step="0.01" value="0">
+        <span class="time-val mono" id="timeVal">t′ = 0.00</span>
+        <div class="playbtns">
+          <button id="playBtn" title="Play">▶</button>
+          <button id="pauseBtn" title="Pause">❚❚</button>
+          <button id="resetBtn" title="Reset">↺</button>
+        </div>
+      </div>
+      <div class="time-row">
+        <label>SPEED</label>
+        <input type="range" id="speedSlider" min="-3" max="0" step="0.01" value="0">
+        <span class="time-val mono" id="speedVal">1.000×</span>
+      </div>
+      <div class="readout-strip" id="readoutStrip"></div>
+      <div class="toolbar">
+        <button id="btn-math">SHOW MATHEMATICS</button>
+        <button id="btn-original">SHOW ORIGINAL</button>
+        <button id="btn-compare">COMPARE A/B</button>
+        <button id="btn-length">LENGTH CONTRACTION</button>
+        <button id="btn-reverse">REVERSE TRANSFORMATION</button>
+        <button id="btn-spacetime">CT AXIS · 3D VIEW</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+/* =====================================================================
+   PHYSICS ENGINE  — renderer-independent. Units: c = 1.
+   ===================================================================== */
+const Physics = (() => {
+  const C = 1; // natural units, all velocities expressed as fraction of c internally
+
+  function clampVel(v){ return Math.max(-0.999999, Math.min(0.999999, v)); }
+
+  function gammaOf(betaVec){
+    const b2 = betaVec.x*betaVec.x + betaVec.y*betaVec.y;
+    return 1/Math.sqrt(Math.max(1e-12, 1-b2));
+  }
+
+  // Relativistic velocity addition: velocity of object with velocity u (in S)
+  // as seen from frame S' moving with velocity v relative to S (boost v).
+  // Returns u' (in S').
+  function transformVelocity(u, v){
+    const v2 = v.x*v.x + v.y*v.y;
+    if (v2 < 1e-14) return {x:u.x, y:u.y};
+    const vMag = Math.sqrt(v2);
+    const vHat = {x:v.x/vMag, y:v.y/vMag};
+    const uPar = u.x*vHat.x + u.y*vHat.y;              // component of u along v
+    const uPerpX = u.x - uPar*vHat.x;
+    const uPerpY = u.y - uPar*vHat.y;
+    const gammaV = 1/Math.sqrt(Math.max(1e-12, 1-v2));
+    const denom = 1 - (u.x*v.x + u.y*v.y);
+    const uPrimePar = (uPar - vMag) / denom;
+    const scalePerp = 1/(gammaV*denom);
+    const uPerpXp = uPerpX*scalePerp;
+    const uPerpYp = uPerpY*scalePerp;
+    return { x: uPrimePar*vHat.x + uPerpXp, y: uPrimePar*vHat.y + uPerpYp };
+  }
+
+  // General 2D Lorentz boost matrix (3x3) taking Ground (ct,x,y) -> frame moving at beta.
+  function boostMatrix(beta){
+    const bx = beta.x, by = beta.y;
+    const b2 = bx*bx + by*by;
+    const g = gammaOf(beta);
+    if (b2 < 1e-12){
+      return [[1,0,0],[0,1,0],[0,0,1]];
+    }
+    const f = (g-1)/b2;
+    return [
+      [ g,        -g*bx,           -g*by          ],
+      [ -g*bx,    1+f*bx*bx,        f*bx*by        ],
+      [ -g*by,    f*bx*by,          1+f*by*by      ]
+    ];
+  }
+
+  function matInverse3(m){
+    // Lorentz boost inverse = boost(-beta); but do a generic 3x3 inverse for robustness.
+    const [[a,b,c],[d,e,f],[g,h,i]] = m;
+    const A = e*i-f*h, B = -(d*i-f*g), C_ = d*h-e*g;
+    const det = a*A + b*B + c*C_;
+    const D = -(b*i-c*h), E = a*i-c*g, F = -(a*h-b*g);
+    const G = b*f-c*e, H = -(a*f-c*d), I = a*e-b*d;
+    const inv = [[A,D,G],[B,E,H],[C_,F,I]];
+    for(let r=0;r<3;r++) for(let cIdx=0;cIdx<3;cIdx++) inv[r][cIdx]/=det;
+    return inv;
+  }
+
+  function matVec(m, v){
+    return [
+      m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],
+      m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],
+      m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2],
+    ];
+  }
+
+  // Given a rest vertex (x0,y0) static in Ground frame for all time, and a boost
+  // matrix Λ (Ground->F) with beta vector, find the Ground-frame ct such that the
+  // transformed ct' equals target. Row0 of Λ: ct' = γ ct - γβx x0 - γβy y0.
+  // => ct = (target/γ + βx x0 + βy y0) ... exact for beta=0 too (ct=target).
+  function simultaneitySample(vertex, beta, targetCtPrime){
+    const g = gammaOf(beta);
+    const ct = (targetCtPrime/g) + beta.x*vertex.x + beta.y*vertex.y;
+    const L = boostMatrix(beta);
+    const out = matVec(L, [ct, vertex.x, vertex.y]);
+    return { ct0:ct, x0:vertex.x, y0:vertex.y, ctP:out[0], xP:out[1], yP:out[2] };
+  }
+
+  return { C, clampVel, gammaOf, transformVelocity, boostMatrix, matInverse3, matVec, simultaneitySample };
+})();
+
+/* =====================================================================
+   SHAPE LIBRARY — returns array of {x,y} rest-frame vertices (Ground),
+   plus a "closed" flag and optional extra point-groups (for rods etc).
+   ===================================================================== */
+const Shapes = {
+  list(dim){
+    return dim === "1D"
+      ? ["Line Segment","Rod","Two-Point Rod","Unequal Rod","Multiple Points"]
+      : ["Square","Rectangle","Circle","Ellipse","Equilateral Triangle","Isosceles Triangle",
+         "Scalene Triangle","Right Triangle","Parallelogram","Rhombus","Trapezoid",
+         "Pentagon","Hexagon","Star","Cross","Custom Polygon"];
+  },
+  defaultParams(dim, shape){
+    if (dim==="1D"){
+      switch(shape){
+        case "Line Segment": return {L:4, x0:0, y0:0};
+        case "Rod": return {L:5, x0:0, y0:0};
+        case "Two-Point Rod": return {L:5, x0:0, y0:0};
+        case "Unequal Rod": return {L1:2, L2:4, x0:0, y0:0};
+        case "Multiple Points": return {N:5, spacing:1.2, x0:0, y0:0};
+      }
+    } else {
+      switch(shape){
+        case "Square": return {L:3, x0:0, y0:0, theta:0};
+        case "Rectangle": return {W:4, H:2, x0:0, y0:0, theta:0};
+        case "Circle": return {R:2, x0:0, y0:0, theta:0, seg:48};
+        case "Ellipse": return {a:3, b:1.5, x0:0, y0:0, theta:0, seg:48};
+        case "Equilateral Triangle": return {L:3.2, x0:0, y0:0, theta:0};
+        case "Isosceles Triangle": return {W:3.4, H:2.6, x0:0, y0:0, theta:0};
+        case "Scalene Triangle": return {W:3.6, H:2.4, skew:1.1, x0:0, y0:0, theta:0};
+        case "Right Triangle": return {W:3.2, H:2.4, x0:0, y0:0, theta:0};
+        case "Parallelogram": return {W:3.4, H:2, skew:1.2, x0:0, y0:0, theta:0};
+        case "Rhombus": return {W:3.2, H:2.2, x0:0, y0:0, theta:0};
+        case "Trapezoid": return {Wtop:1.8, Wbot:3.4, H:2.2, x0:0, y0:0, theta:0};
+        case "Pentagon": return {R:2, x0:0, y0:0, theta:-90};
+        case "Hexagon": return {R:2, x0:0, y0:0, theta:0};
+        case "Star": return {R:2.1, r:0.9, x0:0, y0:0, theta:-90};
+        case "Cross": return {L:3.2, W:1, x0:0, y0:0, theta:0};
+        case "Custom Polygon": return {points:"0,1.6; 1.4,0.6; 0.9,-1.4; -0.9,-1.4; -1.4,0.6", x0:0, y0:0, theta:0};
+      }
+    }
+  },
+  // returns {closed:bool, pts:[{x,y}], isPoints:bool}
+  build(dim, shape, p){
+    const rot = (pt,theta)=>{
+      const r = theta*Math.PI/180;
+      return { x: pt.x*Math.cos(r)-pt.y*Math.sin(r), y: pt.x*Math.sin(r)+pt.y*Math.cos(r) };
+    };
+    // Every shape is defined locally so its bounding box starts at (0,0) —
+    // i.e. its lower-left corner / start point is the local origin. It is
+    // then rotated about that anchor and translated by (x0,y0), so with the
+    // default x0=0, y0=0 every shape genuinely starts AT the origin rather
+    // than being centered on it.
+    const shiftToOrigin = (pts)=>{
+      const minX = Math.min(...pts.map(pt=>pt.x));
+      const minY = Math.min(...pts.map(pt=>pt.y));
+      return pts.map(pt=>({ x:pt.x-minX, y:pt.y-minY }));
+    };
+    const place = (pts, theta, x0,y0) => shiftToOrigin(pts).map(pt=>{ const r=rot(pt, theta||0); return {x:r.x+x0, y:r.y+y0}; });
+
+    if (dim==="1D"){
+      const y0 = p.y0||0, x0=p.x0||0;
+      switch(shape){
+        case "Line Segment":
+        case "Rod":
+        case "Two-Point Rod":
+          return { closed:false, isPoints:false, pts:[{x:x0,y:y0},{x:x0+p.L,y:y0}] };
+        case "Unequal Rod":
+          return { closed:false, isPoints:false, pts:[{x:x0,y:y0},{x:x0+p.L1,y:y0},{x:x0+p.L1+p.L2,y:y0}] };
+        case "Multiple Points": {
+          const pts=[];
+          for(let i=0;i<p.N;i++) pts.push({x:x0+i*p.spacing, y:y0});
+          return { closed:false, isPoints:true, pts };
+        }
+      }
+    } else {
+      switch(shape){
+        case "Square": {
+          return { closed:true, pts:place([{x:0,y:0},{x:p.L,y:0},{x:p.L,y:p.L},{x:0,y:p.L}], p.theta,p.x0,p.y0) };
+        }
+        case "Rectangle": {
+          return { closed:true, pts:place([{x:0,y:0},{x:p.W,y:0},{x:p.W,y:p.H},{x:0,y:p.H}], p.theta,p.x0,p.y0) };
+        }
+        case "Circle": case "Ellipse": {
+          const a = shape==="Circle"?p.R:p.a, b = shape==="Circle"?p.R:p.b;
+          const n=p.seg||48, pts=[];
+          for(let i=0;i<n;i++){ const t=i/n*Math.PI*2; pts.push({x:a*Math.cos(t), y:b*Math.sin(t)}); }
+          return { closed:true, pts:place(pts, p.theta,p.x0,p.y0) };
+        }
+        case "Equilateral Triangle": {
+          const R = p.L/Math.sqrt(3);
+          return { closed:true, pts:place(regularPoly(3,R,-90), p.theta,p.x0,p.y0) };
+        }
+        case "Isosceles Triangle": {
+          const w=p.W/2,h=p.H/2;
+          return { closed:true, pts:place([{x:0,y:h},{x:w,y:-h},{x:-w,y:-h}], p.theta,p.x0,p.y0) };
+        }
+        case "Scalene Triangle": {
+          const w=p.W/2,h=p.H/2;
+          return { closed:true, pts:place([{x:-w+p.skew,y:h},{x:w,y:-h},{x:-w,y:-h}], p.theta,p.x0,p.y0) };
+        }
+        case "Right Triangle": {
+          const w=p.W,h=p.H;
+          return { closed:true, pts:place([{x:0,y:0},{x:w,y:0},{x:0,y:h}], p.theta,p.x0,p.y0) };
+        }
+        case "Parallelogram": {
+          const w=p.W/2,h=p.H/2,s=p.skew/2;
+          return { closed:true, pts:place([{x:-w+s,y:-h},{x:w+s,y:-h},{x:w-s,y:h},{x:-w-s,y:h}], p.theta,p.x0,p.y0) };
+        }
+        case "Rhombus": {
+          const w=p.W/2,h=p.H/2;
+          return { closed:true, pts:place([{x:0,y:h},{x:w,y:0},{x:0,y:-h},{x:-w,y:0}], p.theta,p.x0,p.y0) };
+        }
+        case "Trapezoid": {
+          const wt=p.Wtop/2, wb=p.Wbot/2, h=p.H/2;
+          return { closed:true, pts:place([{x:-wt,y:h},{x:wt,y:h},{x:wb,y:-h},{x:-wb,y:-h}], p.theta,p.x0,p.y0) };
+        }
+        case "Pentagon": return { closed:true, pts:place(regularPoly(5,p.R,p.theta||0), 0,p.x0,p.y0) };
+        case "Hexagon": return { closed:true, pts:place(regularPoly(6,p.R,p.theta||0), 0,p.x0,p.y0) };
+        case "Star": {
+          const pts=[];
+          for(let i=0;i<10;i++){
+            const rad = i%2===0? p.R : p.r;
+            const t = (p.theta||0)*Math.PI/180 + i*Math.PI/5;
+            pts.push({x:rad*Math.cos(t), y:rad*Math.sin(t)});
+          }
+          return { closed:true, pts:place(pts,0,p.x0,p.y0) };
+        }
+        case "Cross": {
+          const L=p.L/2, W=p.W/2;
+          const pts=[
+            {x:-W,y:-L},{x:W,y:-L},{x:W,y:-W},{x:L,y:-W},{x:L,y:W},{x:W,y:W},
+            {x:W,y:L},{x:-W,y:L},{x:-W,y:W},{x:-L,y:W},{x:-L,y:-W},{x:-W,y:-W}
+          ];
+          return { closed:true, pts:place(pts, p.theta,p.x0,p.y0) };
+        }
+        case "Custom Polygon": {
+          const pts = p.points.split(";").map(s=>s.trim()).filter(Boolean).map(s=>{
+            const [x,y]=s.split(",").map(Number); return {x:x||0,y:y||0};
+          });
+          return { closed:true, pts: pts.length>=3 ? place(pts,p.theta,p.x0,p.y0) : place([{x:-1,y:-1},{x:1,y:-1},{x:0,y:1}],p.theta,p.x0,p.y0) };
+        }
+      }
+    }
+  }
+};
+function regularPoly(n,R,thetaOffsetDeg){
+  const pts=[]; const off=(thetaOffsetDeg||0)*Math.PI/180;
+  for(let i=0;i<n;i++){ const t = off + i*2*Math.PI/n; pts.push({x:R*Math.cos(t), y:R*Math.sin(t)}); }
+  return pts;
+}
+
+/* =====================================================================
+   UNIT TESTS (run once, console only) — sanity checks per spec §25/26
+   ===================================================================== */
+(function runUnitTests(){
+  const tests = [];
+  const approx = (a,b,eps=1e-6)=>Math.abs(a-b)<eps;
+
+  // v=0 -> beta=0, gamma=1, Lambda=I
+  const L0 = Physics.boostMatrix({x:0,y:0});
+  tests.push(["v=0 => Lambda=I", approx(L0[0][0],1)&&approx(L0[1][1],1)&&approx(L0[2][2],1)&&approx(L0[0][1],0)]);
+  tests.push(["v=0 => gamma=1", approx(Physics.gammaOf({x:0,y:0}),1)]);
+
+  // beta_y = 0 reduces to 1D-embedded matrix
+  const Lx = Physics.boostMatrix({x:0.6,y:0});
+  const g = Physics.gammaOf({x:0.6,y:0});
+  tests.push(["beta_y=0 row0", approx(Lx[0][0],g)&&approx(Lx[0][1],-g*0.6)&&approx(Lx[0][2],0)]);
+  tests.push(["beta_y=0 row2", approx(Lx[2][0],0)&&approx(Lx[2][1],0)&&approx(Lx[2][2],1)]);
+
+  // Lambda^-1 * Lambda = I
+  const Lb = Physics.boostMatrix({x:0.3,y:0.4});
+  const Linv = Physics.matInverse3(Lb);
+  let prod = [[0,0,0],[0,0,0],[0,0,0]];
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++) for(let k=0;k<3;k++) prod[r][c]+=Linv[r][k]*Lb[k][c];
+  tests.push(["Lambda^-1 Lambda = I", approx(prod[0][0],1)&&approx(prod[1][1],1)&&approx(prod[2][2],1)&&approx(prod[0][1],0,1e-5)]);
+
+  const failed = tests.filter(t=>!t[1]);
+  if (failed.length) console.warn("Lorentz Lab unit test failures:", failed.map(f=>f[0]));
+  else console.log("Lorentz Lab: all relativity unit tests passed ("+tests.length+")");
+})();
+
+/* =====================================================================
+   APPLICATION STATE
+   ===================================================================== */
+const state = {
+  dim: "1D",
+  shape: "Rod",
+  params: Shapes.defaultParams("1D","Rod"),
+  frameA: { mode:"polar", unit:"c", speed:0.5, theta:0, vx:0.5, vy:0 },
+  frameB: { mode:"polar", unit:"c", speed:0.3, theta:180, vx:-0.3, vy:0 },
+  observer: "GROUND",
+  showOriginal:false, showCompare:false, showLength:false, showReverse:false, showMath:false,
+  view3D:false,
+  time:0, playing:false, playSpeed:1,
+  zoom:1,
+};
+
+function betaVecOf(f){
+  if (state.dim==="1D"){
+    // constrain to x-axis
+    let vx = f.mode==="cart" ? f.vx : f.speed*(f.theta<=90&&f.theta>=-90 || f.theta>=270 ? 1 : 1);
+    if (f.mode==="polar") vx = f.speed * Math.cos(f.theta*Math.PI/180);
+    return { x: Physics.clampVel(vx), y:0 };
+  }
+  if (f.mode==="cart") return { x:Physics.clampVel(f.vx), y:Physics.clampVel(f.vy) };
+  const r = f.theta*Math.PI/180;
+  return { x:Physics.clampVel(f.speed*Math.cos(r)), y:Physics.clampVel(f.speed*Math.sin(r)) };
+}
+
+function currentBeta(frameKey){
+  // returns beta vector already normalized to fraction of c regardless of input unit
+  const f = state[frameKey];
+  return betaVecOf(f);
+}
+
+function fmt(n, d=4){
+  if (!isFinite(n)) return "—";
+  if (Math.abs(n) < 1e-9) n = 0;
+  return n.toFixed(d);
+}
+
+/* =====================================================================
+   RENDERER SETUP  (Three.js, WebGPU preferred, WebGL fallback)
+   Physics engine above never references THREE — renderer-agnostic.
+   ===================================================================== */
+let renderer, rendererKind = "none";
+let scene, camera;
+const canvasWrap = document.getElementById("canvas-wrap");
+const errorBanner = document.getElementById("errorBanner");
+
+async function createRenderer(container){
+  let r = null, kind = null;
+  if (navigator.gpu){
+    try {
+      const { WebGPURenderer } = await import("three/addons/renderers/webgpu/WebGPURenderer.js");
+      const cand = new WebGPURenderer({ antialias:true, alpha:false });
+      await cand.init();
+      r = cand; kind = "WebGPU";
+    } catch(e){
+      console.warn("WebGPU init failed, falling back to WebGL:", e);
+      r = null;
+    }
+  }
+  if (!r){
+    try {
+      r = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+      kind = "WebGL";
+    } catch(e){
+      console.error("WebGL renderer creation failed:", e);
+      return { renderer:null, kind:"none" };
+    }
+  }
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  r.setSize(container.clientWidth, container.clientHeight);
+  r.setClearColor(0x0a0d12, 1);
+  container.appendChild(r.domElement);
+  return { renderer:r, kind };
+}
+
+let viewSize = 8; // half-height in world units at zoom=1
+let forceViewFit = true; // true = next fitView() call snaps exactly to content;
+                          // false = view only grows to keep content visible, never
+                          // auto-shrinks — otherwise auto-fit would zoom in to
+                          // compensate for length contraction and hide it visually.
+function makeCamera(container){
+  const aspect = container.clientWidth/container.clientHeight;
+  const cam = new THREE.OrthographicCamera(-viewSize*aspect, viewSize*aspect, viewSize, -viewSize, -100, 100);
+  cam.position.set(0,0,10);
+  return cam;
+}
+
+function fitView(halfExtent){
+  const target = Math.max(3, halfExtent*1.35/Math.max(state.zoom,0.001));
+  if (forceViewFit){ viewSize = target; forceViewFit = false; }
+  else { viewSize = Math.max(viewSize, target); }
+  resizeCamera();
+}
+function resizeCamera(){
+  const aspect = canvasWrap.clientWidth/canvasWrap.clientHeight;
+  camera.left=-viewSize*aspect; camera.right=viewSize*aspect; camera.top=viewSize; camera.bottom=-viewSize;
+  camera.updateProjectionMatrix();
+}
+
+function buildGrid(){
+  const group = new THREE.Group();
+  const ext = 60, step=1;
+  const mat = new THREE.LineBasicMaterial({ color:0x161d2b });
+  const matAxis = new THREE.LineBasicMaterial({ color:0x2c3547 });
+  const pts=[];
+  for(let x=-ext;x<=ext;x+=step){ pts.push(x,-ext,0, x,ext,0); }
+  for(let y=-ext;y<=ext;y+=step){ pts.push(-ext,y,0, ext,y,0); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  group.add(new THREE.LineSegments(geo, mat));
+
+  const axGeo = new THREE.BufferGeometry();
+  axGeo.setAttribute('position', new THREE.Float32BufferAttribute([-ext,0,0, ext,0,0, 0,-ext,0, 0,ext,0],3));
+  group.add(new THREE.LineSegments(axGeo, matAxis));
+  return group;
+}
+
+let gridGroup, shapeGroup, vertexGroup, velArrowGroup, originalGroup, lengthGroup;
+function initSceneObjects(){
+  scene = new THREE.Scene();
+  gridGroup = buildGrid(); scene.add(gridGroup);
+  shapeGroup = new THREE.Group(); scene.add(shapeGroup);
+  originalGroup = new THREE.Group(); scene.add(originalGroup);
+  vertexGroup = new THREE.Group(); scene.add(vertexGroup);
+  velArrowGroup = new THREE.Group(); scene.add(velArrowGroup);
+  lengthGroup = new THREE.Group(); scene.add(lengthGroup);
+}
+
+/* ---------------------------------------------------------------------
+   3D SPACETIME VIEW — explicit ct axis (vertical), x, y spatial axes,
+   light cone, worldlines (vertical since shape is at rest in Ground),
+   and the tilted t′ = const simultaneity slice for the selected observer.
+   Mapping: three.js X <- physics x, three.js Y <- ct, three.js Z <- physics y.
+   --------------------------------------------------------------------- */
+let scene3D, camera3D, controls3D;
+let axesGroup3D, coneGroup3D, worldlineGroup3D, sliceGroup3D, shapeGroup3D, originalGroup3D;
+
+function makeAxisLabel(text, pos, color){
+  const canvas = document.createElement("canvas"); canvas.width=128; canvas.height=64;
+  const ctx = canvas.getContext("2d");
+  ctx.font = "bold 40px IBM Plex Mono, monospace";
+  ctx.fillStyle = color; ctx.textBaseline="middle"; ctx.textAlign="center";
+  ctx.fillText(text, 64, 32);
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(1.15,0.58,1);
+  sprite.position.copy(pos);
+  return sprite;
+}
+
+let extent3D = 6; // current half-extent of the 3D axes/grid/cone, kept in sync with content
+let need3DReset = true; // true = next 3D render should rebuild framing from current content
+
+function build3DAxes(ext){
+  const g = new THREE.Group();
+  const mkLine = (a,b,color)=>{
+    const geo = new THREE.BufferGeometry().setFromPoints([a,b]);
+    return new THREE.Line(geo, new THREE.LineBasicMaterial({ color }));
+  };
+  g.add(mkLine(new THREE.Vector3(-ext,0,0), new THREE.Vector3(ext,0,0), 0x9aa6ba)); // x
+  g.add(mkLine(new THREE.Vector3(0,-ext,0), new THREE.Vector3(0,ext,0), 0x5fe0c8)); // ct — highlighted
+  g.add(mkLine(new THREE.Vector3(0,0,-ext), new THREE.Vector3(0,0,ext), 0x9aa6ba)); // y
+  g.add(makeAxisLabel("ct", new THREE.Vector3(0,ext+0.6,0), "#5fe0c8"));
+  g.add(makeAxisLabel("x", new THREE.Vector3(ext+0.6,0,0), "#9aa6ba"));
+  g.add(makeAxisLabel("y", new THREE.Vector3(0,0,ext+0.6), "#9aa6ba"));
+
+  const gridXY = new THREE.GridHelper(2*ext, 12, 0x28324a, 0x1c2436); // ct=0 plane (x-y)
+  g.add(gridXY);
+  const gridCtX = new THREE.GridHelper(2*ext, 12, 0x28324a, 0x1c2436); // y=0 plane (ct-x)
+  gridCtX.rotation.x = Math.PI/2;
+  g.add(gridCtX);
+  const gridCtY = new THREE.GridHelper(2*ext, 12, 0x28324a, 0x1c2436); // x=0 plane (ct-y)
+  gridCtY.rotation.z = Math.PI/2;
+  g.add(gridCtY);
+  return g;
+}
+
+function buildLightCone(ext){
+  const g = new THREE.Group();
+  const h=ext, r=ext; // beta=1 (c) => 45° half-angle cone, natural units
+  const geo = new THREE.ConeGeometry(r,h,40,1,true);
+  const mat = new THREE.MeshBasicMaterial({ color:0x3c4f66, wireframe:true, transparent:true, opacity:0.3 });
+  const upper = new THREE.Mesh(geo,mat); upper.position.y = h/2; g.add(upper);
+  const lower = new THREE.Mesh(geo,mat); lower.rotation.x = Math.PI; lower.position.y = -h/2; g.add(lower);
+  return g;
+}
+
+function computeSceneExtent(res){
+  const spatial = Math.max(1, ...res.restPts.map(p=>Math.hypot(p.x,p.y)), ...res.transformed.map(p=>Math.hypot(p.x,p.y)));
+  return Math.max(4, spatial*1.8, 6);
+}
+
+// Rebuilds axes/grid/light-cone at the given extent and reframes the camera —
+// called on first entry into 3D and whenever the underlying shape/dimension/
+// params change, so a shape of any size or offset is always actually in view.
+function rebuild3DFraming(ext){
+  extent3D = ext;
+  clearGroup(axesGroup3D);
+  build3DAxes(ext).children.forEach(c=>axesGroup3D.add(c));
+  clearGroup(coneGroup3D);
+  buildLightCone(ext).children.forEach(c=>coneGroup3D.add(c));
+
+  const camDist = ext*1.9;
+  const dir = new THREE.Vector3(9,7,9).normalize();
+  camera3D.position.copy(dir.multiplyScalar(camDist));
+  camera3D.near = Math.max(0.01, camDist/200);
+  camera3D.far = camDist*20;
+  camera3D.updateProjectionMatrix();
+  camera3D.lookAt(0,0,0);
+  controls3D.target.set(0,0,0);
+  controls3D.update();
+}
+
+function init3D(res){
+  scene3D = new THREE.Scene();
+  axesGroup3D = new THREE.Group(); scene3D.add(axesGroup3D);
+  coneGroup3D = new THREE.Group(); scene3D.add(coneGroup3D);
+  worldlineGroup3D = new THREE.Group(); scene3D.add(worldlineGroup3D);
+  sliceGroup3D = new THREE.Group(); scene3D.add(sliceGroup3D);
+  shapeGroup3D = new THREE.Group(); scene3D.add(shapeGroup3D);
+  originalGroup3D = new THREE.Group(); scene3D.add(originalGroup3D);
+
+  camera3D = new THREE.PerspectiveCamera(45, canvasWrap.clientWidth/canvasWrap.clientHeight, 0.05, 500);
+  controls3D = new OrbitControls(camera3D, renderer.domElement);
+  controls3D.enableDamping = true;
+  controls3D.dampingFactor = 0.08;
+
+  rebuild3DFraming(computeSceneExtent(res));
+  need3DReset = false;
+}
+
+function render3D(res){
+  clearGroup(worldlineGroup3D); clearGroup(sliceGroup3D); clearGroup(shapeGroup3D); clearGroup(originalGroup3D);
+
+  const color = colorForObserver();
+  const beta = res.beta;
+  const g = Physics.gammaOf(beta);
+  const ext = extent3D;
+  const mag = Math.hypot(beta.x,beta.y);
+
+  // Light cone fades in as the selected observer's speed becomes relativistically
+  // relevant, instead of sitting at constant opacity as visual clutter at rest.
+  const coneOpacity = Math.min(0.4, 0.05 + mag*0.4);
+  coneGroup3D.children.forEach(m=>{ if (m.material) m.material.opacity = coneOpacity; });
+
+  // Worldlines: each shape vertex is static in Ground, so its worldline is a
+  // vertical line (constant x0,y0) running along the ct axis.
+  res.restPts.forEach(v=>{
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(v.x,-ext,v.y), new THREE.Vector3(v.x,ext,v.y)
+    ]);
+    worldlineGroup3D.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color:0x3a4658 })));
+  });
+
+  // Rest shape outline at ct=0, for reference.
+  const restLoop = res.restPts.map(p=>new THREE.Vector3(p.x,0,p.y));
+  if (res.shapeDef.closed) restLoop.push(restLoop[0]);
+  originalGroup3D.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(restLoop),
+    new THREE.LineBasicMaterial({ color:0x6b7891 })));
+
+  // Tilted t′ = const simultaneity slice for the selected observer:
+  // gamma*ct - gamma*betax*x - gamma*betay*y = target  (Ground coordinates)
+  if (mag > 1e-4){
+    const size = ext*2.2;
+    const planeGeo = new THREE.PlaneGeometry(size,size);
+    const n3 = new THREE.Vector3(-g*beta.x, g, -g*beta.y).normalize();
+    const pointOnPlane = new THREE.Vector3(0, state.time/g, 0);
+
+    const fill = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color, transparent:true, opacity:0.10, side:THREE.DoubleSide }));
+    fill.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), n3);
+    fill.position.copy(pointOnPlane);
+    sliceGroup3D.add(fill);
+
+    const wire = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color, wireframe:true, transparent:true, opacity:0.35, side:THREE.DoubleSide }));
+    wire.quaternion.copy(fill.quaternion);
+    wire.position.copy(pointOnPlane);
+    sliceGroup3D.add(wire);
+  }
+
+  // Shape events actually used (lie on the simultaneity slice by construction).
+  const evPts = res.transformed.map(t=>new THREE.Vector3(t.x0, t.ct0, t.y0));
+  const loopPts = res.shapeDef.closed ? [...evPts, evPts[0]] : evPts;
+  shapeGroup3D.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(loopPts),
+    new THREE.LineBasicMaterial({ color })));
+  const vgeo = new THREE.SphereGeometry(Math.max(0.06, ext*0.014),12,12);
+  const vmat = new THREE.MeshBasicMaterial({ color });
+  evPts.forEach(p=>{ const m=new THREE.Mesh(vgeo,vmat); m.position.copy(p); shapeGroup3D.add(m); });
+
+  renderer.render(scene3D, camera3D);
+}
+
+function colorForObserver(){
+  if (state.observer==="A") return 0x5fe0c8;
+  if (state.observer==="B") return 0xf2a154;
+  return 0x8a94a8;
+}
+
+/* ---- geometry building from computed vertex set ---- */
+function clearGroup(g){ while(g.children.length){ const c=g.children.pop(); c.geometry?.dispose?.(); c.material?.dispose?.(); } }
+
+function drawPolyline(group, pts, closed, color, isPoints, dashed){
+  clearGroup(group);
+  if (!pts.length) return;
+  const arr=[];
+  const n = closed ? pts.length : pts.length;
+  for(let i=0;i<pts.length;i++) arr.push(pts[i].x, pts[i].y, 0);
+  if (closed) arr.push(pts[0].x, pts[0].y, 0);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(arr,3));
+  const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize:0.18, gapSize:0.12, linewidth:1 })
+                      : new THREE.LineBasicMaterial({ color, linewidth:2 });
+  const line = new THREE.Line(geo, mat);
+  if (dashed) line.computeLineDistances();
+  group.add(line);
+
+  const vgeo = new THREE.SphereGeometry(0.065, 12, 12);
+  const vmat = new THREE.MeshBasicMaterial({ color });
+  pts.forEach((p,i)=>{
+    const m = new THREE.Mesh(vgeo, vmat);
+    m.position.set(p.x,p.y,0.02);
+    m.userData.vertexIndex = i;
+    group.add(m);
+  });
+}
+
+/* =====================================================================
+   COMPUTE + RENDER PIPELINE
+   ===================================================================== */
+let lastComputed = null;
+
+function computeFrame(observerKey, tSlider){
+  const shapeDef = Shapes.build(state.dim, state.shape, state.params);
+  const betaA = currentBeta("frameA");
+  const betaB = currentBeta("frameB");
+
+  let beta;
+  if (observerKey==="GROUND") beta = {x:0,y:0};
+  else if (observerKey==="A") beta = betaA;
+  else beta = betaB;
+
+  const L = state.showReverse ? Physics.matInverse3(Physics.boostMatrix(beta)) : Physics.boostMatrix(beta);
+
+  const restPts = shapeDef.pts;
+  const transformed = restPts.map(v => {
+    const s = Physics.simultaneitySample(v, beta, tSlider);
+    return { x:s.xP, y:s.yP, ct:s.ctP, x0:s.x0, y0:s.y0, ct0:s.ct0 };
+  });
+
+  return { shapeDef, betaA, betaB, beta, L, restPts, transformed };
+}
+
+function render(){
+  const res = computeFrame(state.observer, state.time);
+  lastComputed = res;
+
+  if (state.view3D){
+    errorBanner.classList.remove("on");
+    try {
+      if (!scene3D) init3D(res);
+      else if (need3DReset) { rebuild3DFraming(computeSceneExtent(res)); need3DReset = false; }
+      render3D(res);
+    } catch(err){
+      console.error("3D spacetime view error:", err);
+      errorBanner.textContent = "3D view error: " + err.message + " — try toggling 3D off/on, or reload.";
+      errorBanner.classList.add("on");
+    }
+  } else {
+    const color = colorForObserver();
+    const pts2d = res.transformed.map(p=>({x:p.x,y:p.y}));
+    drawPolyline(shapeGroup, pts2d, res.shapeDef.closed, color, res.shapeDef.isPoints, false);
+
+    if (state.showOriginal){
+      const orig2d = res.restPts;
+      drawPolyline(originalGroup, orig2d, res.shapeDef.closed, 0x4b5568, res.shapeDef.isPoints, true);
+      originalGroup.visible = true;
+    } else originalGroup.visible = false;
+
+    drawVelocityArrow(res);
+    drawLengthRuler(res);
+
+    const halfExtent = Math.max(3, ...pts2d.map(p=>Math.hypot(p.x,p.y)))+1.5;
+    fitView(halfExtent);
+
+    renderer.render(scene, camera);
+  }
+
+  updateHud(res);
+  updateReadouts(res);
+  if (state.showMath) updateMathPanel(res);
+  if (state.showCompare) renderCompare();
+}
+
+function drawVelocityArrow(res){
+  clearGroup(velArrowGroup);
+  let v = res.beta;
+  if (state.observer==="GROUND"){
+    // show both A and B relative velocities from ground as reference vectors is noisy;
+    // show relative velocity of B as seen from A (and vice versa) contextually instead when GROUND.
+    return;
+  }
+  const mag = Math.hypot(v.x,v.y);
+  if (mag < 1e-4) return;
+  const scale = Math.max(2, Math.min(4, 3/mag));
+  const dir = new THREE.Vector3(v.x, v.y, 0).normalize();
+  const len = Math.min(3.2, mag*scale);
+  const origin = new THREE.Vector3(0,0,0.05);
+  const arrow = new THREE.ArrowHelper(dir, origin, len, colorForObserver(), 0.28, 0.16);
+  velArrowGroup.add(arrow);
+}
+
+/* ---------------------------------------------------------------------
+   LENGTH CONTRACTION RULER — two measuring brackets, both anchored at
+   the origin, along the boost direction: rest length L0 (dashed, gray)
+   and the contracted length L = L0/gamma (solid, observer color).
+   --------------------------------------------------------------------- */
+function drawLengthRuler(res){
+  clearGroup(lengthGroup);
+  if (!state.showLength){
+    document.getElementById("hudLength").style.display = "none";
+    return;
+  }
+
+  const beta = res.beta;
+  const mag = Math.hypot(beta.x,beta.y);
+  const dirHat = mag > 1e-4 ? { x:beta.x/mag, y:beta.y/mag } : { x:1, y:0 };
+  const perp = { x:-dirHat.y, y:dirHat.x };
+
+  const proj = res.restPts.map(p=> p.x*dirHat.x + p.y*dirHat.y);
+  const L0 = Math.max(...proj) - Math.min(...proj);
+  const g = Physics.gammaOf(beta);
+  const L = L0 / g;
+
+  const allExtent = Math.max(1, ...res.transformed.map(p=>Math.hypot(p.x,p.y)), ...res.restPts.map(p=>Math.hypot(p.x,p.y)));
+  const off1 = allExtent + 0.7;
+  const off2 = allExtent + 1.35;
+
+  const mkBracket = (len, offset, color, dashed)=>{
+    const base = { x:perp.x*offset, y:perp.y*offset };
+    const end = { x:base.x+dirHat.x*len, y:base.y+dirHat.y*len };
+    const tick = 0.18;
+    const tickDir = perp;
+    const pts = [
+      new THREE.Vector3(base.x-tickDir.x*tick, base.y-tickDir.y*tick, 0.03),
+      new THREE.Vector3(base.x+tickDir.x*tick, base.y+tickDir.y*tick, 0.03),
+      new THREE.Vector3(base.x, base.y, 0.03),
+      new THREE.Vector3(end.x, end.y, 0.03),
+      new THREE.Vector3(end.x-tickDir.x*tick, end.y-tickDir.y*tick, 0.03),
+      new THREE.Vector3(end.x+tickDir.x*tick, end.y+tickDir.y*tick, 0.03),
+    ];
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize:0.14, gapSize:0.09 })
+                        : new THREE.LineBasicMaterial({ color });
+    const segs = [
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0],pts[1]]), mat),
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[2],pts[3]]), mat),
+      new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[4],pts[5]]), mat),
+    ];
+    segs.forEach(s=>{ if (dashed) s.computeLineDistances(); lengthGroup.add(s); });
+  };
+
+  mkBracket(L0, off1, 0x7d8aa3, true);   // rest length, from origin
+  mkBracket(L, off2, colorForObserver(), false); // contracted length, from origin
+
+  document.getElementById("hudLength").style.display = "flex";
+  document.getElementById("hudL0").textContent = fmt(L0,4);
+  document.getElementById("hudL").textContent = fmt(L,4);
+}
+
+function updateHud(res){
+  const beta = res.beta;
+  const mag = Math.hypot(beta.x,beta.y);
+  document.getElementById("hudBeta").textContent = fmt(mag,4);
+  document.getElementById("hudGamma").textContent = fmt(Physics.gammaOf(beta),4);
+  const label = state.observer==="GROUND" ? "Ground (rest)" : (state.observer==="A"?"Frame A":"Frame B");
+  document.getElementById("hudSimul").innerHTML = `t′ = <b>${fmt(state.time,3)}</b> · simultaneity slice: ${label}`;
+  document.getElementById("hud3DLegend").style.display = state.view3D ? "flex" : "none";
+}
+
+function updateReadouts(res){
+  const beta = res.beta;
+  const relBA = Physics.transformVelocity(res.betaB, res.betaA); // v of B seen from A
+  const relAB = Physics.transformVelocity(res.betaA, res.betaB); // v of A seen from B
+  const magBA = Math.hypot(relBA.x, relBA.y);
+  const magAB = Math.hypot(relAB.x, relAB.y);
+
+  const items = [
+    ["OBSERVER", state.observer],
+    ["β", fmt(Math.hypot(beta.x,beta.y),4)],
+    ["γ", fmt(Physics.gammaOf(beta),4)],
+    ["v(B/A)", fmt(magBA,4)+"c"],
+    ["v(A/B)", fmt(magAB,4)+"c"],
+  ];
+  document.getElementById("readoutStrip").innerHTML = items.map(([k,v])=>
+    `<span class="k">${k}</span><b>${v}</b>`).join("");
+
+  const live = document.getElementById("liveReadouts");
+  const bxA=res.betaA.x, byA=res.betaA.y, bxB=res.betaB.x, byB=res.betaB.y;
+  live.innerHTML = `
+    <div class="readout"><span>β_A</span><b>${fmt(Math.hypot(bxA,byA),4)}</b></div>
+    <div class="readout"><span>β_B</span><b>${fmt(Math.hypot(bxB,byB),4)}</b></div>
+    <div class="readout"><span>γ_A</span><b>${fmt(Physics.gammaOf(res.betaA),4)}</b></div>
+    <div class="readout"><span>γ_B</span><b>${fmt(Physics.gammaOf(res.betaB),4)}</b></div>
+    <div class="readout"><span>v(B/A)</span><b>${fmt(magBA,4)}c</b></div>
+    <div class="readout"><span>v(A/B)</span><b>${fmt(magAB,4)}c</b></div>
+  `;
+}
+
+function matStr(m){
+  const row=(r)=>r.map(x=>(x>=0?" ":"")+x.toFixed(3)).join("  ");
+  return `⎡ ${row(m[0])} ⎤\n⎢ ${row(m[1])} ⎥\n⎣ ${row(m[2])} ⎦`;
+}
+
+function updateMathPanel(res){
+  const beta = res.beta;
+  const g = Physics.gammaOf(beta);
+  const relBA = Physics.transformVelocity(res.betaB, res.betaA);
+  const relAB = Physics.transformVelocity(res.betaA, res.betaB);
+  const L = res.L;
+  const Linv = Physics.matInverse3(Physics.boostMatrix(beta));
+
+  document.getElementById("mathContent").innerHTML = `
+    <h3>Relative velocity</h3>
+    <div class="matrix">v(B/A) = (${fmt(relBA.x)}, ${fmt(relBA.y)}) c
+|v(B/A)| = ${fmt(Math.hypot(relBA.x,relBA.y))} c
+
+v(A/B) = (${fmt(relAB.x)}, ${fmt(relAB.y)}) c
+|v(A/B)| = ${fmt(Math.hypot(relAB.x,relAB.y))} c</div>
+    <p class="eq-note">Computed via the relativistic velocity-addition formula (parallel/perpendicular decomposition), not vector subtraction.</p>
+
+    <h3>β / γ — observer (${state.observer})</h3>
+    <div class="matrix">βx = ${fmt(beta.x)}
+βy = ${fmt(beta.y)}
+β  = ${fmt(Math.hypot(beta.x,beta.y))}
+γ  = ${fmt(g)}</div>
+
+    <h3>Lorentz matrix Λ</h3>
+    <div class="matrix">${matStr(Physics.boostMatrix(beta))}</div>
+    <p class="eq-note">X′ = Λ X, with X = (ct, x, y)ᵀ</p>
+
+    <h3>Inverse Λ⁻¹</h3>
+    <div class="matrix">${matStr(Linv)}</div>
+    <p class="eq-note">Verified Λ⁻¹Λ = I to numerical precision (see console unit tests).</p>
+  `;
+}
+
+/* ---------- Compare A/B mode: two independent Three scenes sharing physics ---------- */
+let compRendererA, compCameraA, compRendererB, compCameraB;
+function ensureCompareRenderers(){
+  const elA = document.getElementById("compareA"), elB = document.getElementById("compareB");
+  if (!compRendererA){
+    compRendererA = new THREE.WebGLRenderer({antialias:true});
+    compRendererA.setClearColor(0x0a0d12,1);
+    elA.appendChild(compRendererA.domElement);
+    compCameraA = makeCamera(elA.parentElement);
+  }
+  if (!compRendererB){
+    compRendererB = new THREE.WebGLRenderer({antialias:true});
+    compRendererB.setClearColor(0x0a0d12,1);
+    elB.appendChild(compRendererB.domElement);
+    compCameraB = makeCamera(elB.parentElement);
+  }
+}
+function renderCompare(){
+  ensureCompareRenderers();
+  const paneA = document.getElementById("compareA").parentElement;
+  const paneB = document.getElementById("compareB").parentElement;
+  [ [compRendererA, compCameraA, paneA] , [compRendererB, compCameraB, paneB] ].forEach(([r,c,pane])=>{
+    r.setSize(pane.clientWidth, pane.clientHeight);
+    const aspect = pane.clientWidth/pane.clientHeight;
+    c.left=-viewSize*aspect; c.right=viewSize*aspect; c.top=viewSize; c.bottom=-viewSize;
+    c.updateProjectionMatrix();
+  });
+
+  const resA = computeFrame("A", state.time);
+  const resB = computeFrame("B", state.time);
+  const sceneA = buildStandaloneScene(resA, 0x5fe0c8);
+  const sceneB = buildStandaloneScene(resB, 0xf2a154);
+  compRendererA.render(sceneA, compCameraA);
+  compRendererB.render(sceneB, compCameraB);
+}
+function buildStandaloneScene(res, color){
+  const s = new THREE.Scene();
+  s.add(buildGrid());
+  const g = new THREE.Group();
+  drawPolyline(g, res.transformed.map(p=>({x:p.x,y:p.y})), res.shapeDef.closed, color, res.shapeDef.isPoints, false);
+  s.add(g);
+  return s;
+}
+
+/* =====================================================================
+   UI WIRING
+   ===================================================================== */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+
+function rebuildShapeSelect(){
+  const sel = document.getElementById("shapeSelect");
+  sel.innerHTML = "";
+  Shapes.list(state.dim).forEach(s=>{
+    const o = document.createElement("option"); o.value=s; o.textContent=s; sel.appendChild(o);
+  });
+  if (!Shapes.list(state.dim).includes(state.shape)) state.shape = Shapes.list(state.dim)[0];
+  sel.value = state.shape;
+  state.params = Shapes.defaultParams(state.dim, state.shape);
+  rebuildShapeParams();
+}
+
+function rebuildShapeParams(){
+  const host = document.getElementById("shapeParams");
+  host.innerHTML = "";
+  const p = state.params;
+  const labels = { L:"L (length)", W:"W (width)", H:"H (height)", R:"R (radius)", a:"a (semi-major)",
+    b:"b (semi-minor)", x0:"x₀ (start)", y0:"y₀ (start)", theta:"θ (deg, about start)", N:"N (points)", spacing:"spacing",
+    L1:"L₁", L2:"L₂", seg:"segments", skew:"skew", Wtop:"W top", Wbot:"W bottom", r:"r (inner)", points:"vertices (x,y; ...)" };
+
+  const row = el("div","row2");
+  let count=0;
+  Object.keys(p).forEach(k=>{
+    const field = el("div","field");
+    const label = el("label", null, labels[k]||k);
+    let input;
+    if (k==="points"){
+      input = el("input"); input.type="text"; input.value=p[k];
+      field.appendChild(label); field.appendChild(input);
+      host.appendChild(field);
+      input.addEventListener("input", ()=>{ p[k]=input.value; forceViewFit=true; need3DReset=true; render(); });
+      return;
+    }
+    input = el("input"); input.type="number"; input.step="0.1"; input.value=p[k];
+    field.appendChild(label); field.appendChild(input);
+    if (count%2===0 && k!=="theta" && k!=="x0" && k!=="y0"){ row.appendChild(field); } else host.appendChild(field);
+    count++;
+    input.addEventListener("input", ()=>{ p[k]=parseFloat(input.value)||0; forceViewFit=true; need3DReset=true; render(); });
+  });
+  if (row.children.length) host.insertBefore(row, host.firstChild);
+}
+
+function makeSliderNum(labelText, valueFracC, min, max, step, accentColor, unit, onChange){
+  const field = el("div","field");
+  const unitLabel = unit==="c" ? "c" : (unit==="kms" ? "km/s" : "m/s");
+  field.appendChild(el("label",null,`${labelText} (${unitLabel})`));
+  const wrap = el("div","slidernum");
+  const slider = el("input"); slider.type="range"; slider.min=min; slider.max=max; slider.step=step; slider.value=valueFracC;
+  slider.style.accentColor = accentColor;
+  const num = el("input"); num.type="number"; num.step = unit==="c" ? step : "any"; num.value = round(toDisplayUnit(unit, valueFracC));
+  wrap.appendChild(slider); wrap.appendChild(num);
+  field.appendChild(wrap);
+  slider.addEventListener("input", ()=>{
+    const v = parseFloat(slider.value);
+    num.value = round(toDisplayUnit(unit, v));
+    onChange(v);
+  });
+  num.addEventListener("input", ()=>{
+    let dv = parseFloat(num.value); if (isNaN(dv)) return;
+    let v = fromDisplayUnit(unit, dv);
+    v = Math.max(min, Math.min(max, v));
+    slider.value = v;
+    onChange(v);
+  });
+  return { field, slider, num };
+}
+
+function rebuildFrameInputs(frameKey, hostId){
+  const host = document.getElementById(hostId);
+  const f = state[frameKey];
+  host.innerHTML = "";
+  const accent = frameKey==="frameA" ? "#5fe0c8" : "#f2a154";
+
+  if (f.mode==="polar"){
+    const row = el("div", state.dim==="2D" ? "row2" : "");
+    const { field:speedField } = makeSliderNum(
+      "speed", f.speed, 0, 0.999, 0.001, accent, f.unit,
+      (v)=>{ f.speed = Physics.clampVel(v); syncErr(frameKey); render(); }
+    );
+    row.appendChild(speedField);
+
+    if (state.dim==="2D"){
+      const dirField = el("div","field");
+      dirField.appendChild(el("label",null,"direction θ (deg)"));
+      const dirInput = el("input"); dirInput.type="number"; dirInput.step="1"; dirInput.value=f.theta;
+      dirField.appendChild(dirInput);
+      row.appendChild(dirField);
+      dirInput.addEventListener("input", ()=>{ f.theta=parseFloat(dirInput.value)||0; syncErr(frameKey); render(); });
+      host.appendChild(row);
+    } else {
+      const dirField = el("div","field");
+      dirField.appendChild(el("label",null,"direction"));
+      const dirSel = document.createElement("select");
+      [["0","+x"],["180","−x"]].forEach(([v,l])=>{ const o=document.createElement("option"); o.value=v;o.textContent=l; dirSel.appendChild(o); });
+      dirSel.value = f.theta===180?"180":"0";
+      dirField.appendChild(dirSel);
+      host.appendChild(row); host.appendChild(dirField);
+      dirSel.addEventListener("change", ()=>{ f.theta=parseFloat(dirSel.value); syncErr(frameKey); render(); });
+    }
+  } else {
+    const { field:vxField } = makeSliderNum(
+      "vx", f.vx, -0.999, 0.999, 0.001, accent, f.unit,
+      (v)=>{ f.vx = Physics.clampVel(v); syncErr(frameKey); render(); }
+    );
+    host.appendChild(vxField);
+
+    if (state.dim==="2D"){
+      const { field:vyField } = makeSliderNum(
+        "vy", f.vy, -0.999, 0.999, 0.001, accent, f.unit,
+        (v)=>{ f.vy = Physics.clampVel(v); syncErr(frameKey); render(); }
+      );
+      host.appendChild(vyField);
+    } else { f.vy = 0; }
+  }
+}
+
+const C_MS = 299792458;
+function toDisplayUnit(unit, fracC){
+  if (unit==="c") return fracC;
+  if (unit==="kms") return fracC*C_MS/1000;
+  return fracC*C_MS;
+}
+function fromDisplayUnit(unit, val){
+  if (unit==="c") return val;
+  if (unit==="kms") return val*1000/C_MS;
+  return val/C_MS;
+}
+function round(n){ return Math.round(n*1e6)/1e6; }
+
+function syncErr(frameKey){
+  const f = state[frameKey];
+  const beta = betaVecOf(f);
+  const mag = Math.hypot(beta.x,beta.y);
+  const errEl = document.getElementById(frameKey==="frameA"?"errA":"errB");
+  if (mag >= 0.999999){ errEl.textContent = "v ≥ c is not physical — value clamped."; }
+  else errEl.textContent = "";
+}
+
+/* --- toggles/segments --- */
+function wireSeg(id, onChange){
+  const seg = document.getElementById(id);
+  seg.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      onChange(b.dataset.v);
+    });
+  });
+}
+function wireUnit(id, frameKey){
+  const wrap = document.getElementById(id);
+  wrap.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      wrap.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      state[frameKey].unit = b.dataset.u;
+      rebuildFrameInputs(frameKey, frameKey==="frameA"?"inputsA":"inputsB");
+    });
+  });
+}
+function wireMode(id, frameKey, hostId){
+  const wrap = document.getElementById(id);
+  wrap.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      wrap.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      state[frameKey].mode = b.dataset.m;
+      rebuildFrameInputs(frameKey, hostId);
+      render();
+    });
+  });
+}
+
+function wireToggle(id, key, toolbarBtnId){
+  const t = document.getElementById(id);
+  const setUI=()=>{
+    t.classList.toggle("on", state[key]);
+    if (toolbarBtnId) document.getElementById(toolbarBtnId).classList.toggle("active", state[key]);
+  };
+  const flip=()=>{ state[key]=!state[key]; setUI();
+    if (key==="showCompare"){ document.getElementById("compare-wrap").classList.toggle("on", state.showCompare); canvasWrap.style.display = state.showCompare ? "none":"block"; }
+    if (key==="showMath"){ document.getElementById("mathpanel").classList.toggle("on", state.showMath); }
+    render();
+  };
+  t.addEventListener("click", flip);
+  if (toolbarBtnId) document.getElementById(toolbarBtnId).addEventListener("click", flip);
+  setUI();
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+async function boot(){
+  rebuildShapeSelect();
+  rebuildFrameInputs("frameA","inputsA");
+  rebuildFrameInputs("frameB","inputsB");
+
+  wireSeg("dimSeg", (v)=>{ state.dim=v; forceViewFit=true; need3DReset=true; rebuildShapeSelect(); rebuildFrameInputs("frameA","inputsA"); rebuildFrameInputs("frameB","inputsB"); render(); });
+  document.getElementById("shapeSelect").addEventListener("change", (e)=>{ state.shape=e.target.value; state.params=Shapes.defaultParams(state.dim,state.shape); forceViewFit=true; need3DReset=true; rebuildShapeParams(); render(); });
+  wireSeg("observerSeg", (v)=>{ state.observer=v; render(); });
+  wireUnit("unitA","frameA"); wireUnit("unitB","frameB");
+  wireMode("modeA","frameA","inputsA"); wireMode("modeB","frameB","inputsB");
+
+  wireToggle("tg-original","showOriginal","btn-original");
+  wireToggle("tg-compare","showCompare","btn-compare");
+  wireToggle("tg-length","showLength","btn-length");
+  wireToggle("tg-reverse","showReverse","btn-reverse");
+
+  const tgSpace = document.getElementById("tg-spacetime");
+  const btnSpace = document.getElementById("btn-spacetime");
+  const flipSpacetime = ()=>{
+    state.view3D = !state.view3D;
+    forceViewFit = true;
+    need3DReset = true;
+    tgSpace.classList.toggle("on", state.view3D);
+    btnSpace.classList.toggle("active", state.view3D);
+    render();
+  };
+  tgSpace.addEventListener("click", flipSpacetime);
+  btnSpace.addEventListener("click", flipSpacetime);
+
+  document.getElementById("btn-math").addEventListener("click", ()=>{
+    state.showMath=!state.showMath;
+    document.getElementById("mathpanel").classList.toggle("on", state.showMath);
+    document.getElementById("btn-math").classList.toggle("active", state.showMath);
+    if(state.showMath) updateMathPanel(lastComputed||computeFrame(state.observer,state.time));
+  });
+  document.getElementById("mathClose").addEventListener("click", ()=>{
+    state.showMath=false; document.getElementById("mathpanel").classList.remove("on");
+    document.getElementById("btn-math").classList.remove("active");
+  });
+
+  const slider = document.getElementById("timeSlider");
+  slider.addEventListener("input", ()=>{ state.time=parseFloat(slider.value); document.getElementById("timeVal").textContent=`t′ = ${fmt(state.time,2)}`; render(); });
+
+  const speedSlider = document.getElementById("speedSlider");
+  const speedVal = document.getElementById("speedVal");
+  const updateSpeedLabel = ()=>{
+    speedVal.textContent = state.playSpeed.toFixed(3) + "×";
+  };
+  speedSlider.addEventListener("input", ()=>{
+    state.playSpeed = Math.max(0.001, Math.min(1, Math.pow(10, parseFloat(speedSlider.value))));
+    updateSpeedLabel();
+  });
+  updateSpeedLabel();
+
+  document.getElementById("playBtn").addEventListener("click", ()=>{ state.playing=true; document.getElementById("playBtn").classList.add("active"); document.getElementById("pauseBtn").classList.remove("active"); });
+  document.getElementById("pauseBtn").addEventListener("click", ()=>{ state.playing=false; document.getElementById("pauseBtn").classList.add("active"); document.getElementById("playBtn").classList.remove("active"); });
+  document.getElementById("resetBtn").addEventListener("click", ()=>{ state.playing=false; state.time=0; slider.value=0; document.getElementById("timeVal").textContent="t′ = 0.00"; render(); });
+
+  function dolly3D(factor){
+    if (!camera3D || !controls3D) return;
+    camera3D.position.sub(controls3D.target).multiplyScalar(factor).add(controls3D.target);
+    controls3D.update();
+    renderer.render(scene3D, camera3D);
+  }
+  document.getElementById("zoomIn").addEventListener("click", ()=>{
+    if (state.view3D) dolly3D(0.8);
+    else { state.zoom=Math.min(6,state.zoom*1.2); forceViewFit=true; render(); }
+  });
+  document.getElementById("zoomOut").addEventListener("click", ()=>{
+    if (state.view3D) dolly3D(1.25);
+    else { state.zoom=Math.max(0.2,state.zoom/1.2); forceViewFit=true; render(); }
+  });
+  document.getElementById("zoomReset").addEventListener("click", ()=>{
+    state.zoom=1; forceViewFit=true; need3DReset=true; render();
+  });
+
+  document.getElementById("inspClose").addEventListener("click", ()=>{ document.getElementById("inspector").classList.remove("on"); });
+
+  const { renderer:r, kind } = await createRenderer(canvasWrap);
+  if (!r){
+    errorBanner.textContent = "No compatible renderer (WebGPU or WebGL) is available on this device.";
+    errorBanner.classList.add("on");
+    return;
+  }
+  renderer = r; rendererKind = kind;
+  document.getElementById("rendererName").textContent = kind;
+  document.getElementById("rendererDot").classList.toggle("gl", kind==="WebGL");
+
+  camera = makeCamera(canvasWrap);
+  initSceneObjects();
+
+  window.addEventListener("resize", ()=>{
+    renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
+    resizeCamera();
+    if (camera3D){
+      camera3D.aspect = canvasWrap.clientWidth/canvasWrap.clientHeight;
+      camera3D.updateProjectionMatrix();
+    }
+    render();
+  });
+
+  // click-to-inspect vertices
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  renderer.domElement.addEventListener("click", (ev)=>{
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((ev.clientX-rect.left)/rect.width)*2-1;
+    mouse.y = -((ev.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(shapeGroup.children.filter(c=>c.isMesh));
+    if (hits.length && lastComputed){
+      const idx = hits[0].object.userData.vertexIndex;
+      const t = lastComputed.transformed[idx];
+      const insp = document.getElementById("inspector");
+      insp.style.left = Math.min(ev.clientX-canvasWrap.getBoundingClientRect().left+14, canvasWrap.clientWidth-230)+"px";
+      insp.style.top = Math.min(ev.clientY-canvasWrap.getBoundingClientRect().top+10, canvasWrap.clientHeight-180)+"px";
+      document.getElementById("insCt0").textContent = fmt(t.ct0);
+      document.getElementById("insX0").textContent = fmt(t.x0);
+      document.getElementById("insY0").textContent = fmt(t.y0);
+      document.getElementById("insCt1").textContent = fmt(t.ct);
+      document.getElementById("insX1").textContent = fmt(t.x);
+      document.getElementById("insY1").textContent = fmt(t.y);
+      insp.classList.add("on");
+    }
+  });
+
+  let prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastT = performance.now();
+  function loop(now){
+    const dt = (now-lastT)/1000; lastT=now;
+    if (state.playing && !prefersReduced && document.visibilityState==="visible"){
+      let nt = state.time + dt*1.2*state.playSpeed;
+      if (nt > 5){ nt = -5; }
+      state.time = nt;
+      slider.value = nt;
+      document.getElementById("timeVal").textContent = `t′ = ${fmt(nt,2)}`;
+      render();
+    }
+    if (state.view3D && controls3D){
+      controls3D.update();
+      renderer.render(scene3D, camera3D);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  syncErr("frameA"); syncErr("frameB");
+  render();
+}
+
+boot().catch(err=>{
+  console.error(err);
+  errorBanner.textContent = "Initialization error: " + err.message;
+  errorBanner.classList.add("on");
+});
+</script>
+</body>
+</html>

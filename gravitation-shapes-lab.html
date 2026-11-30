@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/gravitation-shapes-lab.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gravitation — Shapes &amp; Fields</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b12;
+    --bg2:#0d121c;
+    --panel:#111826;
+    --panel2:#151d2d;
+    --line:#1f2a3d;
+    --text:#e7ecf3;
+    --muted:#7c8aa3;
+    --gold:#e8b95c;
+    --cyan:#5cd0e8;
+    --red:#e8635c;
+    --earth:#5c9ee8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(ellipse at 20% 0%, #0f1522 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    overflow:hidden;
+  }
+  .app{
+    display:grid;
+    grid-template-columns:76px 1fr 380px;
+    grid-template-rows:64px 1fr;
+    height:100vh;
+    height:100dvh;
+    width:100vw;
+  }
+  header{
+    grid-column:1 / 4;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:0.2px;
+  }
+  .brand span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+  }
+  .credit{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+  }
+  nav.rail{
+    grid-row:2;
+    border-right:1px solid var(--line);
+    background:var(--bg2);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:18px 0;
+    gap:6px;
+  }
+  .tab{
+    width:52px;
+    height:64px;
+    border-radius:10px;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    font-family:'IBM Plex Mono', monospace;
+    transition:background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .tab .num{font-size:10px; letter-spacing:1px; opacity:0.75;}
+  .tab .glyph{font-size:20px; line-height:1;}
+  .tab:hover{background:rgba(255,255,255,0.04); color:var(--text);}
+  .tab.active{
+    background:var(--panel2);
+    border-color:var(--line);
+    color:var(--gold);
+  }
+  .tab.active .glyph{color:var(--cyan);}
+  .rail-track{
+    width:2px;
+    flex:1;
+    margin-top:8px;
+    background:linear-gradient(180deg, var(--line), transparent);
+    border-radius:2px;
+    max-height:120px;
+  }
+  main.viewport{
+    grid-row:2;
+    position:relative;
+    background:var(--bg);
+  }
+  #gpu-canvas{width:100%; height:100%; display:block; touch-action:none;}
+  .viewport-hint{
+    position:absolute;
+    left:18px; bottom:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:0.3px;
+    pointer-events:none;
+  }
+  .zoom-controls{
+    position:absolute;
+    right:18px; bottom:16px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .zoom-controls button{
+    width:36px; height:36px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:rgba(17,20,32,0.75);
+    color:var(--text);
+    font-size:19px;
+    font-family:'IBM Plex Mono', monospace;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    line-height:1;
+  }
+  .zoom-controls button:active{background:var(--panel2); color:var(--cyan);}
+  .legend{
+    position:absolute;
+    right:18px; top:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    display:flex; flex-direction:column; gap:6px;
+    background:rgba(10,14,22,0.55);
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    backdrop-filter:blur(4px);
+  }
+  .legend .row{display:flex; align-items:center; gap:8px;}
+  .dot{width:9px;height:9px;border-radius:50%; display:inline-block;}
+  .legend .divider-thin{height:1px; background:var(--line); margin:4px 0 2px;}
+  .heat-toggle{display:flex; align-items:center; gap:7px; cursor:pointer; user-select:none;}
+  .heat-toggle input{accent-color:var(--cyan); cursor:pointer;}
+  .heat-bar{
+    height:8px; border-radius:4px; margin-top:2px;
+    background:linear-gradient(90deg, #0f1730, #1a7aa8, #4dcc8c, #f5cc42, #f44932);
+  }
+  .heat-scale{display:flex; justify-content:space-between; font-size:9.5px; color:var(--muted); margin-top:2px;}
+  .fallback{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:40px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:13px;
+    line-height:1.6;
+  }
+  aside.panel{
+    grid-row:2;
+    min-height:0;
+    border-left:1px solid var(--line);
+    background:var(--panel);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:24px 22px 40px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--cyan);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .mode-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:26px;
+    margin-bottom:16px;
+    letter-spacing:-0.3px;
+  }
+  .formula-block{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--gold);
+    border-radius:8px;
+    padding:14px 16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14.5px;
+    line-height:1.9;
+    color:#f2e3bf;
+    margin-bottom:22px;
+  }
+  .control-block{margin-bottom:22px;}
+  .control-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .control-label b{
+    color:var(--cyan);
+    font-weight:600;
+    font-size:12px;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    width:100%;
+    height:3px;
+    border-radius:3px;
+    background:var(--line);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 0 4px rgba(92,208,232,0.15);
+    cursor:pointer;
+    margin-top:-6px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px; height:15px; border-radius:50%; border:none;
+    background:var(--cyan); box-shadow:0 0 0 4px rgba(92,208,232,0.15); cursor:pointer;
+  }
+  .readout{
+    display:flex; justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+  .readout .val{color:var(--gold); font-weight:600;}
+  .graph-wrap{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 12px 6px;
+    margin-bottom:20px;
+  }
+  .graph-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+    margin-bottom:6px;
+  }
+  #graph-canvas{width:100%; height:160px; display:block;}
+  .caption{
+    font-size:13.5px;
+    line-height:1.65;
+    color:#c3cbdb;
+  }
+  .caption b{color:var(--text);}
+  .divider{height:1px; background:var(--line); margin:20px 0;}
+  .footnote{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .clear-btn{
+    width:100%;
+    padding:9px 0;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    margin-bottom:16px;
+  }
+  .clear-btn:hover{color:var(--text); border-color:#3a4262;}
+  .disc-tabs{display:flex; gap:6px;}
+  .disc-tab{
+    flex:1;
+    padding:8px 0;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .disc-tab.active{background:rgba(92,208,232,0.14); border-color:var(--cyan); color:#a7e9f7;}
+  .disc-tab{display:flex; align-items:center; justify-content:center; gap:6px;}
+  .disc-tab-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--line);
+    border:1px solid #3a4262;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .disc-tab-dot.on{background:#5cd0e8; border-color:#5cd0e8; box-shadow:0 0 5px rgba(92,208,232,0.7);}
+  .disc-tab.dimmed{opacity:0.5;}
+  .mass-list{
+    display:flex; flex-direction:column; gap:6px;
+    max-height:260px;
+    overflow-y:auto;
+  }
+  .mass-row{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:7px 9px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:#c3cbdb;
+  }
+  .mass-row span:nth-child(2){flex:1;}
+  .mass-remove{
+    background:transparent; border:none; color:var(--muted);
+    font-size:15px; cursor:pointer; line-height:1; padding:0 2px;
+  }
+  .mass-remove:hover{color:#e8635c;}
+  .mass-empty{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    padding:10px 2px;
+    line-height:1.6;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+  @media (max-width:900px){
+    .app{grid-template-columns:60px 1fr; grid-template-rows:56px 1fr 40vh;}
+    aside.panel{grid-column:1/3; grid-row:3; border-left:none; border-top:1px solid var(--line);}
+    nav.rail{grid-row:2;}
+    main.viewport{grid-row:2;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Gravitation</h1>
+      <span>SHAPES &amp; FIELDS</span>
+    </div>
+    <div class="credit">POINT MASS → SHELL → SOLID SPHERE → EARTH → SANDBOX → MOVING MASS</div>
+  </header>
+
+  <nav class="rail" id="rail"></nav>
+
+  <main class="viewport">
+    <canvas id="gpu-canvas"></canvas>
+    <div class="viewport-hint">drag to orbit · pinch or use +/− to zoom</div>
+    <div class="zoom-controls">
+      <button id="zoom-in" title="Zoom in">+</button>
+      <button id="zoom-out" title="Zoom out">-</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="fallback" id="fallback" style="display:none"></div>
+  </main>
+
+  <aside class="panel">
+    <div class="eyebrow" id="eyebrow">02 / SPHERICALLY SYMMETRIC BODY</div>
+    <div class="mode-title" id="mode-title">Spherical Shell</div>
+    <div class="formula-block" id="formula-block"></div>
+
+    <div class="control-block" id="control-block"></div>
+
+    <div class="graph-wrap">
+      <div class="graph-title" id="graph-title">g(r) vs r</div>
+      <canvas id="graph-canvas"></canvas>
+    </div>
+
+    <div class="caption" id="caption"></div>
+    <div class="divider"></div>
+    <div class="footnote">The small probe (cyan) orbits at the radius set by the slider above. The three <b style="color:#e8ecf3">Probe Discs</b> below are separate, fully movable heat-map slices — place each at its own distance and tilt to compare the field at several points at once. Works the same way in every tab.</div>
+
+    <div class="divider"></div>
+    <div class="eyebrow" style="margin-top:2px;">PROBE DISCS — work in every mode</div>
+    <div class="disc-tabs" id="disc-tabs">
+      <button class="disc-tab active" data-idx="0"><span class="disc-tab-dot on" data-idx="0"></span>Disc 1</button>
+      <button class="disc-tab" data-idx="1"><span class="disc-tab-dot" data-idx="1"></span>Disc 2</button>
+      <button class="disc-tab" data-idx="2"><span class="disc-tab-dot" data-idx="2"></span>Disc 3</button>
+    </div>
+    <label class="heat-toggle" style="margin-top:12px;"><input type="checkbox" id="disc-enabled" checked> show this disc</label>
+
+    <div class="control-label" style="margin-top:12px;"><span>DISTANCE FROM CENTRE</span><b id="disc-dist-readout">0.00</b></div>
+    <input type="range" id="disc-distance" min="0" max="3" step="0.01" value="0">
+
+    <div class="control-label" style="margin-top:14px;"><span>POSITION — AZIMUTH</span><b id="disc-posaz-readout">0°</b></div>
+    <input type="range" id="disc-posaz" min="0" max="360" step="1" value="51">
+    <div class="control-label" style="margin-top:10px;"><span>POSITION — ELEVATION</span><b id="disc-posel-readout">0°</b></div>
+    <input type="range" id="disc-posel" min="-90" max="90" step="1" value="29">
+
+    <div class="control-label" style="margin-top:14px;"><span>TILT — AZIMUTH</span><b id="disc-orientaz-readout">0°</b></div>
+    <input type="range" id="disc-orientaz" min="0" max="360" step="1" value="0">
+    <div class="control-label" style="margin-top:14px;"><span>TILT — ELEVATION</span><b id="disc-orientel-readout">90°</b></div>
+    <input type="range" id="disc-orientel" min="0" max="180" step="1" value="90">
+
+    <div class="control-label" style="margin-top:14px;"><span>DISC RADIUS</span><b id="disc-radius-readout">3.0</b></div>
+    <input type="range" id="disc-radius" min="0.3" max="12" step="0.05" value="3">
+
+    <div class="readout" style="margin-top:12px;"><span id="disc-field-readout-label">field at disc centre</span><span class="val" id="disc-field-readout">&mdash;</span></div>
+    <button id="disc-reset" class="clear-btn" style="margin-top:12px;">Reset this disc</button>
+  </aside>
+</div>
+
+
+<script>
+"use strict";
+
+/* ---------------------------------------------------------------
+   Vector / matrix helpers (column-major, matches WGSL mat4x4<f32>)
+--------------------------------------------------------------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const len3=(a)=>Math.sqrt(dot3(a,a));
+const norm3=(a)=>{const l=len3(a)||1e-9; return [a[0]/l,a[1]/l,a[2]/l];};
+
+function mat4Identity(){return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);}
+function mat4Multiply(a,b){
+  const out=new Float32Array(16);
+  for(let c=0;c<4;c++)for(let r=0;r<4;r++){
+    let s=0;
+    for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k];
+    out[c*4+r]=s;
+  }
+  return out;
+}
+function mat4Perspective(fovy,aspect,near,far){
+  const f=1/Math.tan(fovy/2), nf=1/(near-far);
+  const out=new Float32Array(16);
+  out[0]=f/aspect; out[5]=f; out[10]=far*nf; out[11]=-1; out[14]=far*near*nf;
+  return out;
+}
+function mat4LookAt(eye,center,up){
+  const z=norm3(sub(eye,center));
+  const x=norm3(cross(up,z));
+  const y=cross(z,x);
+  return new Float32Array([
+    x[0],y[0],z[0],0,
+    x[1],y[1],z[1],0,
+    x[2],y[2],z[2],0,
+    -dot3(x,eye),-dot3(y,eye),-dot3(z,eye),1
+  ]);
+}
+function mat4Translate(tx,ty,tz){return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]);}
+function mat4Scale(sx,sy,sz){return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);}
+function mat4FromAxisAngle(axis,angle){
+  const [x,y,z]=axis, c=Math.cos(angle), s=Math.sin(angle), t=1-c;
+  return new Float32Array([
+    t*x*x+c,    t*x*y+s*z, t*x*z-s*y, 0,
+    t*x*y-s*z,  t*y*y+c,   t*y*z+s*x, 0,
+    t*x*z+s*y,  t*y*z-s*x, t*z*z+c,   0,
+    0,0,0,1
+  ]);
+}
+function rotateAlignYTo(dir){
+  const y=[0,1,0], d=norm3(dir), dp=dot3(y,d);
+  if(dp>0.99999) return mat4Identity();
+  if(dp<-0.99999) return mat4FromAxisAngle([1,0,0],Math.PI);
+  const axis=norm3(cross(y,d));
+  return mat4FromAxisAngle(axis, Math.acos(Math.max(-1,Math.min(1,dp))));
+}
+
+/* ---------------------------------------------------------------
+   Geometry generators
+--------------------------------------------------------------- */
+function generateSphere(radius, bands){
+  const positions=[], normals=[], indices=[];
+  for(let lat=0; lat<=bands; lat++){
+    const theta=lat*Math.PI/bands, st=Math.sin(theta), ct=Math.cos(theta);
+    for(let lon=0; lon<=bands; lon++){
+      const phi=lon*2*Math.PI/bands, sp=Math.sin(phi), cp=Math.cos(phi);
+      const nx=cp*st, ny=ct, nz=sp*st;
+      positions.push(nx*radius, ny*radius, nz*radius);
+      normals.push(nx,ny,nz);
+    }
+  }
+  for(let lat=0; lat<bands; lat++){
+    for(let lon=0; lon<bands; lon++){
+      const a=lat*(bands+1)+lon, b=a+bands+1;
+      indices.push(a,b,a+1, b,b+1,a+1);
+    }
+  }
+  return {positions:new Float32Array(positions), normals:new Float32Array(normals), indices:new Uint16Array(indices)};
+}
+function generateCylinder(segments){
+  // unit cylinder, radius 1, from y=0 to y=1, side + two caps
+  const positions=[], normals=[], indices=[];
+  for(let i=0;i<=segments;i++){
+    const a=i*2*Math.PI/segments, cx=Math.cos(a), cz=Math.sin(a);
+    positions.push(cx,0,cz); normals.push(cx,0,cz);
+    positions.push(cx,1,cz); normals.push(cx,0,cz);
+  }
+  for(let i=0;i<segments;i++){
+    const a0=i*2, a1=a0+1, b0=a0+2, b1=a0+3;
+    indices.push(a0,b0,a1, b0,b1,a1);
+  }
+  return {positions:new Float32Array(positions), normals:new Float32Array(normals), indices:new Uint16Array(indices)};
+}
+function generateGrid(size,divisions){
+  const positions=[];
+  const step=size/divisions, half=size/2;
+  for(let i=0;i<=divisions;i++){
+    const p=-half+i*step;
+    positions.push(-half,0,p, half,0,p);
+    positions.push(p,0,-half, p,0,half);
+  }
+  return new Float32Array(positions);
+}
+function generateDisc(radius, segments){
+  // flat circular disc lying in local XZ plane, centred at origin (triangle-list, fan from centre)
+  const positions=[];
+  for(let i=0;i<segments;i++){
+    const a0=i*2*Math.PI/segments, a1=(i+1)*2*Math.PI/segments;
+    positions.push(0,0,0);
+    positions.push(radius*Math.cos(a0),0,radius*Math.sin(a0));
+    positions.push(radius*Math.cos(a1),0,radius*Math.sin(a1));
+  }
+  return new Float32Array(positions);
+}
+function generateDiscRim(radius, segments){
+  // outline of the disc's edge (line-list) so its position/tilt reads clearly in 3D
+  const positions=[];
+  for(let i=0;i<segments;i++){
+    const a0=i*2*Math.PI/segments, a1=(i+1)*2*Math.PI/segments;
+    positions.push(radius*Math.cos(a0),0,radius*Math.sin(a0));
+    positions.push(radius*Math.cos(a1),0,radius*Math.sin(a1));
+  }
+  return new Float32Array(positions);
+}
+function sphToCart(theta, phi){
+  return [Math.cos(phi)*Math.cos(theta), Math.sin(phi), Math.cos(phi)*Math.sin(theta)];
+}
+
+/* ---------------------------------------------------------------
+   WGSL shaders
+--------------------------------------------------------------- */
+const LIT_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Obj { model: mat4x4<f32>, color: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> obj: Obj;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) normal: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>, @location(1) nrm: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = obj.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.normal = normalize((obj.model * vec4<f32>(nrm, 0.0)).xyz);
+  return out;
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let l = normalize(globals.light.xyz);
+  let diff = max(dot(in.normal, l), 0.0);
+  let rim = pow(1.0 - max(dot(in.normal, vec3<f32>(0.0,0.0,1.0)), 0.0), 2.5) * 0.25;
+  let shade = 0.38 + diff * 0.62 + rim;
+  return vec4<f32>(obj.color.rgb * shade, obj.color.a);
+}
+`;
+
+const LINE_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Obj { model: mat4x4<f32>, color: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> obj: Obj;
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> @builtin(position) vec4<f32> {
+  return globals.viewProj * obj.model * vec4<f32>(pos, 1.0);
+}
+
+@fragment
+fn fs() -> @location(0) vec4<f32> {
+  return obj.color;
+}
+`;
+
+const HEATMAP_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Params { model: mat4x4<f32>, p: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> hp: Params;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) localPos: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = hp.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.localPos = world.xyz;
+  return out;
+}
+
+fn colormap(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.06, 0.09, 0.24);
+  let c1 = vec3<f32>(0.10, 0.46, 0.66);
+  let c2 = vec3<f32>(0.30, 0.80, 0.55);
+  let c3 = vec3<f32>(0.96, 0.80, 0.26);
+  let c4 = vec3<f32>(0.96, 0.28, 0.20);
+  if (t < 0.25) { return mix(c0, c1, t / 0.25); }
+  else if (t < 0.5) { return mix(c1, c2, (t - 0.25) / 0.25); }
+  else if (t < 0.75) { return mix(c2, c3, (t - 0.5) / 0.25); }
+  else { return mix(c3, c4, min((t - 0.75) / 0.25, 1.0)); }
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let kind = hp.p.x;
+  let refVal = hp.p.y;
+  let sep = hp.p.z;
+  let maxAlpha = hp.p.w;
+  let potentialMode = globals.light.w;
+  var gField: f32 = 0.0;
+  var gPot: f32 = 0.0;
+  var scaleField: f32 = 1.0;
+  var scalePot: f32 = 1.0;
+  if (kind < 0.5) {
+    // thin shell: field is zero inside, inverse-square outside.
+    // potential is CONSTANT inside (equal to the surface value!) and 1/r outside —
+    // this is the key contrast: field vanishes inside, potential does not.
+    let rn = length(in.localPos);
+    gField = select(1.0 / (rn * rn), 0.0, rn < 1.0);
+    gPot = select(1.0 / rn, 1.0, rn < 1.0);
+    scaleField = 1.0; scalePot = 1.0;
+  } else if (kind < 1.5) {
+    // solid sphere / Earth: field grows linearly inside, 1/r^2 outside.
+    // potential is a smooth parabola inside, 1/r outside — no sharp kink at the surface.
+    let rn = length(in.localPos);
+    gField = select(1.0 / (rn * rn), rn, rn <= 1.0);
+    gPot = select(1.0 / rn, 0.5 * (3.0 - rn * rn), rn <= 1.0);
+    scaleField = 1.0; scalePot = 1.0;
+  } else if (kind < 2.5) {
+    // two point masses: field needs vector superposition (can cancel).
+    // potential is a simple SCALAR sum — no cancellation, just adds up.
+    let p1 = vec3<f32>(-sep * 0.5, 0.0, 0.0);
+    let p2 = vec3<f32>(sep * 0.5, 0.0, 0.0);
+    let d1 = in.localPos - p1;
+    let d2 = in.localPos - p2;
+    let r1 = max(length(d1), 0.05);
+    let r2 = max(length(d2), 0.05);
+    let f1 = (1.0 / (r1 * r1)) * (-d1 / r1);
+    let f2 = (1.0 / (r2 * r2)) * (-d2 / r2);
+    gField = length(f1 + f2);
+    gPot = 1.0 / r1 + 1.0 / r2;
+    scaleField = 3.0; scalePot = 2.0;
+  } else {
+    // single moving mass: field is centred on the mass's current (live) position,
+    // which slides along X as it travels — this is the actual field moving, not
+    // just a decorative animation on top of a static field
+    let mx = sep;
+    let p = vec3<f32>(in.localPos.x - mx, in.localPos.y, in.localPos.z);
+    let r = max(length(p), 0.1);
+    gField = 1.0 / (r * r);
+    gPot = 1.0 / r;
+    scaleField = 1.0; scalePot = 1.0;
+  }
+  let g = select(gField, gPot, potentialMode > 0.5);
+  let scale = select(scaleField, scalePot, potentialMode > 0.5);
+  let t = clamp((g / refVal) / scale, 0.0, 1.0);
+  let rgb = colormap(t);
+  let alpha = maxAlpha * (0.10 + 0.85 * t);
+  return vec4<f32>(rgb, alpha);
+}
+`;
+
+const MAX_SANDBOX_MASSES = 16;
+const SANDBOX_HEATMAP_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct SandboxParams {
+  model: mat4x4<f32>,
+  p: vec4<f32>,
+  masses: array<vec4<f32>, ${MAX_SANDBOX_MASSES}>,
+};
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> hp: SandboxParams;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) localPos: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = hp.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.localPos = world.xyz;
+  return out;
+}
+
+fn colormap(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.06, 0.09, 0.24);
+  let c1 = vec3<f32>(0.10, 0.46, 0.66);
+  let c2 = vec3<f32>(0.30, 0.80, 0.55);
+  let c3 = vec3<f32>(0.96, 0.80, 0.26);
+  let c4 = vec3<f32>(0.96, 0.28, 0.20);
+  if (t < 0.25) { return mix(c0, c1, t / 0.25); }
+  else if (t < 0.5) { return mix(c1, c2, (t - 0.25) / 0.25); }
+  else if (t < 0.75) { return mix(c2, c3, (t - 0.5) / 0.25); }
+  else { return mix(c3, c4, min((t - 0.75) / 0.25, 1.0)); }
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let count = i32(hp.p.x);
+  let refVal = hp.p.y;
+  let maxAlpha = hp.p.w;
+  let potentialMode = globals.light.w;
+  var net3 = vec3<f32>(0.0, 0.0, 0.0);
+  var potSum: f32 = 0.0;
+  for (var i: i32 = 0; i < count; i = i + 1) {
+    let m = hp.masses[i];
+    let mp = vec3<f32>(m.x, 0.0, m.y);
+    let d = in.localPos - mp;
+    let r = max(length(d), 0.07);
+    // gravity always attracts: field always points toward the mass
+    net3 = net3 + (-d / r) * (1.0 / (r * r));
+    // potential is a plain scalar sum — no direction, no cancellation
+    potSum = potSum + 1.0 / r;
+  }
+  let gField = length(net3);
+  let g = select(gField, potSum, potentialMode > 0.5);
+  let scale = select(3.0, 2.0, potentialMode > 0.5);
+  let t = clamp((g / refVal) / scale, 0.0, 1.0);
+  let rgb = colormap(t);
+  let alpha = maxAlpha * (0.10 + 0.85 * t);
+  return vec4<f32>(rgb, alpha);
+}
+`;
+
+/* ---------------------------------------------------------------
+   Mode configuration (Class 11 gravitation sequence)
+--------------------------------------------------------------- */
+const G = 1;
+const MODES = [
+  {
+    id:'point', number:'01', glyph:'●', label:'Point Mass', kind:'twobody', R:1,
+    eyebrow:'01 / NEWTON\u2019S LAW',
+    formulaHTML:'F&nbsp;=&nbsp;G&nbsp;m<sub>1</sub>m<sub>2</sub>&nbsp;/&nbsp;r&sup2;',
+    slider:{min:0.6,max:3.0,step:0.02,default:1.4,
+      label:(v)=>`separation r = ${v.toFixed(2)} (relative units)`},
+    xDomain:[0.5,3.2], xLabel:'separation r', yLabel:'force F',
+    fn:(r)=>G*1*1/(r*r),
+    potentialFn:(r)=>G*1*1/r,
+    potentialYLabel:'potential energy U', potentialGraphTitle:'U(r) vs r — falls as 1/r, not 1/r\u00b2',
+    graphTitle:'F(r) vs r — inverse square law',
+    caption:'Two point masses attract with a force that falls off as the <b>inverse square</b> of the distance between them. This is the starting postulate for everything else in the chapter — every extended body is ultimately built from point masses.'
+  },
+  {
+    id:'shell', number:'02', glyph:'◯', label:'Spherical Shell', kind:'central', R:1,
+    color:[0.91,0.73,0.36], alpha:0.20,
+    eyebrow:'02 / SHELL THEOREM',
+    formulaHTML:'g(r) = 0,&nbsp; r &lt; R<br>g(r) = GM/r&sup2;,&nbsp; r &ge; R',
+    slider:{min:0.05,max:2.4,step:0.01,default:1.0,
+      label:(v)=>`r = ${v.toFixed(2)} R`},
+    xDomain:[0,2.4], xLabel:'r  (\u00d7 R)', yLabel:'g  (\u00d7 GM/R\u00b2)',
+    fn:(r)=> r<1 ? 0 : G*1/(r*r),
+    potentialFn:(r)=> r<1 ? 1 : 1/r,
+    potentialYLabel:'g-potential (\u00d7 GM/R)', potentialGraphTitle:'V(r) vs r — CONSTANT inside, unlike the field',
+    graphTitle:'g(r) vs r — thin uniform shell',
+    caption:'For a <b>uniform spherical shell</b>, the field inside is exactly zero — pulls from every direction cancel perfectly. Outside, the shell acts exactly like a point mass sitting at its centre. Slide the probe through the shell wall and watch the field vector vanish.'
+  },
+  {
+    id:'solid', number:'03', glyph:'\uD83D\uDD35', label:'Solid Sphere', kind:'central', R:1,
+    color:[0.42,0.72,0.92], alpha:0.42,
+    eyebrow:'03 / UNIFORM SOLID SPHERE',
+    formulaHTML:'g(r) = GMr/R&sup3;,&nbsp; r &le; R<br>g(r) = GM/r&sup2;,&nbsp; r &gt; R',
+    slider:{min:0.05,max:2.4,step:0.01,default:1.0,
+      label:(v)=>`r = ${v.toFixed(2)} R`},
+    xDomain:[0,2.4], xLabel:'r  (\u00d7 R)', yLabel:'g  (\u00d7 GM/R\u00b2)',
+    fn:(r)=> r<=1 ? G*1*r : G*1/(r*r),
+    potentialFn:(r)=> r<=1 ? 0.5*(3-r*r) : 1/r,
+    potentialYLabel:'g-potential (\u00d7 GM/R)', potentialGraphTitle:'V(r) vs r — smooth parabola inside, 1/r outside',
+    graphTitle:'g(r) vs r — uniform solid sphere',
+    caption:'Inside a <b>uniform solid sphere</b>, only the mass enclosed within radius r contributes — the shells outside cancel out. So g rises linearly from zero at the centre, peaks at the surface, then decays as 1/r\u00b2 beyond it. This is the model used for a real planet.'
+  },
+  {
+    id:'earth', number:'04', glyph:'\uD83C\uDF0D', label:'Earth', kind:'central', R:6371,
+    color:[0.30,0.56,0.86], alpha:0.55,
+    eyebrow:'04 / g = GM / R\u00b2',
+    formulaHTML:'g = GM/R&sup2; \u2248 9.8 m/s&sup2; at surface',
+    slider:{min:0,max:12742,step:20,default:6371,
+      label:(v)=> v<6371 ? `depth = ${(6371-v).toFixed(0)} km below surface`
+                : v>6371 ? `height = ${(v-6371).toFixed(0)} km above surface`
+                : 'exactly at the surface'},
+    xDomain:[0,12742], xLabel:'distance from centre r (km)', yLabel:'g (m/s\u00b2)',
+    fn:(r)=> r<=6371 ? 9.8*(r/6371) : 9.8*Math.pow(6371/r,2),
+    potentialFn:(r)=> r<=6371 ? 9.8*6371/2*(3-Math.pow(r/6371,2)) : 9.8*6371*6371/r,
+    potentialYLabel:'gravitational potential (J/kg)', potentialGraphTitle:'V vs r — real Earth potential well',
+    graphTitle:'g vs r — real Earth (R = 6371 km)',
+    caption:'Earth is treated as a uniform solid sphere: g <b>decreases toward the centre</b> (relevant deep in mines) and <b>decreases with altitude</b> (relevant for satellites), reaching its maximum of 9.8 m/s\u00b2 right at the surface.'
+  },
+  {
+    id:'sandbox', number:'05', glyph:'\u2726', label:'Mass Sandbox', kind:'sandbox', R:1,
+    eyebrow:'05 / BUILD YOUR OWN FIELD',
+    formulaHTML:'g<sub>net</sub>&nbsp;=&nbsp;\u03a3&nbsp;g<sub>i</sub>&nbsp;&nbsp;(vector superposition)',
+    caption:'Every shape on the previous four tabs \u2014 shell, solid sphere, even Earth \u2014 is really just <b>countless point masses added together</b>. Prove it here: place as many masses as you like anywhere on the plane and watch the heat map update instantly as each new mass joins the pull. Unlike charge, mass has no negative sign, so every mass only ever attracts.'
+  },
+  {
+    id:'movingmass', number:'06', glyph:'\u2192', label:'Moving Mass', kind:'movingmass', R:1,
+    color:[0.91,0.73,0.36],
+    eyebrow:'06 / A REAL MOVING SOURCE',
+    formulaHTML:'g&nbsp;=&nbsp;GM/r&sup2;&nbsp;&nbsp;(r measured from the mass\u2019s current position)',
+    slider:{min:0.25,max:2.4,step:0.01,default:1.0, label:(v)=>`probe distance from the mass = ${v.toFixed(2)}`},
+    xDomain:[0.25,2.4], xLabel:'distance from the mass', yLabel:'g (relative units)',
+    fn:(r)=> 1/(r*r),
+    potentialFn:(r)=> 1/r,
+    potentialYLabel:'potential (relative units)', potentialGraphTitle:'V(r) vs r — falls as 1/r, not 1/r\u00b2',
+    graphTitle:'g(r) vs r — measured from wherever the mass is right now',
+    caption:'Every other tab holds its source still. Here the mass genuinely <b>travels through space</b>, and the heat map recentres on it every frame \u2014 this is a real moving field, not a decorative animation layered on a static one. Turn off the motion toggle in the legend and the mass parks at the centre.'
+  }
+];
+
+/* ---------------------------------------------------------------
+   App state
+--------------------------------------------------------------- */
+function defaultDisc(distance,posAz,posEl,orientAz,orientEl,enabled,radius){
+  return { distance, posAz, posEl, orientAz, orientEl, enabled, radius: radius===undefined?3:radius };
+}
+const DEFAULT_DISCS = [
+  defaultDisc(0,    0.9,  0.5,  0.0, Math.PI/2, true),
+  defaultDisc(1.3,  2.4,  0.3,  1.2, 1.0,        false),
+  defaultDisc(1.9,  4.4, -0.35, 2.6, 0.6,        false),
+];
+
+const state = {
+  modeIndex: 1,
+  sliderValues: {},
+  cam:{theta:0.7, phi:0.32, dist:3.4, autoTheta:0},
+  dragging:false, lastX:0, lastY:0,
+  showHeatmap:true,
+  showShape:true,
+  showFlow:false,
+  autoRotate:false,
+  showProbe:false,
+  animateSource:true,
+  showPotential:true,
+  masses: [],
+  discs: DEFAULT_DISCS.map(d=>({...d})),
+  activeDiscIndex: 0,
+};
+MODES.forEach(m=>{ if(m.slider) state.sliderValues[m.id]=m.slider.default; });
+
+function computeFieldAtWorldPos(mode, val, worldPos){
+  if(mode.kind==='sandbox'){
+    let net=[0,0,0];
+    for(const m of state.masses){
+      const mp=[m.x,0,m.z];
+      const d=sub(worldPos,mp);
+      const r=Math.max(len3(d),0.07);
+      net=[net[0]-d[0]/r/(r*r), net[1]-d[1]/r/(r*r), net[2]-d[2]/r/(r*r)];
+    }
+    return len3(net);
+  }
+  if(mode.kind==='twobody'){
+    const sep=val;
+    const p1=[-sep/2,0,0], p2=[sep/2,0,0];
+    const d1=sub(worldPos,p1), r1=Math.max(len3(d1),0.05);
+    const d2=sub(worldPos,p2), r2=Math.max(len3(d2),0.05);
+    const f1=[-d1[0]/r1/(r1*r1), -d1[1]/r1/(r1*r1), -d1[2]/r1/(r1*r1)];
+    const f2=[-d2[0]/r2/(r2*r2), -d2[1]/r2/(r2*r2), -d2[2]/r2/(r2*r2)];
+    return len3([f1[0]+f2[0], f1[1]+f2[1], f1[2]+f2[2]]);
+  }
+  if(mode.kind==='movingmass'){
+    const mx = state.movingMassX||0;
+    const p=[worldPos[0]-mx, worldPos[1], worldPos[2]];
+    const r=Math.max(len3(p),0.1);
+    return 1/(r*r);
+  }
+  const physicalR = len3(worldPos) * mode.R;
+  return mode.fn(physicalR);
+}
+
+function computePotentialAtWorldPos(mode, val, worldPos){
+  if(mode.kind==='sandbox'){
+    let sum=0;
+    for(const m of state.masses){
+      const mp=[m.x,0,m.z];
+      const r=Math.max(len3(sub(worldPos,mp)),0.07);
+      sum += 1/r;
+    }
+    return sum;
+  }
+  if(mode.kind==='twobody'){
+    const sep=val;
+    const p1=[-sep/2,0,0], p2=[sep/2,0,0];
+    const r1=Math.max(len3(sub(worldPos,p1)),0.05);
+    const r2=Math.max(len3(sub(worldPos,p2)),0.05);
+    return 1/r1+1/r2;
+  }
+  if(mode.kind==='movingmass'){
+    const mx=state.movingMassX||0;
+    const r=Math.max(len3([worldPos[0]-mx,worldPos[1],worldPos[2]]),0.1);
+    return 1/r;
+  }
+  // central: shell / solid / Earth — normalized world r (matches the heat map shader)
+  const rn = len3(worldPos);
+  if(mode.id==='shell') return rn<1 ? 1 : 1/rn;
+  return rn<=1 ? 0.5*(3-rn*rn) : 1/rn;
+}
+
+/* ---------------------------------------------------------------
+   Probe disc controls (three independent discs, persistent across all modes)
+--------------------------------------------------------------- */
+function wireDiscControls(){
+  const tabs = [...document.querySelectorAll('.disc-tab')];
+  const dots = [...document.querySelectorAll('.disc-tab-dot')];
+  const enabledEl=document.getElementById('disc-enabled');
+  const distEl=document.getElementById('disc-distance');
+  const posAzEl=document.getElementById('disc-posaz');
+  const posElEl=document.getElementById('disc-posel');
+  const orAzEl=document.getElementById('disc-orientaz');
+  const orElEl=document.getElementById('disc-orientel');
+  const radiusEl=document.getElementById('disc-radius');
+  const resetBtn=document.getElementById('disc-reset');
+
+  function currentDisc(){ return state.discs[state.activeDiscIndex]; }
+
+  function syncDots(){
+    dots.forEach(dot=>{
+      const idx = parseInt(dot.getAttribute('data-idx'));
+      dot.classList.toggle('on', state.discs[idx].enabled);
+    });
+  }
+
+  function loadIntoUI(){
+    const d = currentDisc();
+    enabledEl.checked = d.enabled;
+    distEl.value = d.distance;
+    posAzEl.value = Math.round(d.posAz*180/Math.PI);
+    posElEl.value = Math.round(d.posEl*180/Math.PI);
+    orAzEl.value = Math.round(d.orientAz*180/Math.PI);
+    orElEl.value = Math.round(d.orientEl*180/Math.PI);
+    radiusEl.value = d.radius;
+    refreshReadouts();
+    syncDots();
+  }
+  function refreshReadouts(){
+    const d = currentDisc();
+    document.getElementById('disc-dist-readout').textContent = d.distance.toFixed(2);
+    document.getElementById('disc-posaz-readout').textContent = Math.round(d.posAz*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-posel-readout').textContent = Math.round(d.posEl*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-orientaz-readout').textContent = Math.round(d.orientAz*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-orientel-readout').textContent = Math.round(d.orientEl*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-radius-readout').textContent = d.radius.toFixed(1);
+  }
+
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      state.activeDiscIndex = parseInt(tab.getAttribute('data-idx'));
+      tabs.forEach((t,i)=>t.classList.toggle('active', i===state.activeDiscIndex));
+      loadIntoUI();
+    });
+  });
+
+  dots.forEach(dot=>{
+    dot.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const idx = parseInt(dot.getAttribute('data-idx'));
+      state.discs[idx].enabled = !state.discs[idx].enabled;
+      dot.classList.toggle('on', state.discs[idx].enabled);
+      if(idx===state.activeDiscIndex) enabledEl.checked = state.discs[idx].enabled;
+    });
+  });
+
+  enabledEl.addEventListener('change',(e)=>{ currentDisc().enabled = e.target.checked; syncDots(); });
+  distEl.addEventListener('input',(e)=>{ currentDisc().distance=parseFloat(e.target.value); refreshReadouts(); });
+  posAzEl.addEventListener('input',(e)=>{ currentDisc().posAz=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  posElEl.addEventListener('input',(e)=>{ currentDisc().posEl=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  orAzEl.addEventListener('input',(e)=>{ currentDisc().orientAz=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  orElEl.addEventListener('input',(e)=>{ currentDisc().orientEl=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  radiusEl.addEventListener('input',(e)=>{ currentDisc().radius=parseFloat(e.target.value); refreshReadouts(); });
+
+  resetBtn.addEventListener('click', ()=>{
+    const def = DEFAULT_DISCS[state.activeDiscIndex];
+    state.discs[state.activeDiscIndex] = {...def};
+    loadIntoUI();
+  });
+
+  loadIntoUI();
+}
+wireDiscControls();
+
+/* ---------------------------------------------------------------
+   Build sidebar + panel UI
+--------------------------------------------------------------- */
+const rail = document.getElementById('rail');
+MODES.forEach((m,i)=>{
+  const btn=document.createElement('button');
+  btn.className='tab'+(i===state.modeIndex?' active':'');
+  btn.innerHTML=`<span class="glyph">${m.glyph}</span><span class="num">${m.number}</span>`;
+  btn.title=m.label;
+  btn.addEventListener('click',()=>setMode(i));
+  rail.appendChild(btn);
+  if(i<MODES.length-1){
+    const track=document.createElement('div');
+    track.className='rail-track';
+    rail.appendChild(track);
+  }
+});
+
+const legend = document.getElementById('legend');
+
+function renderMassList(){
+  const listEl = document.getElementById('mass-list');
+  const countEl = document.getElementById('mass-count-readout');
+  if(!listEl) return;
+  if(countEl) countEl.textContent = `${state.masses.length} / 16 placed`;
+  if(state.masses.length===0){
+    listEl.innerHTML = `<div class="mass-empty">No masses yet \u2014 tap the ground plane in the viewport to add one.</div>`;
+    return;
+  }
+  listEl.innerHTML = state.masses.map((m,i)=>`
+    <div class="mass-row">
+      <span class="dot" style="background:#e8b95c"></span>
+      <span>mass at (${m.x.toFixed(2)}, ${m.z.toFixed(2)})</span>
+      <button data-idx="${i}" class="mass-remove">\u00d7</button>
+    </div>
+  `).join('');
+  listEl.querySelectorAll('.mass-remove').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      const idx=parseInt(e.currentTarget.getAttribute('data-idx'));
+      state.masses.splice(idx,1);
+      renderMassList();
+    });
+  });
+}
+
+function renderLegend(mode){
+  let rows;
+  if(mode.kind==='twobody'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#e8b95c"></span> point mass</div>
+      <div class="row"><span class="dot" style="background:#e8635c"></span> force vector</div>`;
+  } else if(mode.kind==='sandbox'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#e8b95c"></span> mass (tap to place)</div>`;
+  } else {
+    rows = `
+      <div class="row"><span class="dot" style="background:rgb(${mode.color.map(c=>Math.round(c*255)).join(',')})"></span> ${mode.label.toLowerCase()}</div>
+      <div class="row"><span class="dot" style="background:#5cd0e8"></span> field probe</div>
+      <div class="row"><span class="dot" style="background:#e8635c"></span> field vector g(r)</div>`;
+  }
+  const motionToggleHTML = mode.kind==='movingmass'
+    ? `<label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="motion-toggle" ${state.animateSource?'checked':''}> animate the mass\u2019s motion</label>`
+    : '';
+  legend.innerHTML = rows + `
+      <div class="divider-thin"></div>
+      <label class="heat-toggle"><input type="checkbox" id="shape-toggle" ${state.showShape?'checked':''}> show shape</label>
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="probe-toggle" ${state.showProbe?'checked':''}> show field probe</label>
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="autorotate-toggle" ${state.autoRotate?'checked':''}> auto-rotate</label>
+      ${motionToggleHTML}
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="flow-toggle" ${state.showFlow?'checked':''}> field direction animation</label>
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="heatmap-toggle" ${state.showHeatmap?'checked':''}> influence heat map</label>
+      <label class="heat-toggle" style="margin-top:8px; color:#e8b95c;"><input type="checkbox" id="potential-toggle" ${state.showPotential?'checked':''}> <b>show potential, not field</b></label>
+      <div class="heat-bar"></div>
+      <div class="heat-scale"><span>weak</span><span>strong</span></div>`;
+  const hmToggle = document.getElementById('heatmap-toggle');
+  hmToggle.addEventListener('change',(e)=>{ state.showHeatmap = e.target.checked; });
+  const shapeToggle = document.getElementById('shape-toggle');
+  shapeToggle.addEventListener('change',(e)=>{ state.showShape = e.target.checked; });
+  const probeToggle = document.getElementById('probe-toggle');
+  probeToggle.addEventListener('change',(e)=>{ state.showProbe = e.target.checked; });
+  const autoRotateToggle = document.getElementById('autorotate-toggle');
+  autoRotateToggle.addEventListener('change',(e)=>{ state.autoRotate = e.target.checked; });
+  const flowToggle = document.getElementById('flow-toggle');
+  flowToggle.addEventListener('change',(e)=>{ state.showFlow = e.target.checked; });
+  const motionToggle = document.getElementById('motion-toggle');
+  if(motionToggle) motionToggle.addEventListener('change',(e)=>{ state.animateSource = e.target.checked; });
+  const potentialToggle = document.getElementById('potential-toggle');
+  potentialToggle.addEventListener('change',(e)=>{
+    state.showPotential = e.target.checked;
+    renderPanel(mode);
+  });
+}
+
+function renderPanel(mode){
+  document.getElementById('eyebrow').textContent = mode.eyebrow;
+  document.getElementById('mode-title').textContent = mode.label;
+  document.getElementById('formula-block').innerHTML = mode.formulaHTML;
+  document.getElementById('caption').innerHTML = mode.caption;
+  const graphWrap = document.querySelector('.graph-wrap');
+
+  if(mode.kind==='sandbox'){
+    graphWrap.style.display='none';
+    const cb = document.getElementById('control-block');
+    cb.innerHTML = `
+      <div class="control-label"><span>MASSES ON THE PLANE</span><b id="mass-count-readout">0 / 16 placed</b></div>
+      <button id="clear-masses" class="clear-btn">Clear all masses</button>
+      <div id="mass-list" class="mass-list"></div>
+    `;
+    document.getElementById('clear-masses').addEventListener('click', ()=>{ state.masses=[]; renderMassList(); });
+    renderLegend(mode);
+    renderMassList();
+    return;
+  }
+
+  graphWrap.style.display='';
+  document.getElementById('graph-title').textContent = mode.graphTitle;
+
+  const cb = document.getElementById('control-block');
+  const val = state.sliderValues[mode.id];
+  cb.innerHTML = `
+    <div class="control-label"><span>PROBE POSITION</span><b id="slider-readout"></b></div>
+    <input type="range" id="mode-slider" min="${mode.slider.min}" max="${mode.slider.max}" step="${mode.slider.step}" value="${val}">
+    <div class="readout"><span id="readout-left"></span><span class="val" id="readout-right"></span></div>
+  `;
+  const slider = document.getElementById('mode-slider');
+  const roL = document.getElementById('readout-left');
+  const roR = document.getElementById('readout-right');
+  const roTop = document.getElementById('slider-readout');
+
+  function updateReadouts(v){
+    roTop.textContent = mode.slider.label(v);
+    const usePotential = state.showPotential && !!mode.potentialFn;
+    const g = usePotential ? mode.potentialFn(v) : mode.fn(v);
+    if(usePotential){
+      roL.textContent = mode.potentialYLabel||'potential (relative units)';
+      roR.textContent = g.toFixed(3);
+    } else if(mode.kind==='twobody'){
+      roL.textContent = 'F (relative units)';
+      roR.textContent = g.toFixed(3);
+    } else if(mode.kind==='movingmass'){
+      roL.textContent = 'g (relative units)';
+      roR.textContent = g.toFixed(3);
+    } else {
+      roL.textContent = mode.id==='earth' ? 'g at this radius' : 'g (\u00d7 GM/R\u00b2)';
+      roR.textContent = mode.id==='earth' ? g.toFixed(3)+' m/s\u00b2' : g.toFixed(3);
+    }
+  }
+  updateReadouts(val);
+  slider.addEventListener('input',(e)=>{
+    const v=parseFloat(e.target.value);
+    state.sliderValues[mode.id]=v;
+    updateReadouts(v);
+    drawGraph(mode, v);
+  });
+  renderLegend(mode);
+  drawGraph(mode, val);
+}
+
+function setMode(i){
+  state.modeIndex=i;
+  document.querySelectorAll('.tab').forEach((b,idx)=>b.classList.toggle('active', idx===i));
+  renderPanel(MODES[i]);
+}
+
+/* ---------------------------------------------------------------
+   2D graph (canvas)
+--------------------------------------------------------------- */
+const graphCanvas = document.getElementById('graph-canvas');
+const gctx = graphCanvas.getContext('2d');
+function fitGraphCanvas(){
+  const dpr = window.devicePixelRatio||1;
+  const rect = graphCanvas.getBoundingClientRect();
+  graphCanvas.width = Math.max(1,rect.width*dpr);
+  graphCanvas.height = Math.max(1,rect.height*dpr);
+}
+function drawGraph(mode, currentX){
+  fitGraphCanvas();
+  const W=graphCanvas.width, H=graphCanvas.height;
+  gctx.clearRect(0,0,W,H);
+  const padL=44, padR=14, padT=10, padB=26;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+
+  const usePotential = state.showPotential && !!mode.potentialFn;
+  const graphFn = usePotential ? mode.potentialFn : mode.fn;
+  const curveColor = usePotential ? '#e8b95c' : '#5cd0e8';
+  const curveFillColor = usePotential ? 'rgba(232,185,89,0.10)' : 'rgba(92,208,232,0.08)';
+  document.getElementById('graph-title').textContent = usePotential ? (mode.potentialGraphTitle||mode.graphTitle) : mode.graphTitle;
+
+  const [xmin,xmax]=mode.xDomain;
+  const N=160;
+  const samples=[];
+  let ymax=0;
+  for(let i=0;i<=N;i++){
+    const x=xmin+(xmax-xmin)*i/N;
+    const y=graphFn(x);
+    samples.push([x,y]);
+    if(y>ymax) ymax=y;
+  }
+  ymax*=1.18; if(ymax<=0) ymax=1;
+
+  const X=(x)=> padL + (x-xmin)/(xmax-xmin)*plotW;
+  const Y=(y)=> padT + plotH - (y/ymax)*plotH;
+
+  // axes
+  gctx.strokeStyle='#243349';
+  gctx.lineWidth=1;
+  gctx.beginPath();
+  gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+plotH); gctx.lineTo(padL+plotW,padT+plotH);
+  gctx.stroke();
+
+  // curve
+  gctx.strokeStyle=curveColor;
+  gctx.lineWidth=2*(window.devicePixelRatio||1);
+  gctx.beginPath();
+  samples.forEach(([x,y],i)=>{
+    const px=X(x), py=Y(y);
+    if(i===0) gctx.moveTo(px,py); else gctx.lineTo(px,py);
+  });
+  gctx.stroke();
+
+  // fill under curve
+  gctx.lineTo(X(xmax),Y(0)); gctx.lineTo(X(xmin),Y(0)); gctx.closePath();
+  gctx.fillStyle=curveFillColor;
+  gctx.fill();
+
+  // current marker
+  const cy = graphFn(currentX);
+  const px=X(currentX), py=Y(cy);
+  gctx.strokeStyle='rgba(232,99,92,0.55)';
+  gctx.setLineDash([4*(window.devicePixelRatio||1),4*(window.devicePixelRatio||1)]);
+  gctx.lineWidth=1;
+  gctx.beginPath(); gctx.moveTo(px,padT); gctx.lineTo(px,padT+plotH); gctx.stroke();
+  gctx.beginPath(); gctx.moveTo(padL,py); gctx.lineTo(padL+plotW,py); gctx.stroke();
+  gctx.setLineDash([]);
+
+  gctx.fillStyle='#e8635c';
+  gctx.beginPath(); gctx.arc(px,py,4.2*(window.devicePixelRatio||1),0,Math.PI*2); gctx.fill();
+  gctx.strokeStyle='#fff2ee'; gctx.lineWidth=1.2; gctx.stroke();
+
+  // labels
+  const dpr=window.devicePixelRatio||1;
+  gctx.fillStyle='#7c8aa3';
+  gctx.font = `${10*dpr}px 'IBM Plex Mono', monospace`;
+  gctx.textAlign='left';
+  gctx.fillText(usePotential ? (mode.potentialYLabel||mode.yLabel) : mode.yLabel, 4, 12*dpr);
+  gctx.textAlign='center';
+  gctx.fillText(mode.xLabel, padL+plotW/2, H-4*dpr);
+  gctx.textAlign='right';
+  gctx.fillText(ymax.toFixed(2), padL-4*dpr, padT+8*dpr);
+  gctx.fillText('0', padL-4*dpr, padT+plotH);
+}
+
+/* ---------------------------------------------------------------
+   WebGPU init
+--------------------------------------------------------------- */
+async function initWebGPU(){
+  const canvas = document.getElementById('gpu-canvas');
+  if(!navigator.gpu){
+    showFallback('WebGPU is not available in this browser.\nOpen this page in a recent desktop Chrome or Edge to see the 3D simulation.\n(The formulas, sliders and graph on the right still work.)');
+    return null;
+  }
+  const adapter = await navigator.gpu.requestAdapter();
+  if(!adapter){
+    showFallback('No compatible WebGPU adapter was found on this device.');
+    return null;
+  }
+  const device = await adapter.requestDevice();
+  const context = canvas.getContext('webgpu');
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device, format, alphaMode:'opaque'});
+
+  return {canvas, device, context, format};
+}
+function showFallback(msg){
+  const fb=document.getElementById('fallback');
+  fb.style.display='flex';
+  fb.textContent=msg;
+  document.getElementById('gpu-canvas').style.display='none';
+}
+
+async function main(){
+  const gpu = await initWebGPU();
+  renderPanel(MODES[state.modeIndex]);
+  if(!gpu) return;
+  const {canvas, device, context, format} = gpu;
+
+  // ---- bind group layouts / pipeline layout ----
+  const globalsLayout = device.createBindGroupLayout({
+    entries:[{binding:0, visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT, buffer:{type:'uniform'}}]
+  });
+  const objLayout = device.createBindGroupLayout({
+    entries:[{binding:0, visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT, buffer:{type:'uniform'}}]
+  });
+  const pipelineLayout = device.createPipelineLayout({bindGroupLayouts:[globalsLayout, objLayout]});
+
+  const depthFormat='depth24plus';
+
+  const litModule = device.createShaderModule({code:LIT_WGSL});
+  const lineModule = device.createShaderModule({code:LINE_WGSL});
+
+  const litVertexLayout = [{
+    arrayStride:24,
+    attributes:[
+      {shaderLocation:0, offset:0, format:'float32x3'},
+      {shaderLocation:1, offset:12, format:'float32x3'},
+    ]
+  }];
+  const lineVertexLayout = [{
+    arrayStride:12,
+    attributes:[{shaderLocation:0, offset:0, format:'float32x3'}]
+  }];
+
+  function makeLitPipeline(blend){
+    return device.createRenderPipeline({
+      layout:pipelineLayout,
+      vertex:{module:litModule, entryPoint:'vs', buffers:litVertexLayout},
+      fragment:{module:litModule, entryPoint:'fs', targets:[{
+        format,
+        blend: blend ? {
+          color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+          alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+        } : undefined
+      }]},
+      primitive:{topology:'triangle-list', cullMode: blend ? 'none' : 'back'},
+      depthStencil:{format:depthFormat, depthWriteEnabled: !blend, depthCompare:'less'}
+    });
+  }
+  const litOpaquePipeline = makeLitPipeline(false);
+  const litBlendPipeline = makeLitPipeline(true);
+  const linePipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:lineModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:lineModule, entryPoint:'fs', targets:[{format}]},
+    primitive:{topology:'line-list'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:true, depthCompare:'less'}
+  });
+
+  const heatmapModule = device.createShaderModule({code:HEATMAP_WGSL});
+  const heatmapPipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:heatmapModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:heatmapModule, entryPoint:'fs', targets:[{
+      format,
+      blend:{
+        color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+        alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+      }
+    }]},
+    primitive:{topology:'triangle-list', cullMode:'none'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:false, depthCompare:'less'}
+  });
+
+  const sandboxHeatmapModule = device.createShaderModule({code:SANDBOX_HEATMAP_WGSL});
+  const sandboxHeatmapPipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:sandboxHeatmapModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:sandboxHeatmapModule, entryPoint:'fs', targets:[{
+      format,
+      blend:{
+        color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+        alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+      }
+    }]},
+    primitive:{topology:'triangle-list', cullMode:'none'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:false, depthCompare:'less'}
+  });
+  // dedicated (larger) uniform buffer: model(64) + params(16) + 16 masses(16 each) = 336 bytes
+  const sandboxParamsBuffers = [0,1,2].map(()=> device.createBuffer({size:336, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+  const sandboxParamsBindGroups = sandboxParamsBuffers.map(buf=> device.createBindGroup({layout:objLayout, entries:[{binding:0, resource:{buffer:buf}}]}));
+  function makeBuffer(data, usage){
+    const buf = device.createBuffer({size: (data.byteLength+3)&~3, usage, mappedAtCreation:true});
+    new (data.constructor)(buf.getMappedRange()).set(data);
+    buf.unmap();
+    return buf;
+  }
+  const sphereGeo = generateSphere(1, 28);
+  const sphereVB = makeBuffer(interleave(sphereGeo.positions, sphereGeo.normals), GPUBufferUsage.VERTEX);
+  const sphereIB = makeBuffer(sphereGeo.indices, GPUBufferUsage.INDEX);
+  const sphereIndexCount = sphereGeo.indices.length;
+
+  const cylGeo = generateCylinder(16);
+  const cylVB = makeBuffer(interleave(cylGeo.positions, cylGeo.normals), GPUBufferUsage.VERTEX);
+  const cylIB = makeBuffer(cylGeo.indices, GPUBufferUsage.INDEX);
+  const cylIndexCount = cylGeo.indices.length;
+
+  const gridPositions = generateGrid(6, 12);
+  const gridVB = makeBuffer(gridPositions, GPUBufferUsage.VERTEX);
+  const gridVertexCount = gridPositions.length/3;
+
+  const DISC_RADIUS = 60;
+  const discPositions = generateDisc(DISC_RADIUS, 40);
+  const discVB = makeBuffer(discPositions, GPUBufferUsage.VERTEX);
+  const discVertexCount = discPositions.length/3;
+
+  const discRimPositions = generateDiscRim(DISC_RADIUS, 56);
+  const discRimVB = makeBuffer(discRimPositions, GPUBufferUsage.VERTEX);
+  const discRimVertexCount = discRimPositions.length/3;
+
+  function interleave(pos,nrm){
+    const out=new Float32Array(pos.length/3*6);
+    for(let i=0;i<pos.length/3;i++){
+      out[i*6+0]=pos[i*3+0]; out[i*6+1]=pos[i*3+1]; out[i*6+2]=pos[i*3+2];
+      out[i*6+3]=nrm[i*3+0]; out[i*6+4]=nrm[i*3+1]; out[i*6+5]=nrm[i*3+2];
+    }
+    return out;
+  }
+
+  // ---- uniform buffer pool ----
+  const globalsBuffer = device.createBuffer({size:80, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const globalsBindGroup = device.createBindGroup({layout:globalsLayout, entries:[{binding:0, resource:{buffer:globalsBuffer}}]});
+
+  const MAX_OBJECTS=96;
+  const pool=[];
+  for(let i=0;i<MAX_OBJECTS;i++){
+    const buf = device.createBuffer({size:80, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const bg = device.createBindGroup({layout:objLayout, entries:[{binding:0, resource:{buffer:buf}}]});
+    pool.push({buf,bg});
+  }
+  let poolIndex=0;
+  function nextObj(){ const o=pool[poolIndex%MAX_OBJECTS]; poolIndex++; return o; }
+  function writeObj(o, model, color){
+    const data=new Float32Array(20);
+    data.set(model,0);
+    data.set(color,16);
+    device.queue.writeBuffer(o.buf,0,data);
+  }
+
+  // ---- depth texture (resize aware) ----
+  let depthTexture=null;
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1, 1.5);
+    const rect = canvas.getBoundingClientRect();
+    const w=Math.max(1,Math.floor(rect.width*dpr));
+    const h=Math.max(1,Math.floor(rect.height*dpr));
+    if(canvas.width!==w || canvas.height!==h){
+      canvas.width=w; canvas.height=h;
+      if(depthTexture) depthTexture.destroy();
+      depthTexture = device.createTexture({size:[w,h], format:depthFormat, usage:GPUTextureUsage.RENDER_ATTACHMENT});
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- camera controls ----
+  const activePointers = new Map();
+  let pinchStartDist = null;
+  let pinchStartCamDist = null;
+  let tapCandidate = null;
+
+  function pointerDist(){
+    const pts=[...activePointers.values()];
+    if(pts.length<2) return null;
+    const dx=pts[0].x-pts[1].x, dy=pts[0].y-pts[1].y;
+    return Math.hypot(dx,dy);
+  }
+
+  function placeMassFromScreen(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    const relX = (clientX-rect.left)/rect.width;
+    const relY = (clientY-rect.top)/rect.height;
+    const ndcX = relX*2-1;
+    const ndcY = -(relY*2-1);
+    const eye = state.cam.lastEye || [0,3,3];
+    const aspect = state.cam.lastAspect || 1;
+    const forward = norm3(sub([0,0,0], eye));
+    const right = norm3(cross(forward,[0,1,0]));
+    const camUp = cross(right, forward);
+    const fov = 50*Math.PI/180;
+    const halfH = Math.tan(fov/2);
+    const halfW = halfH*aspect;
+    const rayDir = norm3([
+      forward[0]+right[0]*(ndcX*halfW)+camUp[0]*(ndcY*halfH),
+      forward[1]+right[1]*(ndcX*halfW)+camUp[1]*(ndcY*halfH),
+      forward[2]+right[2]*(ndcX*halfW)+camUp[2]*(ndcY*halfH),
+    ]);
+    if(Math.abs(rayDir[1])<1e-5) return;
+    const t=(0-eye[1])/rayDir[1];
+    if(t<=0) return;
+    const half=2.7;
+    const px=Math.max(-half,Math.min(half, eye[0]+rayDir[0]*t));
+    const pz=Math.max(-half,Math.min(half, eye[2]+rayDir[2]*t));
+    if(state.masses.length>=16) return;
+    state.masses.push({x:px, z:pz});
+    renderMassList();
+  }
+
+  canvas.addEventListener('pointerdown', (e)=>{
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      state.dragging=false;
+      tapCandidate=null;
+      pinchStartDist=pointerDist();
+      pinchStartCamDist=state.cam.dist;
+    } else {
+      state.dragging=true; state.lastX=e.clientX; state.lastY=e.clientY;
+      tapCandidate={x:e.clientX,y:e.clientY,t:performance.now()};
+    }
+  });
+  window.addEventListener('pointerup', (e)=>{
+    activePointers.delete(e.pointerId);
+    pinchStartDist=null;
+    if(tapCandidate){
+      const dist = Math.hypot(e.clientX-tapCandidate.x, e.clientY-tapCandidate.y);
+      const dt = performance.now()-tapCandidate.t;
+      if(dist<8 && dt<500 && MODES[state.modeIndex].kind==='sandbox'){
+        placeMassFromScreen(e.clientX, e.clientY);
+      }
+    }
+    tapCandidate=null;
+    state.dragging = activePointers.size===1;
+    if(state.dragging){
+      const p=[...activePointers.values()][0];
+      state.lastX=p.x; state.lastY=p.y;
+    }
+  });
+  window.addEventListener('pointercancel', (e)=>{ activePointers.delete(e.pointerId); pinchStartDist=null; tapCandidate=null; state.dragging=false; });
+  window.addEventListener('pointermove',(e)=>{
+    if(activePointers.has(e.pointerId)) activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      const d=pointerDist();
+      if(pinchStartDist && d){
+        const factor = pinchStartDist/d;
+        state.cam.dist = Math.max(1.4, Math.min(10, pinchStartCamDist*factor));
+      }
+      return;
+    }
+    if(!state.dragging) return;
+    const dx=e.clientX-state.lastX, dy=e.clientY-state.lastY;
+    if(Math.hypot(dx,dy)>8) tapCandidate=null;
+    state.lastX=e.clientX; state.lastY=e.clientY;
+    state.cam.theta -= dx*0.006;
+    state.cam.phi = Math.max(-1.3, Math.min(1.3, state.cam.phi - dy*0.006));
+  });
+  canvas.addEventListener('wheel',(e)=>{
+    e.preventDefault();
+    state.cam.dist = Math.max(1.4, Math.min(10, state.cam.dist + e.deltaY*0.002));
+  }, {passive:false});
+
+  const zoomIn = document.getElementById('zoom-in');
+  const zoomOut = document.getElementById('zoom-out');
+  if(zoomIn) zoomIn.addEventListener('click', ()=>{ state.cam.dist = Math.max(1.4, state.cam.dist - 0.5); });
+  if(zoomOut) zoomOut.addEventListener('click', ()=>{ state.cam.dist = Math.min(10, state.cam.dist + 0.5); });
+
+  const ARROW_MAX_LEN = 1.15;
+  const ARROW_MIN_LEN = 0.12;
+
+  let lastT=performance.now();
+
+  function frame(now){
+    const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+    resize();
+    if(!state.dragging && state.autoRotate) state.cam.autoTheta += dt*0.06;
+
+    const mode = MODES[state.modeIndex];
+    const val = state.sliderValues[mode.id];
+
+    // probe discs: position and orientation from spherical-angle sliders (works the same in every mode)
+    const discTransforms = state.discs.map((d,i)=>{
+      const pos = sphToCart(d.posAz, d.posEl).map(c=>c*d.distance);
+      const normal = sphToCart(d.orientAz, d.orientEl);
+      const eps = 0.004 + i*0.0015;
+      const center = [pos[0]+normal[0]*eps, pos[1]+normal[1]*eps, pos[2]+normal[2]*eps];
+      const scaleFactor = (d.radius||3) / DISC_RADIUS;
+      const model = mat4Multiply(mat4Multiply(mat4Translate(center[0],center[1],center[2]), rotateAlignYTo(normal)), mat4Scale(scaleFactor,1,scaleFactor));
+      return {pos, normal, model, enabled:d.enabled};
+    });
+    {
+      const fieldReadout = document.getElementById('disc-field-readout');
+      const fieldReadoutLabel = document.getElementById('disc-field-readout-label');
+      if(fieldReadout){
+        const active = discTransforms[state.activeDiscIndex];
+        if(state.showPotential){
+          const v = computePotentialAtWorldPos(mode, val, active.pos);
+          fieldReadout.textContent = v.toFixed(3) + ' (relative units)';
+          if(fieldReadoutLabel) fieldReadoutLabel.textContent = 'potential at disc centre';
+        } else {
+          const v = computeFieldAtWorldPos(mode, val, active.pos);
+          fieldReadout.textContent = (mode.id==='earth' ? v.toFixed(3)+' m/s\u00b2' : v.toFixed(3));
+          if(fieldReadoutLabel) fieldReadoutLabel.textContent = 'field at disc centre';
+        }
+      }
+    }
+
+    const eye=[
+      state.cam.dist*Math.cos(state.cam.phi)*Math.sin(state.cam.theta+state.cam.autoTheta),
+      state.cam.dist*Math.sin(state.cam.phi)+0.3,
+      state.cam.dist*Math.cos(state.cam.phi)*Math.cos(state.cam.theta+state.cam.autoTheta)
+    ];
+    const view = mat4LookAt(eye,[0,0,0],[0,1,0]);
+    const aspect = canvas.width/canvas.height;
+    state.cam.lastEye = eye;
+    state.cam.lastAspect = aspect;
+    const proj = mat4Perspective(50*Math.PI/180, aspect, 0.1, 150);
+    const viewProj = mat4Multiply(proj, view);
+
+    const globalsData = new Float32Array(20);
+    globalsData.set(viewProj,0);
+    globalsData.set([0.55,0.85,0.45, state.showPotential?1:0],16);
+    device.queue.writeBuffer(globalsBuffer,0,globalsData);
+
+    poolIndex=0;
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({
+      colorAttachments:[{
+        view: context.getCurrentTexture().createView(),
+        clearValue:{r:0.031,g:0.043,b:0.070,a:1},
+        loadOp:'clear', storeOp:'store'
+      }],
+      depthStencilAttachment:{
+        view: depthTexture.createView(),
+        depthClearValue:1, depthLoadOp:'clear', depthStoreOp:'store'
+      }
+    });
+
+    // grid
+    pass.setPipeline(linePipeline);
+    pass.setBindGroup(0, globalsBindGroup);
+    {
+      const o=nextObj();
+      writeObj(o, mat4Translate(0,-1.15,0), [0.14,0.18,0.26,1]);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,gridVB);
+      pass.draw(gridVertexCount);
+    }
+
+    function drawHeatmap(sourceXOverride){
+      if(!state.showHeatmap) return;
+      const kind = mode.id==='shell' ? 0 : (mode.kind==='twobody' ? 2 : (mode.kind==='movingmass' ? 3 : 1));
+      const sep = mode.kind==='twobody' ? val : (sourceXOverride||0);
+      pass.setPipeline(heatmapPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setVertexBuffer(0,discVB);
+      for(const dt of discTransforms){
+        if(!dt.enabled) continue;
+        const o=nextObj();
+        writeObj(o, dt.model, [kind, 1.0, sep, 1.0]);
+        pass.setBindGroup(1,o.bg);
+        pass.draw(discVertexCount);
+      }
+    }
+
+    function drawSphereAt(pos, radius, color, alpha, opaque){
+      const o=nextObj();
+      const model = mat4Multiply(mat4Translate(pos[0],pos[1],pos[2]), mat4Scale(radius,radius,radius));
+      writeObj(o, model, [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+      pass.setPipeline(opaque ? litOpaquePipeline : litBlendPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,sphereVB);
+      pass.setIndexBuffer(sphereIB,'uint16');
+      pass.drawIndexed(sphereIndexCount);
+    }
+    function drawArrow(origin, dir, length, color){
+      if(!state.showProbe) return;
+      const L=Math.max(ARROW_MIN_LEN, Math.min(ARROW_MAX_LEN, length));
+      const sizeFrac = (L-ARROW_MIN_LEN)/(ARROW_MAX_LEN-ARROW_MIN_LEN);
+      const thickness = 0.018 + sizeFrac*0.05;
+      const rot = rotateAlignYTo(dir);
+      const model = mat4Multiply(mat4Translate(origin[0],origin[1],origin[2]), mat4Multiply(rot, mat4Scale(thickness, L, thickness)));
+      const o=nextObj();
+      writeObj(o, model, [color[0],color[1],color[2],1]);
+      pass.setPipeline(litOpaquePipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,cylVB);
+      pass.setIndexBuffer(cylIB,'uint16');
+      pass.drawIndexed(cylIndexCount);
+      // arrow tip marker
+      const tip=[origin[0]+dir[0]*L, origin[1]+dir[1]*L, origin[2]+dir[2]*L];
+      drawSphereAt(tip, 0.04+sizeFrac*0.045, color, 1, true);
+    }
+
+    // field-direction "sparks": small dots that converge inward toward each mass,
+    // since gravity is always attractive. Purely a visual aid — the field itself
+    // is static; nothing here literally moves.
+    const flowT = (now/1000 * 0.35) % 1;
+    const SPARK_COLOR = [1.0,0.92,0.55];
+    function sphereDirs(n){
+      const dirs=[];
+      for(let i=0;i<n;i++){
+        const az=i*2*Math.PI/n;
+        const el=(i%2===0)?0.35:-0.35;
+        dirs.push([Math.cos(el)*Math.cos(az), Math.sin(el), Math.cos(el)*Math.sin(az)]);
+      }
+      return dirs;
+    }
+    function drawInwardFlow(center, rMin, rMax, count){
+      if(!state.showFlow) return;
+      const dirs=sphereDirs(count);
+      for(let i=0;i<count;i++){
+        const t=(flowT+i/count)%1;
+        const r = rMax - t*(rMax-rMin);
+        const d=dirs[i];
+        drawSphereAt([center[0]+d[0]*r, center[1]+d[1]*r, center[2]+d[2]*r], 0.045, SPARK_COLOR, 1, true);
+      }
+    }
+
+    if(mode.kind==='sandbox'){
+      if(state.showHeatmap){
+        pass.setPipeline(sandboxHeatmapPipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setVertexBuffer(0,discVB);
+        discTransforms.forEach((dt,i)=>{
+          if(!dt.enabled) return;
+          const data=new Float32Array(84);
+          data.set(dt.model,0);
+          data.set([state.masses.length, 1.0, 0, 1.0],16);
+          for(let k=0;k<MAX_SANDBOX_MASSES;k++){
+            if(k<state.masses.length){
+              const m=state.masses[k];
+              data.set([m.x, m.z, 0, 0], 20+k*4);
+            }
+          }
+          device.queue.writeBuffer(sandboxParamsBuffers[i],0,data);
+          pass.setBindGroup(1, sandboxParamsBindGroups[i]);
+          pass.draw(discVertexCount);
+        });
+      }
+      for(const m of state.masses){
+        if(state.showShape) drawSphereAt([m.x,0,m.z], 0.11, [0.91,0.73,0.36], 1, true);
+        drawInwardFlow([m.x,0,m.z], 0.1, 1.2, 3);
+      }
+    } else if(mode.kind==='twobody'){
+      const sep = val;
+      const p1=[-sep/2,0,0], p2=[sep/2,0,0];
+      const F = mode.fn(sep);
+      const refF = mode.fn(mode.R);
+      const arrowLen = 0.15+0.85*(F/refF);
+      if(state.showShape){
+        drawSphereAt(p1, 0.22, [0.91,0.73,0.36], 1, true);
+        drawSphereAt(p2, 0.22, [0.91,0.73,0.36], 1, true);
+      }
+      drawInwardFlow(p1, 0.15, 1.4, 5);
+      drawInwardFlow(p2, 0.15, 1.4, 5);
+      drawHeatmap();
+      drawArrow(p1, norm3(sub(p2,p1)), Math.min(arrowLen, sep*0.42), [0.91,0.39,0.36]);
+      drawArrow(p2, norm3(sub(p1,p2)), Math.min(arrowLen, sep*0.42), [0.91,0.39,0.36]);
+    } else if(mode.kind==='movingmass'){
+      const massX = state.animateSource ? 1.6*Math.sin(now/1000*0.5) : 0;
+      state.movingMassX = massX;
+      if(state.showShape) drawSphereAt([massX,0,0], 0.18, mode.color, 1, true);
+      drawHeatmap(massX);
+      drawInwardFlow([massX,0,0], 0.14, 2.0, 8);
+
+      const elev = 0.42;
+      const ang = state.cam.autoTheta*1.4 + 0.8;
+      const dir = [Math.cos(elev)*Math.cos(ang), Math.sin(elev), Math.cos(elev)*Math.sin(ang)];
+      const probePos = [massX+dir[0]*val, dir[1]*val, dir[2]*val];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+
+      const gVal = mode.fn(val);
+      const refG = 1;
+      if(gVal > 1e-6){
+        const toMass = norm3(sub([massX,0,0], probePos));
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, toMass, arrowLen, [0.91,0.39,0.36]);
+      }
+    } else {
+      const worldR = val / mode.R;
+      const elev = 0.42;
+      const ang = state.cam.autoTheta*1.4 + 0.8;
+      const dir = [Math.cos(elev)*Math.cos(ang), Math.sin(elev), Math.cos(elev)*Math.sin(ang)];
+      const probePos = [dir[0]*worldR, dir[1]*worldR, dir[2]*worldR];
+
+      // central body (translucent so probe stays visible when inside)
+      if(state.showShape) drawSphereAt([0,0,0], 1, mode.color, mode.alpha, false);
+
+      // heat map composites on top of the body so it stays visible even
+      // when the body itself is drawn fairly opaque (solid sphere / Earth)
+      drawHeatmap();
+      drawInwardFlow([0,0,0], mode.id==='shell' ? 1.02 : 0.14, 2.3, 8);
+
+      // probe
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+
+      // field vector toward centre
+      const gVal = mode.fn(val);
+      const refG = mode.fn(mode.R);
+      if(gVal > 1e-6){
+        const toCenter = norm3(sub([0,0,0], probePos));
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, toCenter, arrowLen, [0.91,0.39,0.36]);
+      }
+    }
+
+    pass.end();
+    device.queue.submit([encoder.finish()]);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+main();
+</script>
+</body>
+</html>

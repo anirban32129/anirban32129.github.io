@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/heatmap.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermal Field Simulator — Heat Equation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Orbitron:wght@400;600;900&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03070f;--panel:#070d1a;--border:#162035;
+  --hot:#ff6600;--cold:#0088ff;--text:#7ab8e8;--label:#c8dff5;
+  --accent:#00ffcc;
+}
+html{font-size:13px}
+body{background:var(--bg);font-family:'Space Mono',monospace;color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 32px;gap:10px}
+h1{font-family:'Orbitron',sans-serif;font-size:clamp(11px,2.4vw,18px);font-weight:900;
+  letter-spacing:.18em;color:var(--label);text-transform:uppercase;text-align:center}
+.subtitle{font-size:9px;letter-spacing:.1em;opacity:.5;text-align:center;margin-top:2px}
+.canvas-wrap{width:100%;max-width:900px;position:relative;border:1px solid var(--border);border-radius:3px;overflow:hidden;
+  box-shadow:0 0 50px rgba(0,60,160,.2),0 0 18px rgba(255,80,0,.1);cursor:crosshair;user-select:none}
+canvas{display:block;image-rendering:auto}
+#main{width:100%;height:auto}
+#chartCanvas{width:100%;height:80px}
+#tooltip{position:absolute;pointer-events:none;background:rgba(3,7,15,.92);border:1px solid #1a3050;
+  padding:5px 10px;font-size:9px;letter-spacing:.07em;color:var(--label);border-radius:2px;
+  white-space:nowrap;display:none;z-index:10}
+#pinLabel{position:absolute;pointer-events:none;display:none;background:rgba(3,7,15,.92);
+  border:1px solid var(--accent);padding:5px 10px;font-size:9px;letter-spacing:.07em;
+  color:var(--accent);border-radius:2px;z-index:11}
+.ui-grid{width:100%;max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.ui-grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:12px 14px}
+.panel-title{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.14em;color:#5a80a8;
+  text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.panel-title::before{content:'';display:block;width:3px;height:10px;background:currentColor;border-radius:1px}
+.slider-group{display:flex;flex-direction:column;gap:8px}
+.slider-row{display:flex;align-items:center;gap:8px}
+.slider-label{font-size:9px;letter-spacing:.06em;width:80px;flex-shrink:0;opacity:.8}
+.val-badge{font-size:9px;width:42px;text-align:right;color:var(--label);opacity:.9}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;border-radius:2px;outline:none;cursor:pointer}
+input[type=range].hot-track{background:linear-gradient(to right,#ff5500 0%,#ff5500 var(--pct,50%),#1a2a3a var(--pct,50%),#1a2a3a 100%)}
+input[type=range].cold-track{background:linear-gradient(to right,#0066cc 0%,#0066cc var(--pct,50%),#1a2a3a var(--pct,50%),#1a2a3a 100%)}
+input[type=range].neutral-track{background:linear-gradient(to right,#2a4060 0%,#2a4060 var(--pct,50%),#1a2a3a var(--pct,50%),#1a2a3a 100%)}
+input[type=range].alpha-track{background:linear-gradient(to right,#00cc88 0%,#00cc88 var(--pct,50%),#1a2a3a var(--pct,50%),#1a2a3a 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;cursor:pointer}
+.hot-track::-webkit-slider-thumb{background:radial-gradient(circle at 38% 35%,#fff,#ff8800);border:1.5px solid #ff5500;box-shadow:0 0 6px #ff550066}
+.cold-track::-webkit-slider-thumb{background:radial-gradient(circle at 38% 35%,#eef,#0088ff);border:1.5px solid #0066cc;box-shadow:0 0 6px #0066cc66}
+.neutral-track::-webkit-slider-thumb{background:radial-gradient(circle at 38% 35%,#ddf,#4488bb);border:1.5px solid #2a6090}
+.alpha-track::-webkit-slider-thumb{background:radial-gradient(circle at 38% 35%,#effffa,#00cc88);border:1.5px solid #00aa66;box-shadow:0 0 6px #00cc8866}
+.toggle-group{display:flex;flex-wrap:wrap;gap:5px}
+.tog{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:.09em;padding:5px 9px;
+  border-radius:2px;border:1px solid #1a3050;background:transparent;color:#4a7090;cursor:pointer;
+  transition:all .15s;text-transform:uppercase}
+.tog.on{border-color:var(--accent);color:var(--accent);background:#001a14}
+.play-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbtn{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.1em;padding:6px 13px;
+  border-radius:2px;border:1px solid #1a3050;background:transparent;color:#5a80a8;cursor:pointer;transition:all .15s}
+.pbtn.primary{border-color:#ff6600;color:#ff9944}
+.pbtn.primary:hover{background:#1a0800}
+.pbtn:hover{background:#0a1020}
+.time-val{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--label);min-width:80px}
+.phase-txt{font-size:9px;letter-spacing:.07em;color:#3a6080;min-height:14px;flex:1}
+.readout-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:9px;letter-spacing:.07em;padding:4px 10px;border-radius:2px;border:1px solid}
+.chip.hot-chip{border-color:#ff6600;color:#ff9944;background:#0d0500}
+.chip.cold-chip{border-color:#0088ff;color:#55aaff;background:#000510}
+.chip.neutral-chip{border-color:#1a4060;color:#5a8090;background:#040a10}
+.chip.pin-chip{border-color:var(--accent);color:var(--accent);background:#001a14}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
+.stat-box{text-align:center;padding:6px 4px;border-radius:2px;border:1px solid #162035}
+.stat-val{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700}
+.stat-lbl{font-size:8px;letter-spacing:.07em;opacity:.5;margin-top:2px}
+.hot-stat{color:#ff9944;border-color:#332200;background:#0a0400}
+.cold-stat{color:#55aaff;border-color:#001a44;background:#010a14}
+.eq-stat{color:#44ffaa;border-color:#003322;background:#010d08}
+/* PDE equation display */
+.eq-box{font-family:'Space Mono',monospace;font-size:11px;color:#44ffaa;
+  background:#010d08;border:1px solid #003322;border-radius:3px;
+  padding:10px 14px;letter-spacing:.06em;line-height:1.9;text-align:center}
+.eq-box .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px}
+.eq-box .frac .num{border-bottom:1px solid #44ffaa;padding:0 3px;font-size:10px}
+.eq-box .frac .den{padding:0 3px;font-size:10px}
+.alpha-highlight{color:#00ffcc;font-weight:700}
+.legend-wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.leg-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.leg-bar{width:110px;height:7px;border-radius:1px}
+.hot-bar{background:linear-gradient(to right,#050d1a,#ff004044,#ff6a00,#ffcc00,#fff)}
+.cold-bar{background:linear-gradient(to right,#050d1a,#00308044,#0088ff,#88ddff,#c8f0ff)}
+.eq-bar{background:linear-gradient(to right,#ff4400,#886600,#22aa44,#0088ff)}
+.leg-lbl{font-size:8px;letter-spacing:.09em;text-transform:uppercase;display:flex;justify-content:space-between;width:110px;opacity:.6}
+.leg-title{font-size:9px;font-family:'Orbitron',sans-serif;letter-spacing:.09em;color:var(--label)}
+</style>
+</head>
+<body>
+
+<h1>Thermal Field Simulator</h1>
+<p class="subtitle">Real heat equation · ∂T/∂t = α∇²T · Finite-difference PDE solver</p>
+
+<div class="canvas-wrap" id="canvasWrap">
+  <canvas id="main"></canvas>
+  <div id="tooltip"></div>
+  <div id="pinLabel"></div>
+</div>
+
+<!-- HEAT EQUATION DISPLAY -->
+<div class="panel" style="width:100%;max-width:900px">
+  <div class="panel-title">Heat Equation — PDE Parameters</div>
+  <div class="eq-box">
+    <span style="opacity:.6">∂T/∂t</span> &nbsp;=&nbsp;
+    <span class="alpha-highlight" id="eqAlpha">α</span>
+    &nbsp;·&nbsp;
+    <span style="opacity:.6">∇²T</span>
+    &nbsp;&nbsp;=&nbsp;&nbsp;
+    <span class="alpha-highlight" id="eqAlphaVal">0.20</span>
+    &nbsp;·&nbsp;
+    <span style="opacity:.6">( ∂²T/∂x² + ∂²T/∂y² )</span>
+  </div>
+  <div style="margin-top:10px" class="slider-group">
+    <div class="slider-row">
+      <span class="slider-label" style="color:#00ffcc;width:110px">α Diffusivity</span>
+      <input type="range" id="sliderAlpha" class="alpha-track" min="1" max="100" value="20" style="--pct:19%">
+      <span class="val-badge" id="alphaVal" style="color:#00ffcc">0.20</span>
+    </div>
+  </div>
+  <div style="font-size:8px;opacity:.35;margin-top:8px;letter-spacing:.06em;line-height:1.6">
+    Low α → slow diffusion, sharp gradients &nbsp;|&nbsp; High α → fast spread, rapid equilibrium
+  </div>
+</div>
+
+<!-- READOUT STATS -->
+<div class="panel" style="width:100%;max-width:900px">
+  <div class="panel-title">Live Readout</div>
+  <div class="stat-grid">
+    <div class="stat-box hot-stat">
+      <div class="stat-val" id="statHotMax">—</div>
+      <div class="stat-lbl">🔥 PEAK HOT</div>
+    </div>
+    <div class="stat-box cold-stat">
+      <div class="stat-val" id="statColdMax">—</div>
+      <div class="stat-lbl">❄ PEAK COLD</div>
+    </div>
+    <div class="stat-box eq-stat">
+      <div class="stat-val" id="statMid">—</div>
+      <div class="stat-lbl">⚖ MIDPOINT T</div>
+    </div>
+  </div>
+  <div class="readout-row">
+    <span class="chip neutral-chip" id="chipCursor">Hover map for temp</span>
+    <span class="chip pin-chip" id="chipPin">📍 Click to pin</span>
+  </div>
+</div>
+
+<!-- PLAYBACK -->
+<div class="panel" style="width:100%;max-width:900px">
+  <div class="panel-title">Time Evolution</div>
+  <div class="play-row" style="margin-bottom:8px">
+    <button class="pbtn primary" id="btnPlay">▶ PLAY</button>
+    <button class="pbtn" id="btnReset">⟳ RESET</button>
+    <span class="time-val" id="timeVal">t = 0</span>
+    <span class="phase-txt" id="phaseTxt">Press Play to evolve the PDE</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <input type="range" id="timeSlider" class="neutral-track" min="0" max="1000" value="0" step="1" style="flex:1">
+    <div style="display:flex;gap:4px">
+      <button class="tog" data-spd="0.25">¼×</button>
+      <button class="tog" data-spd="0.5">½×</button>
+      <button class="tog on" data-spd="1">1×</button>
+      <button class="tog" data-spd="2">2×</button>
+      <button class="tog" data-spd="4">4×</button>
+    </div>
+  </div>
+</div>
+
+<!-- UI GRID -->
+<div class="ui-grid" style="max-width:900px;width:100%">
+
+  <div class="panel">
+    <div class="panel-title" style="color:#ff7722">🔥 Hot Source</div>
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="slider-label" style="color:#ff9944">Temperature</span>
+        <input type="range" id="hotTemp" class="hot-track" min="10" max="100" value="80" style="--pct:72%">
+        <span class="val-badge" id="hotTempVal" style="color:#ff9944">80</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label" style="color:#ff9944">Radius</span>
+        <input type="range" id="hotSize" class="hot-track" min="5" max="80" value="35" style="--pct:40%">
+        <span class="val-badge" id="hotSizeVal" style="color:#ff9944">35</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title" style="color:#4499ff">❄️ Cold Source</div>
+    <div class="slider-group">
+      <div class="slider-row">
+        <span class="slider-label" style="color:#55aaff">Temperature</span>
+        <input type="range" id="coldTemp" class="cold-track" min="0" max="80" value="10" style="--pct:12%">
+        <span class="val-badge" id="coldTempVal" style="color:#55aaff">10</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label" style="color:#55aaff">Radius</span>
+        <input type="range" id="coldSize" class="cold-track" min="5" max="80" value="28" style="--pct:31%">
+        <span class="val-badge" id="coldSizeVal" style="color:#55aaff">28</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Visual Overlays</div>
+    <div class="toggle-group">
+      <button class="tog on" id="togIso">Isotherms</button>
+      <button class="tog on" id="togFlow">Flow Arrows</button>
+      <button class="tog" id="tog3d">3D Surface</button>
+    </div>
+    <div class="slider-row" id="elevRow" style="margin-top:10px;display:none">
+      <span class="slider-label">3D Height</span>
+      <input type="range" id="elevSl" class="neutral-track" min="5" max="80" value="30" style="--pct:33%">
+      <span class="val-badge" id="elevVal">30</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Boundary Conditions</div>
+    <div class="toggle-group" style="margin-bottom:10px">
+      <button class="tog on" data-bc="dirichlet">Fixed Temp</button>
+      <button class="tog" data-bc="neumann">Insulated</button>
+    </div>
+    <div style="font-size:8px;opacity:.4;letter-spacing:.06em;line-height:1.6" id="bcDesc">
+      Dirichlet: edges held at T=0 (heat sink boundary)
+    </div>
+  </div>
+
+</div>
+
+<!-- Temperature Profile Chart -->
+<div class="panel" style="width:100%;max-width:900px">
+  <div class="panel-title">Temperature Profile — Horizontal Cross-Section (mid-height)</div>
+  <canvas id="chartCanvas" height="80"></canvas>
+</div>
+
+<!-- Legend -->
+<div class="legend-wrap">
+  <div class="leg-item"><div class="leg-title">🔥 Hot</div><div class="leg-bar hot-bar"></div><div class="leg-lbl"><span>0</span><span>T_hot</span></div></div>
+  <div class="leg-item"><div class="leg-title">❄️ Cold</div><div class="leg-bar cold-bar"></div><div class="leg-lbl"><span>T_cold</span><span>0</span></div></div>
+  <div class="leg-item"><div class="leg-title">⚖️ Mixed</div><div class="leg-bar eq-bar"></div><div class="leg-lbl"><span>hot</span><span>cold</span></div></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════════════════
+const DPR = window.devicePixelRatio || 1;
+const MAX_W = Math.min(window.innerWidth - 20, 900);
+let CHW = MAX_W;                      // chart width in CSS px (follows its container)
+const W = MAX_W, H = Math.round(W * 0.52);
+
+const mc = document.getElementById('main');
+mc.width = Math.round(W*DPR); mc.height = Math.round(H*DPR);
+const ctx = mc.getContext('2d');
+ctx.scale(DPR, DPR);
+
+const chartCv = document.getElementById('chartCanvas');
+chartCv.width = Math.round(MAX_W*DPR); chartCv.height = Math.round(80*DPR);
+const chartCtx = chartCv.getContext('2d');
+chartCtx.scale(DPR, DPR);
+
+const tooltip   = document.getElementById('tooltip');
+const pinLabel  = document.getElementById('pinLabel');
+
+// ════════════════════════════════════════════════════════
+// PDE GRID  — run solver on reduced grid, upscale visually
+// ════════════════════════════════════════════════════════
+const GS  = 0.4;               // grid scale factor (fraction of W/H) — finer = more accurate
+const GS0 = 0.28;              // original reference resolution (keeps playback speed/time units unchanged)
+const STEP_SCALE = (GS/GS0)**2; // diffusion in px² per step ∝ 1/GS², so steps scale with GS²
+const GW = Math.round(W*GS);   // grid columns
+const GH = Math.round(H*GS);   // grid rows
+
+// Two grids (ping-pong): T (current), Tnew (next step)
+let T    = new Float32Array(GW*GH);  // temperature field, normalised 0–1
+let Tnew = new Float32Array(GW*GH);
+
+// Render buffer: each output pixel is sampled from the temperature field (bilinear in T),
+// THEN colour-mapped via a LUT — so colours are never blended in RGB space.
+let RQ = Math.min(DPR, 2);
+let RW = Math.round(W*RQ), RH = Math.round(H*RQ);
+const rCv = document.createElement('canvas');
+rCv.width = RW; rCv.height = RH;
+const rCtx = rCv.getContext('2d');
+let rImg = rCtx.createImageData(RW, RH);
+let rBuf = new Uint32Array(rImg.data.buffer);
+const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
+// Precomputed sample positions. Grid sample gx sits at canvas x = gx/GS (same as toCX),
+// so output pixel centre (ox+0.5)/RQ maps to grid coordinate ((ox+0.5)/RQ)*GS.
+function buildAxis(n, size, gmax){
+  const i0 = new Int32Array(n), f = new Float32Array(n);
+  for(let o=0; o<n; o++){
+    let g = ((o+0.5)/RQ)*GS;
+    g = g<0 ? 0 : g>gmax-1e-4 ? gmax-1e-4 : g;
+    i0[o] = g|0; f[o] = g - i0[o];
+  }
+  return {i0, f};
+}
+let axX = buildAxis(RW, W, GW-1);
+let axY = buildAxis(RH, H, GH-1);
+
+// Temperature → colour LUT (rebuilt only when hot/cold temps change)
+const LUT_N = 4096;
+const lut  = new Uint32Array(LUT_N);
+const lutR = new Uint8Array(LUT_N), lutG = new Uint8Array(LUT_N), lutB = new Uint8Array(LUT_N); // for 3D shading
+const packRGB = LITTLE_ENDIAN
+  ? (r,g,b) => ((255<<24)|(b<<16)|(g<<8)|r)>>>0
+  : (r,g,b) => ((r<<24)|(g<<16)|(b<<8)|255)>>>0;
+const BG32 = packRGB(3,7,15);   // #03070f
+let lutKey = '';
+function rebuildLUT(){
+  for(let k=0; k<LUT_N; k++){
+    const [r,g,b] = fieldColor(k/(LUT_N-1));
+    const R=clamp(r,0,255)|0, G=clamp(g,0,255)|0, B=clamp(b,0,255)|0;
+    lutR[k]=R; lutG[k]=G; lutB[k]=B;
+    lut[k] = packRGB(R,G,B);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let state = {
+  playing: false, speed: 1, lastTs: null,
+  simSteps: 0,          // total PDE steps taken
+  alpha: 0.20,          // thermal diffusivity
+  bc: 'dirichlet',      // boundary condition
+  showIso: true, showFlow: true, show3d: false,
+  hot:  { x: W*0.27, y: H*0.50, r: 35, temp: 80 },
+  cold: { x: W*0.73, y: H*0.50, r: 28, temp: 10 },
+  drag: null,
+  pin: null,
+};
+
+// ════════════════════════════════════════════════════════
+// PDE HELPERS
+// ════════════════════════════════════════════════════════
+// Convert canvas (logical) coords → grid indices
+function toGX(cx){ return clamp(Math.round(cx*GS), 0, GW-1); }
+function toGY(cy){ return clamp(Math.round(cy*GS), 0, GH-1); }
+// Grid → canvas
+function toCX(gx){ return gx/GS; }
+function toCY(gy){ return gy/GS; }
+
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+
+// Stamp one disc with a sub-cell anti-aliased edge (coverage 0–1), centre/radius in grid units
+function stampDisc(px, py, pr, val){
+  const x0=Math.max(0,Math.floor(px-pr-1)), x1=Math.min(GW-1,Math.ceil(px+pr+1));
+  const y0=Math.max(0,Math.floor(py-pr-1)), y1=Math.min(GH-1,Math.ceil(py+pr+1));
+  for(let gy=y0; gy<=y1; gy++){
+    for(let gx=x0; gx<=x1; gx++){
+      const cov = pr - Math.hypot(gx-px, gy-py) + 0.5;
+      if(cov <= 0) continue;
+      const i = gy*GW+gx;
+      T[i] = cov >= 1 ? val : T[i] + (val - T[i])*cov;
+    }
+  }
+}
+
+// Stamp Dirichlet sources into the grid every step (hot wins where discs overlap)
+function stampSources() {
+  const {hot, cold} = state;
+  stampDisc(cold.x*GS, cold.y*GS, cold.r*GS, cold.temp/100);
+  stampDisc(hot.x*GS,  hot.y*GS,  hot.r*GS,  hot.temp/100);
+}
+
+// Reset grid to background temperature
+function resetGrid() {
+  T.fill(0);
+  Tnew.fill(0);
+  stampSources();
+  state.simSteps = 0;
+}
+resetGrid();
+
+// ── One PDE step: ∂T/∂t = α∇²T  (explicit finite differences, 5-point Laplacian)
+// Stability: dt·α/dx² < 0.25  → we enforce dt·α ≤ 0.24
+function edgeCell(gx, gy, dtA, neumann){
+  const i = gy*GW+gx, c = T[i];
+  // Dirichlet: outside = 0.  Neumann (insulated): mirror neighbour = zero flux
+  const tL = gx>0    ? T[i-1]  : (neumann ? c : 0);
+  const tR = gx<GW-1 ? T[i+1]  : (neumann ? c : 0);
+  const tU = gy>0    ? T[i-GW] : (neumann ? c : 0);
+  const tD = gy<GH-1 ? T[i+GW] : (neumann ? c : 0);
+  Tnew[i] = c + dtA*(tL + tR + tU + tD - 4*c);
+}
+function pdeStep() {
+  const dtA = Math.min(state.alpha * 0.24, 0.24);
+  const neumann = state.bc !== 'dirichlet';
+  // Interior: branch-free fast path
+  for(let gy=1; gy<GH-1; gy++){
+    let i = gy*GW+1;
+    for(let gx=1; gx<GW-1; gx++, i++){
+      const c = T[i];
+      Tnew[i] = c + dtA*(T[i-1] + T[i+1] + T[i-GW] + T[i+GW] - 4*c);
+    }
+  }
+  // Boundary ring
+  for(let gx=0; gx<GW; gx++){ edgeCell(gx,0,dtA,neumann); edgeCell(gx,GH-1,dtA,neumann); }
+  for(let gy=1; gy<GH-1; gy++){ edgeCell(0,gy,dtA,neumann); edgeCell(GW-1,gy,dtA,neumann); }
+  const tmp = T; T = Tnew; Tnew = tmp;
+  stampSources();
+  // Count in original (0.28-grid) step units so displayed time/phases are unchanged
+  state.simSteps += 1/STEP_SCALE;
+}
+
+// ════════════════════════════════════════════════════════
+// COLOR MAPPING
+// ════════════════════════════════════════════════════════
+// T is in [0,1] where hot.temp/100 is hot peak, cold.temp/100 is cold peak
+// We colour-map by the signed temperature relative to midpoint
+const hotPeak  = () => state.hot.temp  / 100;
+const coldPeak = () => state.cold.temp / 100;
+const midT     = () => (hotPeak() + coldPeak()) / 2;
+
+function fieldColor(v) {
+  // v in [0,1] normalised temperature
+  const hp = hotPeak(), cp = coldPeak(), mid = midT();
+  if(v >= mid) {
+    // Hot side
+    const f = (v - mid) / (hp - mid + 0.001);
+    return hotColor(f);
+  } else {
+    // Cold side
+    const f = (mid - v) / (mid - cp + 0.001);
+    return coldColor(f);
+  }
+}
+
+function hotColor(f) {
+  f = clamp(f, 0, 1);
+  if(f < .15){ const k=f/.15; return[2+~~(70*k),5+~~(5*k),16+~~(8*k)]; }
+  if(f < .38){ const k=(f-.15)/.23; return[72+~~(183*k),10+~~(22*k),24]; }
+  if(f < .62){ const k=(f-.38)/.24; return[255,32+~~(160*k),0]; }
+  if(f < .82){ const k=(f-.62)/.20; return[255,192+~~(63*k),~~(110*k)]; }
+  { const k=(f-.82)/.18; return[255,255,110+~~(145*k)]; }
+}
+function coldColor(f) {
+  f = clamp(f, 0, 1);
+  if(f < .2 ){ const k=f/.2;  return[2,5+~~(15*k),16+~~(96*k)]; }
+  if(f < .45){ const k=(f-.2)/.25; return[0,20+~~(70*k),112+~~(143*k)]; }
+  if(f < .7 ){ const k=(f-.45)/.25; return[~~(110*k),90+~~(100*k),255]; }
+  { const k=(f-.7)/.3; return[110+~~(90*k),190+~~(55*k),255]; }
+}
+
+// ════════════════════════════════════════════════════════
+// DRAW HEATMAP  (sample T per pixel → LUT colour → canvas)
+// ════════════════════════════════════════════════════════
+function drawHeatmap() {
+  const key = state.hot.temp+'|'+state.cold.temp;
+  if(key !== lutKey){ rebuildLUT(); lutKey = key; }
+  const {i0:xi, f:xf} = axX, {i0:yi, f:yf} = axY;
+  for(let oy=0; oy<RH; oy++){
+    const r0 = yi[oy]*GW, fy = yf[oy], fy1 = 1-fy, out = oy*RW;
+    for(let ox=0; ox<RW; ox++){
+      const i = r0 + xi[ox], fx = xf[ox];
+      const v = (T[i]*(1-fx) + T[i+1]*fx)*fy1 + (T[i+GW]*(1-fx) + T[i+GW+1]*fx)*fy;
+      let k = (v*(LUT_N-1) + 0.5)|0;
+      if(k<0) k=0; else if(k>=LUT_N) k=LUT_N-1;
+      rBuf[out+ox] = lut[k];
+    }
+  }
+  rCtx.putImageData(rImg, 0, 0);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(rCv, 0, 0, W, H);
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// 3D SURFACE
+// ════════════════════════════════════════════════════════
+// Per-pixel heightfield renderer. Each screen column walks the surface front→back (large y → small y);
+// a sample paints upward from the current "ceiling" to its own projected height, so occlusion is exact
+// and nothing is blocky. Height = 90·T (px). Colour = same T→colour LUT as the 2D map, with slope shading.
+const gradX = new Float32Array(GW*GH), gradY = new Float32Array(GW*GH);
+function computeGradients(){
+  for(let gy=0; gy<GH; gy++){
+    const up = gy>0 ? GW : 0, dn = gy<GH-1 ? GW : 0, sy = (up&&dn) ? 0.5 : 1;
+    for(let gx=0; gx<GW; gx++){
+      const i = gy*GW+gx, l = gx>0 ? 1 : 0, r = gx<GW-1 ? 1 : 0, sx = (l&&r) ? 0.5 : 1;
+      gradX[i] = (T[i+r]  - T[i-l]) *sx;   // central difference (one-sided at the edges), per grid cell
+      gradY[i] = (T[i+dn] - T[i-up])*sy;
+    }
+  }
+}
+function draw3DCPU() {
+  computeGradients();
+  const key = state.hot.temp+'|'+state.cold.temp;
+  if(key !== lutKey){ rebuildLUT(); lutKey = key; }
+  rBuf.fill(BG32);
+  const {i0:xi, f:xf} = axX, {i0:yi, f:yf} = axY;
+  const Ed = 90*RQ;                      // elevation: device px per unit T
+  const slopeK = 90*GS;                  // dh/d(CSS px) per unit of per-cell dT
+  const rowStep = Math.max(1, Math.round(RQ)); // ≈1 CSS px between samples along depth
+  const LX=-0.5, LY=0.4, LZ=0.77;        // light from front-left, above
+  for(let ox=0; ox<RW; ox++){
+    const c0 = xi[ox], fx = xf[ox], fx1 = 1-fx;
+    let ceil = RH, front = true;
+    for(let oy=RH-1; oy>=0 && ceil>0; oy-=rowStep){
+      const i = yi[oy]*GW + c0, fy = yf[oy], fy1 = 1-fy;
+      const t00=T[i], t10=T[i+1], t01=T[i+GW], t11=T[i+GW+1];
+      const v = (t00*fx1 + t10*fx)*fy1 + (t01*fx1 + t11*fx)*fy;
+      let sy = Math.round(oy - Ed*v); if(sy < 0) sy = 0;
+      if(sy >= ceil) continue;           // hidden behind a nearer ridge
+      // lighting from bilinearly-interpolated node gradients (smooth normals, no cell-edge stripes)
+      const j = i+GW;
+      const hx = ((gradX[i]*fx1 + gradX[i+1]*fx)*fy1 + (gradX[j]*fx1 + gradX[j+1]*fx)*fy)*slopeK;
+      const hy = ((gradY[i]*fx1 + gradY[i+1]*fx)*fy1 + (gradY[j]*fx1 + gradY[j+1]*fx)*fy)*slopeK;
+      const d = (-hx*LX - hy*LY + LZ)/Math.sqrt(hx*hx+hy*hy+1)/LZ;
+      let sh = 1 + 0.7*(d-1); sh = sh<0.55 ? 0.55 : sh>1.3 ? 1.3 : sh;
+      if(front){ sh *= 0.55; front = false; }   // darker front wall shows the edge profile
+      let k = (v*(LUT_N-1)+0.5)|0; k = k<0 ? 0 : k>=LUT_N ? LUT_N-1 : k;
+      let r = lutR[k]*sh, g = lutG[k]*sh, b = lutB[k]*sh;
+      r = r>255?255:r|0; g = g>255?255:g|0; b = b>255?255:b|0;
+      const col = packRGB(r,g,b);
+      for(let y=sy; y<ceil; y++) rBuf[y*RW+ox] = col;
+      ceil = sy;
+    }
+  }
+  rCtx.putImageData(rImg, 0, 0);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(rCv, 0, 0, W, H);
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// WEBGL 3D SURFACE  — perspective camera, depth buffer, per-pixel colour + lighting
+// (falls back to the CPU heightfield renderer above if WebGL is unavailable)
+// ════════════════════════════════════════════════════════
+let ELEV = W*0.3;                          // world height of T = 1 (px); adjustable via the 3D height slider                       // world height of T = 1 (px)
+const FOV = 35*Math.PI/180, TANH = Math.tan(FOV/2), ASPECT = W/H;
+const cam = { yaw:-0.5, pitch:0.66, dist:1.16 };   // orbit camera (drag to rotate, wheel to zoom)
+const gl3 = { ok:false };
+
+function camBasis(){
+  const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch), cw=Math.cos(cam.yaw), sw=Math.sin(cam.yaw);
+  const fit = 1 + 1.0*ELEV/W;                       // pull back as the surface gets taller so the peak stays in frame
+  const D = (0.62*H/TANH)*cam.dist*fit, ty = ELEV*0.22;
+  const ex = D*cp*sw, ey = ty + D*sp, ez = D*cp*cw;          // eye orbits the target (0, ty, 0)
+  let fx=-ex, fy=ty-ey, fz=-ez; const fl=Math.hypot(fx,fy,fz); fx/=fl; fy/=fl; fz/=fl;
+  let rx=-fz, rz=fx; const rl=Math.hypot(rx,rz); rx/=rl; rz/=rl;  // right = f × up
+  const ux=-rz*fy, uy=rz*fx-rx*fz, uz=rx*fy;                      // up = r × f
+  return {ex,ey,ez,fx,fy,fz,rx,ry:0,rz,ux,uy,uz,D};
+}
+// domain (x,y) + height h (0–1 temperature) → screen px, plus px-per-world-unit scale k and view depth z
+function project(x,y,h){
+  const c=camBasis();
+  const px=x-W/2-c.ex, py=h*ELEV-c.ey, pz=y-H/2-c.ez;
+  const vx=px*c.rx+pz*c.rz, vy=px*c.ux+py*c.uy+pz*c.uz, vz=px*c.fx+py*c.fy+pz*c.fz;
+  const k=(H/2)/(TANH*vz);
+  return {sx:W/2+vx*k, sy:H/2-vy*k, k, z:vz};
+}
+// screen px → domain (x,y) where the view ray meets the horizontal plane at world height hw
+function pickPlane(sx,sy,hw){
+  const c=camBasis();
+  const nx=(sx-W/2)/(W/2)*TANH*ASPECT, ny=(H/2-sy)/(H/2)*TANH;
+  const dx=c.fx+c.rx*nx+c.ux*ny, dy=c.fy+c.uy*ny, dz=c.fz+c.rz*nx+c.uz*ny;
+  if(dy > -1e-6) return null;
+  const t=(hw-c.ey)/dy;
+  return {x:c.ex+dx*t+W/2, y:c.ez+dz*t+H/2};
+}
+function hAt(x,y){ return T[toGY(y)*GW+toGX(x)]; }
+function pickTerrain(sx,sy){      // ground hit, refined against the surface height
+  let g=pickPlane(sx,sy,0); if(!g) return null;
+  for(let it=0; it<4; it++){ const g2=pickPlane(sx,sy,hAt(g.x,g.y)*ELEV); if(!g2) break; g=g2; }
+  return g;
+}
+
+function mat4mul(a,b){ const o=new Float32Array(16);
+  for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let v=0; for(let k=0;k<4;k++) v+=a[k*4+r]*b[c*4+k]; o[c*4+r]=v; }
+  return o; }
+function mvpMatrix(c){
+  const near=c.D*0.08, far=c.D*6, f1=1/TANH;
+  const V=new Float32Array([c.rx,c.ux,-c.fx,0, c.ry,c.uy,-c.fy,0, c.rz,c.uz,-c.fz,0,
+    -(c.rx*c.ex+c.ry*c.ey+c.rz*c.ez), -(c.ux*c.ex+c.uy*c.ey+c.uz*c.ez), (c.fx*c.ex+c.fy*c.ey+c.fz*c.ez), 1]);
+  const P=new Float32Array([f1/ASPECT,0,0,0, 0,f1,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0]);
+  return mat4mul(P,V);
+}
+
+(function initGL(){
+  try{
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(W*RQ); cv.height=Math.round(H*RQ);
+    cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:none;z-index:0';
+    mc.style.position='relative'; mc.style.zIndex='1';      // 2D overlay sits above the GL canvas
+    mc.parentNode.insertBefore(cv, mc);
+    const gl=cv.getContext('webgl',{antialias:true,alpha:false});
+    if(!gl || !gl.getExtension('OES_element_index_uint')) throw new Error('WebGL / uint32 indices unavailable');
+    const mk=(type,src)=>{ const sh=gl.createShader(type); gl.shaderSource(sh,src); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const hasDeriv = !!gl.getExtension('OES_standard_derivatives');
+    const prog=gl.createProgram();
+    gl.attachShader(prog,mk(gl.VERTEX_SHADER,`
+      attribute vec2 aPos; attribute float aT; attribute vec2 aGrad;
+      uniform mat4 uMVP; uniform float uGS, uW, uH, uElev;
+      varying float vT; varying vec2 vGrad; varying vec2 vD;
+      void main(){
+        vT=aT; vGrad=aGrad; vD=aPos/uGS;
+        gl_Position=uMVP*vec4(aPos.x/uGS-uW*0.5, aT*uElev, aPos.y/uGS-uH*0.5, 1.0);
+      }`));
+    gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,(hasDeriv?'#extension GL_OES_standard_derivatives : enable\n#define GRID\n':'')+`
+      precision mediump float;
+      varying float vT; varying vec2 vGrad; varying vec2 vD;
+      uniform sampler2D uLut; uniform float uSlope; uniform vec3 uL;
+      void main(){
+        float t=clamp(vT,0.0,1.0);
+        vec3 col=texture2D(uLut, vec2((t*1023.0+0.5)/1024.0, 0.5)).rgb;
+        vec3 n=normalize(vec3(-vGrad.x*uSlope, 1.0, -vGrad.y*uSlope));
+        float d=dot(n,uL)/uL.y;
+        float sh=clamp(1.0+0.75*(d-1.0), 0.5, 1.35);
+        vec3 outc=col*sh;
+        #ifdef GRID
+        vec2 gw=vD/50.0;
+        vec2 gg=abs(fract(gw-0.5)-0.5)/max(fwidth(gw),vec2(1e-5));
+        outc*=1.0-0.2*(1.0-min(min(gg.x,gg.y),1.0));      // faint 50 px grid draped on the surface
+        #endif
+        gl_FragColor=vec4(min(outc, vec3(1.0)), 1.0);
+      }`));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+
+    // vertex data: [gx, gy, T, dT/dgx, dT/dgy] per grid node (gx,gy static; the rest updated every frame)
+    const n=GW*GH, vdata=new Float32Array(n*5);
+    for(let gy=0; gy<GH; gy++) for(let gx=0; gx<GW; gx++){ const i=(gy*GW+gx)*5; vdata[i]=gx; vdata[i+1]=gy; }
+    const vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,vdata,gl.DYNAMIC_DRAW);
+    const idx=new Uint32Array((GW-1)*(GH-1)*6); let q=0;
+    for(let gy=0; gy<GH-1; gy++) for(let gx=0; gx<GW-1; gx++){
+      const a=gy*GW+gx, b=a+1, c=a+GW, d=c+1;
+      idx[q++]=a; idx[q++]=c; idx[q++]=b;  idx[q++]=b; idx[q++]=c; idx[q++]=d;
+    }
+    const ibo=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+    const tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const loc={ aPos:gl.getAttribLocation(prog,'aPos'), aT:gl.getAttribLocation(prog,'aT'), aGrad:gl.getAttribLocation(prog,'aGrad') };
+    const U=nm=>gl.getUniformLocation(prog,nm);
+    const L=[-0.5,0.8,0.45], ll=Math.hypot(...L), light=L.map(v=>v/ll);
+    Object.assign(gl3,{ok:true,cv,gl,prog,vbo,ibo,tex,vdata,nIdx:idx.length,loc,U,light,lutKey:''});
+  }catch(err){
+    console.warn('3D: WebGL unavailable, using CPU renderer —', err.message);
+    gl3.ok=false;
+  }
+})();
+
+function draw3DGL(){
+  const {gl,cv,prog,vbo,ibo,tex,vdata,loc,U,light}=gl3;
+  computeGradients();
+  const key=state.hot.temp+'|'+state.cold.temp;
+  if(key!==lutKey){ rebuildLUT(); lutKey=key; }
+  if(gl3.lutKey!==key){                                   // upload colour LUT (1024 texels)
+    const px=new Uint8Array(1024*4);
+    for(let t=0;t<1024;t++){ const k=Math.round(t*(LUT_N-1)/1023); px[t*4]=lutR[k]; px[t*4+1]=lutG[k]; px[t*4+2]=lutB[k]; px[t*4+3]=255; }
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1024,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    gl3.lutKey=key;
+  }
+  for(let i=0, n=GW*GH; i<n; i++){ const o=i*5; vdata[o+2]=T[i]; vdata[o+3]=gradX[i]; vdata[o+4]=gradY[i]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferSubData(gl.ARRAY_BUFFER,0,vdata);
+
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(0.012,0.027,0.059,1); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.enableVertexAttribArray(loc.aPos);  gl.vertexAttribPointer(loc.aPos, 2,gl.FLOAT,false,20,0);
+  gl.enableVertexAttribArray(loc.aT);    gl.vertexAttribPointer(loc.aT,   1,gl.FLOAT,false,20,8);
+  gl.enableVertexAttribArray(loc.aGrad); gl.vertexAttribPointer(loc.aGrad,2,gl.FLOAT,false,20,12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(U('uLut'),0);
+  gl.uniformMatrix4fv(U('uMVP'),false,mvpMatrix(camBasis()));
+  gl.uniform1f(U('uGS'),GS); gl.uniform1f(U('uW'),W); gl.uniform1f(U('uH'),H); gl.uniform1f(U('uElev'),ELEV);
+  gl.uniform1f(U('uSlope'),ELEV*GS);      // world rise per px per unit of per-cell dT
+  gl.uniform3f(U('uL'),light[0],light[1],light[2]);
+  gl.drawElements(gl.TRIANGLES,gl3.nIdx,gl.UNSIGNED_INT,0);
+}
+
+// Source "orbs": sit just above each source's plateau, scaled by perspective
+function orbWorldH(sp){ return sp.temp/100*ELEV + sp.r*0.55; }          // world height of the orb centre
+function orbPos(sp){ const p=project(sp.x,sp.y,orbWorldH(sp)/ELEV); return {x:p.sx, y:p.sy, r:sp.r*p.k*0.8, z:p.z}; }
+function drawSphere3D(sp,isHot){
+  const o=orbPos(sp);
+  drawSphere({x:o.x, y:o.y, r:o.r, temp:sp.temp}, isHot);
+}
+function labelPill(text,x,y,font,color,alpha){
+  ctx.save(); ctx.font=font; ctx.textAlign='center';
+  const w=ctx.measureText(text).width+10, h=parseInt(font.replace(/\D*(\d+)px.*/,'$1'))+6;
+  ctx.fillStyle='rgba(3,7,15,.72)'; ctx.fillRect(x-w/2,y-h+4,w,h);
+  ctx.globalAlpha=alpha; ctx.fillStyle=color; ctx.fillText(text,x,y); ctx.restore();
+}
+function drawLabels3D(){
+  for(const [sp,isHot] of [[state.hot,true],[state.cold,false]]){
+    const o=orbPos(sp), y0=o.y-o.r*1.5-10;
+    labelPill(`T=${sp.temp} · r=${sp.r}`,o.x,y0,`${~~(W*.01)}px Space Mono`,isHot?'#ffaa44':'#66bbff',.85);
+    labelPill(isHot?'HOT':'COLD',o.x,y0-~~(W*.018),`bold ${~~(W*.013)}px Orbitron,monospace`,isHot?'#ffaa44':'#66bbff',1);
+  }
+  ctx.save(); ctx.font='8px Space Mono';
+  const full='DRAG TO ROTATE · PINCH / SCROLL TO ZOOM · DRAG ORBS TO MOVE';
+  const hint = ctx.measureText(full).width < W-90 ? full : 'DRAG ROTATE · PINCH ZOOM';
+  ctx.restore();
+  labelPill(hint,(W-30)/2,H-10,'8px Space Mono','rgba(160,200,240,1)',.7);
+}
+
+// ════════════════════════════════════════════════════════
+// ISOTHERMS
+// ════════════════════════════════════════════════════════
+function drawIsotherms() {
+  const hp=hotPeak(), cp=coldPeak();
+  const range = hp - cp;
+  if(range < 0.05) return;
+  // 6 evenly-spaced isotherms between cold and hot
+  const levels = [.1,.2,.35,.5,.65,.8].map(f => cp + f*range);
+  const step = 2; // grid step for marching
+  ctx.save(); ctx.lineWidth = 0.8;
+  for(const lv of levels){
+    const alpha = 0.15 + ((lv-cp)/range) * 0.3;
+    ctx.strokeStyle = `rgba(200,230,255,${alpha})`;
+    ctx.beginPath(); let drawn=false;
+    for(let gy=0; gy<GH-step; gy+=step){
+      for(let gx=0; gx<GW-step; gx+=step){
+        const v  = T[gy*GW+gx];
+        const vr = T[gy*GW+gx+step];
+        const vd = T[(gy+step)*GW+gx];
+        // canvas coords for grid corners
+        const cx=toCX(gx), cy=toCY(gy);
+        const cxs=toCX(step), cys=toCY(step);
+        if((v<lv&&vr>=lv)||(v>=lv&&vr<lv)){
+          const fx=cx+cxs*(lv-v)/(vr-v+.0001);
+          drawn?ctx.lineTo(fx,cy):ctx.moveTo(fx,cy); drawn=true;
+        }
+        if((v<lv&&vd>=lv)||(v>=lv&&vd<lv)){
+          const fy=cy+cys*(lv-v)/(vd-v+.0001);
+          drawn?ctx.lineTo(cx,fy):ctx.moveTo(cx,fy); drawn=true;
+        }
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// FLOW ARROWS  (−∇T direction = heat flows hot→cold)
+// ════════════════════════════════════════════════════════
+function drawFlowArrows() {
+  const GRID = Math.round(W/20);
+  ctx.save();
+  for(let cy=GRID; cy<H-GRID; cy+=GRID){
+    for(let cx=GRID; cx<W-GRID; cx+=GRID){
+      const gx=toGX(cx), gy=toGY(cy);
+      const gxL=clamp(gx-1,0,GW-1), gxR=clamp(gx+1,0,GW-1);
+      const gyU=clamp(gy-1,0,GH-1), gyD=clamp(gy+1,0,GH-1);
+      const v0 = T[gy*GW+gx];
+      const gn = GS/GS0; // keep arrow length/threshold tuning independent of grid resolution
+      let dx = (T[gy*GW+gxR] - T[gy*GW+gxL])*gn;
+      let dy = (T[gyD*GW+gx] - T[gyU*GW+gx])*gn;
+      const mag = Math.sqrt(dx*dx+dy*dy);
+      if(mag < 0.002) continue;
+      dx/=mag; dy/=mag;
+      const len = clamp(mag*120, 3, 10);
+      const alpha = clamp(mag*6, .08, .6);
+      const mid=midT();
+      const color = v0>mid
+        ? `rgba(255,140,0,${alpha})`
+        : `rgba(0,150,255,${alpha})`;
+      const ex=cx+dx*len, ey=cy+dy*len;
+      ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=0.9;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(ex,ey); ctx.stroke();
+      const ang=Math.atan2(dy,dx);
+      ctx.beginPath();
+      ctx.moveTo(ex,ey);
+      ctx.lineTo(ex-4*Math.cos(ang-.45),ey-4*Math.sin(ang-.45));
+      ctx.lineTo(ex-4*Math.cos(ang+.45),ey-4*Math.sin(ang+.45));
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// SPHERE RENDERING
+// ════════════════════════════════════════════════════════
+function drawSphere(s, isHot) {
+  const {x,y,r,temp}=s;
+  const pulse = 1.3 + Math.sin(state.simSteps*0.04)*0.1*(state.playing?1:0);
+  const pulseR = r*pulse;
+  const layers = isHot?4:3;
+  for(let i=layers;i>=1;i--){
+    const gr=ctx.createRadialGradient(x,y,r*.5,x,y,pulseR*i*.5);
+    if(isHot){gr.addColorStop(0,`rgba(255,150,40,${.06*i*(temp/80)})`);gr.addColorStop(1,'rgba(255,60,0,0)')}
+    else{gr.addColorStop(0,`rgba(60,160,255,${.05*i*(temp/60+.1)})`);gr.addColorStop(1,'rgba(0,50,180,0)')}
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,pulseR*i*.5,0,Math.PI*2); ctx.fill();
+  }
+  const bg=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.04,x,y,r);
+  if(isHot){bg.addColorStop(0,'#fff');bg.addColorStop(.25,'#ffffc0');bg.addColorStop(.55,'#ffaa00');bg.addColorStop(.88,'#ff4400');bg.addColorStop(1,'#cc1100')}
+  else{bg.addColorStop(0,'#eef8ff');bg.addColorStop(.3,'#aaddff');bg.addColorStop(.65,'#2266cc');bg.addColorStop(.9,'#0033aa');bg.addColorStop(1,'#001166')}
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=bg; ctx.fill();
+  ctx.save();
+  if(isHot){
+    ctx.globalAlpha=.4;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/8){
+      const ph=a+state.simSteps*.03, len=r*(1.2+.45*Math.abs(Math.sin(ph*2.5)));
+      const x1=x+Math.cos(ph)*r*.92, y1=y+Math.sin(ph)*r*.92;
+      const x2=x+Math.cos(ph)*len,   y2=y+Math.sin(ph)*len;
+      const g=ctx.createLinearGradient(x1,y1,x2,y2);
+      g.addColorStop(0,'rgba(255,220,60,.9)'); g.addColorStop(1,'rgba(255,80,0,0)');
+      ctx.strokeStyle=g; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+  } else {
+    ctx.globalAlpha=.25; ctx.strokeStyle='#88eeff'; ctx.lineWidth=.7;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/4){
+      ctx.beginPath();
+      ctx.moveTo(x+Math.cos(a)*r*.15,y+Math.sin(a)*r*.15);
+      ctx.lineTo(x+Math.cos(a)*r*.88,y+Math.sin(a)*r*.88);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// LABELS
+// ════════════════════════════════════════════════════════
+function drawLabels() {
+  if(state.show3d && gl3.ok){ drawLabels3D(); drawColorBar(); return; }
+  const {hot,cold}=state;
+  function lbl(s,isHot){
+    const off=s.r+~~(W*.026);
+    ctx.save();
+    ctx.font=`bold ${~~(W*.013)}px Orbitron,monospace`;
+    ctx.fillStyle=isHot?'#ffaa44':'#66bbff';
+    ctx.textAlign='center';
+    ctx.fillText(isHot?'HOT':'COLD',s.x,s.y+off);
+    ctx.font=`${~~(W*.01)}px Space Mono`;
+    ctx.globalAlpha=.5;
+    ctx.fillText(`T=${s.temp} · r=${s.r}`,s.x,s.y+off+~~(W*.016));
+    ctx.restore();
+  }
+  lbl(hot,true); lbl(cold,false);
+  // distance line
+  ctx.save();
+  ctx.setLineDash([3,6]); ctx.strokeStyle='rgba(160,200,255,.12)'; ctx.lineWidth=.8;
+  ctx.beginPath(); ctx.moveTo(hot.x+hot.r,hot.y); ctx.lineTo(cold.x-cold.r,cold.y); ctx.stroke();
+  ctx.setLineDash([]);
+  const mx=(hot.x+cold.x)/2;
+  ctx.font='8px Space Mono'; ctx.fillStyle='rgba(140,180,220,.35)'; ctx.textAlign='center';
+  ctx.fillText(`d = ${~~(Math.abs(cold.x-hot.x-hot.r-cold.r))} px`,mx,hot.y-12);
+  ctx.restore();
+  drawColorBar();
+}
+function drawColorBar() {
+  const bx=W-12, by1=H*.1, by2=H*.9, bh=by2-by1;
+  const bg=ctx.createLinearGradient(0,by1,0,by2);
+  bg.addColorStop(0,'#fff'); bg.addColorStop(.2,'#ffee88'); bg.addColorStop(.4,'#ff6a00');
+  bg.addColorStop(.5,'#050d1a'); bg.addColorStop(.65,'#003080');
+  bg.addColorStop(.85,'#0088ff'); bg.addColorStop(1,'#c8f0ff');
+  ctx.fillStyle=bg; ctx.fillRect(bx-7,by1,7,bh);
+  ctx.strokeStyle='rgba(100,150,200,.15)'; ctx.lineWidth=.5; ctx.strokeRect(bx-7,by1,7,bh);
+  ctx.save(); ctx.font='7px Space Mono'; ctx.fillStyle='rgba(160,200,240,.4)'; ctx.textAlign='right';
+  ctx.fillText('HOT',bx-10,by1+5); ctx.fillText('COLD',bx-10,by2+4); ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════
+// PIN MARKER
+// ════════════════════════════════════════════════════════
+function drawPin() {
+  if(!state.pin) return;
+  let {x,y}=state.pin;
+  if(use3D()){ const q=project(x,y,hAt(x,y)); x=q.sx; y=q.sy; }
+  ctx.save();
+  ctx.strokeStyle='rgba(0,255,200,.7)'; ctx.lineWidth=1;
+  ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(x-12,y); ctx.lineTo(x+12,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-12); ctx.lineTo(x,y+12); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,255,200,.9)';
+  ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function updatePinLabel() {
+  if(!state.pin){ pinLabel.style.display='none'; return; }
+  const {x,y}=state.pin;
+  let px=x, py=y;
+  if(use3D()){ const q=project(x,y,hAt(x,y)); px=q.sx; py=q.sy; }
+  const gx=toGX(x), gy=toGY(y);
+  const v=T[gy*GW+gx];
+  const pct=(v*100).toFixed(1);
+  pinLabel.style.display='block';
+  pinLabel.style.left=(px*VS+14)+'px'; pinLabel.style.top=(py*VS+8)+'px';
+  pinLabel.textContent=`📍 T = ${pct}`;
+  document.getElementById('chipPin').textContent=`📍 Pinned: T = ${pct}`;
+}
+
+// ════════════════════════════════════════════════════════
+// CHART
+// ════════════════════════════════════════════════════════
+function drawChart() {
+  const CW=CHW, CH=80;
+  chartCtx.clearRect(0,0,CW,CH);
+  chartCtx.fillStyle='#060d1c'; chartCtx.fillRect(0,0,CW,CH);
+  // Sample mid-row of grid
+  const mgy=toGY(H/2);
+  const vals=[], PTS=CW;
+  let maxV=0, minV=1;
+  for(let i=0;i<PTS;i++){
+    const gx=toGX(i*W/PTS);
+    const v=T[mgy*GW+gx];
+    vals.push(v); if(v>maxV)maxV=v; if(v<minV)minV=v;
+  }
+  const range=maxV-minV+0.001;
+  // Grid lines
+  chartCtx.strokeStyle='rgba(30,50,80,.6)'; chartCtx.lineWidth=.5;
+  for(let g=0;g<=4;g++){
+    const y=CH-8-g*(CH-16)/4;
+    chartCtx.beginPath(); chartCtx.moveTo(0,y); chartCtx.lineTo(CW,y); chartCtx.stroke();
+  }
+  // Sphere centres
+  const hpx=~~(state.hot.x*CW/W), cpx=~~(state.cold.x*CW/W);
+  chartCtx.setLineDash([3,4]);
+  chartCtx.strokeStyle='rgba(255,120,0,.3)'; chartCtx.lineWidth=.8;
+  chartCtx.beginPath(); chartCtx.moveTo(hpx,0); chartCtx.lineTo(hpx,CH); chartCtx.stroke();
+  chartCtx.strokeStyle='rgba(0,120,255,.3)';
+  chartCtx.beginPath(); chartCtx.moveTo(cpx,0); chartCtx.lineTo(cpx,CH); chartCtx.stroke();
+  chartCtx.setLineDash([]);
+  // Pin marker
+  if(state.pin){
+    const ppx=~~(state.pin.x*CW/W);
+    chartCtx.strokeStyle='rgba(0,255,200,.5)'; chartCtx.lineWidth=1;
+    chartCtx.setLineDash([2,3]);
+    chartCtx.beginPath(); chartCtx.moveTo(ppx,0); chartCtx.lineTo(ppx,CH); chartCtx.stroke();
+    chartCtx.setLineDash([]);
+  }
+  // Temperature curve — colour each segment by field colour
+  for(let i=1;i<PTS;i++){
+    const v=vals[i];
+    const [r,g,b]=fieldColor(v);
+    const x0=i-1, x1=i;
+    const y0=CH-8-((vals[i-1]-minV)/range)*(CH-16);
+    const y1=CH-8-((v-minV)/range)*(CH-16);
+    chartCtx.strokeStyle=`rgba(${r},${g},${b},0.85)`;
+    chartCtx.lineWidth=1.5;
+    chartCtx.beginPath(); chartCtx.moveTo(x0,y0); chartCtx.lineTo(x1,y1); chartCtx.stroke();
+  }
+  // Labels
+  chartCtx.font='8px Space Mono';
+  chartCtx.fillStyle='rgba(160,200,240,.5)';
+  chartCtx.fillText(`max: ${(maxV*100).toFixed(1)}`,4,12);
+  chartCtx.fillText(`min: ${(minV*100).toFixed(1)}`,4,CH-4);
+}
+
+// ════════════════════════════════════════════════════════
+// READOUT
+// ════════════════════════════════════════════════════════
+function updateReadout() {
+  let maxT=0, minT=1;
+  for(let i=0;i<GW*GH;i++){ if(T[i]>maxT)maxT=T[i]; if(T[i]<minT)minT=T[i]; }
+  const midGX=toGX(W/2), midGY=toGY(H/2);
+  const midVal=T[midGY*GW+midGX];
+  document.getElementById('statHotMax').textContent  = (maxT*100).toFixed(1);
+  document.getElementById('statColdMax').textContent = (minT*100).toFixed(1);
+  document.getElementById('statMid').textContent     = (midVal*100).toFixed(1);
+}
+
+// ════════════════════════════════════════════════════════
+// TIME DISPLAY
+// ════════════════════════════════════════════════════════
+function updateTimeUI() {
+  const s=state.simSteps;
+  document.getElementById('timeVal').textContent=`t = ${Math.round(s)}`;
+  const sl=document.getElementById('timeSlider');
+  sl.value=Math.min(1000,~~(s/2));
+  sl.style.setProperty('--pct',(Math.min(1,s/2000)*100)+'%');
+  const phases=['Initial — sources stamped','Early — steep gradients forming','Spreading — diffusion front propagating','Mid — fields interacting','Mixing — approaching equilibrium','Steady state — minimal gradient change'];
+  document.getElementById('phaseTxt').textContent=phases[Math.min(5,~~(s/400))];
+}
+
+// ════════════════════════════════════════════════════════
+// MAIN RENDER
+// ════════════════════════════════════════════════════════
+function render() {
+  const g3 = state.show3d && gl3.ok;
+  if(gl3.ok) gl3.cv.style.display = g3 ? 'block' : 'none';
+  if(g3){
+    draw3DGL();
+    ctx.clearRect(0,0,W,H);                       // transparent: GL surface shows through
+    const a=project(state.hot.x,state.hot.y,0), b=project(state.cold.x,state.cold.y,0);
+    if(a.z>b.z){ drawSphere3D(state.hot,true);  drawSphere3D(state.cold,false); }   // far one first
+    else       { drawSphere3D(state.cold,false); drawSphere3D(state.hot,true); }
+  } else {
+    if(state.show3d){
+      draw3DCPU();
+    } else {
+      drawHeatmap();
+      if(state.showIso)  drawIsotherms();
+      if(state.showFlow) drawFlowArrows();
+    }
+    drawSphere(state.hot,  true);
+    drawSphere(state.cold, false);
+  }
+  drawLabels();
+  drawPin();
+  updatePinLabel();
+  drawChart();
+  updateReadout();
+  updateTimeUI();
+}
+
+// ════════════════════════════════════════════════════════
+// ANIMATION LOOP  — run N PDE steps per frame then render
+// ════════════════════════════════════════════════════════
+let rafId=null, stepAcc=0;
+function animate(ts) {
+  if(!state.lastTs) state.lastTs=ts;
+  const dt=(ts-state.lastTs)/1000; state.lastTs=ts;
+  // Steps per frame: speed × ~15 steps/sec base rate
+  // Same simulated speed as before; STEP_SCALE compensates for the finer grid.
+  stepAcc += state.speed * 15 * dt * 60 * STEP_SCALE;
+  const t0 = performance.now();
+  let n = 0;
+  while(stepAcc >= 1 && (n < 1 || performance.now()-t0 < 14)){ pdeStep(); stepAcc -= 1; n++; }
+  if(stepAcc > 1) stepAcc = 0; // out of time budget: slow down rather than stall
+  render();
+  if(state.playing) rafId=requestAnimationFrame(animate);
+}
+function startPlay(){
+  state.playing=true; state.lastTs=null;
+  document.getElementById('btnPlay').textContent='⏸ PAUSE';
+  rafId=requestAnimationFrame(animate);
+}
+function stopPlay(){
+  state.playing=false;
+  document.getElementById('btnPlay').textContent='▶ PLAY';
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+}
+
+// ════════════════════════════════════════════════════════
+// CONTROLS
+// ════════════════════════════════════════════════════════
+document.getElementById('btnPlay').onclick=()=>state.playing?stopPlay():startPlay();
+document.getElementById('btnReset').onclick=()=>{
+  stopPlay(); resetGrid(); state.pin=null;
+  pinLabel.style.display='none';
+  document.getElementById('chipPin').textContent='📍 Click to pin';
+  render();
+};
+// Time slider: scrubbing just shows current state (can't go back in PDE easily)
+document.getElementById('timeSlider').oninput=function(){ /* display only */ };
+
+// Speed
+document.querySelectorAll('[data-spd]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-spd]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); state.speed=parseFloat(b.dataset.spd);
+  });
+});
+
+// Alpha slider
+const sliderAlpha = document.getElementById('sliderAlpha');
+sliderAlpha.addEventListener('input', function(){
+  const v=parseInt(this.value);
+  const a=(v/100).toFixed(2);
+  state.alpha=parseFloat(a);
+  const min=parseInt(this.min), max=parseInt(this.max);
+  this.style.setProperty('--pct',((v-min)/(max-min)*100)+'%');
+  document.getElementById('alphaVal').textContent=a;
+  document.getElementById('eqAlphaVal').textContent=a;
+});
+
+// Boundary conditions
+const bcDescs={
+  dirichlet:'Dirichlet: edges held at T=0 (heat sink boundary)',
+  neumann:'Neumann: insulated edges — zero heat flux at walls'
+};
+document.querySelectorAll('[data-bc]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-bc]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); state.bc=b.dataset.bc;
+    document.getElementById('bcDesc').textContent=bcDescs[b.dataset.bc];
+    render();
+  });
+});
+
+// Overlay toggles
+function makeTog(id,key){
+  document.getElementById(id).addEventListener('click',function(){
+    state[key]=!state[key]; this.classList.toggle('on',state[key]); render();
+  });
+}
+makeTog('togIso','showIso'); makeTog('togFlow','showFlow');
+document.getElementById('tog3d').addEventListener('click',function(){
+  state.show3d=!state.show3d; this.classList.toggle('on',state.show3d);
+  document.getElementById('elevRow').style.display = (state.show3d && gl3.ok) ? '' : 'none';
+  render();
+});
+
+// 3D height slider (vertical exaggeration, % of canvas width per unit T)
+document.getElementById('elevSl').addEventListener('input',function(){
+  const v=+this.value; ELEV=W*v/100;
+  document.getElementById('elevVal').textContent=v;
+  this.style.setProperty('--pct',((v-5)/75*100)+'%');
+  render();
+});
+
+// Sphere sliders
+function makeSphereSlider(id,valId,obj,key){
+  const sl=document.getElementById(id), vl=document.getElementById(valId);
+  sl.addEventListener('input',function(){
+    const v=parseInt(this.value);
+    state[obj][key]=v; vl.textContent=v;
+    const min=parseInt(sl.min),max=parseInt(sl.max);
+    sl.style.setProperty('--pct',((v-min)/(max-min)*100)+'%');
+    resetGrid(); render();
+  });
+}
+makeSphereSlider('hotTemp','hotTempVal','hot','temp');
+makeSphereSlider('hotSize','hotSizeVal','hot','r');
+makeSphereSlider('coldTemp','coldTempVal','cold','temp');
+makeSphereSlider('coldSize','coldSizeVal','cold','r');
+
+// ── DRAG & CLICK ──
+function use3D(){ return state.show3d && gl3.ok; }
+function evXY(e){
+  const rect=mc.getBoundingClientRect();
+  const src=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;
+  return {x:(src.clientX-rect.left)*W/rect.width, y:(src.clientY-rect.top)*H/rect.height};
+}
+// where a source is drawn on screen (2D: its own position; 3D: the orb on top of its plateau)
+function sphereScreen(sp){
+  if(use3D()) return orbPos(sp);
+  return {x:sp.x, y:sp.y, r:sp.r};
+}
+function hitSphere(mx,my,sp){ const q=sphereScreen(sp); return Math.hypot(mx-q.x,my-q.y)<=q.r+12; }
+function toDomain(x,y,sp){ return use3D() ? pickPlane(x,y,sp?orbWorldH(sp):0) : {x,y}; }  // screen → domain (on the orb's height plane when dragging)
+function sp0(which){ return state[which]; }
+function startDrag(which,x,y){
+  const sp=state[which], g=toDomain(x,y,sp0(which));
+  state.drag={which, ox:(use3D()&&g)?sp.x-g.x:0, oy:(use3D()&&g)?sp.y-g.y:0};
+}
+function onDown(e){
+  const {x,y}=evXY(e);
+  if(hitSphere(x,y,state.hot))       startDrag('hot',x,y);
+  else if(hitSphere(x,y,state.cold)) startDrag('cold',x,y);
+  else { state._clickStart={x,y}; state._orbit={x,y,yaw:cam.yaw,pitch:cam.pitch,on:false}; }
+}
+mc.addEventListener('mousedown',onDown);
+const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+mc.addEventListener('touchstart',e=>{
+  if(e.touches.length===2 && use3D()){      // two fingers: pinch-zoom, cancel any drag/orbit/pin
+    state._pinch={d0:tdist(e), dist0:cam.dist}; state.drag=null; state._orbit=null; state._clickStart=null; return;
+  }
+  onDown(e);
+},{passive:true});
+
+function onMove(e){
+  const {x,y}=evXY(e);
+  if(state.drag){
+    const sp=state[state.drag.which], g=toDomain(x,y,sp);
+    if(g){
+      sp.x=clamp(g.x+state.drag.ox,sp.r,W-sp.r); sp.y=clamp(g.y+state.drag.oy,sp.r,H-sp.r);
+      resetGrid(); render();
+    }
+    mc.style.cursor='grabbing'; state._clickStart=null;
+    return;
+  }
+  const o=state._orbit;
+  if(o && use3D()){
+    const dx=x-o.x, dy=y-o.y;
+    if(o.on || Math.hypot(dx,dy)>4){
+      o.on=true; state._clickStart=null;
+      cam.yaw=o.yaw-dx*0.008; cam.pitch=clamp(o.pitch+dy*0.006,0.1,1.45);
+      tooltip.style.display='none'; mc.style.cursor='grabbing'; render();
+      return;
+    }
+  }
+  const g = use3D() ? pickTerrain(x,y) : {x,y};
+  if(!g || g.x<0 || g.y<0 || g.x>W || g.y>H){ tooltip.style.display='none'; mc.style.cursor='crosshair'; return; }
+  const v=T[toGY(g.y)*GW+toGX(g.x)];
+  tooltip.style.display='block';
+  tooltip.style.left=(x*VS+14)+'px'; tooltip.style.top=(y*VS-22)+'px';
+  tooltip.textContent=`🌡 T = ${(v*100).toFixed(2)}`;
+  document.getElementById('chipCursor').textContent=`Cursor: T = ${(v*100).toFixed(2)}`;
+  mc.style.cursor = use3D() ? 'grab' : 'crosshair';
+  if(hitSphere(x,y,state.hot)||hitSphere(x,y,state.cold)) mc.style.cursor='pointer';
+  if(state._clickStart){
+    const dx=x-state._clickStart.x, dy=y-state._clickStart.y;
+    if(Math.sqrt(dx*dx+dy*dy)>4) state._clickStart=null;
+  }
+}
+mc.addEventListener('mousemove',onMove);
+mc.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(state._pinch && e.touches.length===2){
+    cam.dist=clamp(state._pinch.dist0*state._pinch.d0/Math.max(10,tdist(e)),0.4,2.2); render(); return;
+  }
+  if(state._pinch) return;
+  onMove(e);
+},{passive:false});
+mc.addEventListener('wheel',e=>{
+  if(!use3D()) return;
+  e.preventDefault();
+  cam.dist=clamp(cam.dist*Math.exp(e.deltaY*0.001),0.4,2.2); render();
+},{passive:false});
+
+function onUp(e){
+  if(!state.drag && state._clickStart){
+    const pos=evXY(e), g=use3D()?pickTerrain(pos.x,pos.y):pos;
+    if(g && g.x>=0 && g.y>=0 && g.x<=W && g.y<=H){ state.pin={x:g.x, y:g.y}; render(); }
+  }
+  state._clickStart=null; state._orbit=null; state.drag=null;
+  mc.style.cursor='crosshair';
+}
+mc.addEventListener('mouseup',onUp);
+mc.addEventListener('mouseleave',()=>{tooltip.style.display='none';state.drag=null;state._clickStart=null;state._orbit=null;});
+mc.addEventListener('touchend',e=>{ if(state._pinch){ if(e.touches.length===0) state._pinch=null; return; } onUp(e); });
+
+// ── FIT TO CONTAINER ──
+// CSS size follows the page (width 100%); backing stores are re-made at real device resolution.
+// All drawing stays in W×H design coordinates, so nothing else needs to know about the scale.
+let VS = 1;                           // CSS px per design px
+function layoutView(){
+  const cssW = mc.getBoundingClientRect().width || W;
+  VS = cssW / W;
+  const BS = Math.min(DPR*VS, 3);     // backing px per design px
+  mc.width = Math.round(W*BS); mc.height = Math.round(H*BS);
+  ctx.setTransform(BS,0,0,BS,0,0);
+  RQ = Math.min(BS, 2); RW = Math.round(W*RQ); RH = Math.round(H*RQ);
+  rCv.width = RW; rCv.height = RH;
+  rImg = rCtx.createImageData(RW, RH); rBuf = new Uint32Array(rImg.data.buffer);
+  axX = buildAxis(RW, W, GW-1); axY = buildAxis(RH, H, GH-1);
+  if(gl3.ok){ gl3.cv.width = RW; gl3.cv.height = RH; }
+  CHW = Math.max(120, Math.round(chartCv.getBoundingClientRect().width || MAX_W));   // chart keeps true CSS-pixel geometry
+  chartCv.width = Math.round(CHW*DPR); chartCv.height = Math.round(80*DPR);
+  chartCtx.setTransform(DPR,0,0,DPR,0,0);
+}
+let _rz=null;
+function onResize(){ clearTimeout(_rz); _rz=setTimeout(()=>{ layoutView(); render(); },60); }
+window.addEventListener('resize',onResize);
+if(window.ResizeObserver) new ResizeObserver(onResize).observe(document.getElementById('canvasWrap'));
+
+// ── INIT ──
+layoutView();
+render();
+</script>
+</body>
+</html>

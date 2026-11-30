@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/cavendish-experiment.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>The Cavendish Experiment — Weighing the World, 1798</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --walnut: #0a121d;
+    --walnut-2: #14202e;
+    --walnut-3: #1c2c3d;
+    --brass: #b08d57;
+    --brass-hi: #e2c17f;
+    --amber: #e8a33d;
+    --parchment: #f1e6cd;
+    --parchment-2: #e6d6ae;
+    --ink: #2a2115;
+    --ink-soft: #5a4d3a;
+    --verdigris: #6d8778;
+    --glass-edge: rgba(226,193,127,0.35);
+    --shadow: rgba(2,5,10,0.55);
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background: var(--walnut);
+    font-family: 'EB Garamond', serif;
+    color: var(--ink);
+  }
+  #stage{ position:fixed; inset:0; }
+  #stage canvas{ display:block; }
+
+  /* vignette overlay */
+  #vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:5;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 40%, rgba(4,8,16,0.6) 100%);
+  }
+
+  #titlebar{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; flex-direction:column; align-items:center;
+    padding: 18px 20px 10px;
+    pointer-events:none;
+    text-align:center;
+  }
+  #titlebar .eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing: 0.3em;
+    font-size: 10px;
+    color: var(--brass-hi);
+    text-transform: uppercase;
+    opacity:0.85;
+  }
+  #titlebar h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: clamp(22px, 4vw, 34px);
+    margin: 2px 0 0;
+    color: #f7ecd4;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.6);
+    letter-spacing: 0.02em;
+  }
+  #titlebar .sub{
+    font-family:'EB Garamond', serif;
+    font-style: italic;
+    font-size: clamp(12px, 1.6vw, 15px);
+    color: var(--parchment-2);
+    opacity:0.85;
+    margin-top: 2px;
+  }
+
+  /* ---- side panel ---- */
+  #panel{
+    position:fixed; top:0; right:0; bottom:0; z-index:30;
+    width: 372px; max-width: 92vw;
+    background:
+      linear-gradient(180deg, var(--parchment) 0%, var(--parchment-2) 100%);
+    border-left: 1px solid var(--glass-edge);
+    box-shadow: -18px 0 40px var(--shadow);
+    overflow-y:auto; overflow-x:hidden;
+    padding: 20px 20px 34px;
+    transition: transform 0.35s ease;
+  }
+  #panel::-webkit-scrollbar{ width:8px; }
+  #panel::-webkit-scrollbar-thumb{ background: var(--brass); border-radius:4px; }
+  #panel.closed{ transform: translateX(calc(100% + 80px)); pointer-events:none; }
+
+  .panel-head{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700;
+    font-size: 20px;
+    color: var(--ink);
+    border-bottom: 2px solid var(--brass);
+    padding: 0 38px 6px 0;
+    margin: 0 0 4px;
+    position:relative;
+  }
+  .panel-head small{
+    display:block;
+    font-family:'Space Mono', monospace;
+    font-size:10px; letter-spacing:0.08em;
+    color: var(--ink-soft); font-weight:400;
+    margin-top:2px;
+  }
+  .panel-close-btn{
+    position:absolute; top:0; right:0;
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(176,141,87,0.18);
+    border: 1px solid var(--brass);
+    color: var(--ink-soft);
+    font-size:14px; line-height:1;
+    cursor:pointer; padding:0;
+  }
+  .panel-close-btn:hover{ background: rgba(176,141,87,0.35); color: var(--ink); }
+
+  .card{
+    background: rgba(255,252,240,0.45);
+    border: 1px solid rgba(176,141,87,0.35);
+    border-radius: 3px;
+    padding: 12px 14px 14px;
+    margin: 12px 0;
+  }
+  .card h2{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 16px; font-weight:700; margin:0 0 8px;
+    color: var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h2 .dot{ width:6px; height:6px; border-radius:50%; background: var(--amber); display:inline-block; }
+
+  label.ctrl{
+    display:block; margin: 10px 0;
+  }
+  label.ctrl .row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size: 13px; margin-bottom: 3px;
+  }
+  label.ctrl .row .name{ color: var(--ink); font-weight:600; }
+  label.ctrl .row .val{
+    font-family:'Space Mono', monospace; font-size:12px;
+    color: var(--verdigris); font-weight:700;
+  }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:4px; border-radius:2px;
+    background: linear-gradient(90deg, var(--brass), var(--parchment-2));
+    outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:15px; height:15px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 70%);
+    border: 1px solid #7a5c31;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    cursor:pointer; margin-top:-1px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px; height:15px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 70%);
+    border: 1px solid #7a5c31; cursor:pointer;
+  }
+  .hint{ font-size:11.5px; color: var(--ink-soft); font-style:italic; margin-top:3px; line-height:1.35; }
+
+  .btnrow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  button.brass{
+    font-family:'Space Mono', monospace;
+    font-size: 11px; letter-spacing:0.04em;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: #3a2a12;
+    border: 1px solid #7a5c31;
+    border-radius: 3px;
+    padding: 9px 12px;
+    cursor:pointer;
+    box-shadow: 0 2px 0 #6b4f28, 0 3px 6px rgba(0,0,0,0.3);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  button.brass:hover{ filter: brightness(1.06); }
+  button.brass:active{ transform: translateY(2px); box-shadow: 0 0 0 #6b4f28, 0 1px 3px rgba(0,0,0,0.3); }
+  button.ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--ink-soft);
+    box-shadow:none;
+  }
+
+  .gauge{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 7px 2px; border-bottom: 1px dotted rgba(90,77,58,0.3);
+    font-size: 13px;
+  }
+  .gauge:last-child{ border-bottom:none; }
+  .gauge .label{ color: var(--ink-soft); }
+  .gauge .value{
+    font-family:'Space Mono', monospace; font-weight:700; font-size:13px;
+    color: var(--ink);
+  }
+  .gauge .value.accent{ color:#8a4b1f; }
+  .gauge .value.good{ color: var(--verdigris); }
+
+  #notebook{
+    list-style:none; margin:8px 0 0; padding:0;
+    max-height: 130px; overflow-y:auto;
+    font-family:'Space Mono', monospace; font-size:11.5px;
+    border-top: 1px solid rgba(176,141,87,0.35);
+  }
+  #notebook li{
+    display:flex; justify-content:space-between;
+    padding:4px 2px; border-bottom: 1px dotted rgba(90,77,58,0.25);
+    color: var(--ink-soft);
+  }
+  #notebook li b{ color:var(--ink); font-weight:700; }
+  #notebook::-webkit-scrollbar{ width:6px; }
+  #notebook::-webkit-scrollbar-thumb{ background:var(--brass); }
+
+  details.theory{ margin-top:14px; }
+  details.theory summary{
+    cursor:pointer; font-family:'Cormorant Garamond', serif;
+    font-weight:700; font-size:16px; color:var(--ink);
+    padding: 4px 0; border-bottom:2px solid var(--brass);
+    list-style:none;
+  }
+  details.theory summary::-webkit-details-marker{ display:none; }
+  details.theory summary::after{ content:'▸'; float:right; color:var(--brass); }
+  details.theory[open] summary::after{ content:'▾'; }
+  .theory-body{ font-size:13px; line-height:1.55; padding-top:8px; }
+  .theory-body .eq{
+    font-family:'Space Mono', monospace; font-size:12.5px;
+    background: rgba(255,252,240,0.6);
+    border-left: 3px solid var(--brass);
+    padding: 6px 9px; margin: 7px 0;
+    overflow-x:auto;
+  }
+
+  #panelToggle{
+    position:fixed; z-index:31; top:14px; right:14px;
+    display:none;
+    width:38px; height:38px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 75%);
+    border: 1px solid #7a5c31; color:#3a2a12;
+    font-size:16px; align-items:center; justify-content:center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor:pointer;
+  }
+
+  #labelToggle{
+    position:fixed; z-index:31; top:14px; left:14px;
+    display:flex; align-items:center; gap:6px;
+    font-family:'Space Mono', monospace;
+    font-size: 11px; letter-spacing:0.03em;
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+    color: #3a2a12;
+    border: 1px solid #7a5c31;
+    border-radius: 20px;
+    padding: 9px 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor:pointer;
+    transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  #labelToggle .lamp{
+    width:7px; height:7px; border-radius:50%;
+    background: #ffe08a; box-shadow: 0 0 6px 2px rgba(255,208,120,0.85);
+  }
+  #labelToggle.off{
+    background: rgba(30,19,11,0.55);
+    color: var(--parchment-2);
+    border-color: rgba(226,193,127,0.4);
+  }
+  #labelToggle.off .lamp{
+    background: #6b6155; box-shadow:none;
+  }
+
+  #labelLayer{ position:absolute; inset:0; pointer-events:none; z-index:8; }
+  .apparatus-label{
+    font-family:'Space Mono', monospace;
+    font-size: 10.5px; letter-spacing:0.02em;
+    color: #f4e6c2;
+    background: rgba(30,19,11,0.72);
+    border: 1px solid rgba(226,193,127,0.55);
+    border-radius: 2px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    transform: translate(10px, -8px);
+    pointer-events:none;
+  }
+  .apparatus-label::before{
+    content:''; position:absolute; left:-8px; top:50%;
+    width:8px; height:1px; background: rgba(226,193,127,0.7);
+  }
+
+  #loading{
+    position:fixed; inset:0; z-index:100;
+    background: var(--walnut);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color: var(--parchment-2); font-family:'Space Mono', monospace; font-size:12px;
+    letter-spacing:0.15em; gap:12px;
+  }
+  #loading .spin{
+    width:28px; height:28px; border-radius:50%;
+    border: 2px solid rgba(226,193,127,0.25); border-top-color: var(--brass-hi);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  @media (max-width: 820px){
+    #panel{
+      top:auto; bottom:0; right:0; left:0; width:100%; max-width:100%;
+      height: 78vh; border-left:none; border-top:1px solid var(--glass-edge);
+      transform: translateY(100%);
+    }
+    #panel.open{ transform: translateY(0%); }
+    #panel.closed{ transform: translateY(110%); }
+    #titlebar{ padding-top:14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spin"></div><div>ASSEMBLING THE TORSION BALANCE…</div></div>
+
+<div id="stage"></div>
+<div id="labelLayer"></div>
+<div id="vignette"></div>
+
+<div id="titlebar">
+  <div class="eyebrow">Philosophical Transactions · MDCCXCVIII</div>
+  <h1>The Cavendish Experiment</h1>
+  <div class="sub">An interactive torsion balance — weighing the world with lead, brass and a silvered wire</div>
+</div>
+
+<button id="panelToggle" aria-label="Open controls" title="Open controls">⚙</button>
+<button id="labelToggle"><span class="lamp"></span><span id="labelToggleText">Labels on</span></button>
+
+<div id="panel">
+  <div class="panel-head">Torsion Balance Controls <small>drag to orbit · scroll to zoom</small>
+    <button class="panel-close-btn" id="panelClose" aria-label="Minimise panel" title="Minimise panel">✕</button>
+  </div>
+
+  <details class="theory">
+    <summary>About the Experiment</summary>
+    <div class="theory-body">
+      <p><b>Apparatus.</b> Two small lead spheres sit at the ends of a light rod, hung from the ceiling by a thin wire fine enough to twist under almost no force. Two much larger lead spheres are then brought up close beside the small ones. The pull between large and small spheres nudges the rod around, twisting the wire until it pulls back just as hard.</p>
+      <p><b>Principle.</b> Every pair of masses attracts with F = GMm/r². That force acts at the end of the rod, so it creates a torque trying to turn the whole dumbbell. The wire fights back with its own torque, τ = κθ, growing the more it's twisted. The rod settles wherever these two torques cancel — so the resting angle θ is a direct, readable trace of how hard gravity pulled.</p>
+      <p><b>Why "weighing the Earth."</b> g = GM⊕/R⊕² already connects G to the Earth's own mass — g and R⊕ were known long before this experiment, from pendulums and surveying. Once the torsion balance pins down G, that relation flips around: M⊕ = gR⊕²/G. Mass and the Earth's known volume then give its density.</p>
+      <p style="color:var(--ink-soft); font-style:italic;">Cavendish himself never framed it as "measuring G" — in 1798 that constant wasn't yet treated as a quantity worth naming on its own. He described his result the way the title of his paper does: as weighing, quite literally, the Earth.</p>
+    </div>
+  </details>
+
+  <div class="card">
+    <h2><span class="dot"></span>Apparatus</h2>
+    <label class="ctrl">
+      <div class="row"><span class="name">Great sphere mass, M</span><span class="val" id="valM">158 kg</span></div>
+      <input type="range" id="sliderM" min="50" max="300" step="1" value="158">
+      <div class="hint">The two large lead spheres. Cavendish's were 12 inches across and weighed 348&nbsp;lb (158&nbsp;kg) each.</div>
+    </label>
+    <label class="ctrl">
+      <div class="row"><span class="name">Rod arm length, L</span><span class="val" id="valL">1.83 m</span></div>
+      <input type="range" id="sliderL" min="1.0" max="2.5" step="0.01" value="1.83">
+      <div class="hint">Separation between the two small spheres on the suspended rod (Cavendish used a 6-foot rod).</div>
+    </label>
+    <label class="ctrl">
+      <div class="row"><span class="name">Near separation, d</span><span class="val" id="valD">0.225 m</span></div>
+      <input type="range" id="sliderD" min="0.15" max="0.50" step="0.005" value="0.225">
+      <div class="hint">Centre-to-centre distance between a great sphere and its nearest small sphere.</div>
+    </label>
+    <label class="ctrl">
+      <div class="row"><span class="name">Torsion period, T</span><span class="val" id="valT">420 s</span></div>
+      <input type="range" id="sliderT" min="200" max="800" step="5" value="420">
+      <div class="hint">How long the unloaded rod takes to swing back and forth once — this alone fixes the wire's stiffness, κ.</div>
+    </label>
+    <div class="btnrow">
+      <button class="brass" id="btnSwap">⇄ Swap great spheres</button>
+    </div>
+    <div class="hint" style="margin-top:8px;">Swapping the great spheres to the opposite side reverses the torque and lets the rod swing through <i>twice</i> the deflection — the technique Cavendish used to measure θ more precisely.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Reading the Instrument</h2>
+    <div class="gauge"><span class="label">Torque, τ = GMmL/d²</span><span class="value" id="valTorque">—</span></div>
+    <div class="gauge"><span class="label">Torsion constant, κ</span><span class="value" id="valKappa">—</span></div>
+    <div class="gauge"><span class="label">Equilibrium deflection, θ</span><span class="value accent" id="valTheta">—</span></div>
+    <div class="hint">Shown to scale on the optical lever at right (beam angle 2θ), and exaggerated ×<span id="valExag">200</span> on the rod itself so you can actually see it — the true swing is far too small for the eye.</div>
+    <label class="ctrl">
+      <div class="row"><span class="name">Reading uncertainty</span><span class="val" id="valNoise">1.5%</span></div>
+      <input type="range" id="sliderNoise" min="0" max="5" step="0.1" value="1.5">
+      <div class="hint">How precisely you can read the ivory scale through the telescope. Real air currents and friction limited Cavendish to about this much scatter.</div>
+    </label>
+    <div class="btnrow">
+      <button class="brass" id="btnRead">◉ Take a reading</button>
+      <button class="brass ghost" id="btnReset">Clear notebook</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Laboratory Notebook</h2>
+    <div class="gauge"><span class="label">Trials logged</span><span class="value" id="valCount">0</span></div>
+    <div class="gauge"><span class="label">Mean density, ⟨ρ⊕⟩</span><span class="value good" id="valMeanRho">—</span></div>
+    <div class="gauge"><span class="label">vs. modern value (5.514 g/cm³)</span><span class="value" id="valErr">—</span></div>
+    <ul id="notebook"></ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Weighing the Earth</h2>
+    <div class="gauge"><span class="label">Gravitational constant, G</span><span class="value accent" id="valG">—</span></div>
+    <div class="gauge"><span class="label">Earth's mass, M⊕ = gR⊕²/G</span><span class="value" id="valME">—</span></div>
+    <div class="gauge"><span class="label">Earth's mean density, ρ⊕</span><span class="value" id="valRho">—</span></div>
+    <div class="hint">g and Earth's radius R⊕ were already known from pendulums and surveying — the torsion balance supplied the missing piece, G, and with it, the density of the whole planet.</div>
+  </div>
+
+  <details class="theory">
+    <summary>Theory &amp; derivation</summary>
+    <div class="theory-body">
+      <p>Each small sphere (mass m) is pulled toward its neighbouring great sphere (mass M) with</p>
+      <div class="eq">F = GMm / d²</div>
+      <p>Both forces act at the rod's half-length, so the net torque on the dumbbell is τ = F·L. The twisted wire resists with a restoring torque proportional to angle:</p>
+      <div class="eq">τ_wire = κθ</div>
+      <p>At equilibrium these balance, GMmL/d² = κθ. The stiffness κ never has to be measured directly — timing the rod's free oscillation gives it away, since for a dumbbell of moment of inertia I = mL²/2:</p>
+      <div class="eq">κ = 4π²I / T² = 2π²mL² / T²</div>
+      <p>Substituting and cancelling m — the small sphere's own mass drops out entirely — leaves G in terms of quantities that can all be weighed, measured with a ruler, or timed with a clock:</p>
+      <div class="eq">G = 2π² L θ d² / (M T²)</div>
+      <p>Once G is known, Newton's law at the surface, g = GM⊕/R⊕², is inverted to weigh the planet itself:</p>
+      <div class="eq">M⊕ = gR⊕² / G &nbsp;&nbsp;→&nbsp;&nbsp; ρ⊕ = M⊕ / (4/3 πR⊕³)</div>
+      <p style="margin-top:10px; color:var(--ink-soft); font-style:italic;">Cavendish never spoke of "G" — the constant wasn't isolated as a quantity in its own right until decades later. He reported his result directly as a density: 5.448 ± 0.033 times that of water, within about 1% of today's accepted 5.514 g/cm³. This model uses a mirror-and-lamp optical lever to make θ visible; Cavendish himself read finely divided ivory scales through telescopes at either end of his shed, adjusting the great spheres from an outer room by cords, so that neither his body heat nor his footsteps could disturb the wire.</p>
+    </div>
+  </details>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ============================================================
+   PHYSICAL CONSTANTS
+   ============================================================ */
+const G_TRUE      = 6.674e-11;     // m^3 kg^-1 s^-2 (accepted value)
+const g_EARTH     = 9.8;           // m/s^2
+const R_EARTH     = 6.371e6;       // m
+const RHO_MODERN  = 5.514;         // g/cm^3
+const RHO_CAVENDISH_REPORTED = 5.448; // g/cm^3, Cavendish's own corrected 1798 result
+const m_SMALL     = 0.73;          // kg, fixed small-sphere mass (cancels out of G anyway)
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  M: 158, L: 1.83, d: 0.225, T: 420, noisePct: 1.5,
+  side: 1,           // which side the great spheres currently favour, +1 / -1
+  exaggeration: 200,  // visual multiplier so the rod's swing is visible
+  visTheta: 0,        // current *visual* rod angle (rad), animated
+};
+const trials = []; // {n, rho, G}
+
+function thetaTrue(s){
+  return G_TRUE * s.M * s.T * s.T / (2 * Math.PI * Math.PI * s.L * s.d * s.d);
+}
+function kappaOf(s){
+  const I = m_SMALL * s.L * s.L / 2;
+  return 4 * Math.PI * Math.PI * I / (s.T * s.T);
+}
+function gFromTheta(s, theta){
+  return 2 * Math.PI * Math.PI * s.L * theta * s.d * s.d / (s.M * s.T * s.T);
+}
+function earthMass(Gval){ return g_EARTH * R_EARTH * R_EARTH / Gval; }
+function earthDensity(Gval){
+  const V = (4/3) * Math.PI * Math.pow(R_EARTH, 3);
+  return earthMass(Gval) / V; // kg/m^3
+}
+function fmtAngle(rad){
+  const arcsec = Math.abs(rad) * 206264.806;
+  if (arcsec < 60) return arcsec.toFixed(1) + '″';
+  const arcmin = arcsec / 60;
+  if (arcmin < 60) return arcmin.toFixed(2) + '′';
+  return (arcmin/60).toFixed(3) + '°';
+}
+function fmtSci(x, digits=3){
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  const mant = x / Math.pow(10, e);
+  return mant.toFixed(digits) + '×10' + toSuperscript(e);
+}
+function toSuperscript(n){
+  const map = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return String(n).split('').map(c=>map[c]||c).join('');
+}
+
+/* ============================================================
+   RENDERER / SCENE / CAMERA
+   ============================================================ */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x0a121d, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+Object.assign(labelRenderer.domElement.style, { position:'absolute', top:'0px', left:'0px', pointerEvents:'none' });
+document.getElementById('labelLayer').appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a121d);
+scene.fog = new THREE.FogExp2(0x0d1826, 0.055);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.05, 100);
+camera.position.set(3.4, 2.1, 4.2);
+
+const controls = new OrbitControls(camera, labelRenderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 1.6;
+controls.maxDistance = 9;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.target.set(0, 1.05, 0);
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.45;
+labelRenderer.domElement.style.pointerEvents = 'auto';
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+
+/* ============================================================
+   PROCEDURAL TEXTURES (no external assets)
+   ============================================================ */
+function makeCanvasTexture(draw, w=512, h=512){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx = c.getContext('2d');
+  draw(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const woodTex = makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle = '#3a2416'; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<140;i++){
+    const y = Math.random()*h;
+    ctx.strokeStyle = `rgba(${20+Math.random()*40},${12+Math.random()*20},${6+Math.random()*10},${0.15+Math.random()*0.25})`;
+    ctx.lineWidth = 0.5 + Math.random()*2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    let x=0, yy=y;
+    while(x<w){ x+=20+Math.random()*40; yy += (Math.random()-0.5)*10; ctx.lineTo(x,yy); }
+    ctx.stroke();
+  }
+});
+woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+
+const floorTex = makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle = '#241609'; ctx.fillRect(0,0,w,h);
+  const planks = 8;
+  for(let p=0;p<planks;p++){
+    const y = p*(h/planks);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+    for(let i=0;i<60;i++){
+      const gx = Math.random()*w, gy = y+Math.random()*(h/planks);
+      ctx.strokeStyle = `rgba(60,35,18,${0.08+Math.random()*0.18})`;
+      ctx.lineWidth = 0.5+Math.random();
+      ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx+30+Math.random()*60, gy+(Math.random()-0.5)*4); ctx.stroke();
+    }
+  }
+}, 1024, 1024);
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+floorTex.repeat.set(4,4);
+
+const marbleTex = makeCanvasTexture((ctx,w,h)=>{
+  ctx.fillStyle = '#8d8578'; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<28;i++){
+    ctx.strokeStyle = `rgba(60,55,48,${0.15+Math.random()*0.25})`;
+    ctx.lineWidth = 0.6+Math.random()*1.8;
+    ctx.beginPath();
+    let x=Math.random()*w, y=Math.random()*h;
+    ctx.moveTo(x,y);
+    for(let s=0;s<6;s++){ x+= (Math.random()-0.5)*140; y+= (Math.random()-0.5)*140; ctx.lineTo(x,y); }
+    ctx.stroke();
+  }
+});
+
+/* ============================================================
+   MATERIALS
+   ============================================================ */
+const matBrass = new THREE.MeshStandardMaterial({ color:0xb08d57, metalness:0.9, roughness:0.32 });
+const matBrassDark = new THREE.MeshStandardMaterial({ color:0x6b4f28, metalness:0.85, roughness:0.4 });
+const matLead = new THREE.MeshStandardMaterial({ color:0x3d3f45, metalness:0.55, roughness:0.55 });
+const matLeadLight = new THREE.MeshStandardMaterial({ color:0x54565d, metalness:0.5, roughness:0.5 });
+const matWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness:0.75, metalness:0.05 });
+const matFloor = new THREE.MeshStandardMaterial({ map: floorTex, roughness:0.9, metalness:0.02 });
+const matMarble = new THREE.MeshStandardMaterial({ map: marbleTex, roughness:0.45, metalness:0.08 });
+const matGlass = new THREE.MeshPhysicalMaterial({
+  color:0xbfe0ea, transparent:true, opacity:0.10, roughness:0.05,
+  transmission:0.65, thickness:0.05, metalness:0, side:THREE.DoubleSide, depthWrite:false
+});
+const matWire = new THREE.MeshStandardMaterial({ color:0xd8d8d0, metalness:0.7, roughness:0.25 });
+const matMirror = new THREE.MeshStandardMaterial({ color:0xffffff, metalness:1.0, roughness:0.04, envMapIntensity:1.2 });
+const matIvory = new THREE.MeshStandardMaterial({ color:0xe9dfc4, roughness:0.55, metalness:0.02 });
+const matBeam = new THREE.MeshBasicMaterial({ color:0xffd27a, transparent:true, opacity:0.85 });
+
+/* ============================================================
+   LIGHTING
+   ============================================================ */
+scene.add(new THREE.HemisphereLight(0x93b3dd, 0x0a0e15, 0.65));
+
+const keyLight = new THREE.SpotLight(0xcdddff, 5.0, 13, Math.PI/6, 0.5, 1.3);
+keyLight.position.set(2.4, 4.2, 2.0);
+keyLight.target.position.set(0, 1.0, 0);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024,1024);
+keyLight.shadow.bias = -0.0015;
+scene.add(keyLight, keyLight.target);
+
+const rimLight = new THREE.PointLight(0x7ea3c9, 2.0, 10);
+rimLight.position.set(-2.6, 2.4, -1.8);
+scene.add(rimLight);
+
+// the "candle" / oil lamp that powers the optical lever — kept warm on purpose,
+// so it reads as the apparatus's own light source against the cool moonlit room
+const lampLight = new THREE.PointLight(0xffb35c, 2.2, 3.2, 2);
+scene.add(lampLight);
+
+/* ============================================================
+   FLOOR + PEDESTAL
+   ============================================================ */
+const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48), matFloor);
+floor.rotation.x = -Math.PI/2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.42, 28), matMarble);
+pedestal.position.y = 0.21;
+pedestal.receiveShadow = true; pedestal.castShadow = true;
+scene.add(pedestal);
+
+const pedestalTop = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 28), matWood);
+pedestalTop.position.y = 0.445;
+pedestalTop.receiveShadow = true;
+scene.add(pedestalTop);
+
+/* ============================================================
+   THE CASE (vitrine) — houses the delicate torsion balance
+   ============================================================ */
+const CASE_H = 1.3, CASE_W = 0.62, CASE_D = 0.62;
+const caseGroup = new THREE.Group();
+caseGroup.position.y = 0.47;
+scene.add(caseGroup);
+
+function addBar(parent, w,h,d, x,y,z, mat=matBrass){
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  bar.position.set(x,y,z); bar.castShadow = true; bar.receiveShadow = true;
+  parent.add(bar); return bar;
+}
+// vertical corner posts
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{
+  addBar(caseGroup, 0.03,CASE_H,0.03, sx*CASE_W/2, CASE_H/2, sz*CASE_D/2);
+});
+// top & bottom rails
+[0, CASE_H].forEach(y=>{
+  addBar(caseGroup, CASE_W,0.03,0.03, 0, y, CASE_D/2);
+  addBar(caseGroup, CASE_W,0.03,0.03, 0, y, -CASE_D/2);
+  addBar(caseGroup, 0.03,0.03,CASE_D, CASE_W/2, y, 0);
+  addBar(caseGroup, 0.03,0.03,CASE_D, -CASE_W/2, y, 0);
+});
+// faint glass panels (front + two sides), back left open-ish for readability but still tinted
+[
+  [CASE_W,CASE_H, 0,CASE_H/2,CASE_D/2, 0],
+  [CASE_W,CASE_H, 0,CASE_H/2,-CASE_D/2, 0],
+  [CASE_D,CASE_H, CASE_W/2,CASE_H/2,0, Math.PI/2],
+  [CASE_D,CASE_H, -CASE_W/2,CASE_H/2,0, Math.PI/2],
+].forEach(([w,h,x,y,z,ry])=>{
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w,h), matGlass);
+  p.position.set(x,y,z); p.rotation.y = ry;
+  caseGroup.add(p);
+});
+
+/* ============================================================
+   TORSION WIRE + ROD + SMALL SPHERES  (rotates about Y at pivot)
+   ============================================================ */
+const pivot = new THREE.Group();
+pivot.position.set(0, CASE_H*0.62, 0);
+caseGroup.add(pivot);
+
+const wireLen = CASE_H*0.62 - 0.02;
+const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004, wireLen, 8), matWire);
+wire.position.y = wireLen/2 + 0.01;
+pivot.add(wire);
+
+const clamp = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.03,16), matBrass);
+clamp.position.y = wireLen + 0.02;
+pivot.add(clamp);
+
+const rodLenVisual = 0.42; // half-length used for meshes; actual physical L only affects numbers
+const rodGroup = new THREE.Group();
+pivot.add(rodGroup);
+
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008, rodLenVisual*2, 10), matBrassDark);
+rod.rotation.z = Math.PI/2;
+rod.castShadow = true;
+rodGroup.add(rod);
+
+const smallSphereGeo = new THREE.SphereGeometry(0.045, 28, 20);
+const smallL = new THREE.Mesh(smallSphereGeo, matLead);
+smallL.position.x = -rodLenVisual; smallL.castShadow = true;
+const smallR = new THREE.Mesh(smallSphereGeo, matLead);
+smallR.position.x = rodLenVisual; smallR.castShadow = true;
+rodGroup.add(smallL, smallR);
+
+// mirror at the pivot centre, catches the lamp's beam
+const mirror = new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), matMirror);
+mirror.rotation.y = Math.PI/2;
+mirror.position.y = 0.002;
+rodGroup.add(mirror);
+
+/* ============================================================
+   OPTICAL LEVER: lamp + incident beam + reflected beam + scale
+   ============================================================ */
+const opticalGroup = new THREE.Group();
+caseGroup.add(opticalGroup);
+
+const lampPos = new THREE.Vector3(0.30, CASE_H*0.62, 0.30);
+const lampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.028,16,12),
+  new THREE.MeshStandardMaterial({ color:0xffb35c, emissive:0xffa030, emissiveIntensity:2.2, roughness:0.4 }));
+lampMesh.position.copy(lampPos);
+opticalGroup.add(lampMesh);
+lampLight.position.copy(lampPos);
+
+const scaleRadius = 0.5;
+const scaleArc = new THREE.Mesh(
+  new THREE.TorusGeometry(scaleRadius, 0.006, 8, 64, Math.PI*0.5),
+  matIvory
+);
+scaleArc.position.set(0, CASE_H*0.62, -scaleRadius*0.05);
+scaleArc.rotation.x = Math.PI/2;
+scaleArc.rotation.z = Math.PI*1.13;
+opticalGroup.add(scaleArc);
+
+const scaleMarker = new THREE.Mesh(new THREE.SphereGeometry(0.016,12,10),
+  new THREE.MeshStandardMaterial({ color:0xffe08a, emissive:0xffb84d, emissiveIntensity:2.6 }));
+opticalGroup.add(scaleMarker);
+
+const beamMat1 = matBeam;
+const incidentBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,1,6), beamMat1);
+const reflectedBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,1,6), beamMat1);
+opticalGroup.add(incidentBeam, reflectedBeam);
+
+function pointCylinder(mesh, from, to){
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  mesh.scale.set(1, len, 1);
+  mesh.position.copy(from).addScaledVector(dir, 0.5);
+  const axis = new THREE.Vector3(0,1,0);
+  mesh.quaternion.setFromUnitVectors(axis, dir.clone().normalize());
+}
+
+/* ============================================================
+   GREAT SPHERES + YOKE (external, rotates to swap sides)
+   ============================================================ */
+const yokeGroup = new THREE.Group();
+yokeGroup.position.set(0, 0.62, 0);
+scene.add(yokeGroup);
+
+const yokeArmLen = 0.62;
+const yokeArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02, yokeArmLen*2, 12), matBrassDark);
+yokeArm.rotation.z = Math.PI/2;
+yokeArm.castShadow = true;
+yokeGroup.add(yokeArm);
+
+const bigSphereGeo = new THREE.SphereGeometry(0.135, 40, 28);
+const bigL = new THREE.Mesh(bigSphereGeo, matLeadLight);
+bigL.position.x = -yokeArmLen; bigL.castShadow = true; bigL.receiveShadow = true;
+const bigR = new THREE.Mesh(bigSphereGeo, matLeadLight);
+bigR.position.x = yokeArmLen; bigR.castShadow = true; bigR.receiveShadow = true;
+yokeGroup.add(bigL, bigR);
+
+// turntable ring beneath, for flavour
+const ring = new THREE.Mesh(new THREE.TorusGeometry(yokeArmLen*0.35, 0.01, 8, 40), matBrass);
+ring.rotation.x = Math.PI/2;
+ring.position.y = -0.02;
+yokeGroup.add(ring);
+
+/* remote positioning cord + crank, historical flavour */
+const crankPost = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.9,10), matWood);
+crankPost.position.set(1.5, 0.45, -1.1);
+scene.add(crankPost);
+const crankWheel = new THREE.Mesh(new THREE.TorusGeometry(0.1,0.014,8,24), matBrass);
+crankWheel.position.set(1.5, 0.85, -1.1);
+scene.add(crankWheel);
+const cordCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(1.46,0.85,-1.06),
+  new THREE.Vector3(0.9,0.95,-0.75),
+  new THREE.Vector3(0.3,0.75,-0.35),
+  new THREE.Vector3(0,0.62,0)
+]);
+const cordMesh = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 24, 0.004, 6, false), matWire);
+scene.add(cordMesh);
+
+/* ============================================================
+   LABELS (CSS2D)
+   ============================================================ */
+function makeLabel(text, obj, offset=[0,0,0]){
+  const div = document.createElement('div');
+  div.className = 'apparatus-label';
+  div.textContent = text;
+  const label = new CSS2DObject(div);
+  label.position.set(...offset);
+  obj.add(label);
+  return label;
+}
+const labelDefs = [
+  makeLabel('Torsion wire', pivot, [0.05, wireLen*0.7, 0]),
+  makeLabel('Suspended rod (dumbbell)', rodGroup, [0.06, 0.05, 0]),
+  makeLabel('Small sphere — m', smallR, [0.06,0,0]),
+  makeLabel('Optical lever mirror', rodGroup, [0.02, -0.05, 0.05]),
+  makeLabel('Lamp', opticalGroup, [lampPos.x+0.04, lampPos.y, lampPos.z]),
+  makeLabel('Ivory scale', opticalGroup, [-0.15, CASE_H*0.62+0.06, -0.5]),
+  makeLabel('Great sphere — M', yokeGroup, [yokeArmLen+0.05, 0.14, 0]),
+  makeLabel('Case (excludes draughts)', caseGroup, [CASE_W/2+0.03, CASE_H-0.1, 0]),
+  makeLabel('Remote cord & crank — moves the great spheres without entering the room', crankWheel, [0.12,0,0]),
+];
+let labelsVisible = true;
+function setLabelsVisible(v){
+  labelsVisible = v;
+  // CSS2DRenderer recomputes element.style.display every frame from object.visible,
+  // so toggling the DOM style directly gets silently overwritten on the next frame.
+  labelDefs.forEach(l => { l.visible = v; });
+  const btn = document.getElementById('labelToggle');
+  btn.classList.toggle('off', !v);
+  document.getElementById('labelToggleText').textContent = v ? 'Labels on' : 'Labels off';
+}
+
+/* ============================================================
+   ANIMATION: damped settle for the rod + yoke swap
+   ============================================================ */
+let settle = { active:false, from:0, to:0, t0:0, dur:2.6 };
+function settleTo(targetVisTheta, dur=2.6){
+  settle.from = state.visTheta;
+  settle.to = targetVisTheta;
+  settle.t0 = performance.now()/1000;
+  settle.dur = dur;
+  settle.active = true;
+}
+function stepSettle(now){
+  if (!settle.active) return;
+  const t = now - settle.t0;
+  if (t >= settle.dur){ state.visTheta = settle.to; settle.active = false; return; }
+  const p = t/settle.dur;
+  const damp = Math.exp(-p*4.2) * Math.cos(p*Math.PI*3.1);
+  state.visTheta = settle.to + (settle.from - settle.to) * damp;
+}
+
+let yokeSwapAnim = null;
+function swapYoke(){
+  state.side *= -1;
+  const targetY = state.side>0 ? 0 : Math.PI;
+  yokeSwapAnim = { from: yokeGroup.rotation.y, to: targetY, t0: performance.now()/1000, dur: 1.8 };
+  // deflection reverses; recompute target visual angle after the yoke arrives
+  setTimeout(()=>{ updateVisualsTarget(true); }, 900);
+}
+
+/* ============================================================
+   UI WIRING
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const sliderM = $('sliderM'), sliderL = $('sliderL'), sliderD = $('sliderD'),
+      sliderT = $('sliderT'), sliderNoise = $('sliderNoise');
+
+function readSliders(){
+  state.M = parseFloat(sliderM.value);
+  state.L = parseFloat(sliderL.value);
+  state.d = parseFloat(sliderD.value);
+  state.T = parseFloat(sliderT.value);
+  state.noisePct = parseFloat(sliderNoise.value);
+  $('valM').textContent = state.M.toFixed(0) + ' kg';
+  $('valL').textContent = state.L.toFixed(2) + ' m';
+  $('valD').textContent = state.d.toFixed(3) + ' m';
+  $('valT').textContent = state.T.toFixed(0) + ' s';
+  $('valNoise').textContent = state.noisePct.toFixed(1) + '%';
+}
+
+function updateInstantReadouts(){
+  const th = thetaTrue(state);
+  const kap = kappaOf(state);
+  const tau = kap*th;
+  $('valTheta').textContent = fmtAngle(th);
+  $('valKappa').textContent = fmtSci(kap,3) + ' N·m/rad';
+  $('valTorque').textContent = fmtSci(tau,3) + ' N·m';
+  $('valExag').textContent = state.exaggeration.toFixed(0);
+}
+
+function updateVisualsTarget(animate){
+  const th = thetaTrue(state);
+  const clampedVis = Math.max(-0.62, Math.min(0.62, th*state.exaggeration));
+  const target = state.side>0 ? clampedVis : -clampedVis;
+  if (animate) settleTo(target, 2.6);
+  else { state.visTheta = target; }
+}
+
+[sliderM,sliderL,sliderD,sliderT,sliderNoise].forEach(s=>{
+  s.addEventListener('input', ()=>{
+    readSliders();
+    updateInstantReadouts();
+    updateVisualsTarget(false); // instant feedback while dragging
+  });
+});
+
+$('btnSwap').addEventListener('click', swapYoke);
+
+$('btnRead').addEventListener('click', ()=>{
+  const th = thetaTrue(state);
+  const noiseFrac = (Math.random()*2 - 1) * (state.noisePct/100);
+  const thMeasured = th * (1 + noiseFrac);
+  const Gmeas = gFromTheta(state, thMeasured);
+  const rho = earthDensity(Gmeas) / 1000; // g/cm^3
+  trials.push({ n: trials.length+1, rho, G: Gmeas });
+  renderNotebook();
+  flashMarker();
+});
+
+$('btnReset').addEventListener('click', ()=>{ trials.length = 0; renderNotebook(); });
+
+const panel = $('panel'), panelToggle = $('panelToggle');
+const panelClose = $('panelClose');
+function setPanelOpen(v){
+  panel.classList.toggle('open', v);
+  panel.classList.toggle('closed', !v);
+  panelToggle.style.display = v ? 'none' : 'flex';
+}
+setPanelOpen(window.innerWidth > 820); // desktop starts open, phones start tucked away
+panelToggle.addEventListener('click', ()=> setPanelOpen(true));
+panelClose.addEventListener('click', ()=> setPanelOpen(false));
+
+$('labelToggle').addEventListener('click', ()=> setLabelsVisible(!labelsVisible));
+
+function flashMarker(){
+  const base = scaleMarker.material.emissiveIntensity;
+  scaleMarker.material.emissiveIntensity = 5.5;
+  setTimeout(()=>{ scaleMarker.material.emissiveIntensity = base; }, 260);
+}
+
+function renderNotebook(){
+  const ul = $('notebook');
+  ul.innerHTML = '';
+  trials.slice().reverse().slice(0,12).forEach(tr=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span>Trial ${tr.n}</span><b>${tr.rho.toFixed(3)} g/cm³</b>`;
+    ul.appendChild(li);
+  });
+  $('valCount').textContent = trials.length;
+  if (trials.length){
+    const meanRho = trials.reduce((a,b)=>a+b.rho,0)/trials.length;
+    const meanG = trials.reduce((a,b)=>a+b.G,0)/trials.length;
+    $('valMeanRho').textContent = meanRho.toFixed(3) + ' g/cm³';
+    const errPct = ((meanRho - RHO_MODERN)/RHO_MODERN*100);
+    $('valErr').textContent = (errPct>=0?'+':'') + errPct.toFixed(2) + '%';
+    $('valG').textContent = fmtSci(meanG,4) + ' m³kg⁻¹s⁻²';
+    $('valME').textContent = fmtSci(earthMass(meanG),4) + ' kg';
+    $('valRho').textContent = meanRho.toFixed(3) + ' g/cm³';
+  } else {
+    $('valMeanRho').textContent = '—'; $('valErr').textContent = '—';
+    $('valG').textContent = fmtSci(G_TRUE,4) + ' m³kg⁻¹s⁻² (true)';
+    $('valME').textContent = fmtSci(earthMass(G_TRUE),4) + ' kg';
+    $('valRho').textContent = RHO_MODERN.toFixed(3) + ' g/cm³ (true)';
+  }
+}
+
+/* ============================================================
+   RENDER LOOP
+   ============================================================ */
+function updateApparatus(now){
+  stepSettle(now);
+  if (yokeSwapAnim){
+    const t = now - yokeSwapAnim.t0;
+    if (t >= yokeSwapAnim.dur){ yokeGroup.rotation.y = yokeSwapAnim.to; yokeSwapAnim = null; }
+    else {
+      const p = Math.min(1, t/yokeSwapAnim.dur);
+      const ease = 1 - Math.pow(1-p, 3);
+      yokeGroup.rotation.y = yokeSwapAnim.from + (yokeSwapAnim.to - yokeSwapAnim.from)*ease;
+    }
+  }
+  pivot.rotation.y = state.visTheta;
+
+  // optical lever beams: incident from lamp to mirror (fixed lamp, mirror rotates with rod)
+  const mirrorWorld = new THREE.Vector3();
+  mirror.getWorldPosition(mirrorWorld);
+  const lampWorld = new THREE.Vector3();
+  lampMesh.getWorldPosition(lampWorld);
+  pointCylinder(incidentBeam, lampWorld, mirrorWorld);
+
+  // reflected ray direction: rotate incident direction by 2*theta about world Y at the mirror
+  const incidentDir = new THREE.Vector3().subVectors(mirrorWorld, lampWorld).normalize();
+  const reflectDir = incidentDir.clone().applyAxisAngle(new THREE.Vector3(0,1,0), Math.PI + 2*state.visTheta);
+  const scaleHit = mirrorWorld.clone().addScaledVector(reflectDir, 0.62);
+  pointCylinder(reflectedBeam, mirrorWorld, scaleHit);
+  scaleMarker.position.copy(scaleHit);
+
+  // candle flicker
+  lampLight.intensity = 2.0 + Math.sin(now*7.3)*0.15 + Math.sin(now*17.1)*0.08;
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const now = clock.getElapsedTime();
+  controls.update();
+  updateApparatus(now);
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+});
+
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function boot(){
+  await renderer.init();
+  readSliders();
+  updateInstantReadouts();
+  updateVisualsTarget(false);
+  renderNotebook();
+  document.getElementById('loading').style.display = 'none';
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/bells-theorem-explorer.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bell's Theorem — Apparatus for Testing Local Realism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0d0b;
+    --panel:#121613;
+    --panel-2:#182019;
+    --bezel:#2b332e;
+    --bezel-light:#3d473f;
+    --text:#dce8de;
+    --dim:#7c8a80;
+    --dim-2:#556059;
+    --green:#3ddc84;
+    --green-dim:rgba(61,220,132,.15);
+    --amber:#ffab40;
+    --amber-dim:rgba(255,171,64,.15);
+    --violet:#b57bff;
+    --violet-dim:rgba(181,123,255,.15);
+    --cream:#f0ede4;
+    --red:#ff6b6b;
+    --f-disp:'Space Grotesk',system-ui,sans-serif;
+    --f-mono:'IBM Plex Mono','SF Mono',Consolas,monospace;
+    --f-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #131a15 0%, transparent 60%),
+      var(--void);
+    color:var(--text);
+    font-family:var(--f-body);
+    min-height:100vh;
+  }
+  :focus-visible{outline:2px solid var(--violet); outline-offset:2px;}
+  .app{max-width:860px;margin:0 auto;padding:14px 12px 50px;}
+
+  /* ---------- Nameplate header ---------- */
+  .nameplate{
+    border:1px solid var(--bezel); border-radius:6px; background:var(--panel);
+    padding:14px 16px; position:relative; overflow:hidden; margin-bottom:14px;
+  }
+  .nameplate::before{
+    content:''; position:absolute; inset:0;
+    background:repeating-linear-gradient(115deg, rgba(255,255,255,.015) 0 2px, transparent 2px 5px);
+    pointer-events:none;
+  }
+  .nameplate .eyebrow{
+    font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; color:var(--dim-2);
+    text-transform:uppercase; display:flex; justify-content:space-between;
+  }
+  .nameplate h1{
+    font-family:var(--f-disp); font-weight:700; font-size:1.4rem; margin:6px 0 4px; letter-spacing:.01em;
+  }
+  .nameplate .sub{font-family:var(--f-mono); font-size:.74rem; color:var(--dim); line-height:1.5;}
+
+  /* ---------- Channel selector (tabs) ---------- */
+  nav.tabs{display:flex; gap:6px; margin:0 0 14px; overflow-x:auto; padding:2px 2px 6px;}
+  .tab-btn{
+    flex:0 0 auto; display:flex; align-items:center; gap:7px;
+    background:var(--panel); border:1px solid var(--bezel); color:var(--dim);
+    font-family:var(--f-mono); font-size:.72rem; letter-spacing:.03em;
+    padding:9px 12px 9px 10px; border-radius:5px; cursor:pointer; white-space:nowrap;
+  }
+  .tab-btn .led{width:7px;height:7px;border-radius:50%;background:var(--dim-2); flex:0 0 auto; transition:.2s;}
+  .tab-btn.active{border-color:var(--violet); color:var(--cream); background:var(--violet-dim);}
+  .tab-btn.active .led{background:var(--violet); box-shadow:0 0 6px var(--violet);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block; animation:fadeIn .3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- Panel module (card) ---------- */
+  .panel{
+    background:var(--panel); border:1px solid var(--bezel); border-radius:6px;
+    padding:16px; margin-bottom:12px;
+  }
+  .panel h2{font-family:var(--f-disp); font-size:1.02rem; margin:0 0 10px; font-weight:600;}
+  .panel h3{font-family:var(--f-mono); font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--violet); margin:14px 0 8px;}
+  .panel p{line-height:1.6; font-size:.9rem; color:#c6d1c9; margin:0 0 10px;}
+  .panel p:last-child{margin-bottom:0;}
+  .dim-text{color:var(--dim); font-size:.8rem;}
+  .eq{
+    font-family:var(--f-mono); text-align:center; font-size:.95rem; color:var(--cream);
+    background:var(--void); border:1px solid var(--bezel); border-radius:5px; padding:12px; margin:10px 0;
+    letter-spacing:.02em;
+  }
+
+  /* ---------- EPR mini-diagram (Tab 1) ---------- */
+  .epr-diagram{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:16px 0 6px;padding:20px 6px;background:var(--panel-2);border:1px solid var(--bezel);border-radius:6px;}
+  .epr-node{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;}
+  .epr-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-weight:600;font-size:.82rem;animation:pulse 2.6s ease-in-out infinite;}
+  .epr-node.alice .epr-icon{background:var(--green-dim);border:1.5px solid var(--green);color:var(--green);}
+  .epr-node.bob .epr-icon{background:var(--amber-dim);border:1.5px solid var(--amber);color:var(--amber);animation-delay:.5s;}
+  .epr-node.source .epr-icon{background:var(--violet-dim);border:1.5px solid var(--violet);color:var(--violet);animation-delay:.25s;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(0,0,0,0);}50%{box-shadow:0 0 12px currentColor;}}
+  @media (prefers-reduced-motion:reduce){.epr-icon{animation:none;}}
+  .epr-label{font-family:var(--f-mono);font-size:.64rem;color:var(--dim);}
+  .epr-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--bezel-light) 0 5px,transparent 5px 10px);min-width:16px;}
+
+  /* ---------- Stage (Tab 2, 2D + 3D views) ---------- */
+  .stage-wrap{background:var(--panel);border:1px solid var(--bezel);border-radius:6px;padding:6px;margin-bottom:12px;}
+  canvas{display:block;width:100%;height:auto;border-radius:3px;}
+  #stageCanvas{aspect-ratio:900/460;position:relative;overflow:hidden;border-radius:3px;background:radial-gradient(ellipse at 50% 28%, #10241a 0%, #060b08 78%);}
+  #stageCanvas canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;}
+  #stage2DCanvas{aspect-ratio:900/460;background:radial-gradient(ellipse at 50% 28%, #10241a 0%, #060b08 78%);display:none;}
+  #graphCanvas{aspect-ratio:900/440;}
+
+  .view-toggle{display:flex;width:fit-content;border:1px solid var(--bezel);border-radius:6px;overflow:hidden;margin-bottom:10px;}
+  .view-btn,.model-btn{background:var(--panel);color:var(--dim);border:none;border-right:1px solid var(--bezel);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.03em;padding:8px 13px;cursor:pointer;}
+  .view-btn:last-child,.model-btn:last-child{border-right:none;}
+  .view-btn.active,.model-btn.active{background:var(--violet-dim);color:var(--violet);}
+  .hv-hint{display:none;background:var(--panel-2);border:1px dashed var(--bezel);border-radius:6px;padding:10px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.55;color:#c6d1c9;}
+  .hv-hint.show{display:block;}
+  .hv-hint b{color:var(--cream);}
+
+  .controls-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .station-ctrl{flex:1 1 220px;background:var(--panel);border:1px solid var(--bezel);border-radius:6px;padding:12px 14px;border-left-width:3px;}
+  .station-ctrl.alice{border-left-color:var(--green);}
+  .station-ctrl.bob{border-left-color:var(--amber);}
+  .station-ctrl h4{margin:0 0 8px;font-family:var(--f-mono);font-size:.76rem;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;font-weight:600;}
+  .station-ctrl.alice h4{color:var(--green);}
+  .station-ctrl.bob h4{color:var(--amber);}
+  .angle-val{font-variant-numeric:tabular-nums;}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bezel);margin:10px 0 10px;}
+  .station-ctrl.alice input[type=range]{background:linear-gradient(var(--bezel),var(--bezel)) padding-box, var(--bezel);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:3px;background:var(--panel-2);border:2px solid var(--dim);cursor:pointer;}
+  .station-ctrl.alice input[type=range]::-webkit-slider-thumb{border-color:var(--green);}
+  .station-ctrl.bob input[type=range]::-webkit-slider-thumb{border-color:var(--amber);}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:3px;background:var(--panel-2);border:2px solid var(--dim);cursor:pointer;}
+  .station-ctrl.alice input[type=range]::-moz-range-thumb{border-color:var(--green);}
+  .station-ctrl.bob input[type=range]::-moz-range-thumb{border-color:var(--amber);}
+
+  .presets{display:flex;gap:6px;flex-wrap:wrap;}
+  .preset-btn{background:var(--panel-2);border:1px solid var(--bezel);color:var(--dim);font-family:var(--f-mono);border-radius:4px;padding:5px 8px;font-size:.68rem;cursor:pointer;}
+  .preset-btn:hover{border-color:var(--dim);}
+
+  button.primary{
+    background:var(--violet-dim); color:var(--violet); border:1px solid var(--violet);
+    font-family:var(--f-mono); text-transform:uppercase; letter-spacing:.05em; font-size:.78rem; font-weight:600;
+    padding:13px 16px; border-radius:5px; cursor:pointer;
+    box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  button.primary:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.35);}
+  button.secondary{
+    background:var(--panel-2); color:var(--dim); border:1px solid var(--bezel);
+    font-family:var(--f-mono); font-size:.72rem; padding:10px 13px; border-radius:5px; cursor:pointer;
+  }
+  .fire-panel{display:flex;flex-direction:column;gap:10px;}
+  .toggle-row{display:flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:.75rem;color:var(--dim);}
+  .switch{position:relative;width:38px;height:22px;flex:0 0 auto;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider-toggle{position:absolute;cursor:pointer;inset:0;background:var(--panel-2);border:1px solid var(--bezel);border-radius:3px;transition:.2s;}
+  .slider-toggle:before{content:"";position:absolute;height:14px;width:14px;left:3px;top:3px;background:var(--dim);border-radius:2px;transition:.2s;}
+  input:checked + .slider-toggle{background:var(--violet-dim);border-color:var(--violet);}
+  input:checked + .slider-toggle:before{transform:translateX(16px);background:var(--violet);}
+  select{background:var(--panel-2);color:var(--text);border:1px solid var(--bezel);border-radius:5px;font-family:var(--f-mono);font-size:.72rem;padding:7px 9px;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:6px;}
+  .stat-box{background:var(--panel-2);border:1px solid var(--bezel);border-radius:5px;padding:10px;text-align:center;}
+  .stat-box .num{font-family:var(--f-mono);font-size:1.1rem;font-weight:600;font-variant-numeric:tabular-nums;}
+  .stat-box .lbl{font-family:var(--f-mono);font-size:.6rem;color:var(--dim);margin-top:3px;letter-spacing:.03em;text-transform:uppercase;}
+
+  /* ---------- CHSH tab ---------- */
+  .chsh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .chsh-input-box{background:var(--panel-2);border:1px solid var(--bezel);border-radius:5px;padding:9px 11px;}
+  .chsh-input-box label{font-family:var(--f-mono);font-size:.68rem;color:var(--dim);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em;}
+  .chsh-input-box input[type=number]{width:100%;background:var(--void);border:1px solid var(--bezel);color:var(--text);padding:7px;border-radius:4px;font-family:var(--f-mono);font-size:.88rem;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-row > *{flex:1 1 140px;}
+
+  .gauge-track{position:relative;height:10px;border-radius:5px;background:var(--panel-2);border:1px solid var(--bezel);margin:26px 6px 10px;overflow:visible;}
+  .gauge-fill{position:absolute;left:0;top:-1px;bottom:-1px;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--violet));transition:width .5s ease;width:0%;}
+  .gauge-marker{position:absolute;top:-9px;width:1px;height:28px;background:var(--dim-2);}
+  .gauge-marker .mk-label{position:absolute;top:-17px;left:0;transform:translateX(-50%);font-family:var(--f-mono);font-size:.6rem;color:var(--dim);white-space:nowrap;}
+  .s-display{text-align:center;margin:4px 0 16px;}
+  .s-display .big{font-family:var(--f-mono);font-size:1.9rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--cream);}
+  .s-display .verdict{font-family:var(--f-mono);font-size:.76rem;margin-top:6px;font-weight:500;}
+  .verdict.violated{color:var(--green);}
+  .verdict.notyet{color:var(--dim);}
+
+  .e-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;margin-top:10px;}
+  .e-item{background:var(--panel-2);border:1px solid var(--bezel);border-radius:5px;padding:8px 10px;font-family:var(--f-mono);font-size:.75rem;}
+  .e-item .k{color:var(--dim);}
+  .e-item .v{font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums;}
+
+  details{background:var(--panel-2);border:1px solid var(--bezel);border-radius:6px;padding:11px 13px;margin-top:12px;}
+  details summary{cursor:pointer;font-family:var(--f-mono);font-size:.78rem;font-weight:600;color:var(--violet);letter-spacing:.02em;}
+  details p{margin-top:10px;}
+
+  @media(max-width:480px){
+    .chsh-grid{grid-template-columns:1fr;}
+    .nameplate h1{font-size:1.2rem;}
+  }
+
+  /* ---------- Kid-mode sidebar ---------- */
+  .kid-fab{
+    position:fixed; right:14px; bottom:14px; z-index:30;
+    background:var(--panel); border:1.5px solid var(--violet); color:var(--violet);
+    font-family:var(--f-mono); font-size:.72rem; font-weight:600; letter-spacing:.02em;
+    padding:11px 15px; border-radius:24px; cursor:pointer;
+    box-shadow:0 4px 18px rgba(0,0,0,.45);
+  }
+  .kid-backdrop{position:fixed;inset:0;background:rgba(5,7,6,.62);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;}
+  .kid-backdrop.open{opacity:1;pointer-events:auto;}
+  .kid-sidebar{
+    position:fixed; top:0; right:0; height:100%; width:min(430px,90vw);
+    background:var(--panel); border-left:1px solid var(--bezel);
+    transform:translateX(100%); transition:transform .3s ease;
+    z-index:50; display:flex; flex-direction:column;
+    box-shadow:-10px 0 34px rgba(0,0,0,.5);
+  }
+  .kid-sidebar.open{transform:translateX(0);}
+  .kid-sidebar-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px; border-bottom:1px solid var(--bezel); flex:0 0 auto;
+    font-family:var(--f-mono); font-size:.74rem; letter-spacing:.06em; color:var(--violet); font-weight:600;
+  }
+  .kid-close{background:var(--panel-2);border:1px solid var(--bezel);color:var(--dim);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:.9rem;flex:0 0 auto;}
+  .kid-sidebar-body{padding:16px 18px 40px; overflow-y:auto; flex:1 1 auto;}
+  .kid-sidebar-body h3{font-family:var(--f-disp);font-size:1.02rem;color:var(--cream);margin:20px 0 8px;}
+  .kid-sidebar-body h3:first-child{margin-top:0;}
+  .kid-sidebar-body p{font-family:var(--f-body);font-size:.92rem;line-height:1.65;color:#c6d1c9;margin:0 0 4px;}
+  .kid-sidebar-body b{color:var(--cream);}
+  .kid-bridge{margin-top:20px;padding-top:14px;border-top:1px dashed var(--bezel);font-size:.76rem;color:var(--dim);font-family:var(--f-mono);line-height:1.6;}
+  @media(max-width:380px){ .kid-fab span.full{display:none;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="nameplate">
+    <div class="eyebrow"><span>MODEL EPR-64</span><span>LOCAL REALISM TEST SET</span></div>
+    <h1>Bell's Theorem</h1>
+    <div class="sub">Why Einstein's "hidden variables" can't explain what entangled particles do — an apparatus you operate yourself.</div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="puzzle"><span class="led"></span>1 · THE PUZZLE</button>
+    <button class="tab-btn" data-tab="play"><span class="led"></span>2 · PLAY THE GAME</button>
+    <button class="tab-btn" data-tab="compare"><span class="led"></span>3 · CLASSICAL VS QUANTUM</button>
+    <button class="tab-btn" data-tab="chsh"><span class="led"></span>4 · THE BELL TEST</button>
+  </nav>
+
+  <!-- TAB 1: PUZZLE -->
+  <section id="tab-puzzle" class="tab-panel active">
+    <div class="panel">
+      <h2>Einstein's challenge</h2>
+      <p>In 1935 Einstein, Podolsky and Rosen pointed out something strange in quantum mechanics. Two particles can interact and fly apart, yet remain <b>entangled</b> — measuring one seems to instantly tell you about the other, no matter how far away it is.</p>
+      <p>Einstein refused to accept genuine "spooky action at a distance." He argued each particle must secretly carry a fixed set of answers — a <b>hidden variable</b> — decided the moment they were created. No spookiness, just information physicists hadn't found a way to see yet.</p>
+
+      <div class="epr-diagram">
+        <div class="epr-node alice"><div class="epr-icon">A</div><div class="epr-label">ALICE</div></div>
+        <div class="epr-line"></div>
+        <div class="epr-node source"><div class="epr-icon">✦</div><div class="epr-label">SOURCE</div></div>
+        <div class="epr-line"></div>
+        <div class="epr-node bob"><div class="epr-icon">B</div><div class="epr-label">BOB</div></div>
+      </div>
+
+      <h3>Two competing pictures</h3>
+      <p><b>Local realism (Einstein):</b> each particle has definite, pre-set properties for every possible measurement, and Alice's choice of measurement can't instantly affect Bob's distant particle.</p>
+      <p><b>Quantum mechanics:</b> no pre-set answers exist — outcomes are genuinely random until measured, yet the two particles' randomness stays perfectly correlated.</p>
+
+      <h3>Bell's breakthrough</h3>
+      <p>For 29 years this looked like pure philosophy — untestable. In 1964, John Stewart Bell found the crack: if local realism is true, there's a strict mathematical <b>limit</b> on how correlated Alice's and Bob's results can be, no matter which hidden-variable theory you use. Quantum mechanics predicts that limit gets broken.</p>
+      <p class="dim-text">That's a real, numerical, testable prediction — not philosophy. Operate the apparatus yourself in the next three tabs →</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: PLAY -->
+  <section id="tab-play" class="tab-panel">
+    <div class="panel" style="padding:12px 16px;">
+      <p style="margin:0;">Each disc's <span style="color:var(--violet);font-weight:600;">marker</span> shows the axis it's set to measure. What decides the outcome isn't either angle alone — it's the <b>gap between them, Δθ</b>. Rotate the discs into line and the pair always disagrees; cross them at 90° and it's pure coin-flip noise. <b>−cos Δθ</b> is nature's exact rule for everything in between.</p>
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="3d">◨ 3D SCENE</button>
+      <button class="view-btn" data-view="2d">◧ 2D DIAL</button>
+    </div>
+    <div class="view-toggle">
+      <button class="model-btn active" data-model="quantum">⚛ QUANTUM</button>
+      <button class="model-btn" data-model="hidden">🧭 HIDDEN VARIABLE</button>
+    </div>
+    <div class="hv-hint" id="hvHint"><b>Solid</b> colored line = the axis you chose — moves live as you drag the slider. <b>Dotted</b> line = the divider your axis draws through the circle, so it moves with the slider too. <b>Dashed white needle</b> = the particle's secret direction — fresh and random on every fire (a new pair, a new secret), but always the <b>same needle on both discs</b> within one fire, since it's shared from the source. Whichever side of the dotted line the needle lands on decides +1 or −1.</div>
+    <div class="stage-wrap">
+      <div id="stageCanvas"></div>
+      <canvas id="stage2DCanvas"></canvas>
+    </div>
+
+    <div class="controls-row">
+      <div class="station-ctrl alice">
+        <h4>ALICE — CH.A AXIS <span class="angle-val" id="angleAValue">000°</span></h4>
+        <input type="range" id="angleASlider" min="0" max="359" value="0">
+        <div class="presets" data-target="A">
+          <button class="preset-btn" data-angle="0">0°</button>
+          <button class="preset-btn" data-angle="45">45°</button>
+          <button class="preset-btn" data-angle="90">90°</button>
+          <button class="preset-btn" data-angle="135">135°</button>
+        </div>
+      </div>
+
+      <div class="station-ctrl bob">
+        <h4>BOB — CH.B AXIS <span class="angle-val" id="angleBValue">045°</span></h4>
+        <input type="range" id="angleBSlider" min="0" max="359" value="45">
+        <div class="presets" data-target="B">
+          <button class="preset-btn" data-angle="0">0°</button>
+          <button class="preset-btn" data-angle="45">45°</button>
+          <button class="preset-btn" data-angle="90">90°</button>
+          <button class="preset-btn" data-angle="135">135°</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel fire-panel">
+      <button class="primary" id="firePairBtn">FIRE ENTANGLED PAIR</button>
+      <div class="toggle-row">
+        <label class="switch">
+          <input type="checkbox" id="autoFireToggle">
+          <span class="slider-toggle"></span>
+        </label>
+        <span>AUTO-FIRE</span>
+        <select id="autoSpeedSelect" style="margin-left:auto;">
+          <option value="900">SLOW</option>
+          <option value="450" selected>NORMAL</option>
+          <option value="150">FAST</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="display:flex;justify-content:space-between;align-items:center;">Results <button class="secondary" id="resetStatsBtn">RESET</button></h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="trialCount">0</div><div class="lbl">trials</div></div>
+        <div class="stat-box"><div class="num" id="deltaTheta" style="color:var(--cream)">45°</div><div class="lbl">Δθ angle gap</div></div>
+        <div class="stat-box"><div class="num" id="sameCount" style="color:var(--green)">0</div><div class="lbl">same</div></div>
+        <div class="stat-box"><div class="num" id="diffCount" style="color:var(--red)">0</div><div class="lbl">different</div></div>
+        <div class="stat-box"><div class="num" id="empiricalE">—</div><div class="lbl">measured E</div></div>
+        <div class="stat-box"><div class="num" id="theoreticalEBox" style="color:var(--violet)">—</div><div class="lbl" id="theoryLabel">quantum −cos θ</div></div>
+      </div>
+      <p class="dim-text" style="margin-top:10px;">Alice's own results, taken alone, look like a random coin flip — 50/50 no matter her angle. The correlation only shows up when you compare her results to Bob's afterward. No signal ever travels between them.</p>
+    </div>
+  </section>
+
+  <!-- TAB 3: COMPARE -->
+  <section id="tab-compare" class="tab-panel">
+    <div class="panel">
+      <h2>Correlation vs. angle difference (θ)</h2>
+      <p>The <span style="color:var(--violet);font-weight:600;">quantum</span> trace is what entangled particles actually do. The <span style="color:var(--amber);font-weight:600;">classical</span> trace is the best a simple local hidden-variable model can manage. They agree at 0°, 90°, 180° — and disagree most around 45° and 135°. That gap is exactly what the Bell test hunts for.</p>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="graphCanvas"></canvas>
+    </div>
+    <div class="panel btn-row">
+      <button class="primary" id="runSweepBtn">▶ SIMULATE &amp; PLOT SAMPLES</button>
+      <button class="secondary" id="clearSweepBtn">CLEAR</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: CHSH -->
+  <section id="tab-chsh" class="tab-panel">
+    <div class="panel">
+      <h2>The CHSH Bell test</h2>
+      <p>Give Alice two possible settings (<b>a</b>, <b>a′</b>) and Bob two (<b>b</b>, <b>b′</b>). Combine all four correlations into one number:</p>
+      <div class="eq">S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)</div>
+      <p>Any local hidden-variable theory is forced to keep <b>|S| ≤ 2</b>. Quantum mechanics can reach <b>2√2 ≈ 2.83</b>.</p>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0;">Choose the four settings</h3>
+      <div class="chsh-grid">
+        <div class="chsh-input-box"><label>Alice — a</label><input type="number" id="chshA" value="0" min="0" max="359"></div>
+        <div class="chsh-input-box"><label>Alice — a′</label><input type="number" id="chshAPrime" value="90" min="0" max="359"></div>
+        <div class="chsh-input-box"><label>Bob — b</label><input type="number" id="chshB" value="45" min="0" max="359"></div>
+        <div class="chsh-input-box"><label>Bob — b′</label><input type="number" id="chshBPrime" value="135" min="0" max="359"></div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" id="chshOptimalBtn">USE OPTIMAL ANGLES</button>
+        <button class="primary" id="chshRunBtn">RUN 400 TRIALS / SETTING</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="s-display">
+        <div class="big" id="chshSValue">S = —</div>
+        <div class="verdict notyet" id="chshVerdict">Run the test to see if local realism survives</div>
+      </div>
+      <div class="gauge-track">
+        <div class="gauge-fill" id="gaugeFill"></div>
+        <div class="gauge-marker" style="left:70.7%"><span class="mk-label">CLASSICAL ≤2</span></div>
+        <div class="gauge-marker" style="left:100%"><span class="mk-label">QUANTUM 2.83</span></div>
+      </div>
+      <div class="e-list">
+        <div class="e-item"><span class="k">E(a,b) </span><span class="v" id="e_ab">—</span></div>
+        <div class="e-item"><span class="k">E(a,b′) </span><span class="v" id="e_abp">—</span></div>
+        <div class="e-item"><span class="k">E(a′,b) </span><span class="v" id="e_apb">—</span></div>
+        <div class="e-item"><span class="k">E(a′,b′) </span><span class="v" id="e_apbp">—</span></div>
+      </div>
+      <button class="secondary" id="chshResetBtn" style="margin-top:12px;width:100%;">RESET TRIALS</button>
+    </div>
+
+    <details>
+      <summary>Why can't a hidden-variable theory beat 2?</summary>
+      <p>Suppose every answer is fixed in advance: Alice's response to setting a is some number A, to a′ is A′; Bob's response to b is B, to b′ is B′ — each either +1 or −1. Look at this combination for one particle pair:</p>
+      <div class="eq" style="font-size:.85rem;">A(B−B′) + A′(B+B′)</div>
+      <p>Since B and B′ are each ±1, either B=B′ (so B−B′=0 and B+B′=±2) or B≠B′ (so B+B′=0 and B−B′=±2). Either way the whole expression is always exactly ±2 — for every possible pair of hidden values. Average that over many trials and you get S itself, so |S| can never climb above 2. Quantum mechanics blows straight through that wall.</p>
+    </details>
+
+    <div class="panel">
+      <h3 style="margin-top:0;">This isn't just theory</h3>
+      <p>Alain Aspect ran the first decisive experiments in the early 1980s. Later experiments — by Anton Zeilinger's group and others — closed the loopholes skeptics had raised, one by one. Nature sides with quantum mechanics every time, which is why Aspect, John Clauser (yes — the C in CHSH), and Zeilinger shared the 2022 Nobel Prize in Physics for exactly this work.</p>
+    </div>
+  </section>
+
+</div>
+
+<button id="kidModeBtn" class="kid-fab">🧒 <span class="full">Explain for a kid</span></button>
+<div id="kidBackdrop" class="kid-backdrop"></div>
+<aside id="kidSidebar" class="kid-sidebar" aria-label="Kid-friendly explanation of Bell's theorem">
+  <div class="kid-sidebar-head">
+    <span>🧒 EXPLAIN IT FOR A KID</span>
+    <button id="kidCloseBtn" class="kid-close" aria-label="Close">✕</button>
+  </div>
+  <div class="kid-sidebar-body">
+    <h3>📦 The Mystery</h3>
+    <p>Alice and Bob each get a special box from the same machine. They fly far apart — no talking allowed — then open their boxes. Somehow, what's inside always seems to "know" about the other box, every single time, even though the boxes never sent each other any signal.</p>
+
+    <h3>🧤 Einstein's Guess</h3>
+    <p>Einstein said: that's not real magic. It's like packing a left glove in one box and a right glove in another, then mixing them up. Of course they match when you open them — it was decided the moment you packed them, long before anyone looked. No spooky signal needed, just a secret already written inside.</p>
+
+    <h3>💡 Bell's Clever Idea</h3>
+    <p>For thirty years nobody could tell which guess was true — "real magic" or "secret gloves" — because both guesses predicted the exact same thing, as long as you always tested the boxes the same way.</p>
+    <p>Then in 1964, John Bell had a brilliant idea. What if Alice and Bob tested their boxes lots of <b>different</b> ways — many different angles, picked randomly, after the boxes were already flying apart?</p>
+    <p>Bell did the math and found something wonderful: if the boxes really are secretly pre-packed, like gloves, there's a hard limit to how well Alice's and Bob's answers can ever match up. No trick can climb over that wall. Ever.</p>
+
+    <h3>🎲 The Game</h3>
+    <p>Here's that wall, as a simple game. A referee flips two coins, showing one to Alice and one to Bob (they still can't see each other). Each shouts back YES or NO. They win the round if their two answers follow one simple rule based on the referee's coins.</p>
+    <p>If Alice and Bob agree on a plan beforehand — <b>any</b> plan, no matter how clever — the best they can ever do is win <b>3 out of every 4 rounds</b>. Nothing decided in advance can do better. That's Bell's wall.</p>
+
+    <h3>✨ Real Particles Break the Wall</h3>
+    <p>Scientists built real Alice-and-Bob boxes using actual entangled particles and played this exact game in real labs. The particles didn't just tie the 3-out-of-4 record — they smashed it, winning about <b>85 out of every 100 rounds</b>.</p>
+    <p>Nothing "secretly decided in advance" can ever beat 75%. Real entangled particles do. So whatever they're doing, it is <b>not</b> a secret plan made in advance. Something genuinely strange really is going on.</p>
+
+    <h3>🏆 Why Anyone Should Care</h3>
+    <p>This wasn't just winning an argument. Scientists now run this exact game to prove a quantum computer's particles are really entangled, and to build codes that are safe because cheating would show up as a lower score. In 2022, three scientists won the Nobel Prize for finally running this test so cleanly that no excuse was left standing. Einstein's gloves lost. The universe really is that strange.</p>
+
+    <p class="kid-bridge">Grown-up physicists write this same wall as a number called S. "Secret plan" theories are capped at S ≤ 2. Real experiments — and the Bell Test tab in this tool — reach about S = 2.83. Same wall, same magic, just written in numbers instead of a game.</p>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  currentTab: 'puzzle',
+  angleA: 0,
+  angleB: 45,
+  trials: [],
+  autoFireTimer: null,
+  rafId3D: null,
+  rafId2D: null,
+  sweepPoints: [],
+  hiddenLambda: null,
+};
+
+function toRad(d){ return d * Math.PI/180; }
+
+// ============================================================
+// PHYSICS  (singlet-state correlation, E(theta) = -cos(theta))
+// ============================================================
+function simulateTrial(aDeg, bDeg){
+  const theta = toRad(bDeg - aDeg);
+  const resultA = Math.random() < 0.5 ? 1 : -1;
+  const sin2 = Math.pow(Math.sin(theta/2), 2);
+  let resultB;
+  if(resultA === 1){
+    resultB = Math.random() < sin2 ? 1 : -1;
+  } else {
+    resultB = Math.random() < sin2 ? -1 : 1;
+  }
+  return {aDeg, bDeg, resultA, resultB};
+}
+function theoreticalE(aDeg, bDeg){
+  return -Math.cos(toRad(bDeg - aDeg));
+}
+function naiveLHV_E(thetaDeg){
+  let t = ((thetaDeg % 360) + 360) % 360;
+  if(t > 180) t = 360 - t;
+  return -1 + (2*t/180);
+}
+// Local hidden-variable model: a random "needle" direction lambda, shared by
+// both particles. Each side's own axis draws a dividing line through the
+// circle; whichever half the needle falls in decides +1/-1. This is the
+// exact mechanism behind naiveLHV_E above.
+function simulateTrialHV(aDeg, bDeg, lambdaDeg){
+  const a = toRad(aDeg), b = toRad(bDeg), lam = toRad(lambdaDeg);
+  const resultA = (Math.cos(lam-a) >= 0) ? 1 : -1;
+  const resultB = (Math.cos(lam-b) >= 0) ? -1 : 1;
+  return {aDeg, bDeg, resultA, resultB};
+}
+function empiricalE(trials){
+  if(!trials.length) return null;
+  const s = trials.reduce((acc,t)=>acc + t.resultA*t.resultB, 0);
+  return s/trials.length;
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const name = btn.dataset.tab;
+    document.getElementById('tab-'+name).classList.add('active');
+    state.currentTab = name;
+    if(name === 'play'){ startStageLoop(); } else { stopStageLoop(); stopAutoFire(); }
+    if(name === 'compare'){ drawGraph(); }
+  });
+});
+
+// ============================================================
+// CANVAS SETUP HELPER
+// ============================================================
+function setupCanvas(canvas, w, h){
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = w*dpr;
+  canvas.height = h*dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+
+// ============================================================
+// PLAY TAB — 3D STAGE (Three.js)
+// ============================================================
+const stageContainer = document.getElementById('stageCanvas');
+const COL_A_HEX = 0x3ddc84, COL_B_HEX = 0xffab40, COL_Q_HEX = 0xb57bff;
+const STATION_DIST = 210, DISC_Y = 155, SOURCE_Y = 34;
+
+let renderer, scene, camera, aliceRig, bobRig, sourceMesh;
+const threeEffects = [];
+
+function foldTheta(d){
+  let t = ((d % 360) + 360) % 360;
+  if(t > 180) t = 360 - t;
+  return t;
+}
+
+function buildStation(x, colorHex, label, colorStr){
+  const rig = new THREE.Group();
+  rig.position.set(x, 0, 0);
+
+  const bodyMat = new THREE.MeshStandardMaterial({color:0x151a16, emissive:colorHex, emissiveIntensity:0.22, roughness:0.65, metalness:0.1});
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(15,19,40,14), bodyMat);
+  body.position.y = 20;
+  rig.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(14,20,16), bodyMat);
+  head.position.y = 52;
+  rig.add(head);
+  const eyeMat = new THREE.MeshBasicMaterial({color:colorHex});
+  [-5,5].forEach(ex=>{
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(1.5,8,8), eyeMat);
+    eye.position.set(ex,53,12.5);
+    rig.add(eye);
+  });
+
+  const discPivot = new THREE.Group();
+  discPivot.position.y = DISC_Y;
+  rig.add(discPivot);
+
+  const discMat = new THREE.MeshStandardMaterial({color:colorHex, transparent:true, opacity:0.15, side:THREE.DoubleSide, roughness:0.5});
+  discPivot.add(new THREE.Mesh(new THREE.CircleGeometry(44,40), discMat));
+
+  const rimMat = new THREE.MeshBasicMaterial({color:colorHex, side:THREE.DoubleSide, transparent:true, opacity:0.9});
+  discPivot.add(new THREE.Mesh(new THREE.RingGeometry(42.5,45.5,40), rimMat));
+
+  const tickMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.45});
+  for(let t=0;t<360;t+=30){
+    const major = t%90===0;
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(major?2.4:1.4, major?9:5, 1), tickMat);
+    const r = t*Math.PI/180;
+    tick.position.set(Math.sin(r)*42, Math.cos(r)*42, 0.6);
+    tick.rotation.z = -r;
+    discPivot.add(tick);
+  }
+
+  const markerPivot = new THREE.Group();
+  discPivot.add(markerPivot);
+  const markerMat = new THREE.MeshStandardMaterial({color:colorHex, emissive:colorHex, emissiveIntensity:0.7});
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,38,10), markerMat);
+  bar.position.y = 19;
+  markerPivot.add(bar);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(4.6,11,10), markerMat);
+  tip.position.y = 41;
+  markerPivot.add(tip);
+  markerPivot.add(new THREE.Mesh(new THREE.SphereGeometry(4.6,12,10), markerMat));
+
+  // Dividing line: a child of markerPivot so it always stays perpendicular
+  // to the marker, automatically, as the marker rotates. Drawn along local X.
+  const dividerMat = new THREE.LineDashedMaterial({color:0xffffff, dashSize:2.5, gapSize:3, transparent:true, opacity:0.4});
+  const dividerGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-42,0,0.3), new THREE.Vector3(42,0,0.3)]);
+  const dividerLine = new THREE.Line(dividerGeo, dividerMat);
+  dividerLine.computeLineDistances();
+  dividerLine.visible = false;
+  markerPivot.add(dividerLine);
+
+  // Hidden-variable "needle": independent of the marker, rotated to lambda
+  // only when hidden-variable mode fires a trial.
+  const needlePivot = new THREE.Group();
+  discPivot.add(needlePivot);
+  const needleMat = new THREE.LineDashedMaterial({color:0xe8e8ee, dashSize:3.5, gapSize:2.8});
+  const needleGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0.6), new THREE.Vector3(0,40,0.6)]);
+  const needleLine = new THREE.Line(needleGeo, needleMat);
+  needleLine.computeLineDistances();
+  needlePivot.add(needleLine);
+  const needleTip = new THREE.Mesh(new THREE.SphereGeometry(2.4,10,10), new THREE.MeshBasicMaterial({color:0xe8e8ee}));
+  needleTip.position.set(0,40,0.6);
+  needlePivot.add(needleTip);
+  needlePivot.visible = false;
+
+  const nameSprite = makeNameSprite(label, colorStr);
+  nameSprite.position.set(0, 94, 0);
+  rig.add(nameSprite);
+
+  return {rig, discPivot, markerPivot, needlePivot};
+}
+
+function applyAngles(){
+  if(!aliceRig) return;
+  aliceRig.markerPivot.rotation.z = -toRad(state.angleA);
+  bobRig.markerPivot.rotation.z = -toRad(state.angleB);
+}
+function applyHiddenVariable(lambdaDeg){
+  if(!aliceRig) return;
+  const rot = -toRad(lambdaDeg);
+  aliceRig.needlePivot.rotation.z = rot;
+  bobRig.needlePivot.rotation.z = rot;
+}
+function setHVVisible3D(visible){
+  if(!aliceRig) return;
+  aliceRig.needlePivot.visible = visible;
+  bobRig.needlePivot.visible = visible;
+  aliceRig.markerPivot.children.forEach(c=>{ if(c.type==='Line') c.visible = visible; });
+  bobRig.markerPivot.children.forEach(c=>{ if(c.type==='Line') c.visible = visible; });
+}
+
+function initThree(){
+  scene = new THREE.Scene();
+  const w = Math.max(stageContainer.clientWidth,2), h = Math.max(stageContainer.clientHeight,2);
+  camera = new THREE.PerspectiveCamera(40, w/h, 1, 3000);
+  camera.position.set(0, 165, 470);
+  camera.lookAt(0, 96, 0);
+
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.setSize(w,h,false);
+  stageContainer.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x3a4540, 1.5));
+  const violetLight = new THREE.PointLight(COL_Q_HEX, 2.4, 700);
+  violetLight.position.set(0,120,140);
+  scene.add(violetLight);
+  const key = new THREE.DirectionalLight(0xffffff, 0.55);
+  key.position.set(150,260,200);
+  scene.add(key);
+
+  scene.add(new THREE.GridHelper(760, 22, 0x2b332e, 0x171d19));
+
+  sourceMesh = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(15,0),
+    new THREE.MeshStandardMaterial({color:COL_Q_HEX, emissive:COL_Q_HEX, emissiveIntensity:0.9, roughness:0.25, metalness:0.3})
+  );
+  sourceMesh.position.set(0,SOURCE_Y,0);
+  scene.add(sourceMesh);
+
+  const beamMat = new THREE.LineDashedMaterial({color:0x3d473f, dashSize:6, gapSize:5});
+  [-1,1].forEach(sign=>{
+    const pts = [new THREE.Vector3(sign*18,SOURCE_Y,0), new THREE.Vector3(sign*STATION_DIST,DISC_Y,0)];
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(geo, beamMat);
+    line.computeLineDistances();
+    scene.add(line);
+  });
+
+  aliceRig = buildStation(-STATION_DIST, COL_A_HEX, 'ALICE · CH.A', '#3ddc84');
+  bobRig = buildStation(STATION_DIST, COL_B_HEX, 'BOB · CH.B', '#ffab40');
+  scene.add(aliceRig.rig);
+  scene.add(bobRig.rig);
+  aliceRig.discPivot.lookAt(camera.position);
+  bobRig.discPivot.lookAt(camera.position);
+  applyAngles();
+}
+
+function resizeThreeRenderer(){
+  if(!renderer) return;
+  const w = stageContainer.clientWidth, h = stageContainer.clientHeight;
+  if(w<2||h<2) return;
+  renderer.setSize(w,h,false);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resizeThreeRenderer);
+
+function makeLabelSprite(text, color){
+  const cnv = document.createElement('canvas');
+  cnv.width=160; cnv.height=72;
+  const c2 = cnv.getContext('2d');
+  c2.font = "600 40px 'IBM Plex Mono', monospace";
+  c2.fillStyle = color;
+  c2.textAlign='center'; c2.textBaseline='middle';
+  c2.fillText(text, 80, 38);
+  const tex = new THREE.CanvasTexture(cnv);
+  const mat = new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false});
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(46,20,1);
+  return sprite;
+}
+function makeNameSprite(text, color){
+  const cnv = document.createElement('canvas');
+  cnv.width=320; cnv.height=72;
+  const c2 = cnv.getContext('2d');
+  c2.font = "600 32px 'IBM Plex Mono', monospace";
+  c2.fillStyle = color;
+  c2.textAlign='center'; c2.textBaseline='middle';
+  c2.fillText(text, 160, 38);
+  const tex = new THREE.CanvasTexture(cnv);
+  const mat = new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false});
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(68,15,1);
+  return sprite;
+}
+function spawnParticle(from, to, color){
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(4.5,10,10), new THREE.MeshBasicMaterial({color}));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  threeEffects.push({type:'particle', mesh, start:performance.now(), duration:550, from:from.clone(), to:to.clone()});
+}
+function spawnLabel(pos, text, color){
+  const sprite = makeLabelSprite(text, color);
+  sprite.position.copy(pos);
+  scene.add(sprite);
+  threeEffects.push({type:'label', mesh:sprite, start:performance.now(), duration:900, baseY:pos.y});
+}
+
+function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
+
+function updateThreeEffects(t){
+  for(let i=threeEffects.length-1;i>=0;i--){
+    const fx = threeEffects[i];
+    const p = Math.min(1,(t-fx.start)/fx.duration);
+    if(fx.type==='particle'){
+      fx.mesh.position.lerpVectors(fx.from, fx.to, easeOutCubic(p));
+      fx.mesh.position.y += Math.sin(p*Math.PI)*20;
+    } else if(fx.type==='label'){
+      const alpha = p<0.15 ? p/0.15 : 1-((p-0.15)/0.85);
+      fx.mesh.material.opacity = Math.max(0,alpha);
+      fx.mesh.position.y = fx.baseY + p*24;
+    }
+    if(p>=1){
+      scene.remove(fx.mesh);
+      if(fx.mesh.geometry) fx.mesh.geometry.dispose();
+      if(fx.mesh.material.map) fx.mesh.material.map.dispose();
+      fx.mesh.material.dispose();
+      threeEffects.splice(i,1);
+    }
+  }
+}
+
+function sourcePulse(t){
+  if(!sourceMesh) return;
+  sourceMesh.scale.setScalar(REDUCED_MOTION ? 1 : 1 + 0.08*Math.sin(t/450));
+}
+
+function stage3DFrame(t){
+  sourcePulse(t);
+  updateThreeEffects(t);
+  renderer.render(scene, camera);
+  state.rafId3D = requestAnimationFrame(stage3DFrame);
+}
+function start3DLoop(){
+  if(!renderer){
+    try{ initThree(); } catch(err){
+      console.error('3D init failed:', err);
+      stageContainer.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#7c8a80;font-family:var(--f-mono);font-size:.8rem;">3D renderer unavailable — check your connection and reload.</div>';
+      return;
+    }
+  }
+  if(!state.rafId3D) state.rafId3D = requestAnimationFrame(stage3DFrame);
+}
+function stop3DLoop(){ if(state.rafId3D){ cancelAnimationFrame(state.rafId3D); state.rafId3D=null; } }
+
+// ============================================================
+// PLAY TAB — 2D STAGE (flat instrument-dial view)
+// ============================================================
+const stage2DCanvas = document.getElementById('stage2DCanvas');
+const D2_W=900, D2_H=460, D2_ALICE_X=150, D2_BOB_X=750, D2_MID_Y=195, D2_DIAL_R=54, D2_SOURCE_Y=195;
+const D2_COL_A='#3ddc84', D2_COL_B='#ffab40', D2_COL_Q='#b57bff';
+let sctx2d = setupCanvas(stage2DCanvas, D2_W, D2_H);
+const effects2D = [];
+
+function draw2DReadout(ctx, cx, cy, angleDeg, color){
+  const w=64,h=24;
+  ctx.save();
+  ctx.fillStyle = '#060b08';
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth=1;
+  ctx.fillRect(cx-w/2,cy-h/2,w,h);
+  ctx.strokeRect(cx-w/2,cy-h/2,w,h);
+  ctx.fillStyle = color;
+  ctx.font = "600 13px 'IBM Plex Mono', monospace";
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(String(Math.round(angleDeg)).padStart(3,'0')+'°', cx, cy+1);
+  ctx.restore();
+}
+function draw2DDial(ctx, cx, cy, angleDeg, color){
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx,cy,D2_DIAL_R,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth=2;
+  ctx.stroke();
+  for(let t=0;t<360;t+=15){
+    const major = (t%90===0);
+    const r = toRad(t-90);
+    const inner = major ? D2_DIAL_R-10 : D2_DIAL_R-5;
+    const x1=cx+Math.cos(r)*inner, y1=cy+Math.sin(r)*inner;
+    const x2=cx+Math.cos(r)*D2_DIAL_R, y2=cy+Math.sin(r)*D2_DIAL_R;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    ctx.strokeStyle= major? 'rgba(255,255,255,0.35)':'rgba(255,255,255,0.15)';
+    ctx.lineWidth= major?2:1;
+    ctx.stroke();
+  }
+  const rad = toRad(angleDeg-90);
+  const px = cx+Math.cos(rad)*(D2_DIAL_R-9), py = cy+Math.sin(rad)*(D2_DIAL_R-9);
+  ctx.save();
+  ctx.shadowColor = color; ctx.shadowBlur = REDUCED_MOTION?0:8;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.restore();
+}
+function draw2DCharacter(ctx, cx, cy, color, label){
+  ctx.save();
+  ctx.beginPath();
+  if(ctx.roundRect){ ctx.roundRect(cx-24,cy-6,48,42,8); } else { ctx.rect(cx-24,cy-6,48,42); }
+  ctx.fillStyle = color+'26';
+  ctx.strokeStyle = color;
+  ctx.lineWidth=1.5;
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx,cy-20,16,0,Math.PI*2);
+  ctx.fillStyle = color+'26';
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(cx-5,cy-20,2,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+5,cy-20,2,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = "600 12px 'IBM Plex Mono', monospace";
+  ctx.textAlign='center';
+  ctx.fillText(label, cx, cy+58);
+  ctx.restore();
+}
+function draw2DSource(ctx, t){
+  const cx = D2_W/2, cy = D2_SOURCE_Y;
+  const pulse = REDUCED_MOTION ? 1 : 1 + 0.15*Math.sin(t/450);
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,26*pulse);
+  grad.addColorStop(0,'rgba(181,123,255,0.85)');
+  grad.addColorStop(1,'rgba(181,123,255,0)');
+  ctx.fillStyle=grad;
+  ctx.beginPath();ctx.arc(cx,cy,26*pulse,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle='#efe4ff';ctx.fill();
+  ctx.fillStyle='#b57bff';ctx.font="600 11px 'IBM Plex Mono', monospace";ctx.textAlign='center';
+  ctx.fillText('SOURCE', cx, cy-46);
+}
+function draw2DPaths(ctx){
+  ctx.save();
+  ctx.setLineDash([5,7]);
+  ctx.strokeStyle='rgba(255,255,255,0.1)';
+  ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(D2_W/2-24,D2_SOURCE_Y);ctx.lineTo(D2_ALICE_X,D2_MID_Y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(D2_W/2+24,D2_SOURCE_Y);ctx.lineTo(D2_BOB_X,D2_MID_Y);ctx.stroke();
+  ctx.restore();
+}
+function draw2DHiddenVariable(ctx, cx, cy, markerAngleDeg, lambdaDeg, r){
+  ctx.save();
+  // dotted divider: full diameter, perpendicular to this station's marker
+  const dRad = toRad((markerAngleDeg+90)-90);
+  const dx = Math.cos(dRad)*r, dy = Math.sin(dRad)*r;
+  ctx.setLineDash([2,4]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx-dx,cy-dy); ctx.lineTo(cx+dx,cy+dy); ctx.stroke();
+  // dashed needle: the shared secret direction lambda
+  const nRad = toRad(lambdaDeg-90);
+  const nx = cx+Math.cos(nRad)*r, ny = cy+Math.sin(nRad)*r;
+  ctx.setLineDash([4,3]);
+  ctx.strokeStyle = 'rgba(232,232,238,0.9)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(nx,ny,3,0,Math.PI*2); ctx.fillStyle='rgba(232,232,238,0.95)'; ctx.fill();
+  ctx.restore();
+}
+function draw2DStageStatic(t){
+  sctx2d.clearRect(0,0,D2_W,D2_H);
+  draw2DPaths(sctx2d);
+  draw2DSource(sctx2d, t);
+  draw2DDial(sctx2d, D2_ALICE_X, D2_MID_Y, state.angleA, D2_COL_A);
+  draw2DDial(sctx2d, D2_BOB_X, D2_MID_Y, state.angleB, D2_COL_B);
+  if(modelMode==='hidden' && state.hiddenLambda!==null){
+    draw2DHiddenVariable(sctx2d, D2_ALICE_X, D2_MID_Y, state.angleA, state.hiddenLambda, D2_DIAL_R-6);
+    draw2DHiddenVariable(sctx2d, D2_BOB_X, D2_MID_Y, state.angleB, state.hiddenLambda, D2_DIAL_R-6);
+  }
+  draw2DReadout(sctx2d, D2_ALICE_X, D2_MID_Y-D2_DIAL_R-24, state.angleA, D2_COL_A);
+  draw2DReadout(sctx2d, D2_BOB_X, D2_MID_Y-D2_DIAL_R-24, state.angleB, D2_COL_B);
+  draw2DCharacter(sctx2d, D2_ALICE_X, D2_MID_Y+D2_DIAL_R+30, D2_COL_A,'ALICE · CH.A');
+  draw2DCharacter(sctx2d, D2_BOB_X, D2_MID_Y+D2_DIAL_R+30, D2_COL_B,'BOB · CH.B');
+}
+function draw2DEffects(t){
+  for(let i=effects2D.length-1;i>=0;i--){
+    const fx = effects2D[i];
+    const p = Math.min(1,(t-fx.start)/fx.duration);
+    if(p>=1){ effects2D.splice(i,1); continue; }
+    if(fx.type==='particle'){
+      const x = fx.x0 + (fx.x1-fx.x0)*easeOutCubic(p);
+      const y = fx.y0 + (fx.y1-fx.y0)*easeOutCubic(p) - Math.sin(p*Math.PI)*18;
+      sctx2d.save();
+      sctx2d.beginPath();
+      sctx2d.arc(x,y,6,0,Math.PI*2);
+      const g = sctx2d.createRadialGradient(x,y,0,x,y,11);
+      g.addColorStop(0, fx.color); g.addColorStop(1,'rgba(255,255,255,0)');
+      sctx2d.fillStyle = g;
+      sctx2d.fill();
+      sctx2d.restore();
+    } else if(fx.type==='result'){
+      const alpha = p < 0.15 ? p/0.15 : 1-((p-0.15)/0.85);
+      const rise = p*30;
+      sctx2d.save();
+      sctx2d.globalAlpha = Math.max(0,alpha);
+      sctx2d.fillStyle = '#f0ede4';
+      sctx2d.font = "600 20px 'IBM Plex Mono', monospace";
+      sctx2d.textAlign='center';
+      sctx2d.fillText(fx.value===1 ? '↑ +1' : '↓ −1', fx.x, fx.y-rise);
+      sctx2d.restore();
+    }
+  }
+}
+function stage2DFrame(t){
+  draw2DStageStatic(t);
+  draw2DEffects(t);
+  state.rafId2D = requestAnimationFrame(stage2DFrame);
+}
+function start2DLoop(){ if(!state.rafId2D) state.rafId2D = requestAnimationFrame(stage2DFrame); }
+function stop2DLoop(){ if(state.rafId2D){ cancelAnimationFrame(state.rafId2D); state.rafId2D=null; } }
+
+// ============================================================
+// PLAY TAB — VIEW MODE DISPATCH (2D <-> 3D)
+// ============================================================
+let viewMode = '3d';
+let modelMode = 'quantum';
+function startStageLoop(){ viewMode==='3d' ? start3DLoop() : start2DLoop(); }
+function stopStageLoop(){ stop3DLoop(); stop2DLoop(); }
+
+document.querySelectorAll('.view-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const mode = btn.dataset.view;
+    if(mode===viewMode) return;
+    viewMode = mode;
+    document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    if(mode==='3d'){
+      stop2DLoop();
+      stage2DCanvas.style.display='none';
+      stageContainer.style.display='block';
+      start3DLoop();
+      resizeThreeRenderer();
+    } else {
+      stop3DLoop();
+      stageContainer.style.display='none';
+      stage2DCanvas.style.display='block';
+      start2DLoop();
+    }
+  });
+});
+
+document.querySelectorAll('.model-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const mode = btn.dataset.model;
+    if(mode===modelMode) return;
+    modelMode = mode;
+    document.querySelectorAll('.model-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    document.getElementById('hvHint').classList.toggle('show', mode==='hidden');
+    state.trials = [];
+    state.hiddenLambda = null;
+    setHVVisible3D(false);
+    updateStats();
+  });
+});
+
+
+// ============================================================
+// PLAY TAB — CONTROLS
+// ============================================================
+const angleASlider = document.getElementById('angleASlider');
+const angleBSlider = document.getElementById('angleBSlider');
+const angleAValue = document.getElementById('angleAValue');
+const angleBValue = document.getElementById('angleBValue');
+
+function fmtDeg(v){ return String(v).padStart(3,'0')+'°'; }
+
+angleASlider.addEventListener('input', ()=>{ state.angleA = +angleASlider.value; angleAValue.textContent = fmtDeg(state.angleA); applyAngles(); updateTheoryDisplay(); });
+angleBSlider.addEventListener('input', ()=>{ state.angleB = +angleBSlider.value; angleBValue.textContent = fmtDeg(state.angleB); applyAngles(); updateTheoryDisplay(); });
+
+document.querySelectorAll('.presets').forEach(row=>{
+  row.querySelectorAll('.preset-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = row.dataset.target;
+      const ang = +btn.dataset.angle;
+      if(target==='A'){ state.angleA=ang; angleASlider.value=ang; angleAValue.textContent=fmtDeg(ang); }
+      else { state.angleB=ang; angleBSlider.value=ang; angleBValue.textContent=fmtDeg(ang); }
+      applyAngles();
+      updateTheoryDisplay();
+    });
+  });
+});
+
+function updateTheoryDisplay(){
+  const dTheta = foldTheta(state.angleB-state.angleA);
+  if(modelMode==='hidden'){
+    document.getElementById('theoreticalEBox').textContent = naiveLHV_E(dTheta).toFixed(3);
+    document.getElementById('theoryLabel').textContent = 'classical model';
+  } else {
+    document.getElementById('theoreticalEBox').textContent = theoreticalE(state.angleA,state.angleB).toFixed(3);
+    document.getElementById('theoryLabel').textContent = 'quantum −cos θ';
+  }
+  document.getElementById('deltaTheta').textContent = Math.round(dTheta)+'°';
+}
+
+function fireTrial(){
+  let trial;
+  if(modelMode==='hidden'){
+    const lambda = Math.random()*360;
+    state.hiddenLambda = lambda;
+    trial = simulateTrialHV(state.angleA, state.angleB, lambda);
+    applyHiddenVariable(lambda); setHVVisible3D(true);
+  } else {
+    trial = simulateTrial(state.angleA, state.angleB);
+  }
+  state.trials.push(trial);
+  if(viewMode==='3d'){
+    spawnParticle(new THREE.Vector3(-16,SOURCE_Y,0), new THREE.Vector3(-STATION_DIST,DISC_Y,0), 0x8ff5c2);
+    spawnParticle(new THREE.Vector3(16,SOURCE_Y,0), new THREE.Vector3(STATION_DIST,DISC_Y,0), 0xffd199);
+    setTimeout(()=>{
+      spawnLabel(new THREE.Vector3(-STATION_DIST,DISC_Y+58,0), trial.resultA===1?'↑ +1':'↓ −1', trial.resultA===1?'#8ff5c2':'#ff9e9e');
+      spawnLabel(new THREE.Vector3(STATION_DIST,DISC_Y+58,0), trial.resultB===1?'↑ +1':'↓ −1', trial.resultB===1?'#8ff5c2':'#ff9e9e');
+      updateStats();
+    }, 560);
+  } else {
+    const now = performance.now(), cx = D2_W/2;
+    effects2D.push({type:'particle', start:now, duration:550, x0:cx-24,y0:D2_SOURCE_Y,x1:D2_ALICE_X,y1:D2_MID_Y, color:'#8ff5c2'});
+    effects2D.push({type:'particle', start:now, duration:550, x0:cx+24,y0:D2_SOURCE_Y,x1:D2_BOB_X,y1:D2_MID_Y, color:'#ffd199'});
+    setTimeout(()=>{
+      const now2 = performance.now();
+      effects2D.push({type:'result', start:now2, duration:900, x:D2_ALICE_X, y:D2_MID_Y-D2_DIAL_R-30, value:trial.resultA});
+      effects2D.push({type:'result', start:now2, duration:900, x:D2_BOB_X, y:D2_MID_Y-D2_DIAL_R-30, value:trial.resultB});
+      updateStats();
+    }, 560);
+  }
+}
+document.getElementById('firePairBtn').addEventListener('click', fireTrial);
+
+function updateStats(){
+  const n = state.trials.length;
+  const same = state.trials.filter(t=>t.resultA===t.resultB).length;
+  const diff = n-same;
+  document.getElementById('trialCount').textContent = n;
+  document.getElementById('sameCount').textContent = same;
+  document.getElementById('diffCount').textContent = diff;
+  document.getElementById('empiricalE').textContent = n? empiricalE(state.trials).toFixed(3) : '—';
+  updateTheoryDisplay();
+}
+document.getElementById('resetStatsBtn').addEventListener('click', ()=>{ state.trials=[]; updateStats(); });
+
+function stopAutoFire(){
+  if(state.autoFireTimer){ clearInterval(state.autoFireTimer); state.autoFireTimer=null; }
+  document.getElementById('autoFireToggle').checked=false;
+}
+document.getElementById('autoFireToggle').addEventListener('change', (e)=>{
+  if(e.target.checked){
+    const speed = +document.getElementById('autoSpeedSelect').value;
+    state.autoFireTimer = setInterval(fireTrial, speed);
+  } else {
+    stopAutoFire();
+  }
+});
+document.getElementById('autoSpeedSelect').addEventListener('change', ()=>{
+  if(state.autoFireTimer){
+    clearInterval(state.autoFireTimer);
+    state.autoFireTimer = setInterval(fireTrial, +document.getElementById('autoSpeedSelect').value);
+  }
+});
+
+// ============================================================
+// COMPARE TAB — OSCILLOSCOPE GRAPH
+// ============================================================
+const graphCanvas = document.getElementById('graphCanvas');
+const GRAPH_W=900, GRAPH_H=440;
+let gctx = setupCanvas(graphCanvas, GRAPH_W, GRAPH_H);
+const GPAD = {l:52,r:18,t:40,b:38};
+
+function graphXY(thetaDeg, e){
+  const gw = GRAPH_W-GPAD.l-GPAD.r, gh = GRAPH_H-GPAD.t-GPAD.b;
+  const x = GPAD.l + (thetaDeg/180)*gw;
+  const y = GPAD.t + gh - ((e+1)/2)*gh;
+  return [x,y];
+}
+
+function drawGraph(){
+  const gw = GRAPH_W-GPAD.l-GPAD.r, gh = GRAPH_H-GPAD.t-GPAD.b;
+  gctx.clearRect(0,0,GRAPH_W,GRAPH_H);
+
+  // CRT screen inset
+  gctx.fillStyle = '#060b08';
+  gctx.fillRect(GPAD.l,GPAD.t,gw,gh);
+  gctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  gctx.lineWidth=1;
+  gctx.strokeRect(GPAD.l,GPAD.t,gw,gh);
+
+  // fine graticule
+  gctx.strokeStyle = 'rgba(61,220,132,0.10)';
+  gctx.lineWidth=1;
+  for(let i=1;i<8;i++){
+    const x = GPAD.l + (i/8)*gw;
+    gctx.beginPath(); gctx.moveTo(x,GPAD.t); gctx.lineTo(x,GPAD.t+gh); gctx.stroke();
+  }
+  for(let i=1;i<8;i++){
+    const y = GPAD.t + (i/8)*gh;
+    gctx.beginPath(); gctx.moveTo(GPAD.l,y); gctx.lineTo(GPAD.l+gw,y); gctx.stroke();
+  }
+  // zero line
+  const [,zy] = graphXY(0,0);
+  gctx.strokeStyle='rgba(61,220,132,0.28)';
+  gctx.beginPath(); gctx.moveTo(GPAD.l,zy); gctx.lineTo(GPAD.l+gw,zy); gctx.stroke();
+
+  // tick labels
+  gctx.fillStyle='#7c8a80'; gctx.font="11px 'IBM Plex Mono', monospace"; gctx.textAlign='center';
+  [0,45,90,135,180].forEach(a=>{
+    const [x] = graphXY(a,0);
+    gctx.fillText(a+'°', x, GPAD.t+gh+18);
+  });
+  gctx.textAlign='right';
+  [-1,-0.5,0,0.5,1].forEach(v=>{
+    const [,y] = graphXY(0,v);
+    gctx.fillText(v.toFixed(1), GPAD.l-8, y+4);
+  });
+
+  // classical curve (dashed amber)
+  gctx.save();
+  gctx.beginPath();
+  for(let a=0;a<=180;a+=1){
+    const e = naiveLHV_E(a);
+    const [x,y]=graphXY(a,e);
+    if(a===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
+  }
+  gctx.strokeStyle='#ffab40'; gctx.lineWidth=2.5; gctx.setLineDash([6,5]);
+  gctx.shadowColor='#ffab40'; gctx.shadowBlur = REDUCED_MOTION?0:5;
+  gctx.stroke();
+  gctx.restore();
+
+  // quantum curve (glowing violet)
+  gctx.save();
+  gctx.beginPath();
+  for(let a=0;a<=180;a+=1){
+    const e = -Math.cos(toRad(a));
+    const [x,y]=graphXY(a,e);
+    if(a===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
+  }
+  gctx.strokeStyle='#b57bff'; gctx.lineWidth=2.8;
+  gctx.shadowColor='#b57bff'; gctx.shadowBlur = REDUCED_MOTION?0:9;
+  gctx.stroke();
+  gctx.restore();
+
+  // sweep sample points
+  state.sweepPoints.forEach(pt=>{
+    const [x,y] = graphXY(pt.theta, pt.e);
+    gctx.beginPath(); gctx.arc(x,y,3.2,0,Math.PI*2);
+    gctx.fillStyle='#8ff5c2'; gctx.fill();
+  });
+
+  // legend (above screen)
+  gctx.textAlign='left';
+  gctx.font="11px 'IBM Plex Mono', monospace";
+  gctx.fillStyle='#b57bff'; gctx.fillText('― quantum: −cos θ', GPAD.l, 20);
+  gctx.fillStyle='#ffab40'; gctx.fillText('- - classical (example model)', GPAD.l+170, 20);
+}
+
+document.getElementById('runSweepBtn').addEventListener('click', ()=>{
+  const bins=18;
+  for(let i=0;i<bins;i++){
+    const theta = (i+0.5)*(180/bins);
+    const trials=[];
+    for(let k=0;k<35;k++){
+      trials.push(simulateTrial(0, theta));
+    }
+    const e = empiricalE(trials);
+    state.sweepPoints.push({theta,e});
+  }
+  drawGraph();
+});
+document.getElementById('clearSweepBtn').addEventListener('click', ()=>{ state.sweepPoints=[]; drawGraph(); });
+
+// ============================================================
+// CHSH TAB
+// ============================================================
+const chshPools = { ab:[], abp:[], apb:[], apbp:[] };
+function chshAngles(){
+  return {
+    a:+document.getElementById('chshA').value,
+    ap:+document.getElementById('chshAPrime').value,
+    b:+document.getElementById('chshB').value,
+    bp:+document.getElementById('chshBPrime').value,
+  };
+}
+document.getElementById('chshOptimalBtn').addEventListener('click', ()=>{
+  document.getElementById('chshA').value=0;
+  document.getElementById('chshAPrime').value=90;
+  document.getElementById('chshB').value=45;
+  document.getElementById('chshBPrime').value=135;
+});
+document.getElementById('chshRunBtn').addEventListener('click', ()=>{
+  const {a,ap,b,bp} = chshAngles();
+  const N=400;
+  for(let i=0;i<N;i++){
+    chshPools.ab.push(simulateTrial(a,b));
+    chshPools.abp.push(simulateTrial(a,bp));
+    chshPools.apb.push(simulateTrial(ap,b));
+    chshPools.apbp.push(simulateTrial(ap,bp));
+  }
+  const Eab=empiricalE(chshPools.ab), Eabp=empiricalE(chshPools.abp),
+        Eapb=empiricalE(chshPools.apb), Eapbp=empiricalE(chshPools.apbp);
+  const S = Eab - Eabp + Eapb + Eapbp;
+  document.getElementById('e_ab').textContent=Eab.toFixed(3);
+  document.getElementById('e_abp').textContent=Eabp.toFixed(3);
+  document.getElementById('e_apb').textContent=Eapb.toFixed(3);
+  document.getElementById('e_apbp').textContent=Eapbp.toFixed(3);
+  document.getElementById('chshSValue').textContent = 'S = '+S.toFixed(3)+'   |S| = '+Math.abs(S).toFixed(3);
+  const verdict = document.getElementById('chshVerdict');
+  const pct = Math.min(100, (Math.abs(S)/2.8284)*100);
+  document.getElementById('gaugeFill').style.width = pct+'%';
+  if(Math.abs(S) > 2){
+    verdict.textContent = 'Local realism violated — no hidden-variable theory can reach this.';
+    verdict.className='verdict violated';
+  } else {
+    verdict.textContent = 'Within the classical bound so far — try the optimal angles, or run more trials.';
+    verdict.className='verdict notyet';
+  }
+});
+document.getElementById('chshResetBtn').addEventListener('click', ()=>{
+  chshPools.ab=[];chshPools.abp=[];chshPools.apb=[];chshPools.apbp=[];
+  ['e_ab','e_abp','e_apb','e_apbp'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('chshSValue').textContent='S = —';
+  document.getElementById('gaugeFill').style.width='0%';
+  const verdict = document.getElementById('chshVerdict');
+  verdict.textContent='Run the test to see if local realism survives';
+  verdict.className='verdict notyet';
+});
+
+// ============================================================
+// KID-MODE SIDEBAR
+// ============================================================
+const kidBtn = document.getElementById('kidModeBtn');
+const kidSidebar = document.getElementById('kidSidebar');
+const kidBackdrop = document.getElementById('kidBackdrop');
+const kidClose = document.getElementById('kidCloseBtn');
+function openKid(){ kidSidebar.classList.add('open'); kidBackdrop.classList.add('open'); }
+function closeKid(){ kidSidebar.classList.remove('open'); kidBackdrop.classList.remove('open'); }
+kidBtn.addEventListener('click', openKid);
+kidClose.addEventListener('click', closeKid);
+kidBackdrop.addEventListener('click', closeKid);
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeKid(); });
+
+// ============================================================
+// INIT
+// ============================================================
+updateTheoryDisplay();
+updateStats();
+drawGraph();
+startStageLoop();
+
+})();
+</script>
+</body>
+</html>

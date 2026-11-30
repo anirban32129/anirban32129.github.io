@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/millikan-oil-drop.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Oil-Drop Experiment — Measuring the Electron's Charge</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root{
+    --brass: #b8875a; --brass-light: #d9ab77; --copper: #c17a4e;
+    --glow: #ffd479; --glow-blue: #6fd8ff;
+    --panel-bg: rgba(14,18,22,0.86); --panel-border: rgba(184,135,90,0.35);
+    --ink: #e9e4da; --ink-dim: #a89e8f; --accent: #ffd479; --danger: #ff6b6b;
+  }
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background: radial-gradient(ellipse at 50% 20%, #1a1f26 0%, #0a0c0f 70%);
+    font-family:'Georgia','Iowan Old Style',serif; color:var(--ink); touch-action:none; }
+  #canvas-container{ position:fixed; inset:0; }
+  canvas{ display:block; touch-action:none; }
+
+  #loading{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#0a0c0f; z-index:1000; gap:14px; transition:opacity .5s; }
+  #loading .spinner{ width:38px;height:38px;border-radius:50%; border:3px solid rgba(255,212,121,0.15);
+    border-top-color:var(--glow); animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  #loading .ltext{ color:var(--ink-dim); font-size:13px; letter-spacing:0.08em; text-transform:uppercase; }
+  #diag{ position:fixed; bottom:10px; left:10px; z-index:1001; font-family:monospace; font-size:11px;
+    color:#ff8a8a; background:rgba(0,0,0,0.6); padding:6px 10px; border-radius:4px; display:none; max-width:80vw; white-space:pre-wrap; }
+
+  .panel{ position:fixed; background:var(--panel-bg); border:1px solid var(--panel-border);
+    border-radius:10px; backdrop-filter:blur(6px); box-shadow:0 8px 30px rgba(0,0,0,0.5); }
+
+  #title-card{ top:16px; left:16px; padding:14px 18px; max-width:300px; z-index:10; }
+  #title-card h1{ margin:0 0 3px 0; font-size:17px; font-weight:700; color:var(--ink); }
+  #title-card .sub{ font-size:11.5px; color:var(--ink-dim); font-style:italic; line-height:1.4; }
+
+  .collapsible-panel .panel-header{ display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:12px 16px; user-select:none; }
+  .collapsible-panel .panel-header h2{ margin:0; font-size:13px; letter-spacing:0.06em; text-transform:uppercase; color:var(--brass-light); }
+  .collapsible-panel .chevron{ transition:transform .25s; color:var(--ink-dim); font-size:13px; }
+  .collapsible-panel.collapsed .chevron{ transform:rotate(-90deg); }
+  .collapsible-panel .panel-body{ padding:0 16px 16px 16px; max-height:70vh; overflow-y:auto; }
+  .collapsible-panel.collapsed .panel-body{ display:none; }
+
+  #controls-panel{ top:16px; right:16px; width:300px; z-index:10; font-family:system-ui,sans-serif; }
+  #explain-panel{ top:16px; left:16px; margin-top:96px; width:290px; z-index:9; font-family:system-ui,sans-serif; }
+  #explain-panel .panel-body{ font-size:12.5px; line-height:1.55; color:var(--ink-dim); }
+  #explain-panel .howto{ margin:0 0 10px 0; padding:0 0 10px 0; border-bottom:1px solid rgba(255,255,255,0.08); }
+  #explain-panel .howto-title{ color:var(--ink); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px; display:block; }
+  #explain-panel .howto ol{ margin:0; padding-left:18px; }
+  #explain-panel .howto li{ margin-bottom:3px; }
+  #explain-panel .lookfor{ margin-top:8px; padding:8px 10px; background:rgba(255,212,121,0.08); border-left:2px solid var(--glow); border-radius:4px; font-size:12px; color:var(--ink); }
+
+  .row{ margin-bottom:14px; font-family:system-ui,sans-serif; }
+  .row label{ display:flex; justify-content:space-between; font-size:12px; color:var(--ink-dim); margin-bottom:5px; }
+  .row label .val{ color:var(--accent); font-family:monospace; font-weight:600; }
+  input[type=range]{ width:100%; -webkit-appearance:none; height:4px; border-radius:2px;
+    background:linear-gradient(90deg, var(--brass) 0%, var(--brass) var(--pct,50%), #2a2f36 var(--pct,50%)); outline:none; }
+  input[type=range]:disabled{ opacity:0.35; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
+    background:var(--glow); box-shadow:0 0 8px rgba(255,212,121,0.7); cursor:pointer; border:2px solid #0a0c0f; }
+  input[type=range]::-moz-range-thumb{ width:15px; height:15px; border-radius:50%; background:var(--glow);
+    box-shadow:0 0 8px rgba(255,212,121,0.7); cursor:pointer; border:2px solid #0a0c0f; }
+
+  .readout-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .readout{ background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:8px 10px; }
+  .readout .rlabel{ font-size:10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.04em; }
+  .readout .rval{ font-size:15px; font-family:monospace; color:var(--glow); margin-top:2px; }
+  .readout.wide{ grid-column:1 / -1; }
+  .readout.result .rval{ color:var(--glow-blue); font-size:16px; }
+  .readout.balanced .rval{ color:#8dff9e; }
+
+  button{ font-family:system-ui,sans-serif; font-size:12.5px; font-weight:600; letter-spacing:0.03em;
+    padding:10px 12px; border-radius:7px; border:1px solid var(--panel-border); cursor:pointer;
+    background:linear-gradient(180deg, rgba(255,212,121,0.16), rgba(255,212,121,0.06)); color:var(--accent);
+    width:100%; transition:all .15s; }
+  button:hover{ background:linear-gradient(180deg, rgba(255,212,121,0.28), rgba(255,212,121,0.1)); }
+  button:active{ transform:scale(0.98); }
+  button:disabled{ opacity:0.35; cursor:not-allowed; }
+  button.secondary{ background:rgba(255,255,255,0.04); color:var(--ink-dim); margin-top:8px; }
+  button.spray{ background:linear-gradient(180deg, rgba(111,216,255,0.18), rgba(111,216,255,0.06)); color:var(--glow-blue); margin-bottom:10px; }
+
+  #status-line{ font-size:11.5px; color:var(--ink-dim); text-align:center; margin:8px 0; min-height:16px; font-family:system-ui,sans-serif; }
+  #status-line.balanced{ color:#8dff9e; font-weight:600; }
+
+  #notebook-panel{ bottom:16px; left:16px; width:380px; max-height:230px; z-index:8; font-family:system-ui,sans-serif; }
+  #notebook-panel .panel-body{ max-height:160px; }
+  table.notebook{ width:100%; border-collapse:collapse; font-size:10.5px; }
+  table.notebook th{ text-align:right; color:var(--ink-dim); font-weight:500; padding:3px 5px; border-bottom:1px solid rgba(255,255,255,0.1); }
+  table.notebook th:first-child{ text-align:left; }
+  table.notebook td{ text-align:right; padding:3px 5px; font-family:monospace; color:var(--ink); }
+  table.notebook td:first-child{ text-align:left; color:var(--ink-dim); }
+  table.notebook tr:nth-child(even){ background:rgba(255,255,255,0.02); }
+  #mean-row{ margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:12px; }
+  #mean-row .mval{ color:var(--glow-blue); font-family:monospace; }
+  #empty-note{ font-size:11.5px; color:var(--ink-dim); font-style:italic; padding:6px 0; }
+
+  #theory-toggle{ position:fixed; bottom:16px; right:16px; z-index:10; padding:11px 18px; width:auto; font-family:system-ui,sans-serif; }
+  #theory-drawer{ position:fixed; inset:0; z-index:100; background:rgba(4,5,6,0.88); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; padding:30px; }
+  #theory-drawer.open{ display:flex; }
+  #theory-page{ background:#f3ecda; color:#2a2318; max-width:640px; width:100%; max-height:86vh; overflow-y:auto;
+    padding:40px 46px; border-radius:3px; box-shadow:0 20px 60px rgba(0,0,0,0.6);
+    font-family:'Iowan Old Style','Georgia',serif; position:relative;
+    background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 1px); background-size:3px 3px; }
+  #theory-page .masthead{ text-align:center; border-bottom:2px solid #2a2318; padding-bottom:12px; margin-bottom:20px; }
+  #theory-page .masthead .jn{ font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:#6b5c3f; }
+  #theory-page .masthead h2{ margin:6px 0 4px 0; font-size:22px; font-variant:small-caps; }
+  #theory-page .masthead .date{ font-size:11.5px; color:#6b5c3f; font-style:italic; }
+  #theory-page h3{ font-size:14.5px; margin:20px 0 8px 0; font-variant:small-caps; border-bottom:1px solid #b8ab84; padding-bottom:3px; }
+  #theory-page p{ font-size:13.5px; line-height:1.65; margin:8px 0; }
+  #theory-page .eq{ text-align:center; font-size:15px; margin:12px 0; font-style:italic; }
+  #theory-page .close-x{ position:absolute; top:14px; right:18px; cursor:pointer; font-size:20px; color:#6b5c3f;
+    width:30px; height:30px; display:flex; align-items:center; justify-content:center; }
+  #theory-page .close-x:hover{ color:#2a2318; }
+
+  .css2d-label{ font-family:system-ui,sans-serif; font-size:11px; color:#f0e6d2; background:rgba(10,10,10,0.55);
+    padding:2px 7px; border-radius:3px; border:1px solid rgba(184,135,90,0.4); white-space:nowrap; pointer-events:none; }
+
+  #label-toggle-wrap{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; margin-bottom:2px; }
+  #trace-toggle-wrap{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; margin-bottom:14px; }
+  .switch{ position:relative; width:34px; height:19px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider-switch{ position:absolute; cursor:pointer; inset:0; background:#2a2f36; border-radius:20px; transition:.2s; }
+  .slider-switch:before{ content:""; position:absolute; height:14px; width:14px; left:2.5px; bottom:2.5px;
+    background:#8a8577; border-radius:50%; transition:.2s; }
+  input:checked + .slider-switch{ background:rgba(255,212,121,0.35); }
+  input:checked + .slider-switch:before{ background:var(--glow); transform:translateX(15px); }
+  input:disabled + .slider-switch{ opacity:0.3; cursor:not-allowed; }
+
+  @media (max-width: 720px){
+    #controls-panel{ width:calc(100vw - 32px); right:16px; }
+    #explain-panel{ display:none; }
+    #notebook-panel{ width:calc(100vw - 32px); }
+    #title-card{ max-width:calc(100vw - 200px); padding:10px 14px; }
+    #title-card h1{ font-size:14px; }
+    #title-card .sub{ font-size:10px; }
+    #theory-page{ padding:24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><div class="ltext">Charging the atomizer&hellip;</div></div>
+<div id="diag"></div>
+<div id="canvas-container"></div>
+
+<div id="title-card" class="panel">
+  <h1>The Oil-Drop Experiment</h1>
+  <div class="sub">Measuring the electron's elementary charge &mdash; after R. A. Millikan &amp; H. Fletcher, University of Chicago, 1909&ndash;1913</div>
+</div>
+
+<div id="explain-panel" class="panel collapsible-panel">
+  <div class="panel-header" onclick="this.parentElement.classList.toggle('collapsed')">
+    <h2>What's Happening</h2><span class="chevron">▾</span>
+  </div>
+  <div class="panel-body" id="explain-body"></div>
+</div>
+
+<div id="controls-panel" class="panel collapsible-panel">
+  <div class="panel-header" onclick="this.parentElement.classList.toggle('collapsed')">
+    <h2>Apparatus Controls</h2><span class="chevron">▾</span>
+  </div>
+  <div class="panel-body">
+    <button id="sprayBtn" class="spray">💨 Spray a New Droplet</button>
+    <div id="status-line">Spray a droplet to begin.</div>
+
+    <div class="row">
+      <label>Reading Uncertainty <span class="val" id="uVal">2 %</span></label>
+      <input type="range" id="uSlider" min="0" max="6" step="0.5" value="2">
+    </div>
+
+    <div class="row" id="label-toggle-wrap">
+      <label style="margin:0;">Apparatus Labels</label>
+      <label class="switch"><input type="checkbox" id="labelToggle" checked><span class="slider-switch"></span></label>
+    </div>
+    <div class="row" id="trace-toggle-wrap">
+      <label style="margin:0;">Trace Line</label>
+      <label class="switch"><input type="checkbox" id="traceToggle" checked><span class="slider-switch"></span></label>
+    </div>
+
+    <button id="measureFallBtn" disabled>Measure Fall Rate (Field Off)</button>
+
+    <div class="row" id="label-toggle-wrap2" style="margin-top:12px;">
+      <label style="margin:0;">Electric Field</label>
+      <label class="switch"><input type="checkbox" id="fieldToggle" disabled><span class="slider-switch"></span></label>
+    </div>
+    <div class="row">
+      <label>Plate Voltage <span class="val" id="vVal">0 V</span></label>
+      <input type="range" id="vSlider" min="0" max="600" step="1" value="0" disabled>
+    </div>
+
+    <div class="readout-grid">
+      <div class="readout"><div class="rlabel">Droplet Velocity</div><div class="rval" id="velOut">&mdash;</div></div>
+      <div class="readout"><div class="rlabel">Radius a</div><div class="rval" id="rOut">&mdash;</div></div>
+    </div>
+
+    <button id="recordBtn" class="secondary" disabled style="margin-top:10px;">Record Balance Point</button>
+    <button id="resetBtn" class="secondary">Clear Notebook</button>
+  </div>
+</div>
+
+<div id="notebook-panel" class="panel collapsible-panel">
+  <div class="panel-header" onclick="this.parentElement.classList.toggle('collapsed')">
+    <h2>Lab Notebook</h2><span class="chevron">▾</span>
+  </div>
+  <div class="panel-body">
+    <div id="empty-note">No droplets recorded yet. Spray a droplet, measure its fall rate, then balance it against the field.</div>
+    <table class="notebook" id="notebookTable" style="display:none;">
+      <thead><tr><th>#</th><th>a (µm)</th><th>V (V)</th><th>q (×10⁻¹⁹C)</th><th>n</th><th>Implied e</th></tr></thead>
+      <tbody id="notebookBody"></tbody>
+    </table>
+    <div id="mean-row" style="display:none;">
+      <span>Mean implied e over <span id="trialCount">0</span> drops:</span>
+      <span class="mval" id="meanVal">&mdash;</span>
+    </div>
+  </div>
+</div>
+
+<button id="theory-toggle">📖 Theory &amp; Derivation</button>
+
+<div id="theory-drawer">
+  <div id="theory-page">
+    <div class="close-x" onclick="document.getElementById('theory-drawer').classList.remove('open')">✕</div>
+    <div class="masthead">
+      <div class="jn">The Physical Review</div>
+      <h2>On the Elementary Electrical Charge</h2>
+      <div class="date">R. A. Millikan &middot; 1913 (apparatus developed with H. Fletcher from 1909)</div>
+    </div>
+
+    <h3>I. The Question</h3>
+    <p>By 1909, Thomson's cathode-ray work had established e/m for the electron, but the charge e and mass m had never been pinned down separately. Millikan's approach: suspend a single, isolated electrically charged oil droplet against gravity using a precisely known electric field, then work out exactly how much charge it must be carrying.</p>
+
+    <h3>II. Free Fall Gives the Radius</h3>
+    <p>With the field off, a droplet quickly reaches terminal velocity, where the air's viscous drag (Stokes' law) exactly balances its weight:</p>
+    <div class="eq">6&pi;&eta;a&middot;v<sub>fall</sub> = &frac43;&pi;a&sup3;(&rho;<sub>oil</sub> &minus; &rho;<sub>air</sub>)g</div>
+    <p>Every quantity here is known or measurable except the radius a, which appears on both sides. Solving gives the droplet's radius purely from how fast it falls:</p>
+    <div class="eq">a = &radic;( 9&eta;v<sub>fall</sub> / (2(&rho;<sub>oil</sub>&minus;&rho;<sub>air</sub>)g) )</div>
+    <p>Once a is known, the droplet's mass m follows immediately from its volume and the oil's density.</p>
+
+    <h3>III. Balancing Against the Field</h3>
+    <p>Friction from the atomizer spray leaves most droplets with a small net charge. Switching on a voltage V across two plates separated by distance d creates a uniform field E = V/d. Tuning V until the droplet hangs exactly stationary means the electric force exactly cancels gravity:</p>
+    <div class="eq">qE = mg&emsp;&rarr;&emsp;q = mgd / V</div>
+    <p>Because m was already pinned down in step II, this single balance measurement gives q directly &mdash; the total charge sitting on that one droplet.</p>
+
+    <h3>IV. The Charge Is Always a Multiple</h3>
+    <p>This is Millikan and Fletcher's central result. Across hundreds of droplets, every measured q &mdash; regardless of the droplet's size or how it got charged &mdash; came out within experimental error of a whole-number multiple of one fixed smallest value:</p>
+    <div class="eq">q = ne,&emsp; n = 1, 2, 3, &hellip;</div>
+    <p>No fractional charge was ever observed. That smallest common unit, e, is the elementary charge: charge itself is quantized, carried only in indivisible packets. The modern accepted value is:</p>
+    <div class="eq">e = 1.602176634 &times; 10&#8315;&sup1;&#8313; C</div>
+    <p>Millikan received the 1923 Nobel Prize in Physics substantially for this work. In this simulation, each fresh droplet carries a random small number of electrons; recording its balance voltage recovers q, and dividing by the nearest whole number gives an independent estimate of e &mdash; watch the notebook's mean converge as more drops are measured.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const diag = document.getElementById('diag');
+function showDiag(msg){
+  diag.style.display = 'block';
+  diag.textContent += msg + '\n';
+  console.error(msg);
+}
+window.addEventListener('error', e => showDiag('JS error: ' + e.message));
+
+// ---------- Physics constants ----------
+const E_CHARGE = 1.602176634e-19; // C
+const G = 9.8; // m/s^2
+const ETA = 1.827e-5;      // Pa*s, air viscosity ~room temp
+const RHO_OIL = 886;       // kg/m^3
+const RHO_AIR = 1.204;     // kg/m^3
+const DRHO = RHO_OIL - RHO_AIR;
+const PLATE_D = 0.006;     // m, plate separation
+const TIME_SPEEDUP = 16;   // visual-only speedup factor for otherwise imperceptibly slow real motion
+
+function terminalFallVelocity(aPhys){
+  return (2/9) * DRHO * G * aPhys * aPhys / ETA; // m/s, positive = downward speed
+}
+function radiusFromFallVelocity(vFall){
+  return Math.sqrt(9 * ETA * vFall / (2 * DRHO * G)); // m
+}
+function dropletMass(aPhys){
+  return (4/3) * Math.PI * aPhys*aPhys*aPhys * DRHO; // kg (buoyancy-corrected)
+}
+function terminalVelocityWithField(aPhys, qCharge, V){
+  // returns signed velocity, positive = upward
+  const m = dropletMass(aPhys);
+  const E = V / PLATE_D;
+  const netForceUp = qCharge * E - m * G;
+  return netForceUp / (6 * Math.PI * ETA * aPhys);
+}
+
+// ---------- State ----------
+const state = {
+  phase: 'empty',       // empty | falling | fallMeasured | fieldOn
+  aPhys: null,           // measured/true radius, meters
+  aTrue: null,
+  nElectrons: null,
+  qTrue: null,
+  V: 0,
+  uncertaintyPct: 2,
+  velocity: 0,           // current signed velocity, m/s (up positive)
+  trials: [],
+};
+
+const SCENE_PER_METER = 1.35 / PLATE_D; // scene units per physical meter (gap ~1.35 units)
+const GAP_HALF = 0.62; // scene units, droplet travel half-range within plates
+
+// ---------- Renderer / scene ----------
+const container = document.getElementById('canvas-container');
+let renderer;
+try {
+  renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: !navigator.gpu });
+} catch(e){
+  showDiag('WebGPURenderer construction failed, forcing WebGL: ' + e.message);
+  renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true });
+}
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.domElement.style.touchAction = 'none';
+container.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0px';
+labelRenderer.domElement.style.pointerEvents = 'none';
+container.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070a);
+scene.fog = new THREE.FogExp2(0x05070a, 0.03);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.05, 100);
+camera.position.set(3.6, 1.6, 4.6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 1.8;
+controls.maxDistance = 12;
+controls.target.set(0, 0.15, 0);
+controls.update();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ---------- Lighting ----------
+scene.add(new THREE.AmbientLight(0x445566, 0.55));
+const key = new THREE.DirectionalLight(0xfff3e0, 1.1);
+key.position.set(3, 5, 4);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6fd8ff, 0.4);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+const lampGlow = new THREE.PointLight(0xffd479, 1.4, 6, 2);
+lampGlow.position.set(-1.6, 0.15, 0.9);
+scene.add(lampGlow);
+
+// ---------- Procedural textures ----------
+function makeBrassTexture(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,256,256);
+  grad.addColorStop(0, '#d9ab77'); grad.addColorStop(0.5, '#b8875a'); grad.addColorStop(1, '#8f6539');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,256,256);
+  ctx.globalAlpha = 0.12;
+  for(let i=0;i<800;i++){
+    ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#000';
+    ctx.fillRect(Math.random()*256, Math.random()*256, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+function makeWoodTexture(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#3b2a1c'; ctx.fillRect(0,0,256,256);
+  for(let i=0;i<40;i++){
+    ctx.strokeStyle = `rgba(${60+Math.random()*40},${38+Math.random()*20},${20+Math.random()*15},0.5)`;
+    ctx.lineWidth = 1 + Math.random()*2;
+    ctx.beginPath();
+    const y = Math.random()*256;
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(80, y+Math.random()*20-10, 180, y+Math.random()*20-10, 256, y);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2,2);
+  return tex;
+}
+const brassTex = makeBrassTexture();
+const woodTex = makeWoodTexture();
+const brassMat = new THREE.MeshStandardMaterial({ map: brassTex, metalness: 0.85, roughness: 0.32 });
+const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.75, metalness: 0.05 });
+const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1c1f24, metalness: 0.7, roughness: 0.4 });
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xbfe6ff, transmission: 0.94, thickness: 0.3, roughness: 0.05,
+  ior: 1.5, transparent: true, opacity: 0.18, metalness: 0, clearcoat: 1, side: THREE.DoubleSide,
+});
+
+// ---------- Apparatus group ----------
+const apparatus = new THREE.Group();
+scene.add(apparatus);
+
+// Base / stand
+const base = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.85, 0.26, 40), woodMat);
+base.position.y = -1.15;
+apparatus.add(base);
+const baseRim = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.045, 12, 40), brassMat);
+baseRim.rotation.x = Math.PI/2;
+baseRim.position.y = -1.02;
+apparatus.add(baseRim);
+
+// Support columns holding the plates
+const colGeo = new THREE.CylinderGeometry(0.045, 0.045, 1.55, 14);
+[[-0.85,-0.85],[0.85,-0.85],[-0.85,0.85],[0.85,0.85]].forEach(([x,z]) => {
+  const col = new THREE.Mesh(colGeo, brassMat);
+  col.position.set(x, -0.25, z);
+  apparatus.add(col);
+});
+
+// Upper plate (positive, with small atomizer hole) & lower plate
+const plateGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.05, 48);
+const upperPlate = new THREE.Mesh(plateGeo, brassMat);
+upperPlate.position.y = GAP_HALF + 0.03;
+apparatus.add(upperPlate);
+const lowerPlate = new THREE.Mesh(plateGeo, brassMat);
+lowerPlate.position.y = -GAP_HALF - 0.03;
+apparatus.add(lowerPlate);
+// small atomizer nozzle above a pinhole in the upper plate
+const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 16), darkMetal);
+nozzle.position.set(0, GAP_HALF + 0.28, 0);
+apparatus.add(nozzle);
+const nozzleBulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshStandardMaterial({color:0x7a6a55, roughness:0.6}));
+nozzleBulb.position.set(0, GAP_HALF + 0.5, 0);
+apparatus.add(nozzleBulb);
+
+// Glass viewing chamber walls around the gap
+const chamberGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, GAP_HALF*2 + 0.1, 48, 1, true), glassMat);
+apparatus.add(chamberGlass);
+
+// Illumination lamp assembly (side arc lamp) shining into chamber
+const lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 16), darkMetal);
+lampHousing.rotation.z = Math.PI/2;
+lampHousing.position.set(-1.75, 0.15, 0.95);
+lampHousing.lookAt(0, 0.15, 0);
+apparatus.add(lampHousing);
+const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe4a3 }));
+lampBulb.position.set(-1.55, 0.15, 0.83);
+apparatus.add(lampBulb);
+
+// Viewing eyepiece / microscope on the +x side
+const eyepieceTube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.75, 16), brassMat);
+eyepieceTube.rotation.z = Math.PI/2;
+eyepieceTube.position.set(1.75, 0.15, -0.6);
+eyepieceTube.lookAt(0, 0.15, 0);
+apparatus.add(eyepieceTube);
+const eyepieceLens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 20), new THREE.MeshPhysicalMaterial({color:0x224455, transmission:0.6, roughness:0.1, ior:1.5}));
+eyepieceLens.rotation.z = Math.PI/2;
+eyepieceLens.position.set(1.4, 0.15, -0.47);
+apparatus.add(eyepieceLens);
+
+// Battery / voltage source box with wires to plates
+const batteryBox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.24), new THREE.MeshStandardMaterial({color:0x2a3138, roughness:0.6, metalness:0.2}));
+batteryBox.position.set(-1.55, -1.0, -1.1);
+apparatus.add(batteryBox);
+function wire(p1, p2, color=0x333333){
+  const curve = new THREE.CatmullRomCurve3([p1, new THREE.Vector3((p1.x+p2.x)/2,(p1.y+p2.y)/2-0.15,(p1.z+p2.z)/2), p2]);
+  const geo = new THREE.TubeGeometry(curve, 16, 0.02, 6, false);
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, roughness:0.7}));
+}
+apparatus.add(wire(new THREE.Vector3(-1.55,-0.84,-1.1), new THREE.Vector3(0.9, GAP_HALF+0.03, -0.5), 0xaa3333));
+apparatus.add(wire(new THREE.Vector3(-1.35,-0.84,-1.1), new THREE.Vector3(-0.9, -GAP_HALF-0.03, -0.5), 0x333333));
+
+apparatus.rotation.y = -0.3;
+
+// ---------- Grid reticle inside the viewing gap (measuring scale) ----------
+const reticleGroup = new THREE.Group();
+const reticleMat = new THREE.LineBasicMaterial({ color: 0x6fd8ff, transparent: true, opacity: 0.35 });
+for(let i=-4;i<=4;i++){
+  const y = i * (GAP_HALF*2/8);
+  const pts = [new THREE.Vector3(-0.5, y, 0.62), new THREE.Vector3(0.5, y, 0.62)];
+  reticleGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), reticleMat));
+}
+apparatus.add(reticleGroup);
+
+// ---------- Droplet ----------
+const dropletMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.045, 20, 20),
+  new THREE.MeshPhysicalMaterial({ color: 0xfff6e0, roughness:0.15, metalness:0.05, clearcoat:1, transmission:0.15, ior:1.4 })
+);
+dropletMesh.visible = false;
+dropletMesh.frustumCulled = false;
+apparatus.add(dropletMesh);
+const dropletGlow = new THREE.PointLight(0xffe9bf, 0.5, 1.0, 2);
+dropletMesh.add(dropletGlow);
+
+let dropletJitterPhase = Math.random()*100;
+
+// ---------- Trace line (droplet's path history) ----------
+// Uses the same dispose-and-rebuild-geometry pattern as the beam/track curves
+// in the Thomson and positron sims (confirmed working under WebGPURenderer),
+// rather than mutating a persistent BufferAttribute in place.
+const TRACE_MAX_POINTS = 800;
+const TRACE_MIN_STEP = 0.004; // scene units — skip points closer than this so the line doesn't over-densify
+const traceMaterial = new THREE.LineBasicMaterial({ color: 0xffe9bf, transparent: true, opacity: 0.7 });
+let tracePoints = [];
+let traceLineObj = null;
+const traceState = { on: true };
+
+function traceReset(){
+  tracePoints = [];
+  if (traceLineObj){ apparatus.remove(traceLineObj); traceLineObj.geometry.dispose(); traceLineObj = null; }
+}
+function traceRebuild(){
+  if (traceLineObj){ apparatus.remove(traceLineObj); traceLineObj.geometry.dispose(); traceLineObj = null; }
+  if (tracePoints.length < 2) return;
+  const geo = new THREE.BufferGeometry().setFromPoints(tracePoints);
+  traceLineObj = new THREE.Line(geo, traceMaterial);
+  traceLineObj.frustumCulled = false;
+  traceLineObj.visible = traceState.on;
+  apparatus.add(traceLineObj);
+}
+function traceAddPoint(pos){
+  if (!traceState.on) return;
+  const last = tracePoints[tracePoints.length - 1];
+  if (last && last.distanceTo(pos) < TRACE_MIN_STEP) return;
+  if (tracePoints.length >= TRACE_MAX_POINTS) return; // cap reached — keep the trace as-is
+  tracePoints.push(pos.clone());
+  traceRebuild();
+}
+
+// ---------- CSS2D Labels ----------
+const labelToggleState = { on: true };
+function makeLabel(text, obj, offset=new THREE.Vector3()){
+  const div = document.createElement('div');
+  div.className = 'css2d-label';
+  div.textContent = text;
+  const label = new CSS2DObject(div);
+  label.position.copy(offset);
+  obj.add(label);
+  return label;
+}
+const labels = [];
+labels.push(makeLabel('Upper Plate (+)', upperPlate, new THREE.Vector3(0, 0.15, 1.0)));
+labels.push(makeLabel('Lower Plate (\u2212)', lowerPlate, new THREE.Vector3(0, -0.15, 1.0)));
+labels.push(makeLabel('Atomizer', nozzleBulb, new THREE.Vector3(0, 0.25, 0)));
+labels.push(makeLabel('Illumination', lampHousing, new THREE.Vector3(0, 0.25, 0)));
+labels.push(makeLabel('Viewing Microscope', eyepieceTube, new THREE.Vector3(0, 0.25, 0)));
+
+document.getElementById('labelToggle').addEventListener('change', (e) => {
+  labelToggleState.on = e.target.checked;
+  labels.forEach(l => { l.visible = labelToggleState.on; });
+});
+
+document.getElementById('traceToggle').addEventListener('change', (e) => {
+  traceState.on = e.target.checked;
+  if (traceLineObj) traceLineObj.visible = traceState.on;
+});
+
+// ---------- UI helpers ----------
+function pct(el){
+  const min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+  el.style.setProperty('--pct', ((val-min)/(max-min)*100) + '%');
+}
+const uSlider = document.getElementById('uSlider');
+const vSlider = document.getElementById('vSlider');
+const fieldToggle = document.getElementById('fieldToggle');
+const measureFallBtn = document.getElementById('measureFallBtn');
+const recordBtn = document.getElementById('recordBtn');
+const sprayBtn = document.getElementById('sprayBtn');
+const statusLine = document.getElementById('status-line');
+
+uSlider.addEventListener('input', () => {
+  state.uncertaintyPct = parseFloat(uSlider.value);
+  document.getElementById('uVal').textContent = state.uncertaintyPct.toFixed(1) + ' %';
+  pct(uSlider);
+});
+pct(uSlider); pct(vSlider);
+
+vSlider.addEventListener('input', () => {
+  state.V = parseFloat(vSlider.value);
+  document.getElementById('vVal').textContent = state.V.toFixed(0) + ' V';
+  pct(vSlider);
+});
+
+function measureFallNow(){
+  if (!state.aTrue || state.aPhys) return; // no droplet, or already measured
+  const vTrue = terminalFallVelocity(state.aTrue);
+  const vMeasured = vTrue * gaussianNoise(state.uncertaintyPct);
+  state.aPhys = radiusFromFallVelocity(vMeasured);
+  state.phase = 'fallMeasured';
+  measureFallBtn.disabled = true;
+  document.getElementById('rOut').textContent = (state.aPhys*1e6).toFixed(3) + ' µm';
+}
+
+fieldToggle.addEventListener('change', (e) => {
+  if (!dropletMesh.visible || !state.aTrue){ e.target.checked = false; return; }
+  if (e.target.checked){
+    if (!state.aPhys) measureFallNow(); // auto-measure if the user jumped straight to the field
+    state.phase = 'fieldOn';
+    vSlider.disabled = false;
+    recordBtn.disabled = false;
+    statusLine.textContent = 'Adjust the voltage until the droplet hangs still.';
+    statusLine.classList.remove('balanced');
+  } else {
+    state.V = 0; vSlider.value = 0; document.getElementById('vVal').textContent = '0 V'; pct(vSlider);
+    vSlider.disabled = true; recordBtn.disabled = true;
+    state.phase = 'fallMeasured';
+    statusLine.textContent = 'Field off. Droplet is falling again.';
+  }
+});
+
+function gaussianNoise(pctMag){
+  const u = (Math.random()+Math.random()+Math.random()-1.5)/1.5;
+  return 1 + u * (pctMag/100);
+}
+
+function resetControlsForEmpty(){
+  measureFallBtn.disabled = true;
+  fieldToggle.disabled = true; fieldToggle.checked = false;
+  vSlider.disabled = true; vSlider.value = 0; document.getElementById('vVal').textContent = '0 V'; pct(vSlider);
+  recordBtn.disabled = true;
+  document.getElementById('velOut').textContent = '\u2014';
+  document.getElementById('rOut').textContent = '\u2014';
+}
+
+sprayBtn.addEventListener('click', () => {
+  // Pick the charge first, then a comfortable target balance voltage well inside
+  // the slider range, and derive the radius that makes that voltage the true
+  // balance point. This guarantees every droplet CAN be balanced on-screen —
+  // random independent radius/charge could otherwise require voltages far
+  // outside the slider (or right at its edge), making balance impossible or
+  // making the droplet rocket into a plate at the slightest touch.
+  state.nElectrons = 1 + Math.floor(Math.random()*8);
+  state.qTrue = state.nElectrons * E_CHARGE;
+  const targetVBalance = 120 + Math.random()*360; // comfortably inside 0–600 V, margin both sides
+  state.aTrue = Math.cbrt(3 * state.qTrue * targetVBalance / (4*Math.PI*DRHO*G*PLATE_D));
+  state.aPhys = null;
+  state.V = 0;
+  state.phase = 'falling';
+  state.settled = false;
+  dropletMesh.position.set((Math.random()-0.5)*0.3, GAP_HALF - 0.06, (Math.random()-0.5)*0.3 + 0.1);
+  dropletMesh.visible = true;
+  traceReset();
+  traceAddPoint(dropletMesh.position);
+  resetControlsForEmpty();
+  measureFallBtn.disabled = false;
+  fieldToggle.disabled = false;
+  statusLine.textContent = 'Droplet released. Watch it fall, then measure its rate.';
+  statusLine.classList.remove('balanced');
+});
+
+measureFallBtn.addEventListener('click', () => {
+  if (state.phase !== 'falling' && state.phase !== 'fallMeasured') return;
+  measureFallNow();
+  statusLine.textContent = 'Radius measured. Switch on the field to balance it.';
+});
+
+recordBtn.addEventListener('click', () => {
+  if (state.phase !== 'fieldOn' || state.V <= 0 || !state.aPhys) return;
+  const m = dropletMass(state.aPhys);
+  const qMeasured = (m * G * PLATE_D / state.V) * gaussianNoise(state.uncertaintyPct);
+  const nRounded = Math.max(1, Math.round(qMeasured / E_CHARGE));
+  const impliedE = qMeasured / nRounded;
+  state.trials.push({ a: state.aPhys, V: state.V, q: qMeasured, n: nRounded, impliedE });
+  renderNotebook();
+  recordBtn.disabled = true;
+  statusLine.textContent = 'Recorded. Spray a new droplet to continue.';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.trials = [];
+  renderNotebook();
+});
+
+function renderNotebook(){
+  const body = document.getElementById('notebookBody');
+  const table = document.getElementById('notebookTable');
+  const empty = document.getElementById('empty-note');
+  const meanRow = document.getElementById('mean-row');
+  if (state.trials.length === 0){
+    table.style.display='none'; empty.style.display='block'; meanRow.style.display='none';
+    return;
+  }
+  empty.style.display='none'; table.style.display='table'; meanRow.style.display='flex';
+  body.innerHTML = state.trials.map((t,i) => `<tr>
+    <td>${i+1}</td><td>${(t.a*1e6).toFixed(3)}</td><td>${t.V.toFixed(0)}</td>
+    <td>${(t.q/1e-19).toFixed(3)}</td><td>${t.n}</td><td>${(t.impliedE/1e-19).toFixed(4)}</td>
+  </tr>`).join('');
+  const mean = state.trials.reduce((s,t)=>s+t.impliedE,0)/state.trials.length;
+  document.getElementById('trialCount').textContent = state.trials.length;
+  document.getElementById('meanVal').textContent = (mean/1e-19).toFixed(4) + ' ×10⁻¹⁹ C (accepted: 1.6022)';
+}
+
+// ---------- Theory drawer ----------
+document.getElementById('theory-toggle').addEventListener('click', () => {
+  document.getElementById('theory-drawer').classList.add('open');
+});
+document.getElementById('theory-drawer').addEventListener('click', (e) => {
+  if (e.target.id === 'theory-drawer') e.target.classList.remove('open');
+});
+
+// ---------- Explain panel ----------
+document.getElementById('explain-body').innerHTML = `
+  <div class="howto">
+    <span class="howto-title">How to Use</span>
+    <ol>
+      <li>Tap <b>Spray a New Droplet</b></li>
+      <li>Once it's falling, tap <b>Measure Fall Rate</b></li>
+      <li>Switch on the <b>Electric Field</b></li>
+      <li>Adjust <b>Voltage</b> until the velocity readout turns green (balanced)</li>
+      <li>Tap <b>Record Balance Point</b> to log the charge</li>
+    </ol>
+  </div>
+  A charged oil droplet falls under gravity while air resistance quickly caps its speed.
+  Timing that fall reveals its size. Then an electric field between the plates is dialed in
+  until it exactly cancels gravity &mdash; the voltage needed at that balance point reveals
+  the droplet's charge.
+  <div class="lookfor">Look for: every droplet balances at a voltage implying a whole number
+  of electrons &mdash; never a fraction. That's the discovery: charge comes in fixed packets.</div>
+  <div style="margin-top:8px; padding:8px 10px; background:rgba(255,255,255,0.04); border-radius:4px;">
+  <b style="color:var(--ink);">Why does it go up?</b> These droplets pick up extra electrons
+  from friction in the atomizer spray, so they're negatively charged. The upper plate is wired
+  positive, and opposite charges attract &mdash; so the negative droplet gets pulled <i>up</i>,
+  fighting gravity. Raise the voltage and that upward pull gets stronger.
+  </div>
+  <div style="margin-top:6px; font-size:11px; opacity:0.7;">⏱ Motion is sped up for visibility &mdash; real droplets drift at a fraction of a millimeter per second.</div>
+`;
+
+// ---------- Animate ----------
+const clock = new THREE.Clock();
+resetControlsForEmpty();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  controls.update();
+
+  if (state.phase === 'falling' && state.aTrue){
+    state.velocity = -terminalFallVelocity(state.aTrue); // downward
+  } else if (state.phase === 'fieldOn' && state.aPhys){
+    state.velocity = terminalVelocityWithField(state.aPhys, state.qTrue, state.V);
+  } else {
+    state.velocity = 0;
+  }
+
+  if (dropletMesh.visible){
+    const dy = state.velocity * SCENE_PER_METER * TIME_SPEEDUP * dt;
+    dropletMesh.position.y += dy;
+    dropletJitterPhase += dt;
+    dropletMesh.position.x += Math.sin(dropletJitterPhase*3.1)*0.0006;
+    dropletMesh.position.z += Math.cos(dropletJitterPhase*2.3)*0.0006;
+    traceAddPoint(dropletMesh.position);
+
+    const absVel = Math.abs(state.velocity) * 1000; // mm/s
+    document.getElementById('velOut').textContent =
+      (state.velocity >= 0 ? '+' : '') + (state.velocity*1000).toFixed(3) + ' mm/s';
+
+    if (state.phase === 'fieldOn'){
+      const balanced = absVel < 0.02;
+      const readout = document.getElementById('velOut').parentElement;
+      readout.classList.toggle('balanced', balanced);
+      if (balanced){
+        statusLine.textContent = 'Balanced! Record this measurement.';
+        statusLine.classList.add('balanced');
+      } else if (!recordBtn.disabled === false) {
+        // keep prior status if not balanced and hasn't just recorded
+      }
+    }
+
+    if (state.phase === 'falling'){
+      // free fall never "loses" the droplet — it simply settles at the lower plate,
+      // so there's no race against the clock to hit Measure Fall Rate in time.
+      if (dropletMesh.position.y < -GAP_HALF + 0.05){
+        if (!state.settled){
+          state.settled = true;
+          statusLine.textContent = 'Droplet settled at the lower plate — you can still measure its fall rate.';
+        }
+        dropletMesh.position.y = -GAP_HALF + 0.05;
+      }
+    } else if (state.phase === 'fieldOn'){
+      // clamp at the plates instead of losing the droplet — overshooting the
+      // voltage just pins it there; ease the voltage back and it comes off the plate
+      if (dropletMesh.position.y > GAP_HALF - 0.05){
+        dropletMesh.position.y = GAP_HALF - 0.05;
+      } else if (dropletMesh.position.y < -GAP_HALF + 0.05){
+        dropletMesh.position.y = -GAP_HALF + 0.05;
+      }
+    }
+  }
+
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+renderer.init().then(() => {
+  document.getElementById('loading').style.opacity = '0';
+  setTimeout(()=> document.getElementById('loading').style.display='none', 500);
+  animate();
+}).catch(err => {
+  showDiag('Renderer init failed: ' + err.message);
+  document.getElementById('loading').style.display='none';
+  animate();
+});
+
+</script>
+</body>
+</html>

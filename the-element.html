@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/the-element.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Element — from rod to sphere</title>
+<style>
+  :root{
+    --bg: #090c15;
+    --bg2: #0e1322;
+    --panel: rgba(14,19,34,0.82);
+    --gold: #d4af37;
+    --gold-dim: #8a7530;
+    --cyan: #56d9e0;
+    --cyan-dim: #2f7d82;
+    --text: #e9e4d6;
+    --text-dim: #96907e;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background: radial-gradient(ellipse at 50% 30%, var(--bg2) 0%, var(--bg) 70%);
+    font-family: var(--serif);
+    color: var(--text);
+  }
+  #canvas-wrap{ position:fixed; inset:0; }
+  canvas{ display:block; touch-action:none; }
+
+  .panel{
+    position:fixed;
+    background: var(--panel);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  #title-panel{
+    top: 16px; left: 16px; right: 16px;
+    padding: 12px 16px;
+    pointer-events:none;
+  }
+  #title-panel h1{
+    margin:0; font-size: 1.15rem; font-weight:normal; letter-spacing:0.5px;
+    color: var(--gold);
+  }
+  #title-panel p{
+    margin: 4px 0 0; font-size: 0.82rem; color: var(--text-dim); font-style: italic;
+  }
+
+  #tabs{
+    position:fixed; top: 78px; left: 16px; right: 16px;
+    display:flex; gap:8px; flex-wrap:wrap;
+    pointer-events:auto;
+  }
+  .tab{
+    padding: 6px 13px; font-family: var(--serif); font-size: 0.78rem;
+    border: 1px solid var(--gold-dim); border-radius: 3px;
+    background: rgba(14,19,34,0.72); color: var(--text-dim);
+    cursor:pointer; user-select:none; backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .tab:hover{ color: var(--text); border-color: var(--gold); }
+  .tab.active{ color: var(--bg); background: var(--gold); border-color: var(--gold); }
+
+  #control-panel{
+    right: 16px; bottom: 16px;
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    padding: 14px 16px 16px;
+    max-height: 66vh;
+    overflow-y: auto;
+  }
+  #control-panel h2{
+    margin: 0 0 8px; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--cyan); font-weight: normal; border-bottom: 1px solid var(--cyan-dim); padding-bottom: 4px;
+  }
+  .slider-row{ margin-bottom: 9px; }
+  .slider-row label{
+    display:flex; justify-content:space-between; font-size: 0.78rem; color: var(--text-dim); margin-bottom: 2px;
+  }
+  .slider-row label span.val{ color: var(--text); font-variant-numeric: tabular-nums; }
+  .slider-row input[type=range]{
+    width:100%; accent-color: var(--gold); height: 16px; cursor: pointer;
+  }
+  .size-input{ accent-color: var(--cyan) !important; }
+  .check-row{
+    display:flex; align-items:center; gap:7px; font-size:0.78rem; color:var(--text-dim);
+    margin: 10px 0 4px;
+  }
+  .check-row input{ accent-color: var(--cyan); }
+
+  .limit-group{ margin-bottom: 2px; }
+  .limit-pair{ display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:0.78rem; color:var(--text-dim); }
+  .limit-pair .lbl{ min-width:16px; flex-shrink:0; }
+  .limit-input{
+    width: 56px; background: rgba(255,255,255,0.03); border:1px solid var(--gold-dim);
+    border-radius:3px; color:var(--text); font-family:var(--serif); font-size:0.78rem;
+    padding:3px 4px; text-align:center;
+  }
+  .limit-input:focus{ outline:none; border-color:var(--gold); }
+  .limit-to{ color:var(--text-dim); font-size:0.72rem; }
+
+  #formula-box, .formula-like{
+    margin-top: 12px; padding: 10px 12px;
+    border: 1px solid var(--gold-dim); border-radius: 3px;
+    background: rgba(212,175,55,0.05);
+    font-size: 0.85rem; line-height: 1.55;
+  }
+  #formula-box .main, .formula-like .main{ color: var(--gold); font-size: 0.95rem; text-align:center; margin-bottom: 8px; }
+  #formula-box .row{ display:flex; justify-content:space-between; color: var(--text-dim); }
+  #formula-box .row span.v{ color: var(--text); font-variant-numeric: tabular-nums; }
+  #formula-box .result, .formula-like .result{
+    margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--gold-dim);
+    text-align:center; color: var(--cyan); font-size: 0.95rem;
+  }
+  .mode-panel{ display:none; }
+  .mode-panel.active{ display:block; }
+
+  #notes-toggle{
+    position: fixed; left: 16px; bottom: 16px;
+    padding: 8px 14px; font-family: var(--serif); font-size: 0.8rem;
+    color: var(--text-dim); cursor:pointer; user-select:none;
+  }
+  #notes-toggle:hover{ color: var(--gold); }
+  #notes-drawer{
+    left: 16px; bottom: 56px;
+    width: min(420px, calc(100vw - 32px));
+    max-height: 40vh; overflow-y: auto;
+    padding: 14px 16px; font-size: 0.83rem; line-height: 1.6; color: var(--text-dim);
+    display:none;
+  }
+  #notes-drawer.open{ display:block; }
+  #notes-drawer h3{ margin: 0 0 6px; color: var(--gold); font-weight: normal; font-size: 0.85rem; }
+  #notes-drawer p{ margin: 0 0 10px; }
+  #notes-drawer p:last-child{ margin-bottom:0; }
+  #notes-drawer em{ color: var(--cyan); font-style:normal; }
+
+  #hint3d{
+    position:fixed; top: 78px; right: 16px; font-size: 0.72rem; color: var(--text-dim);
+    pointer-events:none; text-align:right; opacity:0.7; display:none;
+  }
+
+  ::-webkit-scrollbar{ width: 7px; }
+  ::-webkit-scrollbar-thumb{ background: var(--gold-dim); border-radius: 4px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+
+<div class="panel" id="title-panel">
+  <h1 id="main-title">The Element</h1>
+  <p id="main-subtitle">One idea, four shapes — pick a piece, write what it contributes</p>
+</div>
+
+<div id="tabs">
+  <div class="tab" data-mode="rod">1D — Rod</div>
+  <div class="tab" data-mode="rect">2D — Rectangle</div>
+  <div class="tab" data-mode="box">3D — Box</div>
+  <div class="tab" data-mode="circle">2D — Circle</div>
+  <div class="tab" data-mode="sphere">3D — Sphere</div>
+</div>
+
+<div id="hint3d">drag to orbit · scroll or pinch to zoom</div>
+
+<div class="panel" id="control-panel">
+
+  <div class="mode-panel" id="panel-rod">
+    <h2>Integration limits</h2>
+    <div class="limit-group">
+      <div class="limit-pair">
+        <span class="lbl">a</span>
+        <input type="number" class="limit-input" id="rod-a" value="0" step="0.5">
+        <span class="limit-to">to</span>
+        <span class="lbl">b</span>
+        <input type="number" class="limit-input" id="rod-b" value="10" step="0.5">
+      </div>
+    </div>
+    <h2 style="margin-top:12px;">Position of element</h2>
+    <div class="slider-row">
+      <label>x <span class="val" id="rod-val-x">2.00</span></label>
+      <input type="range" id="rod-x" min="-4" max="10" step="0.02" value="2.0">
+    </div>
+    <div id="formula-box">
+      <div class="main">dL = dx</div>
+      <div class="row"><span>dx</span><span class="v" id="rod-out-dx">—</span></div>
+      <div class="result">dL = <span id="rod-out-dl">—</span></div>
+    </div>
+  </div>
+
+  <div class="mode-panel" id="panel-rect">
+    <h2>Integration limits</h2>
+    <div class="limit-group">
+      <div class="limit-pair">
+        <span class="lbl">x:</span>
+        <input type="number" class="limit-input" id="rect-xa" value="0" step="0.2">
+        <span class="limit-to">to</span>
+        <input type="number" class="limit-input" id="rect-xb" value="10" step="0.2">
+      </div>
+      <div class="limit-pair">
+        <span class="lbl">y:</span>
+        <input type="number" class="limit-input" id="rect-ya" value="0" step="0.2">
+        <span class="limit-to">to</span>
+        <input type="number" class="limit-input" id="rect-yb" value="6.4" step="0.2">
+      </div>
+    </div>
+    <h2 style="margin-top:12px;">Position of element (x, y)</h2>
+    <div class="slider-row">
+      <label>x <span class="val" id="rect-val-x">1.20</span></label>
+      <input type="range" id="rect-x" min="-6" max="12" step="0.02" value="1.2">
+    </div>
+    <div class="slider-row">
+      <label>y <span class="val" id="rect-val-y">0.80</span></label>
+      <input type="range" id="rect-y" min="-6" max="12" step="0.02" value="0.8">
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="rect-square">
+      <label for="rect-square">Make the region a square (W = H)</label>
+    </div>
+    <div class="formula-like">
+      <div class="main">dA = dx dy</div>
+      <div class="row"><span>dx</span><span class="v" id="rect-out-dx">—</span></div>
+      <div class="row"><span>dy</span><span class="v" id="rect-out-dy">—</span></div>
+      <div class="result">dA = <span id="rect-out-da">—</span></div>
+    </div>
+  </div>
+
+  <div class="mode-panel" id="panel-box">
+    <h2>Integration limits</h2>
+    <div class="limit-group">
+      <div class="limit-pair"><span class="lbl">x:</span><input type="number" class="limit-input" id="box-xa" value="-2" step="0.2"><span class="limit-to">to</span><input type="number" class="limit-input" id="box-xb" value="2" step="0.2"></div>
+      <div class="limit-pair"><span class="lbl">y:</span><input type="number" class="limit-input" id="box-ya" value="-2" step="0.2"><span class="limit-to">to</span><input type="number" class="limit-input" id="box-yb" value="2" step="0.2"></div>
+      <div class="limit-pair"><span class="lbl">z:</span><input type="number" class="limit-input" id="box-za" value="-2" step="0.2"><span class="limit-to">to</span><input type="number" class="limit-input" id="box-zb" value="2" step="0.2"></div>
+    </div>
+    <h2 style="margin-top:12px;">Position of element (x, y, z)</h2>
+    <div class="slider-row">
+      <label>x <span class="val" id="box-val-x">-0.9</span></label>
+      <input type="range" id="box-x" min="-4" max="4" step="0.02" value="-0.9">
+    </div>
+    <div class="slider-row">
+      <label>y <span class="val" id="box-val-y">-0.6</span></label>
+      <input type="range" id="box-y" min="-4" max="4" step="0.02" value="-0.6">
+    </div>
+    <div class="slider-row">
+      <label>z <span class="val" id="box-val-z">-0.6</span></label>
+      <input type="range" id="box-z" min="-4" max="4" step="0.02" value="-0.6">
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="box-cube">
+      <label for="box-cube">Make the region a cube (W = H = D)</label>
+    </div>
+    <div class="formula-like">
+      <div class="main">dV = dx dy dz</div>
+      <div class="row"><span>dx</span><span class="v" id="box-out-dx">—</span></div>
+      <div class="row"><span>dy</span><span class="v" id="box-out-dy">—</span></div>
+      <div class="row"><span>dz</span><span class="v" id="box-out-dz">—</span></div>
+      <div class="result">dV = <span id="box-out-dv">—</span></div>
+    </div>
+  </div>
+
+  <div class="mode-panel" id="panel-circle">
+    <h2>Integration limits</h2>
+    <div class="limit-group">
+      <div class="limit-pair"><span class="lbl">r:</span><input type="number" class="limit-input" id="circ-ra" value="0" min="0" step="0.1"><span class="limit-to">to</span><input type="number" class="limit-input" id="circ-rb" value="2" min="0" step="0.1"></div>
+      <div class="limit-pair"><span class="lbl">θ:</span><input type="number" class="limit-input" id="circ-tha" value="0" step="5"><span class="limit-to">to</span><input type="number" class="limit-input" id="circ-thb" value="360" step="5"></div>
+    </div>
+    <h2 style="margin-top:12px;">Position of element (r, θ)</h2>
+    <div class="slider-row">
+      <label>r <span class="val" id="circ-val-r">1.10</span></label>
+      <input type="range" id="circ-r" min="0" max="6" step="0.01" value="1.10">
+    </div>
+    <div class="slider-row">
+      <label>θ <span class="val" id="circ-val-theta">35°</span></label>
+      <input type="range" id="circ-theta" min="-360" max="720" step="1" value="35">
+    </div>
+    <div class="formula-like">
+      <div class="main">dA = r · dr dθ</div>
+      <div class="row"><span>r</span><span class="v" id="circ-out-r">—</span></div>
+      <div class="row"><span>dr</span><span class="v" id="circ-out-dr">—</span></div>
+      <div class="row"><span>dθ (rad)</span><span class="v" id="circ-out-dtheta-rad">—</span></div>
+      <div class="result">dA ≈ <span id="circ-out-da">—</span></div>
+    </div>
+  </div>
+
+  <div class="mode-panel" id="panel-sphere">
+    <h2>Integration limits</h2>
+    <div class="limit-group">
+      <div class="limit-pair"><span class="lbl">r:</span><input type="number" class="limit-input" id="sph-ra" value="0" min="0" step="0.1"><span class="limit-to">to</span><input type="number" class="limit-input" id="sph-rb" value="2" min="0" step="0.1"></div>
+      <div class="limit-pair"><span class="lbl">θ:</span><input type="number" class="limit-input" id="sph-tha" value="0" step="5"><span class="limit-to">to</span><input type="number" class="limit-input" id="sph-thb" value="180" step="5"></div>
+      <div class="limit-pair"><span class="lbl">φ:</span><input type="number" class="limit-input" id="sph-pha" value="0" step="5"><span class="limit-to">to</span><input type="number" class="limit-input" id="sph-phb" value="360" step="5"></div>
+    </div>
+    <h2 style="margin-top:12px;">Position of element (r, θ, φ)</h2>
+    <div class="slider-row">
+      <label>r <span class="val" id="sph-val-r">1.40</span></label>
+      <input type="range" id="sph-r" min="0" max="6" step="0.01" value="1.4">
+    </div>
+    <div class="slider-row">
+      <label>θ (polar, from axis) <span class="val" id="sph-val-theta">55°</span></label>
+      <input type="range" id="sph-theta" min="0" max="180" step="1" value="55">
+    </div>
+    <div class="slider-row">
+      <label>φ (azimuthal) <span class="val" id="sph-val-phi">40°</span></label>
+      <input type="range" id="sph-phi" min="-360" max="720" step="1" value="40">
+    </div>
+    <div class="formula-like">
+      <div class="main">dV = r² sinθ · dr dθ dφ</div>
+      <div class="row"><span>r²</span><span class="v" id="sph-out-r2">—</span></div>
+      <div class="row"><span>sinθ</span><span class="v" id="sph-out-sintheta">—</span></div>
+      <div class="row"><span>dr</span><span class="v" id="sph-out-dr">—</span></div>
+      <div class="row"><span>dθ (rad)</span><span class="v" id="sph-out-dtheta-rad">—</span></div>
+      <div class="row"><span>dφ (rad)</span><span class="v" id="sph-out-dphi-rad">—</span></div>
+      <div class="result">dV ≈ <span id="sph-out-dv">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="notes-toggle">▸ Field Notes</div>
+<div class="panel" id="notes-drawer">
+  <div id="notes-rod" class="notes-content">
+    <h3>The baseline case</h3>
+    <p>The <em>limits</em> (a, b) set the domain you're integrating over — the whole highlighted stretch of the rod. The <em>element</em> (dx) is one small piece inside that domain. Two separate ideas: the limits say where you start and stop; the element says what you're adding up along the way.</p>
+    <p>A rod only has one direction to move in, so there's only one kind of piece: a straight bit of length <em>dx</em>. Its contribution is just itself — <em>dL = dx</em> — no correction factor, because there's nothing curved about it.</p>
+  </div>
+  <div id="notes-rect" class="notes-content" style="display:none;">
+    <h3>Two straight edges</h3>
+    <p>The limits now define a rectangle — x from a to b, y from c to d — shown as the shaded region. Slice that region into tiny pieces: width <em>dx</em>, height <em>dy</em>. Both edges are straight, so each one just contributes its own length. Multiply them: <em>dA = dx dy</em>. No radius, no correction.</p>
+    <p>A square is just the special case where the region's width equals its height — same element, same formula, only the boundary's shape changes.</p>
+  </div>
+  <div id="notes-box" class="notes-content" style="display:none;">
+    <h3>Three straight edges</h3>
+    <p>The 3D sibling of the rectangle tab. The limits carve out a box; slice it into tiny bricks: <em>dx</em>, <em>dy</em>, <em>dz</em>. All three edges are straight, so <em>dV = dx dy dz</em> — no curvature, no correction factor anywhere.</p>
+    <p>A cube is the special case W = H = D. Compare to the sphere tab, where a symmetric shape turns two of the three edges into arcs.</p>
+  </div>
+  <div id="notes-circle" class="notes-content" style="display:none;">
+    <h3>One edge turns into an arc</h3>
+    <p>The limits (r from r₀ to r₁, θ from θ₀ to θ₁) define an annular wedge — the shaded region. Inside it, fix a point at radius <em>r</em>, angle <em>θ</em>, then step outward by <em>dr</em> and around by <em>dθ</em>. That carves out a thin sliver — almost a rectangle, but with one curved edge.</p>
+    <p><em>radial edge</em> = dr — straight, no correction.<br>
+    <em>arc edge</em> = r·dθ — an arc of radius r, so its length is r times the angle it spans. That's the entire origin of the r in dA = r dr dθ.</p>
+  </div>
+  <div id="notes-sphere" class="notes-content" style="display:none;">
+    <h3>Two edges turn into arcs</h3>
+    <p>The limits now bound r, θ, and φ all at once — the outer wireframe sphere tracks your r upper limit. Inside that domain, step outward by dr, around by dθ, and sideways by dφ. Three edges: dr (straight), r·dθ (arc), and r·sinθ·dφ (arc around a shrinking circle of latitude — that's why sinθ shows up).</p>
+    <p>Multiply all three: dV = r² sinθ dr dθ dφ. Shrink them toward zero and the curved box becomes a true infinitesimal piece — that limit is the only place a "definition" of the integral would show up, and you never had to invoke it to use the result.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var deg2rad = function(d){ return d * Math.PI/180; };
+  function safeHi(lo, hi){ return (hi > lo) ? hi : lo + 0.1; }
+
+  // ============================================================
+  // Shared vector helpers (sphere/box cameras) — pure JS, no
+  // external library, so 3D modes can never fail to load.
+  // ============================================================
+  function vsub(a,b){ return {x:a.x-b.x, y:a.y-b.y, z:a.z-b.z}; }
+  function vcross(a,b){ return {x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x}; }
+  function vdot(a,b){ return a.x*b.x+a.y*b.y+a.z*b.z; }
+  function vnorm(a){ var l=Math.sqrt(vdot(a,a))||1e-9; return {x:a.x/l,y:a.y/l,z:a.z/l}; }
+  function sph2cart(r, thetaDeg, phiDeg){
+    var th = deg2rad(thetaDeg), ph = deg2rad(phiDeg);
+    return { x: r*Math.sin(th)*Math.cos(ph), y: r*Math.cos(th), z: r*Math.sin(th)*Math.sin(ph) };
+  }
+  var camAz = 0.9, camEl = 0.45, camDist = 6.2;
+  var dragging = false, lastX = 0, lastY = 0, idleTimer = 0;
+  var activePointers = {}, pinching = false, lastPinchDist = 0;
+  function getCameraBasis(target){
+    target = target || {x:0,y:0,z:0};
+    var camPos = {
+      x: target.x + camDist*Math.cos(camEl)*Math.sin(camAz),
+      y: target.y + camDist*Math.sin(camEl),
+      z: target.z + camDist*Math.cos(camEl)*Math.cos(camAz)
+    };
+    var forward = vnorm(vsub(target, camPos));
+    var worldUp = {x:0,y:1,z:0};
+    var right = vnorm(vcross(forward, worldUp));
+    var up = vcross(right, forward);
+    return {camPos:camPos, forward:forward, right:right, up:up};
+  }
+  function projectPt(basis, p){
+    var d = vsub(p, basis.camPos);
+    return { x: vdot(d,basis.right), y: vdot(d,basis.up), z: vdot(d,basis.forward) };
+  }
+
+  // ============================================================
+  // Mode switching
+  // ============================================================
+  var currentMode = 'rod';
+  var titleMap = {
+    rod:    { t:'The Length Element', s:'A rod, sliced along one straight line' },
+    rect:   { t:'The Area Element',   s:'A rectangle (or square), sliced on a Cartesian grid' },
+    box:    { t:'The Volume Element', s:'A rectangular box (or cube), sliced on a Cartesian grid — drag to orbit' },
+    circle: { t:'The Area Element',   s:'A disk, sliced in polar coordinates' },
+    sphere: { t:'The Volume Element', s:'A sphere, sliced in spherical coordinates — drag to orbit' }
+  };
+
+  var canvas2d = document.createElement('canvas');
+  document.getElementById('canvas-wrap').appendChild(canvas2d);
+  var ctx = canvas2d.getContext('2d');
+
+  function is3D(mode){ return mode === 'sphere' || mode === 'box'; }
+
+  function switchMode(mode){
+    currentMode = mode;
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.classList.toggle('active', t.getAttribute('data-mode') === mode);
+    });
+    document.querySelectorAll('.mode-panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'panel-' + mode);
+    });
+    document.querySelectorAll('.notes-content').forEach(function(n){
+      n.style.display = (n.id === 'notes-' + mode) ? 'block' : 'none';
+    });
+    document.getElementById('main-title').textContent = titleMap[mode].t;
+    document.getElementById('main-subtitle').textContent = titleMap[mode].s;
+    document.getElementById('hint3d').style.display = is3D(mode) ? 'block' : 'none';
+    resizeCanvas2d();
+    redraw2d();
+  }
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){ switchMode(t.getAttribute('data-mode')); });
+  });
+
+  // ============================================================
+  // Shared canvas resize
+  // ============================================================
+  function resizeCanvas2d(){
+    var W = window.innerWidth, H = window.innerHeight;
+    canvas2d.width = W * (window.devicePixelRatio||1);
+    canvas2d.height = H * (window.devicePixelRatio||1);
+    canvas2d.style.width = W+'px';
+    canvas2d.style.height = H+'px';
+    ctx.setTransform(window.devicePixelRatio||1, 0, 0, window.devicePixelRatio||1, 0, 0);
+  }
+  function redraw2d(){
+    if(currentMode === 'rod') drawRod();
+    else if(currentMode === 'rect') drawRect();
+    else if(currentMode === 'box') drawBox();
+    else if(currentMode === 'circle') drawCircle();
+    else if(currentMode === 'sphere') drawSphere();
+  }
+
+  var colGold = '#d4af37', colGoldDim = 'rgba(138,117,48,0.55)', colCyan = '#56d9e0',
+      colText = '#e9e4d6', colElem = '#e2554f', colElemFill = 'rgba(226,85,79,0.42)',
+      colDomainFill = 'rgba(246,246,246,0.96)', colDomainStroke = 'rgba(255,255,255,0.95)',
+      colElemSolid = 'rgba(226,52,48,0.97)', colGridBlack = '#000000', colGridLine = 'rgba(150,150,150,0.35)';
+
+  // outlined text so labels stay readable on both black and white
+  function axText(t, x, y, align, color, size){
+    ctx.font = (size||12) + 'px Georgia, serif'; ctx.textAlign = align || 'center';
+    ctx.lineWidth = (size||12) <= 12 ? 2 : 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineJoin = 'round';
+    ctx.strokeText(t, x, y);
+    ctx.fillStyle = color || colText; ctx.fillText(t, x, y);
+    ctx.lineWidth = 1; ctx.textAlign = 'left';
+  }
+  function fmtNum(v){ return (Math.abs(v - Math.round(v)) < 1e-9) ? String(Math.round(v)) : v.toFixed(1); }
+  // 3D axes through the origin: dashed negative half, solid positive half, labelled tip
+  function axes3D(proj, ex, ey, ez, labels){
+    var defs = [
+      {d:{x:1,y:0,z:0}, len:ex, t:labels[0], c:'#56d9e0'},
+      {d:{x:0,y:1,z:0}, len:ey, t:labels[1], c:'#d4af37'},
+      {d:{x:0,y:0,z:1}, len:ez, t:labels[2], c:'#9be07a'}
+    ];
+    defs.forEach(function(a){
+      var o = proj({x:0,y:0,z:0});
+      var pos = proj({x:a.d.x*a.len, y:a.d.y*a.len, z:a.d.z*a.len});
+      var neg = proj({x:-a.d.x*a.len, y:-a.d.y*a.len, z:-a.d.z*a.len});
+      ctx.lineWidth = 1.6; ctx.strokeStyle = a.c;
+      ctx.setLineDash([4,4]); ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(neg.x,neg.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(pos.x,pos.y); ctx.stroke();
+      axText(a.t, pos.x + (pos.x>=o.x?9:-9), pos.y + (pos.y>=o.y?12:-5), 'center', a.c, 14);
+    });
+  }
+
+  // ============================================================
+  // MODE: ROD (1D)
+  // ============================================================
+  var rodLim = { a: document.getElementById('rod-a'), b: document.getElementById('rod-b') };
+  var rodEl = { x: document.getElementById('rod-x') };
+  var rodOut = {
+    x: document.getElementById('rod-val-x'),
+    dxNum: document.getElementById('rod-out-dx'), dl: document.getElementById('rod-out-dl')
+  };
+
+  function drawRod(){
+    var W = canvas2d.width/(window.devicePixelRatio||1), H = canvas2d.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,W,H);
+
+    var a = parseFloat(rodLim.a.value), b = safeHi(a, parseFloat(rodLim.b.value));
+    var lo = Math.min(0, a), hi = Math.max(10, b), span = hi - lo;   // full black grid extent
+
+    var dx = Math.max(0.02, (b-a)*0.04);
+    var xPos = parseFloat(rodEl.x.value);
+    xPos = Math.min(Math.max(xPos, a), b - dx);
+
+    rodOut.x.textContent = xPos.toFixed(2);
+
+    var pxPerUnit = (W*0.86) / span;
+    var x0 = (W - span*pxPerUnit)/2;
+    var y = H/2;
+    function toPx(v){ return x0 + (v-lo)*pxPerUnit; }
+
+    // full grid: black bar
+    ctx.fillStyle = colGridBlack;
+    ctx.fillRect(toPx(lo), y-16, toPx(hi)-toPx(lo), 32);
+    ctx.strokeStyle = 'rgba(150,150,150,0.5)'; ctx.lineWidth = 1;
+    ctx.strokeRect(toPx(lo), y-16, toPx(hi)-toPx(lo), 32);
+
+    // bounded region [a,b]: white
+    ctx.fillStyle = colDomainFill;
+    ctx.fillRect(toPx(a), y-16, toPx(b)-toPx(a), 32);
+
+    // number line: ticks + numbers under the bar
+    var nStep = Math.max(1, Math.ceil(span/12));
+    ctx.strokeStyle = 'rgba(200,200,200,0.7)'; ctx.lineWidth = 1;
+    for(var gx=Math.ceil(lo); gx<=hi; gx++){
+      ctx.beginPath(); ctx.moveTo(toPx(gx), y+16); ctx.lineTo(toPx(gx), y+(gx%nStep===0?24:20)); ctx.stroke();
+      if(gx % nStep === 0) axText(String(gx), toPx(gx), y+38, 'center', '#cfcfcf', 12);
+    }
+    axText('x', toPx(hi)+14, y+4, 'center', '#56d9e0', 15);
+
+    // end ticks + numeric labels at a, b
+    ctx.strokeStyle = colGold; ctx.lineWidth = 2;
+    [a,b].forEach(function(v){
+      var px = toPx(v);
+      ctx.beginPath(); ctx.moveTo(px, y-14); ctx.lineTo(px, y+14); ctx.stroke();
+    });
+    axText('a = '+fmtNum(a), toPx(a), y-26, 'center', colGold, 13);
+    axText('b = '+fmtNum(b), toPx(b), y-26, 'center', colGold, 13);
+
+    // highlighted element
+    var ex0 = toPx(xPos), ex1 = toPx(xPos+dx);
+    ctx.fillStyle = colElemSolid;
+    ctx.fillRect(ex0, y-16, Math.max(2, ex1-ex0), 32);
+    axText('dx', (ex0+ex1)/2, y-44, 'center', colElem, 13);
+
+    rodOut.dxNum.textContent = dx.toFixed(3);
+    rodOut.dl.textContent = dx.toFixed(3);
+  }
+  rodEl.x.addEventListener('input', drawRod);
+  [rodLim.a, rodLim.b].forEach(function(inp){ inp.addEventListener('input', drawRod); });
+
+  // ============================================================
+  // MODE: RECTANGLE (2D Cartesian)
+  // ============================================================
+  var rectLim = {
+    xa: document.getElementById('rect-xa'), xb: document.getElementById('rect-xb'),
+    ya: document.getElementById('rect-ya'), yb: document.getElementById('rect-yb')
+  };
+  var rectEl = {
+    x: document.getElementById('rect-x'), y: document.getElementById('rect-y'),
+    square: document.getElementById('rect-square')
+  };
+  var rectOut = {
+    x: document.getElementById('rect-val-x'), y: document.getElementById('rect-val-y'),
+    dxNum: document.getElementById('rect-out-dx'), dyNum: document.getElementById('rect-out-dy'),
+    da: document.getElementById('rect-out-da')
+  };
+
+  function drawRect(){
+    var W = canvas2d.width/(window.devicePixelRatio||1), H = canvas2d.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,W,H);
+
+    var xa = parseFloat(rectLim.xa.value), xb = safeHi(xa, parseFloat(rectLim.xb.value));
+    var ya = parseFloat(rectLim.ya.value), ybRaw = safeHi(ya, parseFloat(rectLim.yb.value));
+    var isSquare = rectEl.square.checked;
+    var yb = isSquare ? (ya + (xb - xa)) : ybRaw;
+
+    var commonSize = Math.max(0.02, Math.min(xb-xa, yb-ya)*0.06);
+    var dx = commonSize, dy = commonSize;
+    var xPos = Math.min(Math.max(parseFloat(rectEl.x.value), xa), xb-dx);
+    var yPos = Math.min(Math.max(parseFloat(rectEl.y.value), ya), yb-dy);
+
+    rectOut.x.textContent = xPos.toFixed(2);
+    rectOut.y.textContent = yPos.toFixed(2);
+
+    var loX = Math.min(0, xa), hiX = Math.max(10, xb), loY = Math.min(0, ya), hiY = Math.max(6.4, yb);   // full black grid extent
+    var pxPerUnit = Math.min((W*0.84)/(hiX-loX), (H*0.64)/(hiY-loY));
+    var rx0 = (W - (hiX-loX)*pxPerUnit)/2;
+    var ry0 = (H - (hiY-loY)*pxPerUnit)/2 + 10;
+    function toPxX(v){ return rx0 + (v-loX)*pxPerUnit; }
+    function toPxY(v){ return ry0 + (hiY-v)*pxPerUnit; }
+
+    // full grid: black
+    ctx.fillStyle = colGridBlack;
+    ctx.fillRect(toPxX(loX), toPxY(hiY), toPxX(hiX)-toPxX(loX), toPxY(loY)-toPxY(hiY));
+
+    // bounded region [xa,xb] x [ya,yb]: white
+    ctx.fillStyle = colDomainFill;
+    ctx.fillRect(toPxX(xa), toPxY(yb), toPxX(xb)-toPxX(xa), toPxY(ya)-toPxY(yb));
+
+    // grid lines over everything
+    ctx.strokeStyle = 'rgba(130,130,130,0.4)'; ctx.lineWidth = 1;
+    for(var gx=Math.ceil(loX); gx<=hiX+0.001; gx+=1){
+      ctx.beginPath(); ctx.moveTo(toPxX(gx), toPxY(loY)); ctx.lineTo(toPxX(gx), toPxY(hiY)); ctx.stroke();
+    }
+    for(var gy=Math.ceil(loY); gy<=hiY+0.001; gy+=1){
+      ctx.beginPath(); ctx.moveTo(toPxX(loX), toPxY(gy)); ctx.lineTo(toPxX(hiX), toPxY(gy)); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(150,150,150,0.6)'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(toPxX(loX), toPxY(hiY), toPxX(hiX)-toPxX(loX), toPxY(loY)-toPxY(hiY));
+
+    // x and y axes with numbers
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(toPxX(loX), toPxY(loY)); ctx.lineTo(toPxX(hiX)+10, toPxY(loY)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toPxX(loX), toPxY(loY)); ctx.lineTo(toPxX(loX), toPxY(hiY)-10); ctx.stroke();
+    var xStep = Math.max(1, Math.ceil((hiX-loX)/12)), yStep = Math.max(1, Math.ceil((hiY-loY)/8));
+    for(var nx=Math.ceil(loX); nx<=hiX+0.001; nx+=1){
+      if(nx % xStep === 0) axText(String(nx), toPxX(nx), toPxY(loY)+17, 'center', '#cfcfcf', 12);
+    }
+    for(var ny=Math.ceil(loY); ny<=hiY+0.001; ny+=1){
+      if(ny % yStep === 0) axText(String(ny), toPxX(loX)-8, toPxY(ny)+4, 'right', '#cfcfcf', 12);
+    }
+    axText('x', toPxX(hiX)+18, toPxY(loY)+5, 'center', '#56d9e0', 15);
+    axText('y', toPxX(loX), toPxY(hiY)-16, 'center', '#56d9e0', 15);
+
+    // highlighted element
+    var ex = toPxX(xPos), ey = toPxY(yPos+dy);
+    var ew = dx*pxPerUnit, eh = dy*pxPerUnit;
+    ctx.fillStyle = colElemSolid;
+    ctx.fillRect(ex, ey, ew, eh);
+
+    ctx.fillStyle = colElem; ctx.font = '13px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('dx', ex+ew/2, ey-8);
+    ctx.save();
+    ctx.translate(ex-10, ey+eh/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText('dy', 0, 0);
+    ctx.restore();
+    ctx.textAlign = 'left';
+
+    rectOut.dxNum.textContent = dx.toFixed(3);
+    rectOut.dyNum.textContent = dy.toFixed(3);
+    rectOut.da.textContent = (dx*dy).toFixed(5);
+  }
+  [rectEl.x, rectEl.y].forEach(function(inp){ inp.addEventListener('input', drawRect); });
+  rectEl.square.addEventListener('change', drawRect);
+  [rectLim.xa, rectLim.xb, rectLim.ya, rectLim.yb].forEach(function(inp){ inp.addEventListener('input', drawRect); });
+
+  // ============================================================
+  // MODE: BOX (3D Cartesian)
+  // ============================================================
+  var boxLim = {
+    xa: document.getElementById('box-xa'), xb: document.getElementById('box-xb'),
+    ya: document.getElementById('box-ya'), yb: document.getElementById('box-yb'),
+    za: document.getElementById('box-za'), zb: document.getElementById('box-zb')
+  };
+  var boxEl = {
+    x: document.getElementById('box-x'), y: document.getElementById('box-y'), z: document.getElementById('box-z'),
+    cube: document.getElementById('box-cube')
+  };
+  var boxOut = {
+    x: document.getElementById('box-val-x'), y: document.getElementById('box-val-y'), z: document.getElementById('box-val-z'),
+    dxNum: document.getElementById('box-out-dx'), dyNum: document.getElementById('box-out-dy'), dzNum: document.getElementById('box-out-dz'),
+    dv: document.getElementById('box-out-dv')
+  };
+  [boxEl.x, boxEl.y, boxEl.z].forEach(function(inp){
+    inp.addEventListener('input', function(){ idleTimer = 0; });
+  });
+  boxEl.cube.addEventListener('change', function(){ idleTimer = 0; });
+  [boxLim.xa,boxLim.xb,boxLim.ya,boxLim.yb,boxLim.za,boxLim.zb].forEach(function(inp){
+    inp.addEventListener('input', function(){ idleTimer = 0; });
+  });
+
+  function drawBox(){
+    var W = canvas2d.width/(window.devicePixelRatio||1), H = canvas2d.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,W,H);
+    var cx = W/2, cy = H/2+10;
+
+    var xa = parseFloat(boxLim.xa.value), xb = safeHi(xa, parseFloat(boxLim.xb.value));
+    var ya = parseFloat(boxLim.ya.value), ybRaw = safeHi(ya, parseFloat(boxLim.yb.value));
+    var za = parseFloat(boxLim.za.value), zbRaw = safeHi(za, parseFloat(boxLim.zb.value));
+    var isCube = boxEl.cube.checked;
+    var yb = isCube ? (ya + (xb-xa)) : ybRaw;
+    var zb = isCube ? (za + (xb-xa)) : zbRaw;
+
+    var gxa = Math.min(-2, xa), gxb = Math.max(2, xb), gya = Math.min(-2, ya), gyb = Math.max(2, yb), gza = Math.min(-2, za), gzb = Math.max(2, zb);
+    var target = {x:(gxa+gxb)/2, y:(gya+gyb)/2, z:(gza+gzb)/2};
+    var extent = Math.max(gxb-gxa, gyb-gya, gzb-gza, 0.5);
+    var pxScale = Math.min(W,H) * (0.9/extent);
+    var basis = getCameraBasis(target);
+    function proj(p){
+      var v = projectPt(basis, p);
+      var z = Math.max(v.z, 0.05);
+      return { x: cx + (v.x/z)*pxScale, y: cy - (v.y/z)*pxScale };
+    }
+
+    var commonSize = Math.max(0.02, Math.min(xb-xa, yb-ya, zb-za)*0.08);
+    var dx = commonSize, dy = commonSize, dz = commonSize;
+    var xPos = Math.min(Math.max(parseFloat(boxEl.x.value), xa), xb-dx);
+    var yPos = Math.min(Math.max(parseFloat(boxEl.y.value), ya), yb-dy);
+    var zPos = Math.min(Math.max(parseFloat(boxEl.z.value), za), zb-dz);
+
+    boxOut.x.textContent = xPos.toFixed(2);
+    boxOut.y.textContent = yPos.toFixed(2);
+    boxOut.z.textContent = zPos.toFixed(2);
+
+    // box corner helper
+    function boxCorners(x0,x1,y0,y1,z0,z1){
+      var c = {};
+      [[0,x0],[1,x1]].forEach(function(ix){ [[0,y0],[1,y1]].forEach(function(iy){ [[0,z0],[1,z1]].forEach(function(iz){
+        c[ix[0]+''+iy[0]+''+iz[0]] = {x:ix[1],y:iy[1],z:iz[1]};
+      }); }); });
+      return c;
+    }
+    var edgeKeys = [
+      ['000','100'],['010','110'],['011','111'],['001','101'],
+      ['000','010'],['100','110'],['101','111'],['001','011'],
+      ['000','001'],['100','101'],['110','111'],['010','011']
+    ];
+    var boxFaces = [
+      ['000','010','011','001'], ['100','110','111','101'],
+      ['000','100','101','001'], ['010','110','111','011'],
+      ['000','100','110','010'], ['001','101','111','011']
+    ];
+    // full grid: black box (faint grey wireframe on black faces)
+    var fc = boxCorners(gxa,gxb,gya,gyb,gza,gzb);
+    var fullFaces = boxFaces.map(function(f){
+      var sx=0,sy=0,sz=0; f.forEach(function(k){ sx+=fc[k].x; sy+=fc[k].y; sz+=fc[k].z; });
+      return { face:f, depth: projectPt(basis, {x:sx/4,y:sy/4,z:sz/4}).z };
+    }).sort(function(a,b){ return b.depth - a.depth; });
+    fullFaces.forEach(function(fd){
+      var pts = fd.face.map(function(k){ return proj(fc[k]); });
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fill();
+    });
+    edgeKeys.forEach(function(pair){
+      var a = proj(fc[pair[0]]), b = proj(fc[pair[1]]);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle = 'rgba(150,150,150,0.55)'; ctx.lineWidth = 1.1; ctx.stroke();
+    });
+
+    // bounded region: white box
+    var rc = boxCorners(xa,xb,ya,yb,za,zb);
+    var domFaces = boxFaces.map(function(f){
+      var sx=0,sy=0,sz=0; f.forEach(function(k){ sx+=rc[k].x; sy+=rc[k].y; sz+=rc[k].z; });
+      return { face:f, depth: projectPt(basis, {x:sx/4,y:sy/4,z:sz/4}).z };
+    }).sort(function(a,b){ return b.depth - a.depth; });
+    domFaces.forEach(function(fd){
+      var pts = fd.face.map(function(k){ return proj(rc[k]); });
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(246,246,246,0.38)'; ctx.fill();
+    });
+    edgeKeys.forEach(function(pair){
+      var a = proj(rc[pair[0]]), b = proj(rc[pair[1]]);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle = colDomainStroke; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    // x, y, z axes through the origin
+    axes3D(proj, gxb, gyb, gzb, ['x','y','z']);
+
+    // highlighted element box
+    var v = {};
+    [[0,xPos],[1,xPos+dx]].forEach(function(ix){
+      [[0,yPos],[1,yPos+dy]].forEach(function(iy){
+        [[0,zPos],[1,zPos+dz]].forEach(function(iz){
+          v[ix[0]+''+iy[0]+''+iz[0]] = {x:ix[1],y:iy[1],z:iz[1]};
+        });
+      });
+    });
+    var faces = [
+      ['000','010','011','001'], ['100','110','111','101'],
+      ['000','100','101','001'], ['010','110','111','011'],
+      ['000','100','110','010'], ['001','101','111','011']
+    ];
+    var faceDepths = faces.map(function(f){
+      var sx=0,sy=0,sz=0;
+      f.forEach(function(k){ sx+=v[k].x; sy+=v[k].y; sz+=v[k].z; });
+      return { face:f, depth: projectPt(basis, {x:sx/4,y:sy/4,z:sz/4}).z };
+    });
+    faceDepths.sort(function(a,b){ return b.depth - a.depth; });
+    faceDepths.forEach(function(fd){
+      var pts = fd.face.map(function(k){ return proj(v[k]); });
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = colElemSolid; ctx.fill();
+      ctx.strokeStyle = 'rgba(120,10,10,0.9)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+
+    var dV = dx*dy*dz;
+    boxOut.dxNum.textContent = dx.toFixed(3);
+    boxOut.dyNum.textContent = dy.toFixed(3);
+    boxOut.dzNum.textContent = dz.toFixed(3);
+    boxOut.dv.textContent = dV.toFixed(5);
+  }
+
+  // ============================================================
+  // MODE: CIRCLE (2D polar)
+  // ============================================================
+  var circLim = {
+    ra: document.getElementById('circ-ra'), rb: document.getElementById('circ-rb'),
+    tha: document.getElementById('circ-tha'), thb: document.getElementById('circ-thb')
+  };
+  var circEl = {
+    r: document.getElementById('circ-r'), theta: document.getElementById('circ-theta')
+  };
+  var circOut = {
+    r: document.getElementById('circ-val-r'), theta: document.getElementById('circ-val-theta'),
+    rNum: document.getElementById('circ-out-r'), drNum: document.getElementById('circ-out-dr'),
+    dthetaRad: document.getElementById('circ-out-dtheta-rad'), da: document.getElementById('circ-out-da')
+  };
+
+  function circToXY(cx, cy, pxPerUnit, r, thetaDeg){
+    var t = deg2rad(thetaDeg);
+    return { x: cx + r*pxPerUnit*Math.cos(t), y: cy - r*pxPerUnit*Math.sin(t) };
+  }
+
+  function drawCircle(){
+    var W = canvas2d.width/(window.devicePixelRatio||1), H = canvas2d.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,W,H);
+
+    var ra = Math.max(0, parseFloat(circLim.ra.value)), rb = safeHi(ra, parseFloat(circLim.rb.value));
+    var tha = parseFloat(circLim.tha.value), thb = safeHi(tha, parseFloat(circLim.thb.value));
+
+    var Rfull = Math.max(2, rb);   // full black disk
+    var cx = W/2, cy = H/2+10, pxPerUnit = Math.min(W,H)*0.335/Rfull;
+
+    var dr = Math.max(0.015, (rb-ra)*0.06), dTheta = Math.max(1, (thb-tha)*0.06);
+    var rPos = Math.min(Math.max(parseFloat(circEl.r.value), ra), rb-dr);
+    var thetaPos = Math.min(Math.max(parseFloat(circEl.theta.value), tha), thb-dTheta);
+
+    circOut.r.textContent = rPos.toFixed(2);
+    circOut.theta.textContent = thetaPos.toFixed(0) + '°';
+
+    // full grid: black disk
+    ctx.beginPath(); ctx.arc(cx, cy, Rfull*pxPerUnit, 0, Math.PI*2);
+    ctx.fillStyle = colGridBlack; ctx.fill();
+    ctx.strokeStyle = 'rgba(150,150,150,0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // bounded region: white wedge from ra..rb, tha..thb
+    ctx.beginPath();
+    var d0 = circToXY(cx,cy,pxPerUnit,ra, tha);
+    ctx.moveTo(d0.x, d0.y);
+    ctx.arc(cx, cy, rb*pxPerUnit, -tha*Math.PI/180, -thb*Math.PI/180, true);
+    var dInner = circToXY(cx,cy,pxPerUnit,ra, thb);
+    ctx.lineTo(dInner.x, dInner.y);
+    ctx.arc(cx, cy, ra*pxPerUnit, -thb*Math.PI/180, -tha*Math.PI/180, false);
+    ctx.closePath();
+    ctx.fillStyle = colDomainFill; ctx.fill();
+
+    // reference ticks every 30deg + radial rings (orientation only)
+    ctx.strokeStyle = 'rgba(130,130,130,0.4)'; ctx.lineWidth = 1;
+    for(var rr=0.5; rr<Rfull+0.001; rr+=0.5){
+      ctx.beginPath(); ctx.arc(cx, cy, rr*pxPerUnit, 0, Math.PI*2); ctx.stroke();
+    }
+    for(var a=0; a<360; a+=30){
+      var p1 = circToXY(cx,cy,pxPerUnit,0.05, a), p2 = circToXY(cx,cy,pxPerUnit,Rfull, a);
+      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    }
+
+    // x and y axes through the centre, numbered
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx-Rfull*pxPerUnit-12, cy); ctx.lineTo(cx+Rfull*pxPerUnit+12, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy+Rfull*pxPerUnit+12); ctx.lineTo(cx, cy-Rfull*pxPerUnit-12); ctx.stroke();
+    for(var cn=0.5; cn<Rfull+0.001; cn+=0.5){
+      var lbl = fmtNum(cn);
+      axText(lbl, cx+cn*pxPerUnit, cy+15, 'center', '#cfcfcf', 11);
+      axText('-'+lbl, cx-cn*pxPerUnit, cy+15, 'center', '#cfcfcf', 11);
+      axText(lbl, cx+10, cy-cn*pxPerUnit+4, 'left', '#cfcfcf', 11);
+      axText('-'+lbl, cx+10, cy+cn*pxPerUnit+4, 'left', '#cfcfcf', 11);
+    }
+    axText('x', cx+Rfull*pxPerUnit+22, cy+5, 'center', '#56d9e0', 15);
+    axText('y', cx, cy-Rfull*pxPerUnit-18, 'center', '#56d9e0', 15);
+
+    // theta reference/angle marker from 0 to thetaPos
+    ctx.beginPath(); ctx.strokeStyle = colCyan; ctx.lineWidth = 1.3;
+    ctx.arc(cx, cy, 0.28*Rfull*pxPerUnit, 0, -thetaPos*Math.PI/180, thetaPos>0);
+    ctx.stroke();
+    var refA = circToXY(cx,cy,pxPerUnit,0, 0), refB = circToXY(cx,cy,pxPerUnit,Rfull*0.35, 0);
+    ctx.setLineDash([4,4]); ctx.strokeStyle = 'rgba(212,175,55,0.5)';
+    ctx.beginPath(); ctx.moveTo(refA.x,refA.y); ctx.lineTo(refB.x,refB.y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // the element sliver
+    var r0 = rPos, r1 = rPos+dr, t0 = thetaPos, t1 = thetaPos+dTheta;
+    ctx.beginPath();
+    var a0 = circToXY(cx,cy,pxPerUnit,r0, t0);
+    ctx.moveTo(a0.x, a0.y);
+    ctx.arc(cx, cy, r1*pxPerUnit, -t0*Math.PI/180, -t1*Math.PI/180, true);
+    var innerAtT1 = circToXY(cx,cy,pxPerUnit,r0, t1);
+    ctx.lineTo(innerAtT1.x, innerAtT1.y);
+    ctx.arc(cx, cy, r0*pxPerUnit, -t1*Math.PI/180, -t0*Math.PI/180, false);
+    ctx.closePath();
+    ctx.fillStyle = colElemSolid; ctx.fill();
+
+    ctx.strokeStyle = 'rgba(86,217,224,0.9)'; ctx.lineWidth = 1.2;
+    var c0 = circToXY(cx,cy,pxPerUnit,0,0), edgeA = circToXY(cx,cy,pxPerUnit,r0, t0);
+    ctx.beginPath(); ctx.moveTo(c0.x,c0.y); ctx.lineTo(edgeA.x,edgeA.y); ctx.stroke();
+
+    ctx.font = '13px Georgia, serif'; ctx.fillStyle = colElem;
+    var midR = circToXY(cx,cy,pxPerUnit,(r0+r1)/2, t0 - 3);
+    ctx.fillText('dr', midR.x, midR.y);
+    var midT = circToXY(cx,cy,pxPerUnit,r1 + 0.12, (t0+t1)/2);
+    ctx.fillText('dθ', midT.x, midT.y);
+    ctx.fillStyle = colCyan; ctx.font = '12px Georgia, serif';
+    var thetaLabelPos = circToXY(cx,cy,pxPerUnit,0.5*Math.min(rb,2), thetaPos/2);
+    ctx.fillText('θ', thetaLabelPos.x, thetaLabelPos.y);
+
+    var dThetaRad = deg2rad(dTheta);
+    var dA = rPos * dr * dThetaRad;
+    circOut.rNum.textContent = rPos.toFixed(3);
+    circOut.drNum.textContent = dr.toFixed(3);
+    circOut.dthetaRad.textContent = dThetaRad.toFixed(4);
+    circOut.da.textContent = dA.toFixed(5);
+  }
+  [circEl.r, circEl.theta].forEach(function(inp){ inp.addEventListener('input', drawCircle); });
+  [circLim.ra, circLim.rb, circLim.tha, circLim.thb].forEach(function(inp){ inp.addEventListener('input', drawCircle); });
+
+  // ============================================================
+  // MODE: SPHERE (3D) — pure Canvas 2D, hand-rolled camera.
+  // ============================================================
+  var sphLim = {
+    ra: document.getElementById('sph-ra'), rb: document.getElementById('sph-rb'),
+    tha: document.getElementById('sph-tha'), thb: document.getElementById('sph-thb'),
+    pha: document.getElementById('sph-pha'), phb: document.getElementById('sph-phb')
+  };
+  var sphEl = {
+    r: document.getElementById('sph-r'), theta: document.getElementById('sph-theta'), phi: document.getElementById('sph-phi')
+  };
+  var sphOut = {
+    r: document.getElementById('sph-val-r'), theta: document.getElementById('sph-val-theta'), phi: document.getElementById('sph-val-phi'),
+    r2: document.getElementById('sph-out-r2'), sintheta: document.getElementById('sph-out-sintheta'),
+    dr2: document.getElementById('sph-out-dr'), dthetaRad: document.getElementById('sph-out-dtheta-rad'),
+    dphiRad: document.getElementById('sph-out-dphi-rad'), dv: document.getElementById('sph-out-dv')
+  };
+  [sphEl.r, sphEl.theta, sphEl.phi].forEach(function(inp){
+    inp.addEventListener('input', function(){ idleTimer = 0; });
+  });
+  [sphLim.ra,sphLim.rb,sphLim.tha,sphLim.thb,sphLim.pha,sphLim.phb].forEach(function(inp){
+    inp.addEventListener('input', function(){ idleTimer = 0; });
+  });
+
+  function drawSphere(){
+    var W = canvas2d.width/(window.devicePixelRatio||1), H = canvas2d.height/(window.devicePixelRatio||1);
+    ctx.clearRect(0,0,W,H);
+    var cx = W/2, cy = H/2+10;
+
+    var ra = Math.max(0, parseFloat(sphLim.ra.value)), rb = safeHi(ra, parseFloat(sphLim.rb.value));
+    var tha = parseFloat(sphLim.tha.value), thb = safeHi(tha, parseFloat(sphLim.thb.value));
+    var pha = parseFloat(sphLim.pha.value), phb = safeHi(pha, parseFloat(sphLim.phb.value));
+
+    var Rfull = Math.max(2, rb);   // full black sphere
+    var pxScale = Math.min(W,H) * (0.62/Rfull);
+    var basis = getCameraBasis();
+    function proj(p){
+      var v = projectPt(basis, p);
+      var z = Math.max(v.z, 0.05);
+      return { x: cx + (v.x/z)*pxScale, y: cy - (v.y/z)*pxScale };
+    }
+
+    var dr = Math.max(0.015, (rb-ra)*0.06), dTheta = Math.max(1, (thb-tha)*0.06), dPhi = Math.max(1, (phb-pha)*0.06);
+    var rPos = Math.min(Math.max(parseFloat(sphEl.r.value), ra), rb-dr);
+    var thetaPos = Math.min(Math.max(parseFloat(sphEl.theta.value), tha), thb-dTheta);
+    var phiPos = Math.min(Math.max(parseFloat(sphEl.phi.value), pha), phb-dPhi);
+
+    sphOut.r.textContent = rPos.toFixed(2);
+    sphOut.theta.textContent = thetaPos.toFixed(0)+'°';
+    sphOut.phi.textContent = phiPos.toFixed(0)+'°';
+
+    // shaded checkered sphere(s) — faceted UV-sphere, backface-culled,
+    // translucent so the element inside stays visible
+    function drawCheckerSphere(R, alphaMul, mode){
+      if(R < 0.05) return;
+      var lightDir = vnorm({
+        x: -basis.forward.x + basis.up.x*0.5 - basis.right.x*0.4,
+        y: -basis.forward.y + basis.up.y*0.5 - basis.right.y*0.4,
+        z: -basis.forward.z + basis.up.z*0.5 - basis.right.z*0.4
+      });
+      var LAT = 14, LON = 20;
+      for(var i=0;i<LAT;i++){
+        var th0 = i*180/LAT, th1 = (i+1)*180/LAT;
+        for(var j=0;j<LON;j++){
+          var ph0 = j*360/LON, ph1 = (j+1)*360/LON;
+          var c00=sph2cart(R,th0,ph0), c01=sph2cart(R,th0,ph1), c11=sph2cart(R,th1,ph1), c10=sph2cart(R,th1,ph0);
+          var center = {x:(c00.x+c01.x+c11.x+c10.x)/4, y:(c00.y+c01.y+c11.y+c10.y)/4, z:(c00.z+c01.z+c11.z+c10.z)/4};
+          var nlen = Math.sqrt(vdot(center,center)) || 1e-9;
+          var normal = {x:center.x/nlen, y:center.y/nlen, z:center.z/nlen};
+          if(vdot(normal, vsub(basis.camPos, center)) <= 0) continue; // back-facing, skip
+
+          var inDomain = !(th1 <= tha || th0 >= thb) && !(ph1 <= pha || ph0 >= phb);
+          var brightness = 0.35 + 0.65*Math.max(0, vdot(normal, lightDir));
+          var isLight = (i+j)%2===0;
+          var baseR = isLight?232:42, baseG = isLight?222:40, baseB = isLight?222:48;
+          var rr=Math.round(baseR*brightness), gg=Math.round(baseG*brightness), bb=Math.round(baseB*brightness);
+          var alpha;
+          if(mode === 'full'){
+            // the whole grid: black
+            rr = 0; gg = 0; bb = 0; alpha = 0.7*alphaMul;
+          } else {
+            // bounded region: white (only faces inside the angular limits)
+            if(!inDomain) continue;
+            var wv = Math.round(205 + 50*Math.max(0, vdot(normal, lightDir)));
+            rr = wv; gg = wv; bb = wv;
+            alpha = (isLight ? 0.95 : 0.8)*alphaMul;
+          }
+
+          var p00=proj(c00), p01=proj(c01), p11=proj(c11), p10=proj(c10);
+          ctx.beginPath();
+          ctx.moveTo(p00.x,p00.y); ctx.lineTo(p01.x,p01.y); ctx.lineTo(p11.x,p11.y); ctx.lineTo(p10.x,p10.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba('+rr+','+gg+','+bb+','+alpha+')';
+          ctx.fill();
+          ctx.strokeStyle = (mode === 'full') ? 'rgba(150,150,150,0.35)' : ('rgba(90,90,90,'+(0.5*alphaMul)+')');
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    }
+    drawCheckerSphere(Rfull, 1.0, 'full');
+    drawCheckerSphere(rb, 1.0, 'domain');
+    if(ra > 0.05) drawCheckerSphere(ra, 0.8, 'domain');
+
+    // x, y, z axes (vertical polar axis is z)
+    axes3D(proj, Rfull*1.3, Rfull*1.3, Rfull*1.3, ['x','z','y']);
+
+    // the element box
+    var r0=rPos, r1=rPos+dr, th0=thetaPos, th1=thetaPos+dTheta, ph0=phiPos, ph1=phiPos+dPhi;
+    var v = {};
+    [[0,r0],[1,r1]].forEach(function(ri){
+      [[0,th0],[1,th1]].forEach(function(tj){
+        [[0,ph0],[1,ph1]].forEach(function(pk){
+          v[ri[0]+''+tj[0]+''+pk[0]] = sph2cart(ri[1], tj[1], pk[1]);
+        });
+      });
+    });
+    var faces = [
+      ['000','010','011','001'], ['100','110','111','101'],
+      ['000','100','101','001'], ['010','110','111','011'],
+      ['000','100','110','010'], ['001','101','111','011']
+    ];
+    var faceDepths = faces.map(function(f){
+      var sx=0,sy=0,sz=0;
+      f.forEach(function(k){ sx+=v[k].x; sy+=v[k].y; sz+=v[k].z; });
+      return { face:f, depth: projectPt(basis, {x:sx/4,y:sy/4,z:sz/4}).z };
+    });
+    faceDepths.sort(function(a,b){ return b.depth - a.depth; });
+    faceDepths.forEach(function(fd){
+      var pts = fd.face.map(function(k){ return proj(v[k]); });
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = colElemSolid; ctx.fill();
+      ctx.strokeStyle = "rgba(120,10,10,0.9)"; ctx.lineWidth = 1; ctx.stroke();
+    });
+
+    var ref = v['000'];
+    var refFlat = {x:ref.x, y:0, z:ref.z};
+    function guideLine(a,b,color,dashed){
+      var pa=proj(a), pb=proj(b);
+      ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y);
+      ctx.strokeStyle = color; ctx.lineWidth = 1.3;
+      if(dashed) ctx.setLineDash([4,4]); else ctx.setLineDash([]);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    guideLine({x:0,y:0,z:0}, ref, 'rgba(86,217,224,0.9)', false);
+    guideLine(ref, refFlat, 'rgba(86,217,224,0.85)', true);
+    guideLine({x:0,y:0,z:0}, refFlat, 'rgba(212,175,55,0.6)', true);
+
+    var thetaRad = deg2rad(thetaPos), dThetaRad = deg2rad(dTheta), dPhiRad = deg2rad(dPhi);
+    var r2 = rPos*rPos, sinTheta = Math.sin(thetaRad);
+    var dV = r2*sinTheta*dr*dThetaRad*dPhiRad;
+    sphOut.r2.textContent = r2.toFixed(3);
+    sphOut.sintheta.textContent = sinTheta.toFixed(3);
+    sphOut.dr2.textContent = dr.toFixed(3);
+    sphOut.dthetaRad.textContent = dThetaRad.toFixed(4);
+    sphOut.dphiRad.textContent = dPhiRad.toFixed(4);
+    sphOut.dv.textContent = dV.toFixed(5);
+  }
+
+  function pointerDist(){
+    var ids = Object.keys(activePointers);
+    if(ids.length < 2) return 0;
+    var a = activePointers[ids[0]], b = activePointers[ids[1]];
+    return Math.sqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y));
+  }
+
+  canvas2d.addEventListener('pointerdown', function(e){
+    if(!is3D(currentMode)) return;
+    activePointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+    var ids = Object.keys(activePointers);
+    if(ids.length >= 2){
+      pinching = true; dragging = false;
+      lastPinchDist = pointerDist();
+    } else {
+      dragging = true; pinching = false;
+      lastX = e.clientX; lastY = e.clientY;
+    }
+    idleTimer = 0;
+  });
+  function releasePointer(e){
+    delete activePointers[e.pointerId];
+    var ids = Object.keys(activePointers);
+    if(ids.length >= 2){
+      pinching = true;
+      lastPinchDist = pointerDist();
+    } else if(ids.length === 1){
+      pinching = false; dragging = true;
+      var p = activePointers[ids[0]];
+      lastX = p.x; lastY = p.y;
+    } else {
+      pinching = false; dragging = false;
+    }
+  }
+  window.addEventListener('pointerup', releasePointer);
+  window.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('pointermove', function(e){
+    if(!is3D(currentMode)) return;
+    if(activePointers[e.pointerId]){
+      activePointers[e.pointerId].x = e.clientX;
+      activePointers[e.pointerId].y = e.clientY;
+    }
+    if(pinching && Object.keys(activePointers).length >= 2){
+      var d = pointerDist();
+      if(lastPinchDist > 0){
+        camDist -= (d - lastPinchDist) * 0.02;
+        camDist = Math.max(3, Math.min(14, camDist));
+      }
+      lastPinchDist = d;
+      idleTimer = 0;
+    } else if(dragging){
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      camAz -= dx * 0.006; camEl += dy * 0.006;
+      camEl = Math.max(-1.45, Math.min(1.45, camEl));
+      idleTimer = 0;
+    }
+  });
+  canvas2d.addEventListener('wheel', function(e){
+    if(!is3D(currentMode)) return;
+    e.preventDefault();
+    camDist += e.deltaY * 0.0035; camDist = Math.max(3, Math.min(14, camDist));
+    idleTimer = 0;
+  }, { passive:false });
+
+  // ============================================================
+  // Shared: field notes drawer toggle
+  // ============================================================
+  var toggle = document.getElementById('notes-toggle');
+  var drawer = document.getElementById('notes-drawer');
+  toggle.addEventListener('click', function(){
+    var open = drawer.classList.toggle('open');
+    toggle.textContent = (open ? '▾' : '▸') + ' Field Notes';
+  });
+
+  // ============================================================
+  // Window resize
+  // ============================================================
+  window.addEventListener('resize', function(){
+    resizeCanvas2d();
+    redraw2d();
+  });
+
+  // ============================================================
+  // Render loop — 3D modes need continuous redraw for orbit/idle;
+  // other modes redraw on input only.
+  // ============================================================
+  function animate(){
+    requestAnimationFrame(animate);
+    if(is3D(currentMode)){
+      if(!dragging){
+        idleTimer++;
+        if(idleTimer > 90){ camAz += 0.0016; }
+      }
+      if(currentMode === 'sphere') drawSphere(); else drawBox();
+    }
+  }
+  animate();
+
+  // ============================================================
+  // Init
+  // ============================================================
+  resizeCanvas2d();
+  switchMode('rod');
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/logic-gates.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Digital Logic Gates — Truth Tables &amp; Universal Gates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b12; --bg-2:#0c1019; --panel:#10151f; --panel-2:#141b29;
+    --border:#242c3f; --border-soft:#1a2132;
+    --text:#e7ecf7; --text-dim:#8992ab; --text-faint:#565f78;
+    --electron:#ff4d5e; --donor:#35d0e0; --donor-dim:#35d0e033;
+    --acceptor:#f5a623; --acceptor-dim:#f5a62333;
+    --hole:#f5d78e; --accent:#3ddc84; --danger:#ff4d5e;
+    --radius:10px; --radius-sm:6px; font-size:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; background:var(--bg); color:var(--text); font-family:'IBM Plex Mono', monospace; overflow:hidden; -webkit-font-smoothing:antialiased;}
+  body{background-image:radial-gradient(ellipse 1200px 800px at 15% -10%, #142236 0%, transparent 60%), radial-gradient(ellipse 1000px 700px at 110% 110%, #1a1430 0%, transparent 55%);}
+  #app{height:100%; display:flex; flex-direction:column;}
+  header{display:flex; align-items:center; gap:20px; padding:12px 18px; background:linear-gradient(180deg, var(--panel-2), var(--panel)); border-bottom:1px solid var(--border); flex-shrink:0; z-index:20;}
+  .brand{display:flex; flex-direction:column; gap:1px; margin-right:4px;}
+  .brand .kicker{font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.18em; color:var(--text-faint); text-transform:uppercase;}
+  .brand h1{font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:600; letter-spacing:0.01em; white-space:nowrap;}
+  .brand h1 .hl{color:var(--donor);}
+  nav.tabs{display:flex; gap:2px; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:3px;}
+  nav.tabs button{font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-dim); background:transparent; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; transition:background .15s, color .15s; white-space:nowrap;}
+  nav.tabs button:hover{color:var(--text);}
+  nav.tabs button.active{background:var(--panel-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--border);}
+  nav.tabs button .dot{display:inline-block; width:6px;height:6px; border-radius:50%; margin-right:7px; background:var(--text-faint); position:relative; top:-1px;}
+  nav.tabs button.active .dot{background:var(--accent); box-shadow:0 0 6px var(--accent);}
+  .header-spacer{flex:1;}
+  .panel-toggle{display:none; background:var(--panel-2); border:1px solid var(--border); color:var(--text); width:34px; height:34px; border-radius:8px; font-size:16px; cursor:pointer;}
+  main{flex:1; display:flex; min-height:0; position:relative;}
+  .view{flex:1; display:none; min-width:0; position:relative;}
+  .view.active{display:flex;}
+  .canvas-wrap{flex:1; position:relative; min-width:0;}
+  canvas{width:100%; height:100%; display:block; touch-action:none; cursor:pointer;}
+  aside.panel{width:300px; flex-shrink:0; background:var(--panel); border-left:1px solid var(--border); overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:16px;}
+  aside.panel::-webkit-scrollbar{width:6px;}
+  aside.panel::-webkit-scrollbar-thumb{background:var(--border); border-radius:3px;}
+  .card{background:var(--panel-2); border:1px solid var(--border-soft); border-radius:var(--radius); padding:13px 14px;}
+  .card h4{font-family:'Space Grotesk', sans-serif; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-faint); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;}
+  .seg{display:flex; flex-wrap:wrap; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:3px; gap:3px;}
+  .seg button{flex:1; min-width:52px; font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; padding:9px 6px; background:transparent; border:none; border-radius:6px; color:var(--text-dim); cursor:pointer; transition:background .15s, color .15s; letter-spacing:0.01em;}
+  .seg button.active{background:var(--donor-dim); color:var(--donor);}
+  table.truth{width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:12px;}
+  table.truth th{color:var(--text-faint); font-weight:600; text-align:center; padding:6px 4px; border-bottom:1px solid var(--border);letter-spacing:.04em;}
+  table.truth td{text-align:center; padding:7px 4px; color:var(--text-dim); border-bottom:1px solid var(--border-soft);}
+  table.truth tr.current td{color:var(--accent); font-weight:600; background:#3ddc8414;}
+  .readout{font-family:'IBM Plex Mono', monospace; font-size:11.5px; line-height:1.85; color:var(--text-dim);}
+  .readout b{color:var(--text); font-weight:600;}
+  .readout .hl{color:var(--donor); font-weight:600;}
+  .info-text{font-size:11.5px; line-height:1.7; color:var(--text-dim);}
+  .info-text b{color:var(--text);}
+  .info-text .hl{color:var(--donor);}
+  .hint{font-size:10.5px; color:var(--text-faint); line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft);}
+  @media (max-width: 860px){
+    aside.panel{position:absolute; right:0; top:0; bottom:0; transform:translateX(100%); transition:transform .2s ease; box-shadow:-8px 0 24px #00000066; z-index:15;}
+    aside.panel.open{transform:translateX(0);}
+    .panel-toggle{display:block; position:absolute; top:10px; right:12px; z-index:16;}
+    header{flex-wrap:wrap; gap:8px 10px; padding:10px 54px 10px 12px; position:relative;}
+    .brand{flex:1 1 100%; order:1;}
+    .brand .kicker{display:none;}
+    .brand h1{font-size:14px;}
+    nav.tabs{order:2; flex:1 1 100%; width:100%;}
+    nav.tabs button{flex:1; padding:8px 4px; font-size:9.5px; letter-spacing:0.01em; text-align:center;}
+    nav.tabs button .dot{margin-right:4px;}
+    .header-spacer{display:none;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="kicker">JEE · Semiconductor Electronics</span>
+      <h1>Digital <span class="hl">Logic Gates</span></h1>
+    </div>
+    <nav class="tabs" id="tabNav">
+      <button class="active" data-tab="gates"><span class="dot"></span>Gates &amp; Truth Tables</button>
+      <button data-tab="universal"><span class="dot"></span>Universal Gates &amp; Realization</button>
+    </nav>
+    <div class="header-spacer"></div>
+    <button class="panel-toggle" id="panelToggle">⚙</button>
+  </header>
+
+  <main>
+    <!-- ===================== TAB 1: GATES ===================== -->
+    <section class="view active" id="view-gates">
+      <div class="canvas-wrap"><canvas id="gatesCanvas"></canvas></div>
+      <aside class="panel" id="panelGates">
+        <div class="card">
+          <h4>Gate</h4>
+          <div class="seg" id="gateSeg">
+            <button data-gate="NOT" class="active">NOT</button>
+            <button data-gate="AND">AND</button>
+            <button data-gate="OR">OR</button>
+            <button data-gate="NAND">NAND</button>
+            <button data-gate="NOR">NOR</button>
+            <button data-gate="XOR">XOR</button>
+            <button data-gate="XNOR">XNOR</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>View</h4>
+          <div class="seg" id="viewSeg">
+            <button data-view="symbol" class="active">Symbol</button>
+            <button data-view="circuit">Transistor circuit</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Truth table</h4>
+          <table class="truth" id="truthTable"></table>
+        </div>
+        <div class="card">
+          <h4>What's happening</h4>
+          <div class="info-text" id="gateInfo"></div>
+        </div>
+        <div class="hint">Tap the A / B input dots on the diagram to change the inputs — the truth table updates and highlights the matching row.</div>
+      </aside>
+    </section>
+
+    <!-- ===================== TAB 2: UNIVERSAL ===================== -->
+    <section class="view" id="view-universal">
+      <div class="canvas-wrap"><canvas id="univCanvas"></canvas></div>
+      <aside class="panel" id="panelUniv">
+        <div class="card">
+          <h4>Built from</h4>
+          <div class="seg" id="univBaseSeg">
+            <button data-base="NAND" class="active">NAND only</button>
+            <button data-base="NOR">NOR only</button>
+            <button data-base="transistor">Transistor (NOT)</button>
+          </div>
+        </div>
+        <div class="card" id="univTargetCard">
+          <h4>Realizing</h4>
+          <div class="seg" id="univTargetSeg">
+            <button data-target="NOT" class="active">NOT</button>
+            <button data-target="AND">AND</button>
+            <button data-target="OR">OR</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Readout</h4>
+          <div class="readout" id="univReadout"></div>
+        </div>
+        <div class="card">
+          <h4>What's happening</h4>
+          <div class="info-text" id="univInfo"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+// ============================================================================
+// Logic Gates — shared state and gate-symbol drawing
+// ============================================================================
+const STATE = {
+  activeTab:'gates',
+  gate:'NOT',
+  gateView:'symbol',      // 'symbol' | 'circuit'
+  inputs:{A:1,B:0},
+  univBase:'NAND',       // 'NAND' | 'NOR' | 'transistor'
+  univTarget:'NOT',       // 'NOT' | 'AND' | 'OR'
+};
+
+const EL = (id)=>document.getElementById(id);
+
+function resizeCanvas(canvas){
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const need = Math.max(1,Math.floor(w*dpr))+'x'+Math.max(1,Math.floor(h*dpr));
+  if (canvas._lastSize===need) return canvas.getContext('2d');
+  canvas._lastSize = need;
+  canvas.width = Math.max(1,Math.floor(w*dpr));
+  canvas.height = Math.max(1,Math.floor(h*dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+function watchResize(canvas, cb){
+  window.addEventListener('resize', cb);
+  new ResizeObserver(cb).observe(canvas.parentElement);
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+// ---------------------------------------------------------------------------
+// Boolean gate evaluation
+// ---------------------------------------------------------------------------
+const GATE_INPUTS = { NOT:1, AND:2, OR:2, NAND:2, NOR:2, XOR:2, XNOR:2 };
+function evalGate(kind, A, B){
+  switch(kind){
+    case 'NOT': return A?0:1;
+    case 'AND': return (A&&B)?1:0;
+    case 'OR':  return (A||B)?1:0;
+    case 'NAND':return (A&&B)?0:1;
+    case 'NOR': return (A||B)?0:1;
+    case 'XOR': return (A!==B)?1:0;
+    case 'XNOR':return (A===B)?1:0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Gate body path (AND/OR family). Returns nothing — caller strokes/fills.
+// bodyKind: 'AND' shape used by AND/NAND ; 'OR' shape used by OR/NOR/XOR/XNOR
+// ---------------------------------------------------------------------------
+function traceGateBody(ctx, x, y, w, h, bodyKind){
+  if (bodyKind==='AND'){
+    ctx.beginPath();
+    ctx.moveTo(x, y-h/2);
+    ctx.lineTo(x+w*0.5, y-h/2);
+    ctx.arc(x+w*0.5, y, h/2, -Math.PI/2, Math.PI/2);
+    ctx.lineTo(x, y+h/2);
+    ctx.closePath();
+  } else if (bodyKind==='NOT'){
+    ctx.beginPath();
+    ctx.moveTo(x, y-h/2);
+    ctx.lineTo(x, y+h/2);
+    ctx.lineTo(x+w, y);
+    ctx.closePath();
+  } else { // OR family
+    ctx.beginPath();
+    ctx.moveTo(x, y-h/2);
+    ctx.quadraticCurveTo(x+w*0.32, y-h/2, x+w, y);
+    ctx.quadraticCurveTo(x+w*0.32, y+h/2, x, y+h/2);
+    ctx.quadraticCurveTo(x+w*0.16, y, x, y-h/2);
+  }
+}
+
+function drawGateSymbol(ctx, x, y, w, h, kind, color){
+  const family = (kind==='NOT') ? 'NOT' : (kind==='AND'||kind==='NAND') ? 'AND' : 'OR';
+  const inverted = (kind==='NOT'||kind==='NAND'||kind==='NOR'||kind==='XNOR');
+  const isXor = (kind==='XOR'||kind==='XNOR');
+
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.fillStyle='rgba(53,208,224,0.05)';
+  if (isXor){
+    ctx.beginPath();
+    ctx.moveTo(x-8, y-h/2);
+    ctx.quadraticCurveTo(x-8+w*0.16, y, x-8, y+h/2);
+    ctx.stroke();
+  }
+  traceGateBody(ctx, x, y, w, h, family);
+  ctx.fill(); ctx.stroke();
+
+  let tipX = x+w;
+  if (inverted){
+    const r=6;
+    ctx.beginPath(); ctx.arc(tipX+r, y, r, 0, Math.PI*2); ctx.stroke();
+    tipX += r*2;
+  }
+  return tipX;
+}
+
+// ============================================================================
+// Tab 1: Gates & Truth Tables — interactive single-gate explorer
+// ============================================================================
+const Gates = {
+  canvas:null, ctx:null, hitboxes:[],
+
+  init(canvas){
+    this.canvas=canvas;
+    watchResize(canvas, ()=>{ this.ctx=resizeCanvas(canvas); this.draw(); });
+    this.ctx = resizeCanvas(canvas);
+    canvas.addEventListener('click', (e)=>this._onClick(e));
+  },
+
+  _onClick(e){
+    const rect = this.canvas.getBoundingClientRect();
+    const x=e.clientX-rect.left, y=e.clientY-rect.top;
+    for (const hb of this.hitboxes){
+      const d = Math.hypot(x-hb.x, y-hb.y);
+      if (d<=hb.r){ STATE.inputs[hb.key] = STATE.inputs[hb.key]?0:1; this.draw(); updateGatesPanel(); return; }
+    }
+  },
+
+  update(dt){},
+
+  draw(){
+    const ctx=this.ctx, W=this.canvas.clientWidth, H=this.canvas.clientHeight;
+    ctx.clearRect(0,0,W,H);
+    this.hitboxes = [];
+    if (STATE.gateView==='circuit') this._drawCircuitView(ctx,W,H);
+    else this._drawSymbolView(ctx,W,H);
+  },
+
+  _drawSymbolView(ctx, W, H){
+    const kind = STATE.gate, nIn = GATE_INPUTS[kind];
+    const gw = Math.min(150, W*0.22), gh = Math.min(120, H*0.32);
+    const gx = W*0.5 - gw*0.35, gy = H*0.48;
+    const A = STATE.inputs.A, B = STATE.inputs.B;
+    const out = nIn===1 ? evalGate(kind,A,0) : evalGate(kind,A,B);
+    const inXs = gx-70;
+
+    if (nIn===1){
+      const y0=gy;
+      drawIODot(ctx, inXs, y0, A, 'A');
+      drawWire2(ctx, inXs+13, y0, gx, y0, A);
+      this.hitboxes.push({x:inXs,y:y0,r:16,key:'A'});
+    } else {
+      const y0=gy-gh*0.22, y1=gy+gh*0.22;
+      drawIODot(ctx, inXs, y0, A, 'A'); drawWire2(ctx, inXs+13, y0, gx, y0, A);
+      drawIODot(ctx, inXs, y1, B, 'B'); drawWire2(ctx, inXs+13, y1, gx, y1, B);
+      this.hitboxes.push({x:inXs,y:y0,r:16,key:'A'});
+      this.hitboxes.push({x:inXs,y:y1,r:16,key:'B'});
+    }
+
+    const tipX = drawGateSymbol(ctx, gx, gy, gw, gh, kind, '#35d0e0');
+    drawWire2(ctx, tipX, gy, tipX+50, gy, out);
+    drawIODot(ctx, tipX+63, gy, out, 'Y');
+
+    ctx.textAlign='center'; ctx.fillStyle='#8992ab'; ctx.font='600 13px "IBM Plex Mono", monospace';
+    ctx.fillText(kind + ' gate', W*0.5, gy+gh*0.5+42);
+  },
+
+  _drawCircuitView(ctx, W, H){
+    const kind = STATE.gate, A=STATE.inputs.A, B=STATE.inputs.B;
+    const fns = { NOT:this._circNOT, NAND:this._circNAND, NOR:this._circNOR,
+                  AND:this._circAND, OR:this._circOR, XOR:this._circXOR, XNOR:this._circXNOR };
+    fns[kind].call(this, ctx, W, H, A, B);
+  },
+
+  // ---- one reusable transistor inverter stage: base input from the left,
+  // collector through R_C up to a shared V_CC rail, emitter to a shared ground
+  // rail. Returns the collector-node position and its logic value. ----
+  _stage(ctx, tx, ty, rcTopY, botY, vccX, baseVal, label){
+    const on = baseVal>0.5;
+    drawIODot(ctx, tx-90, ty, baseVal, label);
+    if (label==='A' || label==='B') this.hitboxes.push({x:tx-90,y:ty,r:15,key:label});
+    drawWire2(ctx, tx-77, ty, tx-30, ty, baseVal);
+    drawTransistorSymbolL(ctx, tx, ty, on, '#8992ab');
+    drawWire2(ctx, tx, ty-28.6, tx, rcTopY, on);
+    drawWire2(ctx, tx, ty+28.6, tx, botY, on);
+    return { on, x:tx, topY:rcTopY };
+  },
+
+  _rcVcc(ctx, fromX, rcTopY, vccX, botY, on){
+    drawWire2(ctx, fromX, rcTopY, vccX-90, rcTopY, on);
+    drawResistorL(ctx, vccX-60, rcTopY, 0, 56, '#f5a623');
+    drawWire2(ctx, vccX-32, rcTopY, vccX, rcTopY, on);
+    drawWire2(ctx, vccX, rcTopY, vccX, botY, on);
+    drawBatteryL(ctx, vccX-0, (rcTopY+botY)/2, Math.PI/2, '#35d0e0');
+    ctx.fillStyle='#f5a623'; ctx.font='500 10px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText('R_C', vccX-60, rcTopY-12);
+    ctx.fillStyle='#565f78'; ctx.fillText('V_CC', vccX, (rcTopY+botY)/2+28);
+  },
+
+  _circNOT(ctx, W, H, A, B){
+    const ty=H*0.42, rcTopY=ty-70, botY=ty+90, vccX=W*0.82, tx=W*0.36;
+    const s = this._stage(ctx, tx, ty, rcTopY, botY, vccX, A, 'A');
+    const outVal = s.on?0:1;
+    drawWire2(ctx, tx, botY, vccX, botY, s.on);
+    this._rcVcc(ctx, tx, rcTopY, vccX, botY, s.on);
+    drawIODot(ctx, tx+70, rcTopY, outVal, 'Y');
+    this._caption(ctx, W, botY, `Y = NOT A  —  A high saturates the transistor, pulling Y low.`);
+  },
+
+  _circNAND(ctx, W, H, A, B){
+    const tx=W*0.36, ty1=H*0.30, ty2=H*0.30+95, rcTopY=ty1-62, botY=ty2+62, vccX=W*0.82;
+    const onA=A>0.5, onB=B>0.5;
+    drawIODot(ctx, tx-90, ty1, A, 'A'); this.hitboxes.push({x:tx-90,y:ty1,r:15,key:'A'});
+    drawWire2(ctx, tx-77, ty1, tx-30, ty1, A);
+    drawTransistorSymbolL(ctx, tx, ty1, onA, '#8992ab');
+    drawIODot(ctx, tx-90, ty2, B, 'B'); this.hitboxes.push({x:tx-90,y:ty2,r:15,key:'B'});
+    drawWire2(ctx, tx-77, ty2, tx-30, ty2, B);
+    drawTransistorSymbolL(ctx, tx, ty2, onB, '#8992ab');
+    const seriesOn = onA&&onB;
+    const outVal = seriesOn?0:1;
+    drawWire2(ctx, tx, ty1+28.6, tx, ty2-28.6, seriesOn); // T1 emitter -> T2 collector
+    drawWire2(ctx, tx, ty2+28.6, tx, botY, seriesOn);      // T2 emitter -> ground
+    drawWire2(ctx, tx, botY, vccX, botY, seriesOn);
+    drawWire2(ctx, tx, ty1-28.6, tx, rcTopY, seriesOn);
+    this._rcVcc(ctx, tx, rcTopY, vccX, botY, seriesOn);
+    drawIODot(ctx, tx+70, rcTopY, outVal, 'Y');
+    this._caption(ctx, W, botY, `Y = NAND(A,B)  —  current only completes the series path (pulling Y low) when BOTH transistors saturate.`);
+  },
+
+  _circNOR(ctx, W, H, A, B){
+    const tx1=W*0.30, tx2=tx1+110, ty=H*0.42, rcTopY=ty-70, botY=ty+90, vccX=W*0.82;
+    const onA=A>0.5, onB=B>0.5, either=onA||onB;
+    const outVal = either?0:1;
+    drawIODot(ctx, tx1-90, ty, A, 'A'); this.hitboxes.push({x:tx1-90,y:ty,r:15,key:'A'});
+    drawWire2(ctx, tx1-77, ty, tx1-30, ty, A);
+    drawTransistorSymbolL(ctx, tx1, ty, onA, '#8992ab');
+    drawIODot(ctx, tx2-70, ty+56, B, 'B'); this.hitboxes.push({x:tx2-70,y:ty+56,r:15,key:'B'});
+    drawWire2(ctx, tx2-57, ty+56, tx2-30, ty, B);
+    drawTransistorSymbolL(ctx, tx2, ty, onB, '#8992ab');
+    drawWire2(ctx, tx1, ty-28.6, tx1, rcTopY, onA);
+    drawWire2(ctx, tx2, ty-28.6, tx2, rcTopY, onB);
+    drawWire2(ctx, tx1, rcTopY, tx2, rcTopY, either);
+    drawWire2(ctx, tx1, ty+28.6, tx1, botY, onA);
+    drawWire2(ctx, tx2, ty+28.6, tx2, botY, onB);
+    drawWire2(ctx, tx1, botY, vccX, botY, either);
+    this._rcVcc(ctx, tx1, rcTopY, vccX, botY, either);
+    drawIODot(ctx, tx1+70, rcTopY, outVal, 'Y');
+    this._caption(ctx, W, botY, `Y = NOR(A,B)  —  either transistor alone can saturate and pull the shared node (Y) low.`);
+  },
+
+  _circAND(ctx, W, H, A, B){
+    const r = this._nandCore(ctx, W*0.20, H, A, B);
+    const tx2=W*0.66, ty2=H*0.42, rcTopY2=ty2-70, botY2=ty2+90, vccX=W*0.90;
+    drawWire2(ctx, r.outX, r.outY, tx2-90, ty2, r.outVal);
+    const s2 = this._stage(ctx, tx2, ty2, rcTopY2, botY2, vccX, r.outVal, '');
+    const outVal = s2.on?0:1;
+    drawWire2(ctx, tx2, botY2, vccX, botY2, s2.on);
+    this._rcVcc(ctx, tx2, rcTopY2, vccX, botY2, s2.on);
+    drawIODot(ctx, tx2+70, rcTopY2, outVal, 'Y');
+    this._caption(ctx, W, botY2, `Y = AND(A,B)  —  a NAND stage followed by an inverter stage.`);
+  },
+
+  _circOR(ctx, W, H, A, B){
+    const r = this._norCore(ctx, W*0.20, H, A, B);
+    const tx2=W*0.66, ty2=H*0.42, rcTopY2=ty2-70, botY2=ty2+90, vccX=W*0.90;
+    drawWire2(ctx, r.outX, r.outY, tx2-90, ty2, r.outVal);
+    const s2 = this._stage(ctx, tx2, ty2, rcTopY2, botY2, vccX, r.outVal, '');
+    const outVal = s2.on?0:1;
+    drawWire2(ctx, tx2, botY2, vccX, botY2, s2.on);
+    this._rcVcc(ctx, tx2, rcTopY2, vccX, botY2, s2.on);
+    drawIODot(ctx, tx2+70, rcTopY2, outVal, 'Y');
+    this._caption(ctx, W, botY2, `Y = OR(A,B)  —  a NOR stage followed by an inverter stage.`);
+  },
+
+  // compact NAND/NOR cores used as the first stage of AND/OR. Each returns
+  // {outVal, outX, outY} — the logic value AND the physical node position so
+  // the caller can wire it straight into the next stage.
+  _nandCore(ctx, tx, H, A, B){
+    const ty1=H*0.22, ty2=H*0.22+80, rcTopY=ty1-54, botY=ty2+54, vccX=tx+150;
+    const onA=A>0.5, onB=B>0.5, seriesOn=onA&&onB;
+    drawIODot(ctx, tx-70, ty1, A, 'A'); this.hitboxes.push({x:tx-70,y:ty1,r:15,key:'A'});
+    drawWire2(ctx, tx-57, ty1, tx-30, ty1, A);
+    drawTransistorSymbolL(ctx, tx, ty1, onA, '#8992ab');
+    drawIODot(ctx, tx-70, ty2, B, 'B'); this.hitboxes.push({x:tx-70,y:ty2,r:15,key:'B'});
+    drawWire2(ctx, tx-57, ty2, tx-30, ty2, B);
+    drawTransistorSymbolL(ctx, tx, ty2, onB, '#8992ab');
+    drawWire2(ctx, tx, ty1+28.6, tx, ty2-28.6, seriesOn);
+    drawWire2(ctx, tx, ty2+28.6, tx, botY, seriesOn);
+    drawWire2(ctx, tx, ty1-28.6, tx, rcTopY, seriesOn);
+    drawWire2(ctx, tx, rcTopY, vccX, rcTopY, seriesOn);
+    drawResistorL(ctx, vccX+30, rcTopY, 0, 50, '#f5a623');
+    drawBatteryL(ctx, vccX+66, (rcTopY+botY)/2, Math.PI/2, '#35d0e0');
+    drawWire2(ctx, vccX+66, rcTopY, vccX+66, botY, seriesOn);
+    drawWire2(ctx, tx, botY, vccX+66, botY, seriesOn);
+    ctx.fillStyle='#565f78'; ctx.font='500 9.5px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText('NAND stage', tx, ty1-54-14);
+    return { outVal: seriesOn?0:1, outX:tx, outY:rcTopY };
+  },
+  _norCore(ctx, tx1, H, A, B){
+    const tx2=tx1+110, ty=H*0.26, rcTopY=ty-58, botY=ty+80, vccX=tx2+120;
+    const onA=A>0.5, onB=B>0.5, either=onA||onB;
+    drawIODot(ctx, tx1-70, ty, A, 'A'); this.hitboxes.push({x:tx1-70,y:ty,r:15,key:'A'});
+    drawWire2(ctx, tx1-57, ty, tx1-30, ty, A);
+    drawTransistorSymbolL(ctx, tx1, ty, onA, '#8992ab');
+    drawIODot(ctx, tx2-60, ty+56, B, 'B'); this.hitboxes.push({x:tx2-60,y:ty+56,r:15,key:'B'});
+    drawWire2(ctx, tx2-47, ty+56, tx2-30, ty, B);
+    drawTransistorSymbolL(ctx, tx2, ty, onB, '#8992ab');
+    drawWire2(ctx, tx1, ty-28.6, tx1, rcTopY, onA);
+    drawWire2(ctx, tx2, ty-28.6, tx2, rcTopY, onB);
+    drawWire2(ctx, tx1, rcTopY, tx2, rcTopY, either);
+    drawWire2(ctx, tx1, ty+28.6, tx1, botY, onA);
+    drawWire2(ctx, tx2, ty+28.6, tx2, botY, onB);
+    drawWire2(ctx, tx1, botY, tx2, botY, either);
+    drawWire2(ctx, tx1, rcTopY, vccX, rcTopY, either);
+    drawResistorL(ctx, vccX+30, rcTopY, 0, 50, '#f5a623');
+    drawBatteryL(ctx, vccX+66, (rcTopY+botY)/2, Math.PI/2, '#35d0e0');
+    drawWire2(ctx, vccX+66, rcTopY, vccX+66, botY, either);
+    drawWire2(ctx, tx1, botY, vccX+66, botY, either);
+    ctx.fillStyle='#565f78'; ctx.font='500 9.5px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText('NOR stage', (tx1+tx2)/2, rcTopY-14);
+    return { outVal: either?0:1, outX:tx1, outY:rcTopY };
+  },
+
+  // XOR / XNOR: shown one level down as standard multi-NAND gate networks
+  // (a literal transistor version would need 10+ transistors to stay correct,
+  // which stops being readable) — each NAND here is exactly the 2-transistor
+  // stage shown under the NAND button.
+  _circXOR(ctx, W, H, A, B){
+    this._nandNetwork(ctx, W, H, A, B, false);
+  },
+  _circXNOR(ctx, W, H, A, B){
+    this._nandNetwork(ctx, W, H, A, B, true);
+  },
+  // Compact 2-transistor series NAND stage between shared V_CC / ground
+  // rails (so 4-5 of these can share power wiring instead of each dragging
+  // its own battery symbol around — exactly what NAND/NOR show individually,
+  // just re-used repeatedly and tightly spaced).
+  _miniNandPair(ctx, cx, cyMid, inAVal, inBVal, vccRailY, gndRailY, baseX){
+    const s=11, sep=s*1.6;
+    const ty1=cyMid-sep, ty2=cyMid+sep;
+    const onA=inAVal>0.5, onB=inBVal>0.5, seriesOn=onA&&onB;
+    const outVal = seriesOn?0:1;
+    const collX = cx+s*1.3;
+
+    drawWire2(ctx, baseX, ty1, cx-s*1.3, ty1, inAVal);
+    drawTransistorSymbolL(ctx, cx, ty1, onA, '#8992ab', s);
+    drawWire2(ctx, baseX, ty2, cx-s*1.3, ty2, inBVal);
+    drawTransistorSymbolL(ctx, cx, ty2, onB, '#8992ab', s);
+
+    drawWire2(ctx, collX, ty1+s*1.3, collX, ty2-s*1.3, seriesOn);
+    drawWire2(ctx, collX, ty2+s*1.3, collX, gndRailY, seriesOn);
+    drawWire2(ctx, collX, ty1-s*1.3, collX, vccRailY+16, seriesOn);
+    drawResistorL(ctx, collX, vccRailY+8, 0, 16, '#f5a623');
+    drawWire2(ctx, collX, vccRailY, collX, vccRailY, seriesOn);
+
+    return { outVal, outX:collX, outY:ty1-s*1.3 };
+  },
+
+  _nandNetwork(ctx, W, H, A, B, invertFinal){
+    const cy=H*0.42, vccRailY=H*0.10, gndRailY=H*0.76;
+    const n1x=W*0.22, n2x=W*0.42, n3x=W*0.42, n4x=W*0.62, n5x=W*0.80;
+    const y1=cy, y2=cy-70, y3=cy+70;
+    const n1out = evalGate('NAND',A,B);
+    const n2out = evalGate('NAND',A,n1out);
+    const n3out = evalGate('NAND',B,n1out);
+    const n4out = evalGate('NAND',n2out,n3out);
+    const finalOut = invertFinal ? evalGate('NAND',n4out,n4out) : n4out;
+
+    drawWire2(ctx, W*0.06, vccRailY, W*0.92, vccRailY, 1);
+    drawWire2(ctx, W*0.06, gndRailY, W*0.92, gndRailY, 1);
+    ctx.fillStyle='#565f78'; ctx.font='500 9px "IBM Plex Mono", monospace'; ctx.textAlign='left';
+    ctx.fillText('V_CC rail', W*0.06, vccRailY-8);
+    ctx.fillText('ground rail', W*0.06, gndRailY+16);
+
+    drawIODot(ctx, n1x-70, y1-17, A, 'A'); this.hitboxes.push({x:n1x-70,y:y1-17,r:15,key:'A'});
+    drawIODot(ctx, n1x-70, y1+17, B, 'B'); this.hitboxes.push({x:n1x-70,y:y1+17,r:15,key:'B'});
+    const n1 = this._miniNandPair(ctx, n1x, y1, A, B, vccRailY, gndRailY, n1x-70);
+    ctx.fillStyle='#565f78'; ctx.font='600 9px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText('N1', n1x, y1-46);
+
+    drawWire2(ctx, n1.outX, n1.outY, n2x-40, y2+17.6, n1out);
+    drawWire2(ctx, n1x-70, y1-17, n2x-40, y2-17.6, A);
+    const n2 = this._miniNandPair(ctx, n2x, y2, A, n1out, vccRailY, gndRailY, n2x-40);
+    ctx.fillText('N2 = NAND(A,N1)', n2x, y2-46);
+
+    drawWire2(ctx, n1.outX, n1.outY, n3x-40, y3-17.6, n1out);
+    drawWire2(ctx, n1x-70, y1+17, n3x-40, y3+17.6, B);
+    const n3 = this._miniNandPair(ctx, n3x, y3, n1out, B, vccRailY, gndRailY, n3x-40);
+    ctx.fillText('N3 = NAND(N1,B)', n3x, y3-46);
+
+    drawWire2(ctx, n2.outX, n2.outY, n4x-40, cy-17.6, n2out);
+    drawWire2(ctx, n3.outX, n3.outY, n4x-40, cy+17.6, n3out);
+    const n4 = this._miniNandPair(ctx, n4x, cy, n2out, n3out, vccRailY, gndRailY, n4x-40);
+    ctx.fillText('N4', n4x, cy-46);
+
+    if (invertFinal){
+      drawWire2(ctx, n4.outX, n4.outY, n5x-40, cy-17.6, n4out);
+      drawWire2(ctx, n4.outX, n4.outY, n5x-40, cy+17.6, n4out);
+      const n5 = this._miniNandPair(ctx, n5x, cy, n4out, n4out, vccRailY, gndRailY, n5x-40);
+      ctx.fillText('N5', n5x, cy-46);
+      drawWire2(ctx, n5.outX, n5.outY, n5.outX+40, n5.outY, finalOut);
+      drawIODot(ctx, n5.outX+52, n5.outY, finalOut, 'Y');
+    } else {
+      drawWire2(ctx, n4.outX, n4.outY, n4.outX+40, n4.outY, finalOut);
+      drawIODot(ctx, n4.outX+52, n4.outY, finalOut, 'Y');
+    }
+
+    this._caption(ctx, W, H*0.82, invertFinal
+      ? `Y = XNOR(A,B) — the standard XOR-from-NAND network (below) with one more inverting NAND on the end.`
+      : `Y = XOR(A,B) — built from 4 NAND gates; each NAND is the 2-transistor stage shown under the NAND button.`);
+  },
+
+  _caption(ctx, W, y, text){
+    ctx.fillStyle='#8992ab'; ctx.font='500 11px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText(text, W*0.5, y+34);
+  },
+};
+
+function drawIODot(ctx,x,y,v,label){
+  ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2);
+  ctx.fillStyle = v? '#3ddc8422':'#141b29'; ctx.fill();
+  ctx.strokeStyle= v? '#3ddc84':'#3a435c'; ctx.lineWidth=2.4;
+  if (v){ ctx.shadowColor='#3ddc84'; ctx.shadowBlur=10; }
+  ctx.stroke(); ctx.shadowBlur=0;
+  ctx.fillStyle= v? '#3ddc84':'#3a435c'; ctx.font='700 13px "IBM Plex Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(v, x, y);
+  if (label){
+    ctx.fillStyle='#565f78'; ctx.font='500 10px "IBM Plex Mono", monospace';
+    ctx.fillText(label, x, y-24);
+  }
+}
+
+let animTime = 0;
+function drawWire2(ctx,x0,y0,x1,y1,value){
+  if (value===undefined) value=1;
+  ctx.strokeStyle='#3a435c'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  const len = Math.hypot(x1-x0,y1-y0);
+  if (len<6 || !value) return; // 0 = no signal: bare wire, no moving dots
+  const speed = 55; // px/sec, matches the pace used across the other tools' waveforms
+  const spacing = 34;
+  const n = Math.max(1, Math.floor(len/spacing));
+  for (let i=0;i<n;i++){
+    const t = (((animTime*speed) + i*spacing) % len) / len;
+    const px = x0+(x1-x0)*t, py = y0+(y1-y0)*t;
+    ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2);
+    if (value){ ctx.fillStyle='#3ddc84'; ctx.shadowColor='#3ddc84'; ctx.shadowBlur=7; }
+    else { ctx.fillStyle='#3a435c'; }
+    ctx.fill(); ctx.shadowBlur=0;
+  }
+}
+
+function buildTruthTable(kind){
+  const nIn = GATE_INPUTS[kind];
+  const rows = [];
+  if (nIn===1){
+    rows.push([0, evalGate(kind,0,0)]);
+    rows.push([1, evalGate(kind,1,0)]);
+  } else {
+    for (const a of [0,1]) for (const b of [0,1]) rows.push([a,b,evalGate(kind,a,b)]);
+  }
+  return rows;
+}
+
+function updateGatesPanel(){
+  const kind = STATE.gate, nIn=GATE_INPUTS[kind];
+  const rows = buildTruthTable(kind);
+  let html = '<tr>'+(nIn===1?'<th>A</th>':'<th>A</th><th>B</th>')+'<th>Y</th></tr>';
+  for (const r of rows){
+    const isCurrent = nIn===1 ? r[0]===STATE.inputs.A : (r[0]===STATE.inputs.A && r[1]===STATE.inputs.B);
+    html += `<tr class="${isCurrent?'current':''}">`+(nIn===1?`<td>${r[0]}</td>`:`<td>${r[0]}</td><td>${r[1]}</td>`)+`<td>${r[nIn]}</td></tr>`;
+  }
+  EL('truthTable').innerHTML = html;
+
+  const desc = {
+    NOT:'Output is the opposite of the input — a simple inverter.',
+    AND:'Output is 1 only when <b>both</b> inputs are 1.',
+    OR:'Output is 1 when <b>at least one</b> input is 1.',
+    NAND:'AND, then inverted — output is 0 only when both inputs are 1. A <b>universal gate</b>: any Boolean circuit can be built from NAND alone.',
+    NOR:'OR, then inverted — output is 1 only when both inputs are 0. Also a <b>universal gate</b>.',
+    XOR:'Output is 1 when the inputs <b>differ</b> — an "exactly one" detector, and the basis of binary addition.',
+    XNOR:'Output is 1 when the inputs <b>match</b> — an equality detector.',
+  };
+  const circuitDesc = {
+    NOT:'A single transistor switch. High input saturates it, shorting the collector to ground — current flows V_CC→R_C→transistor→ground (watch that path glow), and Y is pulled low. Low input cuts it off: no path to ground exists, so R_C carries <b>zero current</b> and Y simply floats up to V_CC — that\'s why the path stays dark even though Y reads 1.',
+    AND:'Two series transistors (a NAND stage) complete their shared path to ground only when <b>both</b> saturate (A and B both high). That low signal then cuts off a final transistor — no path to ground, so its R_C carries zero current and just lets Y float up to V_CC (dark path, Y still high). Any other combination saturates the final transistor instead: current flows through its R_C, and Y is pulled low.',
+    OR:'Two parallel transistors (a NOR stage) share one collector node — either saturating alone shorts it low, so it\'s high only when <b>both</b> A and B are low. That drives a final transistor: high there saturates it, current flows through its R_C to ground, Y is pulled low. Only when A and B are both low does it cut off — zero current, R_C just lets Y float up to V_CC.',
+    NAND:'Two transistors <b>in series</b> between R_C and ground. Current completes that path — pulling Y low — only when <b>both</b> saturate (A and B both high); that\'s exactly when R_C glows. If either input is low, that transistor cuts off, breaking the chain: zero current anywhere in the branch, and Y simply floats up to V_CC through R_C.',
+    NOR:'Two transistors <b>in parallel</b> share one collector node and one R_C. Either alone can saturate and short that node low — current flows, Y drops. Only when both A and B are low do both sit cut off: zero current in the branch, and Y floats up to V_CC via R_C — which is why that path looks dark exactly when Y reads high.',
+    XOR:'Built from four of the 2-transistor NAND stages shown under the NAND button, wired as the standard NAND-only XOR network: N1=NAND(A,B); N2 and N3 each NAND one original input with N1; N4 combines N2 and N3. No new trick — just NAND stages composed together.',
+    XNOR:'The same 4-stage XOR network above, with one more NAND stage tied to itself (so it just inverts) added on the end — since XNOR is simply NOT(XOR).',
+  };
+  EL('gateInfo').innerHTML = STATE.gateView==='circuit' ? circuitDesc[kind] : desc[kind];
+}
+
+// ============================================================================
+// Tab 2: Universal Gates & Realization
+// ============================================================================
+const Univ = {
+  canvas:null, ctx:null, hitboxes:[], transIn:1,
+
+  init(canvas){
+    this.canvas=canvas;
+    watchResize(canvas, ()=>{ this.ctx=resizeCanvas(canvas); this.draw(); });
+    this.ctx = resizeCanvas(canvas);
+    canvas.addEventListener('click', (e)=>this._onClick(e));
+  },
+
+  _onClick(e){
+    const rect=this.canvas.getBoundingClientRect();
+    const x=e.clientX-rect.left, y=e.clientY-rect.top;
+    for (const hb of this.hitboxes){
+      if (Math.hypot(x-hb.x,y-hb.y)<=hb.r){
+        if (hb.key==='trans') this.transIn = this.transIn?0:1;
+        else STATE.inputs[hb.key] = STATE.inputs[hb.key]?0:1;
+        this.draw(); updateUnivPanel(); return;
+      }
+    }
+  },
+
+  update(dt){},
+
+  draw(){
+    const ctx=this.ctx, W=this.canvas.clientWidth, H=this.canvas.clientHeight;
+    ctx.clearRect(0,0,W,H);
+    this.hitboxes=[];
+    if (STATE.univBase==='transistor') this._drawTransistorNOT(ctx,W,H);
+    else this._drawFromBase(ctx,W,H);
+  },
+
+  _dot(ctx,x,y,v,label){
+    ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2);
+    ctx.fillStyle = v? '#3ddc8422':'#141b29'; ctx.fill();
+    ctx.strokeStyle = v? '#3ddc84':'#3a435c'; ctx.lineWidth=2.2;
+    if (v){ ctx.shadowColor='#3ddc84'; ctx.shadowBlur=9; }
+    ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle = v? '#3ddc84':'#565f78'; ctx.font='700 12px "IBM Plex Mono", monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(v,x,y);
+    if (label){ ctx.font='500 9.5px "IBM Plex Mono", monospace'; ctx.fillStyle='#565f78'; ctx.fillText(label,x,y-22); }
+  },
+
+  _drawFromBase(ctx, W, H){
+    const base = STATE.univBase, target = STATE.univTarget;
+    const A=STATE.inputs.A, B=STATE.inputs.B;
+    const notA = base==='NAND' ? evalGate('NAND',A,A) : evalGate('NOR',A,A);
+    const notB = base==='NAND' ? evalGate('NAND',B,B) : evalGate('NOR',B,B);
+    const gw=100, gh=70, cy=H*0.42;
+
+    const place = (gx,gy,inA,inB,label)=>{
+      const kind = base;
+      const y0=gy-gh*0.22, y1=gy+gh*0.22;
+      this._dot(ctx, gx-56, y0, inA, null); drawWire2(ctx, gx-44,y0, gx,y0, inA);
+      this._dot(ctx, gx-56, y1, inB, null); drawWire2(ctx, gx-44,y1, gx,y1, inB);
+      const tipX = drawGateSymbol(ctx, gx, gy, gw, gh, kind, '#35d0e0');
+      const out = evalGate(kind, inA, inB);
+      ctx.font='500 9px "IBM Plex Mono", monospace'; ctx.fillStyle='#565f78'; ctx.textAlign='center';
+      ctx.fillText(label, gx+gw*0.3, gy-gh*0.5-10);
+      return { tipX, out };
+    };
+
+    if (target==='NOT'){
+      const gx=W*0.42;
+      const g = place(gx, cy, A, A, base);
+      drawWire2(ctx, g.tipX, cy, g.tipX+50, cy, g.out);
+      this._dot(ctx, g.tipX+62, cy, g.out, 'Y');
+      ctx.font='500 9.5px "IBM Plex Mono", monospace'; ctx.fillStyle='#565f78'; ctx.textAlign='center';
+      ctx.fillText('A (tied to both inputs)', gx-56, cy-gh*0.22-24);
+      this.hitboxes.push({x:gx-56,y:cy-gh*0.22,r:15,key:'A'});
+      this.hitboxes.push({x:gx-56,y:cy+gh*0.22,r:15,key:'A'});
+    } else if ((target==='AND'&&base==='NAND') || (target==='OR'&&base==='NOR')){
+      const gx1=W*0.34, gx2=W*0.62;
+      const g1 = place(gx1, cy, A, B, base+' #1');
+      this._dot(ctx, gx1-56, cy-gh*0.22, A, 'A'); this._dot(ctx, gx1-56, cy+gh*0.22, B, 'B');
+      this.hitboxes.push({x:gx1-56,y:cy-gh*0.22,r:15,key:'A'});
+      this.hitboxes.push({x:gx1-56,y:cy+gh*0.22,r:15,key:'B'});
+      drawWire2(ctx, g1.tipX, cy, gx2-56, cy-gh*0.22, g1.out);
+      drawWire2(ctx, g1.tipX, cy, gx2-56, cy+gh*0.22, g1.out);
+      const tipX2 = drawGateSymbol(ctx, gx2, cy, gw, gh, base, '#35d0e0');
+      const out2 = evalGate(base, g1.out, g1.out);
+      drawWire2(ctx, tipX2, cy, tipX2+50, cy, out2);
+      this._dot(ctx, tipX2+62, cy, out2, 'Y');
+    } else { // OR via NAND, or AND via NOR: invert A, invert B, then combine
+      const gxA=W*0.30, gxB=W*0.30, gx3=W*0.64;
+      const yA=cy-gh*0.55, yB=cy+gh*0.55;
+      this._dot(ctx, gxA-56, yA, A, 'A'); this.hitboxes.push({x:gxA-56,y:yA,r:15,key:'A'});
+      drawWire2(ctx, gxA-44, yA, gxA, yA-gh*0.11, A); drawWire2(ctx, gxA-44, yA, gxA, yA+gh*0.11, A);
+      const tipA = drawGateSymbol(ctx, gxA, yA, gw*0.62, gh*0.55, base, '#8992ab');
+      this._dot(ctx, gxB-56, yB, B, 'B'); this.hitboxes.push({x:gxB-56,y:yB,r:15,key:'B'});
+      drawWire2(ctx, gxB-44, yB, gxB, yB-gh*0.11, B); drawWire2(ctx, gxB-44, yB, gxB, yB+gh*0.11, B);
+      const tipB = drawGateSymbol(ctx, gxB, yB, gw*0.62, gh*0.55, base, '#8992ab');
+      drawWire2(ctx, tipA, yA, gx3-56, cy-gh*0.22, notA);
+      drawWire2(ctx, tipB, yB, gx3-56, cy+gh*0.22, notB);
+      const tipX3 = drawGateSymbol(ctx, gx3, cy, gw, gh, base, '#35d0e0');
+      const out3 = evalGate(base, notA, notB);
+      drawWire2(ctx, tipX3, cy, tipX3+50, cy, out3);
+      this._dot(ctx, tipX3+62, cy, out3, 'Y');
+      ctx.font='500 9px "IBM Plex Mono", monospace'; ctx.fillStyle='#565f78'; ctx.textAlign='center';
+      ctx.fillText('invert A', gxA+18, yA-gh*0.4);
+      ctx.fillText('invert B', gxB+18, yB+gh*0.4+14);
+    }
+  },
+
+  _drawTransistorNOT(ctx, W, H){
+    const cy=H*0.42, wire='#3a435c';
+    const inX=W*0.14, tx=W*0.42, ty=cy, rcTopY=cy-70, botY=cy+90;
+    const on = this.transIn>0.5; // HIGH input -> base current -> saturation -> current flows Vcc->Rc->C->E->gnd
+    this._dot(ctx, inX, ty, this.transIn, 'V_in');
+    this.hitboxes.push({x:inX,y:ty,r:15,key:'trans'});
+    drawWire2(ctx, inX+13, ty, tx-30, ty, this.transIn);
+
+    drawTransistorSymbolL(ctx, tx, ty, on, '#8992ab');
+
+    drawWire2(ctx, tx, ty-30*1.3, tx, rcTopY, on);
+    drawWire2(ctx, tx, rcTopY, tx+70, rcTopY, on);
+    drawResistorL(ctx, tx+100, rcTopY, 0, 60, '#f5a623');
+    drawWire2(ctx, tx+130, rcTopY, W*0.86, rcTopY, on);
+    drawWire2(ctx, W*0.86, rcTopY, W*0.86, botY, on);
+    drawBatteryL(ctx, W*0.86-36, (rcTopY+botY)/2, Math.PI/2, '#35d0e0');
+    ctx.fillStyle='#565f78'; ctx.font='500 10px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText('V_CC', W*0.86-36, (rcTopY+botY)/2+28);
+    ctx.fillStyle='#f5a623'; ctx.fillText('R_C', tx+115, rcTopY-12);
+
+    drawWire2(ctx, tx, ty+30*1.3, tx, botY, on);
+    drawWire2(ctx, tx, botY, W*0.86, botY, on);
+
+    const outVal = on? 0 : 1;
+    this._dot(ctx, tx+130+40, rcTopY, outVal, 'V_out');
+
+    ctx.fillStyle = on? '#3ddc84':'#565f78'; ctx.font='600 10.5px "IBM Plex Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText(on? 'saturated (switch closed) → V_out pulled LOW' : 'cut off (switch open) → V_out pulled HIGH via R_C', W*0.5, botY+30);
+  },
+};
+
+function drawTransistorSymbolL(ctx, cx, cy, on, color, scale){
+  const s=scale||22;
+  ctx.strokeStyle = on? '#35d0e0' : color; ctx.lineWidth=Math.max(1.3,2*(s/22));
+  ctx.beginPath(); ctx.moveTo(cx,cy-s); ctx.lineTo(cx,cy+s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-s*1.3,cy); ctx.lineTo(cx,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy-s*0.45); ctx.lineTo(cx+s*1.3,cy-s*1.3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy+s*0.45); ctx.lineTo(cx+s*1.3,cy+s*1.3); ctx.stroke();
+  ctx.save(); ctx.translate(cx+s*0.62,cy+s*0.62); ctx.rotate(Math.PI/4);
+  const ah = 8*(s/22);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-ah,-ah*0.5); ctx.lineTo(-ah,ah*0.5); ctx.closePath();
+  ctx.fillStyle = on? '#35d0e0' : color; ctx.fill(); ctx.restore();
+}
+function drawResistorL(ctx, cx, cy, angleRad, len, color){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(angleRad);
+  const n=6, w=len*0.7, amp=len*0.16;
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(-len/2,0); ctx.lineTo(-w/2,0);
+  for(let i=0;i<n;i++){ const x=-w/2+(w*(i+0.5)/n), y=(i%2===0?-amp:amp); ctx.lineTo(x,y); }
+  ctx.lineTo(w/2,0); ctx.lineTo(len/2,0); ctx.stroke(); ctx.restore();
+}
+function drawBatteryL(ctx, cx, cy, angleRad, color){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(angleRad);
+  ctx.strokeStyle=color; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-4,-16); ctx.lineTo(-4,16); ctx.stroke();
+  ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(4,-9); ctx.lineTo(4,9); ctx.stroke();
+  ctx.restore();
+}
+
+function updateUnivPanel(){
+  const base=STATE.univBase;
+  EL('univTargetCard').style.display = base==='transistor' ? 'none' : 'flex';
+  if (base==='transistor'){
+    EL('univReadout').innerHTML = `Input: <b>${Univ.transIn}</b><br>Output: <b>${Univ.transIn?0:1}</b>`;
+    EL('univInfo').innerHTML = `A single transistor switch <b>is</b> a NOT gate: input HIGH drives enough base current to saturate the transistor, shorting the collector to ground (output LOW). Input LOW leaves it cut off, so R_C pulls the collector up to V_CC (output HIGH).`;
+    return;
+  }
+  const target=STATE.univTarget;
+  const out = target==='NOT' ? (STATE.inputs.A?0:1) : evalGate(target, STATE.inputs.A, STATE.inputs.B);
+  EL('univReadout').innerHTML = `Building: <b>${target}</b> from <b>${base}</b> gates only<br>A=${STATE.inputs.A}${target!=='NOT'?', B='+STATE.inputs.B:''} → Y=<b>${out}</b>`;
+  const expl = {
+    'NAND-NOT':'Tie both NAND inputs to the same signal: NAND(A,A) = NOT A.',
+    'NAND-AND':'NAND(A,B), then invert that result with a second NAND (inputs tied together) — two NANDs make an AND.',
+    'NAND-OR':"By De Morgan's law, A OR B = NOT(NOT A AND NOT B). Invert A, invert B, then NAND the two inverted signals.",
+    'NOR-NOT':'Tie both NOR inputs to the same signal: NOR(A,A) = NOT A.',
+    'NOR-OR':'NOR(A,B), then invert that result with a second NOR (inputs tied together) — two NORs make an OR.',
+    'NOR-AND':"By De Morgan's law, A AND B = NOT(NOT A OR NOT B). Invert A, invert B, then NOR the two inverted signals.",
+  };
+  EL('univInfo').innerHTML = expl[base+'-'+target];
+}
+
+// ============================================================================
+// UI wiring + bootstrap
+// ============================================================================
+function setActiveSeg(container, attr, value){
+  container.querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset[attr]===value));
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id===`view-${tab}`));
+  document.querySelectorAll('#tabNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  STATE.activeTab = tab;
+  requestAnimationFrame(()=>{
+    if (tab==='gates'){ Gates.ctx = resizeCanvas(Gates.canvas); Gates.draw(); }
+    if (tab==='universal'){ Univ.ctx = resizeCanvas(Univ.canvas); Univ.draw(); }
+  });
+}
+
+function wireUI(){
+  EL('tabNav').addEventListener('click', e=>{ const b=e.target.closest('button[data-tab]'); if(b) switchTab(b.dataset.tab); });
+  EL('gateSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-gate]');
+    if (b){ STATE.gate=b.dataset.gate; setActiveSeg(EL('gateSeg'),'gate',STATE.gate); Gates.draw(); updateGatesPanel(); }
+  });
+  EL('viewSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-view]');
+    if (b){ STATE.gateView=b.dataset.view; setActiveSeg(EL('viewSeg'),'view',STATE.gateView); Gates.draw(); updateGatesPanel(); }
+  });
+  EL('univBaseSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-base]');
+    if (b){ STATE.univBase=b.dataset.base; setActiveSeg(EL('univBaseSeg'),'base',STATE.univBase); Univ.draw(); updateUnivPanel(); }
+  });
+  EL('univTargetSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-target]');
+    if (b){ STATE.univTarget=b.dataset.target; setActiveSeg(EL('univTargetSeg'),'target',STATE.univTarget); Univ.draw(); updateUnivPanel(); }
+  });
+  EL('panelToggle').addEventListener('click', ()=>{
+    document.querySelectorAll('aside.panel').forEach(p=>p.classList.toggle('open'));
+  });
+}
+
+function boot(){
+  Gates.init(EL('gatesCanvas'));
+  Univ.init(EL('univCanvas'));
+  wireUI();
+  Gates.draw(); updateGatesPanel();
+  Univ.draw(); updateUnivPanel();
+  requestAnimationFrame(tick);
+}
+
+let lastFrameTime = performance.now();
+function tick(now){
+  const dt = Math.min(0.05, (now-lastFrameTime)/1000);
+  lastFrameTime = now;
+  animTime += dt;
+  if (STATE.activeTab==='gates') Gates.draw();
+  else Univ.draw();
+  requestAnimationFrame(tick);
+}
+boot();
+
+
+</script>
+</body>
+</html>

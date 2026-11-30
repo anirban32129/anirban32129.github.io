@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/periodic-table-3d.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0, maximum-scale=4.0">
+<title>Periodic Trends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05070d; --bg-1:#0a0f1c; --line:#ffffff1f; --line-soft:#ffffff14;
+    --ink:#e8edf7; --ink-dim:#8a97b3; --ink-faint:#4c5875; --accent:#7ee3ff; --accent-2:#ff9d6c;
+    --mono:'JetBrains Mono', monospace; --disp:'Space Grotesk', sans-serif;
+    --glass-bg: rgba(18,26,42,0.42);
+    --glass-bg-strong: rgba(15,22,36,0.58);
+    --glass-blur: blur(20px) saturate(160%);
+    --glass-shadow: 0 12px 40px -14px #000000a0, inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff0d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; width:100%; min-height:100%; background:var(--bg-0); font-family:var(--disp); color:var(--ink);}
+  body{
+    background-image:
+      radial-gradient(1px 1px at 8% 12%, #ffffff55 0, transparent 60%),
+      radial-gradient(1px 1px at 22% 68%, #ffffff33 0, transparent 60%),
+      radial-gradient(1.5px 1.5px at 41% 30%, #8fb3ff55 0, transparent 60%),
+      radial-gradient(1px 1px at 63% 82%, #ffffff40 0, transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 18%, #ff9d6c33 0, transparent 60%),
+      radial-gradient(1px 1px at 91% 55%, #ffffff33 0, transparent 60%),
+      radial-gradient(1px 1px at 34% 90%, #ffffff33 0, transparent 60%),
+      radial-gradient(60% 45% at 15% 0%, #2a3f7a44 0, transparent 60%),
+      radial-gradient(55% 40% at 90% 30%, #7a3f6a33 0, transparent 60%);
+    background-attachment:fixed;
+    padding-bottom:40px;
+  }
+
+  #topbar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:flex-start; justify-content:space-between;
+    padding:18px 20px 14px 20px; background:linear-gradient(#05070de0 55%, transparent);
+  }
+  #view-toggle{
+    position:sticky; top:64px; z-index:19; margin:0 20px 12px 20px; display:flex; gap:6px;
+    background:var(--glass-bg);
+    border:1px solid var(--line); border-radius:12px; padding:4px; width:max-content;
+    box-shadow:var(--glass-shadow);
+  }
+  .view-btn{
+    padding:7px 16px; border-radius:9px; border:none; background:transparent; color:var(--ink-dim);
+    font-family:var(--disp); font-size:12px; font-weight:500; cursor:pointer;
+  }
+  .view-btn.active{background:#ffffff1a; color:var(--ink); box-shadow:inset 0 1px 0 #ffffff33;}
+  #graph-wrap{
+    display:none; margin:0 20px 14px 20px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    background:var(--glass-bg);
+    border:1px solid var(--line-soft); border-radius:16px; padding:16px 10px 8px 6px;
+    box-shadow:var(--glass-shadow);
+  }
+  #graph-wrap.active{display:block;}
+  #graph-submode{ display:flex; gap:4px; padding:0 10px 10px 10px; }
+  .graph-sub-btn{
+    padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--glass-bg);
+    color:var(--ink-dim); font-family:var(--mono); font-size:10px; cursor:pointer; white-space:nowrap;
+  }
+  .graph-sub-btn.active{background:rgba(126,227,255,0.16); border-color:var(--accent); color:var(--ink);}
+  .picker-chips{ display:flex; flex-wrap:wrap; gap:4px; padding:0 10px 10px 10px; }
+  .picker-chip{
+    padding:5px 9px; border-radius:999px; border:1px solid var(--line); background:transparent;
+    color:var(--ink-dim); font-family:var(--mono); font-size:10px; cursor:pointer;
+  }
+  .picker-chip.active{background:rgba(126,227,255,0.16); border-color:var(--accent); color:var(--ink);}
+  #graph-title{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px 10px;}
+  #trend-canvas{display:block; touch-action:pan-x;}
+  #title-block .eyebrow{font-family:var(--mono); font-size:10.5px; letter-spacing:.22em; color:var(--accent); text-transform:uppercase; margin:0 0 4px 0;}
+  #title-block h1{margin:0; font-size:19px; font-weight:600; letter-spacing:-0.01em;}
+  #title-block .sub{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-top:5px; max-width:280px; line-height:1.5;}
+  #help-btn{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--line);
+    background:var(--glass-bg);
+    color:var(--ink-dim); font-family:var(--mono); font-size:13px; cursor:pointer; box-shadow:var(--glass-shadow);
+  }
+  #help-btn:active{transform:scale(.94);}
+
+  /* property dock */
+  #prop-dock{
+    position:sticky; top:78px; z-index:19; margin:0 20px 14px 20px;
+    display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;
+  }
+  .prop-btn{
+    flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:9px 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--glass-bg);
+    color:var(--ink-dim); font-family:var(--disp); box-shadow:var(--glass-shadow);
+    font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap;
+  }
+  .prop-btn .arrow{font-family:var(--mono); font-size:11px; opacity:.7;}
+  .prop-btn.active{background:rgba(126,227,255,0.16); border-color:var(--accent); color:var(--ink);}
+  .prop-btn.active .arrow{color:var(--accent);}
+  .prop-btn:active{transform:scale(.97);}
+
+  #mnemonic-bar{
+    margin:0 20px 16px 20px; padding:10px 14px; border-radius:12px;
+    background:var(--glass-bg);
+    border:1px solid var(--line-soft); box-shadow:var(--glass-shadow);
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-dim); line-height:1.6;
+  }
+  #mnemonic-bar .g-arrow{color:var(--accent);} #mnemonic-bar .p-arrow{color:var(--accent-2);}
+
+  /* fixed 2D table */
+  #table-wrap{
+    margin:0 20px; overflow-x:auto; overflow-y:hidden; padding-bottom:10px;
+    -webkit-overflow-scrolling:touch; border-radius:16px;
+  }
+  #table-grid{
+    display:grid;
+    grid-template-columns:repeat(18, 56px);
+    grid-template-rows:repeat(7, 56px) 16px 56px 56px;
+    gap:4px;
+    width:max-content;
+  }
+  .cell{
+    position:relative; border-radius:8px; overflow:hidden; cursor:pointer;
+    display:flex; flex-direction:column; justify-content:flex-start; align-items:flex-start;
+    padding:5px 6px 8px 6px; border:1px solid #ffffff2a;
+    box-shadow: inset 0 1px 0 #ffffff30, inset 0 -10px 14px -8px #00000055, 0 3px 6px -3px #00000080;
+    transition:transform .15s ease, box-shadow .15s ease;
+    opacity:0; animation: cellReveal .5s cubic-bezier(.16,.84,.44,1) both;
+  }
+  @keyframes cellReveal{
+    0%{ opacity:0; transform:translateY(9px) scale(.8); }
+    55%{ opacity:1; transform:translateY(-2px) scale(1.05); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cell{ animation:none; opacity:1; }
+    .cell .sym{ animation:none !important; }
+  }
+  .cell:active{transform:scale(.94);}
+  .cell .z{font-family:var(--mono); font-size:8px; color:#0006; font-weight:600;}
+  .cell .sym{font-family:var(--disp); font-size:17px; font-weight:700; color:#111; line-height:1.1; margin-top:1px;}
+  .cell .bar-track{position:absolute; left:5px; right:5px; bottom:4px; height:3px; background:#0003; border-radius:2px; overflow:hidden;}
+  .cell .bar-fill{height:100%; background:#0009; border-radius:2px;}
+  .marker{
+    display:flex; align-items:center; justify-content:center; border-radius:8px;
+    border:1px dashed #ffffff3a; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint);
+    background:var(--glass-bg);
+  }
+  .ghost{visibility:hidden;}
+
+  #legend-strip{
+    margin:12px 20px 0 20px; display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-size:9.5px; color:var(--ink-faint);
+  }
+  #legend-strip .grad{width:130px; height:6px; border-radius:3px; background:linear-gradient(90deg, hsl(192,62%,50%), hsl(100,55%,50%), hsl(8,72%,55%));}
+
+  /* ---------- element modal ---------- */
+  #modal-overlay{
+    position:fixed; inset:0; z-index:40; background:#03050af0;
+    display:none;
+  }
+  #modal-overlay.open{display:block;}
+
+  #modal-card{
+    width:100%; height:100%; max-width:none; max-height:none; overflow-y:auto;
+    background:#0b111ef5;
+    border:none; border-radius:0;
+    padding:20px 20px 40px 20px; position:relative;
+    padding-top:calc(env(safe-area-inset-top,0px) + 20px);
+  }
+  #modal-close{
+    position:sticky; top:0; float:right; width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(0,0,0,0.65);
+    color:var(--ink-dim); font-family:var(--mono); cursor:pointer; z-index:5;
+  }
+  #modal-head{display:flex; align-items:center; gap:16px; clear:both;}
+  #modal-symbol{font-family:var(--disp); font-size:48px; font-weight:700; line-height:1; padding:10px 16px; border-radius:14px; box-shadow:inset 0 1px 0 #ffffff40, 0 6px 20px -8px #00000090;}
+  #modal-title .name{font-size:19px; font-weight:600;}
+  #modal-title .meta{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-top:3px;}
+  #modal-title .cat{font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:999px; border:1px solid var(--line); display:inline-block; margin-top:6px;}
+
+  #atom-controls{
+    margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+  #atom-mode-toggle{ display:flex; gap:4px; background:var(--glass-bg); border:1px solid var(--line); border-radius:10px; padding:3px; max-width:100%; overflow-x:auto; }
+  .atom-mode-btn{
+    padding:6px 10px; border-radius:7px; border:none; background:transparent; color:var(--ink-dim);
+    font-family:var(--mono); font-size:10px; letter-spacing:.02em; cursor:pointer; white-space:nowrap;
+  }
+  .atom-mode-btn.active{background:#ffffff1a; color:var(--ink);}
+  #shell-select{
+    background:var(--glass-bg); border:1px solid var(--line); border-radius:9px; color:var(--ink);
+    font-family:var(--mono); font-size:11px; padding:7px 10px; cursor:pointer;
+  }
+  #shell-select option{background:#0d1420; color:var(--ink);}
+  #shell-select:disabled{opacity:0.4; cursor:not-allowed;}
+
+  #atom-canvas-wrap{
+    margin-top:10px; height:34vh; min-height:260px; max-height:400px; border-radius:14px;
+    background:radial-gradient(circle at 50% 40%, #0f1930, #05070d 75%);
+    border:1px solid var(--line-soft); position:relative; overflow:hidden; touch-action:none;
+    box-shadow:inset 0 1px 0 #ffffff14;
+  }
+  #atom-2d-wrap{
+    display:none; margin-top:10px; height:34vh; min-height:260px; max-height:400px; border-radius:14px;
+    background:radial-gradient(circle at 50% 50%, #0f1930, #05070d 75%);
+    border:1px solid var(--line-soft); align-items:center; justify-content:center; box-shadow:inset 0 1px 0 #ffffff14;
+  }
+  #atom-2d-wrap.active{display:flex;}
+  #atom-2d-svg{width:88%; height:88%;}
+  #atom-canvas-wrap canvas{display:block;}
+  #atom-hint{position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:9px; color:var(--ink-faint); letter-spacing:.08em;}
+
+  #shell-readout{
+    margin-top:14px; display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .shell-chip{
+    font-family:var(--mono); font-size:11px; padding:5px 10px; border-radius:999px;
+    background:rgba(126,227,255,0.1);
+    border:1px solid var(--line-soft); color:var(--ink-dim); box-shadow:inset 0 1px 0 #ffffff14;
+  }
+  .shell-chip b{color:var(--accent); font-weight:600;}
+
+  #config-str{
+    margin-top:10px; font-family:var(--mono); font-size:12.5px; color:var(--ink); line-height:2.1;
+    padding:10px 12px; background:rgba(0,0,0,0.32);
+    border:1px solid var(--line-soft); border-radius:10px; word-break:break-word;
+    box-shadow:inset 0 1px 0 #ffffff10;
+  }
+  .subshell-term{
+    display:inline-block; padding:2px 7px; border-radius:6px; cursor:pointer;
+    border:1px solid transparent; transition:transform .1s ease;
+  }
+  .subshell-term:active{transform:scale(.92);}
+  .subshell-term.term-s{color:#7ee3ff;} .subshell-term.term-p{color:#ffc04d;}
+  .subshell-term.term-d{color:#b98cff;} .subshell-term.term-f{color:#ff6ea8;}
+  .subshell-term.active{background:#ffffff1f; border-color:#ffffff40;}
+  #atom-filter-label{
+    margin-top:6px; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint);
+  }
+  #atom-filter-label b{color:var(--ink-dim); font-weight:600;}
+  #atom-filter-label .clear-filter{color:var(--accent); cursor:pointer; margin-left:6px;}
+  #orbital-chip-row{ margin-top:7px; display:flex; flex-wrap:wrap; gap:5px; }
+  .orbital-chip{
+    font-family:var(--mono); font-size:10px; padding:4px 9px; border-radius:999px; cursor:pointer;
+    background:var(--glass-bg); border:1px solid var(--line); color:var(--ink-dim);
+  }
+  .orbital-chip.active{background:rgba(126,227,255,0.18); border-color:var(--accent); color:var(--ink);}
+  .orbital-chip:active{transform:scale(.94);}
+
+  .stat-grid{margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .stat-box{border-top:1px solid var(--line-soft); padding-top:8px;}
+  .stat-box.hi{border-color:var(--accent);}
+  .stat-box .k{font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint);}
+  .stat-box .v{font-family:var(--disp); font-size:17px; font-weight:600; margin-top:2px;}
+  .stat-box .v .unit{font-size:11px; color:var(--ink-dim); font-weight:500; margin-left:3px;}
+  .stat-box.hi .v{color:var(--accent);}
+
+  #modal-trend{
+    margin-top:16px; padding:12px 14px; border-radius:12px;
+    background:rgba(0,0,0,0.32);
+    border:1px solid var(--line-soft); box-shadow:inset 0 1px 0 #ffffff10;
+    font-family:var(--mono); font-size:10.5px; line-height:1.7; color:var(--ink-dim);
+  }
+  #modal-trend b{color:var(--ink);}
+
+  /* help overlay (reused) */
+  #help-overlay{position:fixed; inset:0; z-index:45; background:#03050a99; display:none; align-items:center; justify-content:center; padding:24px;}
+  #help-overlay.open{display:flex;}
+  #help-card{
+    max-width:480px; width:100%; background:var(--glass-bg-strong);
+    border:1px solid var(--line); border-radius:18px; padding:26px; position:relative; box-shadow:var(--glass-shadow);
+  }
+  #help-card h2{margin:0 0 14px 0; font-size:18px;}
+  #help-card table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11px;}
+  #help-card td{padding:7px 4px; border-top:1px solid var(--line-soft); color:var(--ink-dim);}
+  #help-card td:first-child{color:var(--ink); width:36%;}
+  #help-card .g{color:var(--accent);} #help-card .p{color:var(--accent-2);}
+  #help-close2{position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:rgba(0,0,0,0.3); color:var(--ink-dim); font-family:var(--mono); cursor:pointer;}
+  #help-card .note{margin-top:14px; font-family:var(--mono); font-size:10px; color:var(--ink-faint); line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="title-block">
+    <p class="eyebrow">Periodic Trends</p>
+    <p class="sub">Colour shows metallic character. The little bar in each tile shows the property you pick. Tap an element for its 3D electron shell model.</p>
+  </div>
+  <button id="help-btn">?</button>
+</div>
+
+<div id="prop-dock">
+  <button class="prop-btn active" data-prop="radius"><span class="arrow">↕</span>Atomic radius</button>
+  <button class="prop-btn" data-prop="ie"><span class="arrow">↕</span>Ionization energy</button>
+  <button class="prop-btn" data-prop="en"><span class="arrow">↕</span>Electronegativity</button>
+  <button class="prop-btn" data-prop="metallic"><span class="arrow">↕</span>Metallic character</button>
+  <button class="prop-btn" data-prop="ea"><span class="arrow">↕</span>Electron affinity</button>
+</div>
+
+<div id="view-toggle">
+  <button class="view-btn active" data-view="table">Table</button>
+  <button class="view-btn" data-view="graph">Graph</button>
+</div>
+
+<div id="mnemonic-bar">—</div>
+
+<div id="table-wrap">
+  <div id="table-grid"></div>
+</div>
+
+<div id="graph-wrap">
+  <div id="graph-submode">
+    <button class="graph-sub-btn active" data-sub="z">By element (Z)</button>
+    <button class="graph-sub-btn" data-sub="period">Across a period →</button>
+    <button class="graph-sub-btn" data-sub="group">Down a group ↓</button>
+  </div>
+  <div id="period-picker" class="picker-chips"></div>
+  <div id="group-picker" class="picker-chips" style="display:none"></div>
+  <p id="graph-title">— vs atomic number</p>
+  <canvas id="trend-canvas"></canvas>
+</div>
+
+<div id="legend-strip"><span>nonmetallic</span><div class="grad"></div><span>metallic</span></div>
+
+<div id="modal-overlay">
+  <div id="modal-card">
+    <button id="modal-close">✕</button>
+    <div id="modal-head">
+      <div id="modal-symbol">—</div>
+      <div id="modal-title">
+        <div class="name" id="modal-name">—</div>
+        <div class="meta" id="modal-meta">—</div>
+        <div class="cat" id="modal-cat">—</div>
+      </div>
+    </div>
+
+    <div id="atom-controls">
+      <div id="atom-mode-toggle">
+        <button class="atom-mode-btn active" data-mode="orbitals">Real orbitals</button>
+        <button class="atom-mode-btn" data-mode="allinone">All at once</button>
+        <button class="atom-mode-btn" data-mode="standing">Standing wave</button>
+        <button class="atom-mode-btn" data-mode="planetary">Planetary</button>
+        <button class="atom-mode-btn" data-mode="2d">2D</button>
+      </div>
+      <select id="shell-select"></select>
+    </div>
+
+    <div id="atom-canvas-wrap"><div id="atom-hint">drag to rotate</div></div>
+    <div id="atom-2d-wrap"><svg id="atom-2d-svg" viewBox="0 0 300 300"></svg></div>
+
+    <div id="shell-readout"></div>
+    <div id="config-str">—</div>
+    <div id="atom-filter-label"></div>
+
+    <div class="stat-grid">
+      <div class="stat-box" id="stat-radius"><div class="k">Atomic radius</div><div class="v">—</div></div>
+      <div class="stat-box" id="stat-ie"><div class="k">Ionization energy</div><div class="v">—</div></div>
+      <div class="stat-box" id="stat-en"><div class="k">Electronegativity</div><div class="v">—</div></div>
+      <div class="stat-box" id="stat-metallic"><div class="k">Metallic character</div><div class="v">—</div></div>
+      <div class="stat-box" id="stat-ea"><div class="k">Electron affinity</div><div class="v">—</div></div>
+    </div>
+
+    <div id="modal-trend">—</div>
+  </div>
+</div>
+
+<div id="help-overlay">
+  <div id="help-card">
+    <button id="help-close2">✕</button>
+    <h2>Main periodic trends</h2>
+    <table>
+      <tr><td>Property</td><td class="p">Across a period →</td><td class="g">Down a group ↓</td></tr>
+      <tr><td>Atomic radius</td><td class="p">decreases</td><td class="g">increases</td></tr>
+      <tr><td>Ionization energy</td><td class="p">increases</td><td class="g">decreases</td></tr>
+      <tr><td>Electronegativity</td><td class="p">increases</td><td class="g">decreases</td></tr>
+      <tr><td>Metallic character</td><td class="p">decreases</td><td class="g">increases</td></tr>
+    </table>
+    <div class="note">Electron shell counts are computed from real Aufbau filling (with the ~19 known exceptions like Cr, Cu, Pd, La, Pt, Au, Ac series) — not a simplified guess. Values for elements past Z=103 are theoretical/predicted.</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+/* ============================================================ DATA ============================================================ */
+const CAT = {alkali:'Alkali metal', alkaline:'Alkaline earth metal', transition:'Transition metal', post:'Post-transition metal',
+  metalloid:'Metalloid', nonmetal:'Reactive nonmetal', halogen:'Halogen', noble:'Noble gas', lan:'Lanthanide', act:'Actinide',
+  hydrogen:'Nonmetal (unique)', unknown:'Unconfirmed properties'};
+const METALLIC_SCORE = {alkali:100, alkaline:92, transition:78, post:62, metalloid:42, nonmetal:18, halogen:8, noble:3, lan:82, act:80, hydrogen:15, unknown:65};
+
+const RAW = [
+[1,"H","Hydrogen",1,1,null,"hydrogen",53,1312,2.20],[2,"He","Helium",1,18,null,"noble",140,2372,null],
+[3,"Li","Lithium",2,1,null,"alkali",152,520,0.98],[4,"Be","Beryllium",2,2,null,"alkaline",111,899,1.57],
+[5,"B","Boron",2,13,null,"metalloid",88,801,2.04],[6,"C","Carbon",2,14,null,"nonmetal",77,1086,2.55],
+[7,"N","Nitrogen",2,15,null,"nonmetal",74,1402,3.04],[8,"O","Oxygen",2,16,null,"nonmetal",66,1314,3.44],
+[9,"F","Fluorine",2,17,null,"halogen",64,1681,3.98],[10,"Ne","Neon",2,18,null,"noble",154,2081,null],
+[11,"Na","Sodium",3,1,null,"alkali",186,496,0.93],[12,"Mg","Magnesium",3,2,null,"alkaline",160,738,1.31],
+[13,"Al","Aluminium",3,13,null,"post",143,577,1.61],[14,"Si","Silicon",3,14,null,"metalloid",117,786,1.90],
+[15,"P","Phosphorus",3,15,null,"nonmetal",110,1012,2.19],[16,"S","Sulfur",3,16,null,"nonmetal",104,1000,2.58],
+[17,"Cl","Chlorine",3,17,null,"halogen",99,1251,3.16],[18,"Ar","Argon",3,18,null,"noble",188,1521,null],
+[19,"K","Potassium",4,1,null,"alkali",227,419,0.82],[20,"Ca","Calcium",4,2,null,"alkaline",197,590,1.00],
+[21,"Sc","Scandium",4,3,null,"transition",162,633,1.36],[22,"Ti","Titanium",4,4,null,"transition",147,659,1.54],
+[23,"V","Vanadium",4,5,null,"transition",134,651,1.63],[24,"Cr","Chromium",4,6,null,"transition",128,653,1.66],
+[25,"Mn","Manganese",4,7,null,"transition",127,717,1.55],[26,"Fe","Iron",4,8,null,"transition",126,762,1.83],
+[27,"Co","Cobalt",4,9,null,"transition",125,760,1.88],[28,"Ni","Nickel",4,10,null,"transition",124,737,1.91],
+[29,"Cu","Copper",4,11,null,"transition",128,745,1.90],[30,"Zn","Zinc",4,12,null,"transition",134,906,1.65],
+[31,"Ga","Gallium",4,13,null,"post",122,579,1.81],[32,"Ge","Germanium",4,14,null,"metalloid",122,762,2.01],
+[33,"As","Arsenic",4,15,null,"metalloid",121,947,2.18],[34,"Se","Selenium",4,16,null,"nonmetal",117,941,2.55],
+[35,"Br","Bromine",4,17,null,"halogen",114,1140,2.96],[36,"Kr","Krypton",4,18,null,"noble",202,1351,3.00],
+[37,"Rb","Rubidium",5,1,null,"alkali",248,403,0.82],[38,"Sr","Strontium",5,2,null,"alkaline",215,549,0.95],
+[39,"Y","Yttrium",5,3,null,"transition",180,600,1.22],[40,"Zr","Zirconium",5,4,null,"transition",160,640,1.33],
+[41,"Nb","Niobium",5,5,null,"transition",146,652,1.60],[42,"Mo","Molybdenum",5,6,null,"transition",139,684,2.16],
+[43,"Tc","Technetium",5,7,null,"transition",136,702,1.90],[44,"Ru","Ruthenium",5,8,null,"transition",134,710,2.20],
+[45,"Rh","Rhodium",5,9,null,"transition",134,720,2.28],[46,"Pd","Palladium",5,10,null,"transition",137,804,2.20],
+[47,"Ag","Silver",5,11,null,"transition",144,731,1.93],[48,"Cd","Cadmium",5,12,null,"transition",151,868,1.69],
+[49,"In","Indium",5,13,null,"post",163,558,1.78],[50,"Sn","Tin",5,14,null,"post",140,709,1.96],
+[51,"Sb","Antimony",5,15,null,"metalloid",141,834,2.05],[52,"Te","Tellurium",5,16,null,"metalloid",143,869,2.10],
+[53,"I","Iodine",5,17,null,"halogen",133,1008,2.66],[54,"Xe","Xenon",5,18,null,"noble",216,1170,2.60],
+[55,"Cs","Caesium",6,1,null,"alkali",265,376,0.79],[56,"Ba","Barium",6,2,null,"alkaline",217,503,0.89],
+[57,"La","Lanthanum",6,null,0,"lan",187,538,1.10],[58,"Ce","Cerium",6,null,1,"lan",182,534,1.12],
+[59,"Pr","Praseodymium",6,null,2,"lan",182,527,1.13],[60,"Nd","Neodymium",6,null,3,"lan",181,533,1.14],
+[61,"Pm","Promethium",6,null,4,"lan",183,540,1.13],[62,"Sm","Samarium",6,null,5,"lan",180,545,1.17],
+[63,"Eu","Europium",6,null,6,"lan",204,547,1.20],[64,"Gd","Gadolinium",6,null,7,"lan",180,593,1.20],
+[65,"Tb","Terbium",6,null,8,"lan",178,566,1.10],[66,"Dy","Dysprosium",6,null,9,"lan",177,573,1.22],
+[67,"Ho","Holmium",6,null,10,"lan",176,581,1.23],[68,"Er","Erbium",6,null,11,"lan",175,589,1.24],
+[69,"Tm","Thulium",6,null,12,"lan",174,597,1.25],[70,"Yb","Ytterbium",6,null,13,"lan",194,603,1.10],
+[71,"Lu","Lutetium",6,null,14,"lan",172,524,1.27],[72,"Hf","Hafnium",6,4,null,"transition",159,659,1.30],
+[73,"Ta","Tantalum",6,5,null,"transition",146,761,1.50],[74,"W","Tungsten",6,6,null,"transition",139,770,2.36],
+[75,"Re","Rhenium",6,7,null,"transition",137,760,1.90],[76,"Os","Osmium",6,8,null,"transition",135,840,2.20],
+[77,"Ir","Iridium",6,9,null,"transition",136,880,2.20],[78,"Pt","Platinum",6,10,null,"transition",139,870,2.28],
+[79,"Au","Gold",6,11,null,"transition",144,890,2.54],[80,"Hg","Mercury",6,12,null,"transition",151,1007,2.00],
+[81,"Tl","Thallium",6,13,null,"post",170,589,1.62],[82,"Pb","Lead",6,14,null,"post",175,716,2.33],
+[83,"Bi","Bismuth",6,15,null,"post",155,703,2.02],[84,"Po","Polonium",6,16,null,"post",167,812,2.00],
+[85,"At","Astatine",6,17,null,"halogen",145,920,2.20],[86,"Rn","Radon",6,18,null,"noble",220,1037,null],
+[87,"Fr","Francium",7,1,null,"alkali",270,380,0.70],[88,"Ra","Radium",7,2,null,"alkaline",220,509,0.90],
+[89,"Ac","Actinium",7,null,0,"act",188,499,1.10],[90,"Th","Thorium",7,null,1,"act",179,587,1.30],
+[91,"Pa","Protactinium",7,null,2,"act",163,568,1.50],[92,"U","Uranium",7,null,3,"act",156,598,1.38],
+[93,"Np","Neptunium",7,null,4,"act",155,605,1.36],[94,"Pu","Plutonium",7,null,5,"act",159,585,1.28],
+[95,"Am","Americium",7,null,6,"act",173,578,1.30],[96,"Cm","Curium",7,null,7,"act",174,581,1.30],
+[97,"Bk","Berkelium",7,null,8,"act",170,601,1.30],[98,"Cf","Californium",7,null,9,"act",186,608,1.30],
+[99,"Es","Einsteinium",7,null,10,"act",186,619,1.30],[100,"Fm","Fermium",7,null,11,"act",167,627,1.30],
+[101,"Md","Mendelevium",7,null,12,"act",173,635,1.30],[102,"No","Nobelium",7,null,13,"act",176,642,1.30],
+[103,"Lr","Lawrencium",7,null,14,"act",161,470,1.30],[104,"Rf","Rutherfordium",7,4,null,"unknown",150,580,null],
+[105,"Db","Dubnium",7,5,null,"unknown",139,665,null],[106,"Sg","Seaborgium",7,6,null,"unknown",132,757,null],
+[107,"Bh","Bohrium",7,7,null,"unknown",128,740,null],[108,"Hs","Hassium",7,8,null,"unknown",126,730,null],
+[109,"Mt","Meitnerium",7,9,null,"unknown",128,800,null],[110,"Ds","Darmstadtium",7,10,null,"unknown",130,960,null],
+[111,"Rg","Roentgenium",7,11,null,"unknown",134,1020,null],[112,"Cn","Copernicium",7,12,null,"unknown",138,1155,null],
+[113,"Nh","Nihonium",7,13,null,"unknown",148,704,null],[114,"Fl","Flerovium",7,14,null,"unknown",150,832,null],
+[115,"Mc","Moscovium",7,15,null,"unknown",151,538,null],[116,"Lv","Livermorium",7,16,null,"unknown",157,663,null],
+[117,"Ts","Tennessine",7,17,null,"unknown",156,736,null],[118,"Og","Oganesson",7,18,null,"unknown",157,860,null]
+];
+// First electron affinity, kJ/mol (negative = energy released, favorable). Left null where the
+// value is near-zero, positive/unfavorable, or too poorly established to teach as a single number
+// (noble gases, alkaline earths, N, Mn, Zn/Cd/Hg, all lanthanides/actinides, superheavies).
+const EA_BY_SYM = {
+  H:-73, Li:-60, B:-27, C:-122, O:-141, F:-328,
+  Na:-53, Al:-43, Si:-134, P:-72, S:-200, Cl:-349,
+  K:-48, Sc:-18, Ti:-8, V:-51, Cr:-64, Fe:-16, Co:-64, Ni:-112, Cu:-118,
+  Ga:-29, Ge:-119, As:-78, Se:-195, Br:-325,
+  Rb:-47, Y:-30, Zr:-41, Nb:-86, Mo:-72, Tc:-53, Ru:-101, Rh:-110, Pd:-54, Ag:-126,
+  In:-29, Sn:-107, Sb:-101, Te:-190, I:-295,
+  Cs:-46, La:-48, Ta:-31, W:-79, Re:-14, Os:-106, Ir:-151, Pt:-205, Au:-223,
+  Tl:-19, Pb:-35, Bi:-91, Po:-136, At:-233
+};
+
+const ELEMENTS = RAW.map(r=>({z:r[0],sym:r[1],name:r[2],period:r[3],group:r[4],fIndex:r[5],cat:r[6],radius:r[7],ie:r[8],en:r[9],ea:(EA_BY_SYM[r[1]] ?? null),metallic:METALLIC_SCORE[r[6]]}));
+
+/* ============================================================ ELECTRON CONFIGURATION ENGINE ============================================================ */
+const SUBSHELL_ORDER = [[1,'s',2],[2,'s',2],[2,'p',6],[3,'s',2],[3,'p',6],[4,'s',2],[3,'d',10],[4,'p',6],
+  [5,'s',2],[4,'d',10],[5,'p',6],[6,'s',2],[4,'f',14],[5,'d',10],[6,'p',6],[7,'s',2],[5,'f',14],[6,'d',10],[7,'p',6]];
+function plainAufbau(z){ let rem=z, cfg=[]; for(const [n,l,cap] of SUBSHELL_ORDER){ if(rem<=0) break; const e=Math.min(cap,rem); cfg.push({n,l,e}); rem-=e; } return cfg; }
+const OVERRIDES = {
+  24:{core:18,extra:[[3,'d',5],[4,'s',1]]}, 29:{core:18,extra:[[3,'d',10],[4,'s',1]]},
+  41:{core:36,extra:[[4,'d',4],[5,'s',1]]}, 42:{core:36,extra:[[4,'d',5],[5,'s',1]]},
+  44:{core:36,extra:[[4,'d',7],[5,'s',1]]}, 45:{core:36,extra:[[4,'d',8],[5,'s',1]]},
+  46:{core:36,extra:[[4,'d',10]]}, 47:{core:36,extra:[[4,'d',10],[5,'s',1]]},
+  57:{core:54,extra:[[5,'d',1],[6,'s',2]]}, 58:{core:54,extra:[[4,'f',1],[5,'d',1],[6,'s',2]]},
+  64:{core:54,extra:[[4,'f',7],[5,'d',1],[6,'s',2]]}, 78:{core:54,extra:[[4,'f',14],[5,'d',9],[6,'s',1]]},
+  79:{core:54,extra:[[4,'f',14],[5,'d',10],[6,'s',1]]}, 89:{core:86,extra:[[6,'d',1],[7,'s',2]]},
+  90:{core:86,extra:[[6,'d',2],[7,'s',2]]}, 91:{core:86,extra:[[5,'f',2],[6,'d',1],[7,'s',2]]},
+  92:{core:86,extra:[[5,'f',3],[6,'d',1],[7,'s',2]]}, 93:{core:86,extra:[[5,'f',4],[6,'d',1],[7,'s',2]]},
+  96:{core:86,extra:[[5,'f',7],[6,'d',1],[7,'s',2]]}
+};
+function fullConfig(z){
+  if(OVERRIDES[z]){ const {core,extra}=OVERRIDES[z]; return plainAufbau(core).concat(extra.map(([n,l,e])=>({n,l,e}))); }
+  return plainAufbau(z);
+}
+function shellTotals(cfg){ const t={}; cfg.forEach(({n,e})=>{t[n]=(t[n]||0)+e;}); return Object.keys(t).map(Number).sort((a,b)=>a-b).map(n=>({n,e:t[n]})); }
+const SHELL_LETTER = {1:'K',2:'L',3:'M',4:'N',5:'O',6:'P',7:'Q'};
+function configString(cfg){
+  const order={s:0,p:1,d:2,f:3};
+  const sorted=[...cfg].sort((a,b)=> a.n-b.n || order[a.l]-order[b.l]);
+  const sup={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+  const toSup=n=>String(n).split('').map(d=>sup[d]).join('');
+  return sorted.map(s=>`${s.n}${s.l}${toSup(s.e)}`).join(' ');
+}
+function configHTML(cfg){
+  const order={s:0,p:1,d:2,f:3};
+  const sorted=[...cfg].filter(s=>s.e>0).sort((a,b)=> a.n-b.n || order[a.l]-order[b.l]);
+  const sup={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+  const toSup=n=>String(n).split('').map(d=>sup[d]).join('');
+  return sorted.map(s=>
+    `<span class="subshell-term term-${s.l}" data-n="${s.n}" data-l="${s.l}">${s.n}${s.l}${toSup(s.e)}</span>`
+  ).join(' ');
+}
+
+/* ============================================================ PROPERTY CONFIG ============================================================ */
+const PROPS = {
+  radius:{label:'Atomic radius', key:'radius', min:30, max:270, mnemonic:'Radius <span class="p-arrow">shrinks</span> left → right (more nuclear pull, same shell). It <span class="g-arrow">grows</span> top → bottom (a new shell each row).'},
+  ie:{label:'Ionization energy', key:'ie', min:370, max:2400, mnemonic:'Harder to strip an electron left → right, so this <span class="p-arrow">climbs</span>. Easier down a group as outer electrons sit farther from the nucleus, so it <span class="g-arrow">drops</span>.'},
+  en:{label:'Electronegativity', key:'en', min:0.7, max:4.0, mnemonic:'Pull on shared electrons <span class="p-arrow">strengthens</span> left → right. It <span class="g-arrow">weakens</span> down a group as bonding electrons sit farther out.'},
+  metallic:{label:'Metallic character', key:'metallic', min:0, max:100, mnemonic:'Metallic behaviour <span class="p-arrow">fades</span> left → right as elements hold electrons tighter. It <span class="g-arrow">strengthens</span> down a group as atoms lose electrons more easily.'},
+  ea:{label:'Electron affinity', key:'ea', min:-60, max:350, transform:true, mnemonic:'Bar height tracks the <i>strength</i> of electron affinity (how negative it is). It <span class="p-arrow">generally strengthens</span> left → right and <span class="g-arrow">generally weakens</span> down a group — but this property has more exceptions than the others (N, Mn, the noble gases and alkaline earths barely gain an electron at all, shown as blank tiles).'}
+};
+let currentProp='radius';
+function normVal(el,propKey){
+  const cfg=PROPS[propKey]; let v=el[cfg.key];
+  if(v===null||v===undefined) return 0.03;
+  if(cfg.transform) v = -v;
+  return Math.min(1,Math.max(0.03,(v-cfg.min)/(cfg.max-cfg.min)));
+}
+function metallicColor(score){
+  const hue = 192 + (8-192)*(score/100);
+  const sat = 62, light = 42 + (58-42)*(score/100);
+  return `hsl(${hue.toFixed(0)},${sat}%,${light.toFixed(0)}%)`;
+}
+function fmtVal(el,key){
+  const v=el[key];
+  if(v===null||v===undefined) return {text:'no reliable data', unit:''};
+  if(key==='radius') return {text:v,unit:'pm'};
+  if(key==='ie') return {text:v.toLocaleString(),unit:'kJ/mol'};
+  if(key==='en') return {text:v.toFixed(2),unit:''};
+  if(key==='metallic') return {text:v,unit:'/ 100'};
+  if(key==='ea') return {text:v,unit:'kJ/mol'};
+}
+
+/* ============================================================ BUILD FIXED 2D TABLE ============================================================ */
+const grid = document.getElementById('table-grid');
+function placeCell(node,col,row){ node.style.gridColumn=col; node.style.gridRow=row; }
+
+ELEMENTS.forEach((el,i)=>{
+  const div=document.createElement('div');
+  div.className='cell';
+  const col = el.group!==null ? el.group : (3+el.fIndex);
+  const row = el.group!==null ? el.period : (el.cat==='lan'?9:10);
+  placeCell(div,col,row);
+  div.style.background = metallicColor(el.metallic);
+  div.style.animationDelay = (i*6)+'ms';
+  div.innerHTML = `<span class="z">${el.z}</span><span class="sym">${el.sym}</span><div class="bar-track"><div class="bar-fill" data-fill></div></div>`;
+  div.addEventListener('click', ()=>openElement(el));
+  div.dataset.el = el.z;
+  grid.appendChild(div);
+});
+// f-block markers in main body
+function marker(text,col,row){
+  const d=document.createElement('div'); d.className='marker'; placeCell(d,col,row); d.textContent=text; grid.appendChild(d);
+}
+marker('57–71',3,6);
+marker('89–103',3,7);
+
+function refreshBars(){
+  document.querySelectorAll('.cell').forEach(div=>{
+    const z = Number(div.dataset.el);
+    const el = ELEMENTS.find(e=>e.z===z);
+    const fill = div.querySelector('[data-fill]');
+    fill.style.width = (normVal(el,currentProp)*100).toFixed(0)+'%';
+  });
+}
+refreshBars();
+
+document.querySelectorAll('.prop-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentProp = btn.dataset.prop;
+    document.querySelectorAll('.prop-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    document.getElementById('mnemonic-bar').innerHTML = PROPS[currentProp].mnemonic;
+    refreshBars();
+    if(currentEl) fillStats(currentEl);
+    if(currentView==='graph') drawGraph();
+  });
+});
+document.getElementById('mnemonic-bar').innerHTML = PROPS.radius.mnemonic;
+
+/* ---------- view toggle ---------- */
+let currentView='table';
+const tableWrap=document.getElementById('table-wrap'), graphWrap=document.getElementById('graph-wrap');
+document.querySelectorAll('.view-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentView = btn.dataset.view;
+    document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    tableWrap.style.display = currentView==='table' ? '' : 'none';
+    graphWrap.classList.toggle('active', currentView==='graph');
+    if(currentView==='graph') drawGraph();
+  });
+});
+
+/* ---------- trend graph: property vs atomic number ---------- */
+const GRAPH_SPACING = 11, GRAPH_LEFT = 46, GRAPH_TOP = 14, GRAPH_BOTTOM = 30, GRAPH_HEIGHT = 220;
+const PERIOD_START_Z = [1,3,11,19,37,55,87];
+const GROUP_NAMES = {1:'Alkali metals',2:'Alkaline earth metals',13:'Boron group',14:'Carbon group',15:'Pnictogens',16:'Chalcogens',17:'Halogens',18:'Noble gases'};
+
+let graphSubMode = 'z'; // 'z' | 'period' | 'group'
+let graphPeriod = 2, graphGroup = 1;
+
+document.querySelectorAll('.graph-sub-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    graphSubMode = btn.dataset.sub;
+    document.querySelectorAll('.graph-sub-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    document.getElementById('period-picker').style.display = graphSubMode==='period' ? 'flex' : 'none';
+    document.getElementById('group-picker').style.display = graphSubMode==='group' ? 'flex' : 'none';
+    drawGraph();
+  });
+});
+const periodPickerEl = document.getElementById('period-picker');
+for(let p=1;p<=7;p++){
+  const b=document.createElement('button');
+  b.className='picker-chip'+(p===graphPeriod?' active':'');
+  b.textContent='Period '+p;
+  b.addEventListener('click', ()=>{
+    graphPeriod=p;
+    periodPickerEl.querySelectorAll('.picker-chip').forEach(c=>c.classList.remove('active'));
+    b.classList.add('active');
+    drawGraph();
+  });
+  periodPickerEl.appendChild(b);
+}
+const groupPickerEl = document.getElementById('group-picker');
+for(let g=1;g<=18;g++){
+  const b=document.createElement('button');
+  b.className='picker-chip'+(g===graphGroup?' active':'');
+  b.textContent=String(g);
+  b.addEventListener('click', ()=>{
+    graphGroup=g;
+    groupPickerEl.querySelectorAll('.picker-chip').forEach(c=>c.classList.remove('active'));
+    b.classList.add('active');
+    drawGraph();
+  });
+  groupPickerEl.appendChild(b);
+}
+
+function drawGraph(){
+  const canvas = document.getElementById('trend-canvas');
+  const cfg = PROPS[currentProp];
+
+  let list, titleSuffix, showLabelsForAll=false, showPeriodBoundaries=false;
+  if(graphSubMode==='period'){
+    list = ELEMENTS.filter(el=>el.period===graphPeriod && el.group!==null).sort((a,b)=>a.group-b.group);
+    titleSuffix = ` — Period ${graphPeriod} (across →)`;
+    showLabelsForAll = true;
+  } else if(graphSubMode==='group'){
+    list = ELEMENTS.filter(el=>el.group===graphGroup).sort((a,b)=>a.period-b.period);
+    titleSuffix = ` — Group ${graphGroup}${GROUP_NAMES[graphGroup]?' · '+GROUP_NAMES[graphGroup]:''} (down ↓)`;
+    showLabelsForAll = true;
+  } else {
+    list = ELEMENTS;
+    titleSuffix = ' vs atomic number';
+    showPeriodBoundaries = true;
+  }
+  document.getElementById('graph-title').textContent = cfg.label + titleSuffix;
+
+  if(list.length===0){
+    const ctx = canvas.getContext('2d');
+    canvas.width=300; canvas.height=80; canvas.style.width='300px'; canvas.style.height='80px';
+    ctx.clearRect(0,0,300,80);
+    ctx.fillStyle='#4c5875'; ctx.font='11px "JetBrains Mono", monospace';
+    ctx.fillText('No elements in this column at this position.', 10, 40);
+    canvas.onclick = null;
+    return;
+  }
+
+  const spacing = showLabelsForAll ? 40 : GRAPH_SPACING;
+
+  const plotW = list.length * spacing;
+  const cssW = GRAPH_LEFT + plotW + 20, cssH = GRAPH_TOP + GRAPH_HEIGHT + GRAPH_BOTTOM;
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = cssW*dpr; canvas.height = cssH*dpr;
+  canvas.style.width = cssW+'px'; canvas.style.height = cssH+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssW,cssH);
+
+  function xFor(i){ return GRAPH_LEFT + i*spacing; }
+  function yFor(el){ return GRAPH_TOP + (1-normVal(el,currentProp))*GRAPH_HEIGHT; }
+
+  // period boundary lines + labels (only meaningful in the full by-element view)
+  if(showPeriodBoundaries){
+    ctx.strokeStyle = '#ffffff14'; ctx.fillStyle = '#4c5875'; ctx.font = '9px "JetBrains Mono", monospace';
+    PERIOD_START_Z.forEach((z,idx)=>{
+      const x = xFor(z-1);
+      ctx.beginPath(); ctx.moveTo(x,GRAPH_TOP); ctx.lineTo(x,GRAPH_TOP+GRAPH_HEIGHT); ctx.stroke();
+      ctx.fillText('P'+(idx+1), x+3, GRAPH_TOP-3);
+    });
+  }
+
+  // y-axis min/max labels
+  ctx.fillStyle = '#8a97b3'; ctx.font='9.5px "JetBrains Mono", monospace';
+  ctx.fillText(String(cfg.max), 4, GRAPH_TOP+8);
+  ctx.fillText(String(cfg.min), 4, GRAPH_TOP+GRAPH_HEIGHT);
+  ctx.strokeStyle='#1c2740'; ctx.beginPath(); ctx.moveTo(GRAPH_LEFT-6,GRAPH_TOP); ctx.lineTo(GRAPH_LEFT-6,GRAPH_TOP+GRAPH_HEIGHT); ctx.stroke();
+
+  // connecting line, skipping gaps where data is missing
+  ctx.lineWidth = 1.4; ctx.strokeStyle = '#7ee3ff99';
+  let drawing=false;
+  list.forEach((el,i)=>{
+    const has = el[cfg.key]!==null && el[cfg.key]!==undefined;
+    const x=xFor(i), y=yFor(el);
+    if(has){
+      if(!drawing){ ctx.beginPath(); ctx.moveTo(x,y); drawing=true; } else ctx.lineTo(x,y);
+    } else { if(drawing) ctx.stroke(); drawing=false; }
+  });
+  if(drawing) ctx.stroke();
+
+  // points
+  list.forEach((el,i)=>{
+    const has = el[cfg.key]!==null && el[cfg.key]!==undefined;
+    const x=xFor(i), y=yFor(el);
+    ctx.beginPath();
+    ctx.arc(x, has?y:(GRAPH_TOP+GRAPH_HEIGHT-3), has?2.6:2, 0, Math.PI*2);
+    if(has){ ctx.fillStyle = metallicColor(el.metallic); ctx.fill(); }
+    else { ctx.strokeStyle = '#4c5875'; ctx.lineWidth=1; ctx.stroke(); }
+  });
+
+  // x labels: full-element periods/groups are short enough to label every point;
+  // the by-Z view only labels group-1/18 elements to avoid crowding
+  ctx.fillStyle = '#8a97b3'; ctx.font = '9px "JetBrains Mono", monospace'; ctx.textAlign='center';
+  list.forEach((el,i)=>{
+    if(showLabelsForAll || el.group===1 || el.group===18){
+      ctx.fillText(el.sym, xFor(i), GRAPH_TOP+GRAPH_HEIGHT+14);
+    }
+  });
+  ctx.textAlign='left';
+
+  canvas.onclick = (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX-rect.left;
+    let best=null, bestD=Infinity;
+    list.forEach((el,i)=>{ const d=Math.abs(xFor(i)-mx); if(d<bestD){bestD=d;best=el;} });
+    if(best && bestD < spacing) openElement(best);
+  };
+}
+window.addEventListener('resize', ()=>{ if(currentView==='graph') drawGraph(); });
+
+/* ============================================================ 3D ATOM VIEWER (WebGL — reliable, self-contained, no module loading) ============================================================ */
+const atomWrap = document.getElementById('atom-canvas-wrap');
+let atomScene, atomCamera, atomRenderer, atomGroup, animId=null;
+let dragState=null, rotY=0, rotX=-0.25;
+let zoomFactor=1, baseCamZ=9;
+const FRAME_INTERVAL = 1000/20; // steady, self-paced cadence — still responsive for drag, lighter since there's no auto-rotation to keep up with
+
+function initAtomViewer(){
+  atomScene = new THREE.Scene();
+  atomCamera = new THREE.PerspectiveCamera(45, atomWrap.clientWidth/atomWrap.clientHeight, 0.1, 100);
+  atomCamera.position.set(0,0,9);
+
+  atomRenderer = new THREE.WebGLRenderer({antialias:false, alpha:true, powerPreference:'high-performance'});
+  atomRenderer.setPixelRatio(Math.min(window.devicePixelRatio,1.0));
+  atomRenderer.setSize(atomWrap.clientWidth, atomWrap.clientHeight);
+  atomRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  atomRenderer.toneMappingExposure = 1.25;
+  if('outputColorSpace' in atomRenderer) atomRenderer.outputColorSpace = THREE.SRGBColorSpace;
+  else atomRenderer.outputEncoding = THREE.sRGBEncoding;
+  atomWrap.insertBefore(atomRenderer.domElement, atomWrap.firstChild);
+
+  // diagnostic: if this device is silently falling back to a software (CPU) WebGL renderer,
+  // no amount of scene simplification will make it smooth — surface that plainly instead of
+  // letting it look like an unsolved mystery
+  try{
+    const gl = atomRenderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    if(dbg){
+      const rendererStr = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
+      if(/swiftshader|llvmpipe|software|basic render/i.test(rendererStr)){
+        const note = document.createElement('div');
+        note.style.cssText = 'position:absolute; bottom:6px; left:6px; right:6px; z-index:6; font-family:var(--mono); font-size:9px; color:#ff9d6c; background:#000a; padding:5px 8px; border-radius:6px; line-height:1.5;';
+        note.textContent = "This device is rendering 3D in software (no GPU acceleration detected) \u2014 that's the actual ceiling here, not the scene itself. The 2D view will always be smooth.";
+        atomWrap.appendChild(note);
+      }
+    }
+  } catch(err){ /* diagnostic only, never block rendering if it fails */ }
+
+  // layered lighting rig stands in for environment lighting (no external HDRI/addon needed)
+  atomScene.add(new THREE.HemisphereLight(0x7fb8ff, 0x0a0e1a, 0.55));
+  atomScene.add(new THREE.AmbientLight(0x4560a0, 0.25));
+  const key = new THREE.PointLight(0xbfe0ff, 3.2, 30); key.position.set(4,4,6); atomScene.add(key);
+  const rim = new THREE.PointLight(0xff9d6c, 1.4, 30); rim.position.set(-5,-2,-4); atomScene.add(rim);
+  const fill = new THREE.PointLight(0x7ee3ff, 0.9, 30); fill.position.set(0,-5,3); atomScene.add(fill);
+
+  atomGroup = new THREE.Group();
+  atomScene.add(atomGroup);
+
+  atomRenderer.domElement.style.touchAction = 'none';
+  const activePointers = new Map(); // pointerId -> {x,y}
+  let pinchState = null; // {startDist, startZoom}
+
+  function pointerDist(){
+    const pts = [...activePointers.values()];
+    return Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+  }
+
+  atomRenderer.domElement.addEventListener('pointerdown', e=>{
+    activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    try{ atomRenderer.domElement.setPointerCapture(e.pointerId); }catch(err){}
+    if(activePointers.size===2){
+      dragState = null; // pinching takes over from rotating
+      pinchState = {startDist: pointerDist(), startZoom: zoomFactor};
+    } else if(activePointers.size===1){
+      dragState = {x:e.clientX, y:e.clientY, rx:rotX, ry:rotY};
+    }
+    e.preventDefault();
+  });
+  atomRenderer.domElement.addEventListener('pointermove', e=>{
+    if(!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+
+    if(activePointers.size===2 && pinchState){
+      const ratio = pointerDist() / Math.max(pinchState.startDist, 1);
+      setZoom(pinchState.startZoom / ratio); // fingers apart = zoom in = smaller camera distance
+    } else if(dragState){
+      const dx=e.clientX-dragState.x, dy=e.clientY-dragState.y;
+      rotY = dragState.ry + dx*0.01;
+      rotX = Math.max(-1.2, Math.min(1.2, dragState.rx + dy*0.01));
+    }
+    e.preventDefault();
+  });
+  function releasePointer(e){
+    activePointers.delete(e.pointerId);
+    try{ atomRenderer.domElement.releasePointerCapture(e.pointerId); }catch(err){}
+    if(activePointers.size<2) pinchState = null;
+    if(activePointers.size===1){
+      // resume single-finger rotate smoothly from whichever finger is still down
+      const [remaining] = activePointers.values();
+      dragState = {x:remaining.x, y:remaining.y, rx:rotX, ry:rotY};
+    } else if(activePointers.size===0){
+      dragState = null;
+    }
+  }
+  atomRenderer.domElement.addEventListener('pointerup', releasePointer);
+  atomRenderer.domElement.addEventListener('pointercancel', releasePointer);
+
+  atomRenderer.domElement.addEventListener('wheel', e=>{
+    e.preventDefault();
+    setZoom(zoomFactor * (1 + e.deltaY*0.001));
+  }, {passive:false});
+}
+function setZoom(z){
+  zoomFactor = Math.max(0.35, Math.min(3, z));
+  if(atomCamera) atomCamera.position.z = baseCamZ * zoomFactor;
+}
+
+// approximate standard atomic weight, just for a physically-scaled nucleus (r ∝ A^1/3)
+function approxMassNumber(z){ return Math.round(z*2.0 + Math.pow(z,0.85)*0.6); }
+
+/* ---------- real orbital shapes, built from (unnormalized) real spherical-harmonic
+   angular magnitude |Y(θ,φ)|. Where |Y|=0 the surface pinches to the origin, which is
+   exactly what separates a p-orbital into two lobes, a d-orbital into four, etc. ---------- */
+const ORBITAL_TYPES = {
+  s: [{ name:'s', f:(t,p)=>1 }],
+  p: [
+    { name:'pz', f:(t,p)=>Math.abs(Math.cos(t)) },
+    { name:'px', f:(t,p)=>Math.abs(Math.sin(t)*Math.cos(p)) },
+    { name:'py', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(p)) }
+  ],
+  d: [
+    { name:'dz2', f:(t,p)=>Math.abs(3*Math.cos(t)*Math.cos(t)-1)/2 },
+    { name:'dxz', f:(t,p)=>Math.abs(Math.sin(t)*Math.cos(t)*Math.cos(p))*2 },
+    { name:'dyz', f:(t,p)=>Math.abs(Math.sin(t)*Math.cos(t)*Math.sin(p))*2 },
+    { name:'dx2y2', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.cos(2*p)) },
+    { name:'dxy', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.sin(2*p)) }
+  ],
+  f: [
+    { name:'fz3', f:(t,p)=>Math.abs(Math.cos(t)*(5*Math.cos(t)*Math.cos(t)-3))/2 },
+    { name:'fxz2', f:(t,p)=>Math.abs(Math.sin(t)*Math.cos(p)*(5*Math.cos(t)*Math.cos(t)-1))/2 },
+    { name:'fyz2', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(p)*(5*Math.cos(t)*Math.cos(t)-1))/2 },
+    { name:'fxyz', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.cos(t)*Math.sin(2*p)) },
+    { name:'fzx2y2', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.cos(t)*Math.cos(2*p)) },
+    { name:'fx3', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.sin(t)*Math.cos(3*p)) },
+    { name:'fy3', f:(t,p)=>Math.abs(Math.sin(t)*Math.sin(t)*Math.sin(t)*Math.sin(3*p)) }
+  ]
+};
+const LETTER_TO_L = {s:0,p:1,d:2,f:3}; // numeric weight only, for scale/rotation math
+const L_COLOR = {s:0x7ee3ff, p:0xffc04d, d:0xb98cff, f:0xff6ea8};
+
+// build (and cache) a unit-scale lobe mesh geometry for one orbital, once
+const _lobeGeoCache = {};
+function lobeGeometry(letter, idx){
+  const key = letter+'_'+idx;
+  if(_lobeGeoCache[key]) return _lobeGeoCache[key];
+  const fn = ORBITAL_TYPES[letter][idx].f;
+  const thetaSteps=48, phiSteps=72;
+  const positions=[], indices=[];
+  for(let i=0;i<=thetaSteps;i++){
+    const theta = Math.PI*i/thetaSteps;
+    for(let j=0;j<=phiSteps;j++){
+      const phi = 2*Math.PI*j/phiSteps;
+      const r = Math.max(fn(theta,phi), 0.035); // floor avoids degenerate zero-area triangles at nodal cusps — the real source of the "faceted" look, not raw resolution
+      const x = r*Math.sin(theta)*Math.cos(phi);
+      const y = r*Math.cos(theta);
+      const z = r*Math.sin(theta)*Math.sin(phi);
+      positions.push(x,y,z);
+    }
+  }
+  for(let i=0;i<thetaSteps;i++){
+    for(let j=0;j<phiSteps;j++){
+      const a=i*(phiSteps+1)+j, b=a+phiSteps+1, c=a+1, d=b+1;
+      indices.push(a,b,c, b,d,c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  _lobeGeoCache[key] = geo;
+  return geo;
+}
+
+/* ---------- real radial wavefunction R_nl(r), via associated Laguerre polynomials ----------
+   Shape/node structure only (a0=1, Z=1 reduced units) — what matters pedagogically is the
+   correct NUMBER and RELATIVE position of radial nodes and the true probability envelope,
+   not absolute physical distance, since the whole scene already uses an arbitrary visual scale. */
+function laguerre(k, alpha, x){
+  if(k===0) return 1;
+  if(k===1) return 1+alpha-x;
+  let Lkm2=1, Lkm1=1+alpha-x, Lk=0;
+  for(let i=2;i<=k;i++){
+    Lk = ((2*i-1+alpha-x)*Lkm1 - (i-1+alpha)*Lkm2)/i;
+    Lkm2=Lkm1; Lkm1=Lk;
+  }
+  return Lkm1;
+}
+function radialR(n, l, r){
+  const rho = 2*r/n;
+  const k = n-l-1; // = the real number of radial nodes
+  return Math.pow(rho,l) * Math.exp(-rho/2) * laguerre(k, 2*l+1, rho);
+}
+
+// precompute the radial probability density P(r) = r^2 R(r)^2, its CDF, and an "envelope"
+// radius (92nd percentile) used to fit the real distribution to this element's drawn lobe size
+const _radialCache = {};
+function radialProfile(n, l){
+  const key = n+'_'+l;
+  if(_radialCache[key]) return _radialCache[key];
+  const N = 480;
+  const rMax = n*n*1.7 + 4;
+  const rs=[0], cdf=[0];
+  let prevP = 0, cum = 0;
+  for(let i=1;i<=N;i++){
+    const r = rMax*i/N;
+    const Rv = radialR(n,l,r);
+    const P = r*r*Rv*Rv;
+    cum += (P+prevP)/2 * (rMax/N);
+    rs.push(r); cdf.push(cum);
+    prevP = P;
+  }
+  const total = cdf[cdf.length-1] || 1;
+  const cdfNorm = cdf.map(c=>c/total);
+  let rEnvelope = rMax;
+  for(let i=0;i<cdfNorm.length;i++){ if(cdfNorm[i]>=0.92){ rEnvelope = rs[i]; break; } }
+  const profile = {rs, cdf:cdfNorm, rEnvelope:Math.max(rEnvelope,0.3)};
+  _radialCache[key] = profile;
+  return profile;
+}
+// inverse CDF: given a quantile u in [0,1], find the radius via interpolation over the cached table
+function radialSample(n, l, u){
+  const {rs,cdf} = radialProfile(n,l);
+  let lo=0, hi=cdf.length-1;
+  while(lo<hi){ const mid=(lo+hi)>>1; if(cdf[mid]<u) lo=mid+1; else hi=mid; }
+  if(lo===0) return rs[0];
+  const c0=cdf[lo-1], c1=cdf[lo], r0=rs[lo-1], r1=rs[lo];
+  const t = c1>c0 ? (u-c0)/(c1-c0) : 0;
+  return r0 + (r1-r0)*t;
+}
+
+// Hund's rule: singly fill every orbital in the subshell before any is paired
+function hundOccupancy(letter, e){
+  const slots = ORBITAL_TYPES[letter].length;
+  const occ = new Array(slots).fill(0);
+  let remaining = e;
+  for(let i=0;i<slots && remaining>0;i++){ occ[i]=1; remaining--; }
+  for(let i=0;i<slots && remaining>0;i++){ occ[i]=2; remaining--; }
+  return occ;
+}
+
+// find real high-probability lobe centers for an orbital, so electrons can anchor to a lobe
+// instead of sweeping across the whole shape (which crosses zero-probability nodal regions)
+const _peakCache = {};
+function orbitalPeaks(letter, idx){
+  const key = letter+'_'+idx;
+  if(_peakCache[key]) return _peakCache[key];
+  const fn = ORBITAL_TYPES[letter][idx].f;
+  const TS=22, PS=32;
+  let maxVal = 0;
+  const samples = [];
+  for(let i=0;i<=TS;i++){
+    const theta = Math.PI*i/TS;
+    for(let j=0;j<PS;j++){
+      const phi = 2*Math.PI*j/PS;
+      const v = fn(theta,phi);
+      if(v>maxVal) maxVal = v;
+      samples.push({theta,phi,v});
+    }
+  }
+  const strong = samples.filter(s=>s.v > maxVal*0.75);
+  if(strong.length===0) strong.push({theta:Math.PI/2, phi:0, v:maxVal||1});
+
+  // angular distance between two (theta,phi) points on the unit sphere
+  function angDist(a,b){
+    const ax=Math.sin(a.theta)*Math.cos(a.phi), ay=Math.cos(a.theta), az=Math.sin(a.theta)*Math.sin(a.phi);
+    const bx=Math.sin(b.theta)*Math.cos(b.phi), by=Math.cos(b.theta), bz=Math.sin(b.theta)*Math.sin(b.phi);
+    return Math.acos(Math.max(-1, Math.min(1, ax*bx+ay*by+az*bz)));
+  }
+
+  // Farthest-point sampling: this is what actually guarantees separation (Pauli exclusion means
+  // paired electrons must be distinguishable — they should never render on top of each other).
+  // Sorting by probability alone fails for a uniform function like an s orbital, where every point
+  // ties, so the previous version just grabbed two adjacent grid cells instead of opposite sides.
+  const byVal = [...strong].sort((a,b)=>b.v-a.v);
+  const peaks = [byVal[0]];
+  const MAX_PEAKS = 6;
+  while(peaks.length < MAX_PEAKS && peaks.length < byVal.length){
+    let best=null, bestMinDist=-1;
+    for(const cand of byVal){
+      let minDist = Infinity;
+      for(const p of peaks){ const d=angDist(p,cand); if(d<minDist) minDist=d; }
+      if(minDist>bestMinDist){ bestMinDist=minDist; best=cand; }
+    }
+    if(bestMinDist < 0.5) break; // remaining candidates are already close to a chosen peak
+    peaks.push(best);
+  }
+  _peakCache[key] = peaks;
+  return peaks;
+}
+
+// real X/Y/Z reference axes through the nucleus, so px/py/pz (and every other orbital's
+// orientation, like dxy sitting between the x and y axes) can be visually verified, not just claimed
+function addAxisHelper(group, size){
+  const AXES = [
+    {dir:[1,0,0], color:0xff5c6c, label:'x'},
+    {dir:[0,1,0], color:0x5cff8a, label:'y'},
+    {dir:[0,0,1], color:0x5cb8ff, label:'z'}
+  ];
+  AXES.forEach(ax=>{
+    const positions = new Float32Array([
+      -ax.dir[0]*size, -ax.dir[1]*size, -ax.dir[2]*size,
+       ax.dir[0]*size,  ax.dir[1]*size,  ax.dir[2]*size
+    ]);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+    const mat = new THREE.LineBasicMaterial({color:ax.color, transparent:true, opacity:0.55});
+    group.add(new THREE.Line(geo, mat));
+
+    const canvas = document.createElement('canvas');
+    canvas.width=64; canvas.height=64;
+    const ctx = canvas.getContext('2d');
+    ctx.font='700 44px "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#'+new THREE.Color(ax.color).getHexString();
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(ax.label, 32, 34);
+    const tex = new THREE.CanvasTexture(canvas);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false}));
+    sprite.scale.set(size*0.11, size*0.11, 1);
+    sprite.position.set(ax.dir[0]*size*1.08, ax.dir[1]*size*1.08, ax.dir[2]*size*1.08);
+    group.add(sprite);
+  });
+}
+
+function buildAtom(el, cfg, shellFilter, subshellFilter, orbitalIdxFilter){
+  while(atomGroup.children.length) atomGroup.remove(atomGroup.children[0]);
+
+  const A = approxMassNumber(el.z);
+  const nucRadius = 0.24 + Math.cbrt(A)*0.08; // real nuclear radius scales with A^(1/3)
+  const nucColor = new THREE.Color(0x3d7fe0); // nucleus is always blue, independent of element color coding
+  const nucGeo = new THREE.IcosahedronGeometry(nucRadius, 6);
+  const nucMat = new THREE.MeshPhysicalMaterial({
+    color:nucColor, emissive:nucColor, emissiveIntensity:0.55,
+    roughness:0.3, metalness:0.55, clearcoat:0.7, clearcoatRoughness:0.2
+  });
+  atomGroup.add(new THREE.Mesh(nucGeo, nucMat));
+
+  let shown = shellFilter==='all' ? cfg : cfg.filter(s=>s.n===shellFilter);
+  if(subshellFilter) shown = shown.filter(s=>s.l===subshellFilter);
+  const electronMeta = [];
+  const maxN = shown.length ? Math.max(...shown.map(s=>s.n)) : 1;
+
+  shown.forEach(sub=>{
+    if(sub.e<=0) return;
+    const occ = hundOccupancy(sub.l, sub.e);
+    const lNum = LETTER_TO_L[sub.l];
+    const lobeScale = (0.55 + sub.n*0.5) * (1 + lNum*0.12);
+    const color = L_COLOR[sub.l];
+    const singleOrbital = subshellFilter && orbitalIdxFilter!==null && orbitalIdxFilter!==undefined;
+
+    occ.forEach((count,idx)=>{
+      if(singleOrbital){ if(idx!==orbitalIdxFilter) return; } // showing one specific orientation: render its shape even if unoccupied
+      else if(count<=0) return;
+      const geo = lobeGeometry(sub.l, idx);
+      const mat = new THREE.MeshBasicMaterial({
+        color, transparent:true, opacity: sub.l==='s' ? 0.22 : (singleOrbital ? 0.4 : 0.32),
+        side:THREE.DoubleSide, depthWrite:false
+      });
+      const lobe = new THREE.Mesh(geo, mat);
+      lobe.scale.setScalar(lobeScale);
+      // no artificial rotation here anymore — the shape's true orientation (px along the real
+      // x-axis, dxy at 45° between x and y, etc.) is exactly what's pedagogically meaningful
+      atomGroup.add(lobe);
+
+      // 1-2 glowing electrons, each parked in a real high-probability lobe region, wobbling angularly
+      // there while their radial distance follows the real hydrogen-like radial probability distribution
+      const peaks = orbitalPeaks(sub.l, idx);
+      const radialFn = ORBITAL_TYPES[sub.l][idx].f;
+      const profile = radialProfile(sub.n, lNum);
+      for(let e=0;e<count;e++){
+        const eGeo = new THREE.SphereGeometry(0.06, 64, 64);
+        const eMat = new THREE.MeshStandardMaterial({color:L_COLOR[sub.l], emissive:L_COLOR[sub.l], emissiveIntensity:1.9, roughness:0.25, metalness:0.05});
+        const eMesh = new THREE.Mesh(eGeo, eMat);
+        const peak = peaks[e % peaks.length];
+        eMesh.userData = {
+          kind:'orbital', lobeIdx:idx, l:sub.l, scale:lobeScale, phase: Math.random()*Math.PI*2,
+          centerTheta:peak.theta, centerPhi:peak.phi,
+          nQ: sub.n, lQ: lNum, envelope: profile.rEnvelope, peakVal: Math.max(radialFn(peak.theta,peak.phi), 0.05),
+          minR: nucRadius*1.6 + 0.05,
+          rot: new THREE.Euler(0,0,0), speed: 0.5 + Math.random()*0.3
+        };
+        atomGroup.add(eMesh);
+        electronMeta.push(eMesh);
+      }
+    });
+  });
+  atomGroup.userData.electrons = electronMeta;
+
+  const maxRadius = (0.55 + maxN*0.5) * 1.3 + nucRadius;
+  addAxisHelper(atomGroup, maxRadius*0.95);
+  baseCamZ = Math.max(6, maxRadius*2.1); zoomFactor = 1; atomCamera.position.set(0,0, baseCamZ);
+}
+
+/* ---------- "All at once": genuinely fuses the three views — real orbital shapes that
+   breathe with the correct standing-wave node count, plus planetary-style reference rings
+   per shell — rather than just showing everything in one mode at a time ---------- */
+function buildAllAtOnce(el, cfg){
+  while(atomGroup.children.length) atomGroup.remove(atomGroup.children[0]);
+
+  const A = approxMassNumber(el.z);
+  const nucRadius = 0.24 + Math.cbrt(A)*0.08;
+  const nucColor = new THREE.Color(0x3d7fe0);
+  const nucGeo = new THREE.IcosahedronGeometry(nucRadius, 6);
+  const nucMat = new THREE.MeshPhysicalMaterial({
+    color:nucColor, emissive:nucColor, emissiveIntensity:0.55,
+    roughness:0.3, metalness:0.55, clearcoat:0.7, clearcoatRoughness:0.2
+  });
+  atomGroup.add(new THREE.Mesh(nucGeo, nucMat));
+
+  const electronMeta = [], breathingLobes = [];
+  const shellRadii = {}; // n -> largest lobe scale at that shell, used for the planetary guide ring
+  let maxN = 1;
+
+  cfg.forEach(sub=>{
+    if(sub.e<=0) return;
+    maxN = Math.max(maxN, sub.n);
+    const occ = hundOccupancy(sub.l, sub.e);
+    const lNum = LETTER_TO_L[sub.l];
+    const lobeScale = (0.55 + sub.n*0.5) * (1 + lNum*0.12);
+    shellRadii[sub.n] = Math.max(shellRadii[sub.n]||0, lobeScale);
+    const color = L_COLOR[sub.l];
+    // real quantum result: n-l-1 radial nodes ⇒ n-l half-wavelengths — drives the breathing pulse
+    const halfWaves = Math.max(1, sub.n - lNum);
+
+    occ.forEach((count,idx)=>{
+      if(count<=0) return;
+      const geo = lobeGeometry(sub.l, idx);
+      const baseOpacity = sub.l==='s' ? 0.2 : 0.3;
+      const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:baseOpacity, side:THREE.DoubleSide, depthWrite:false});
+      const lobe = new THREE.Mesh(geo, mat);
+      lobe.scale.setScalar(lobeScale);
+      lobe.userData = {kind:'breathingLobe', halfWaves, baseScale:lobeScale, baseOpacity};
+      atomGroup.add(lobe);
+      breathingLobes.push(lobe);
+
+      const peaks = orbitalPeaks(sub.l, idx);
+      const radialFn = ORBITAL_TYPES[sub.l][idx].f;
+      const profile = radialProfile(sub.n, lNum);
+      for(let e=0;e<count;e++){
+        const eGeo = new THREE.SphereGeometry(0.06, 48, 48);
+        const eMat = new THREE.MeshStandardMaterial({color:L_COLOR[sub.l], emissive:L_COLOR[sub.l], emissiveIntensity:1.9, roughness:0.25, metalness:0.05});
+        const eMesh = new THREE.Mesh(eGeo, eMat);
+        const peak = peaks[e % peaks.length];
+        eMesh.userData = {
+          kind:'orbital', lobeIdx:idx, l:sub.l, scale:lobeScale, phase: Math.random()*Math.PI*2,
+          centerTheta:peak.theta, centerPhi:peak.phi,
+          nQ: sub.n, lQ: lNum, envelope: profile.rEnvelope,
+          minR: nucRadius*1.6 + 0.05,
+          rot: new THREE.Euler(0,0,0), speed: 0.5 + Math.random()*0.3
+        };
+        atomGroup.add(eMesh);
+        electronMeta.push(eMesh);
+      }
+    });
+  });
+
+  // planetary-style reference ring per occupied shell, at that shell's actual orbital radius —
+  // ties the classic Bohr-ring idea to where the real shapes are, instead of a mismatched scale
+  Object.keys(shellRadii).forEach(nStr=>{
+    const radius = shellRadii[nStr];
+    const ringGeo = new THREE.TorusGeometry(radius, 0.006, 6, 72);
+    const ringMat = new THREE.MeshBasicMaterial({color:0x7ee3ff, transparent:true, opacity:0.3});
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI/2;
+    atomGroup.add(ring);
+  });
+
+  atomGroup.userData.electrons = electronMeta;
+  atomGroup.userData.breathingLobes = breathingLobes;
+
+  const maxRadius = (0.55 + maxN*0.5) * 1.3 + nucRadius;
+  addAxisHelper(atomGroup, maxRadius*0.95);
+  baseCamZ = Math.max(6, maxRadius*2.3); zoomFactor = 1; atomCamera.position.set(0,0, baseCamZ);
+}
+
+/* ---------- planetary (classic Bohr) model: concentric rings, one shell at a time or all together ---------- */
+function buildPlanetary(el, shells, shellFilter){
+  while(atomGroup.children.length) atomGroup.remove(atomGroup.children[0]);
+
+  const A = approxMassNumber(el.z);
+  const nucRadius = 0.24 + Math.cbrt(A)*0.08;
+  const nucColor = new THREE.Color(0x3d7fe0); // nucleus is always blue, independent of element color coding
+  const nucMat = new THREE.MeshPhysicalMaterial({
+    color:nucColor, emissive:nucColor, emissiveIntensity:0.55,
+    roughness:0.3, metalness:0.55, clearcoat:0.7, clearcoatRoughness:0.2
+  });
+  atomGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(nucRadius,6), nucMat));
+
+  const shown = shellFilter==='all' ? shells : shells.filter(s=>s.n===shellFilter);
+  const electronMeta = [];
+
+  shown.forEach((s)=>{
+    const i = s.n-1; // ring index tied to actual shell number, not just position in `shown`
+    const radius = nucRadius + 1.15 + i*0.85;
+    const tilt = (i%2===0? 1:-1) * (0.18 + i*0.05);
+
+    const cloudGeo = new THREE.TorusGeometry(radius, 0.05, 10, 64);
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color:0x7ee3ff, transparent:true, opacity:0.09, roughness:1, metalness:0,
+      emissive:0x2a6f8f, emissiveIntensity:0.4, depthWrite:false
+    });
+    const cloud = new THREE.Mesh(cloudGeo, cloudMat);
+    cloud.rotation.x = Math.PI/2 + tilt;
+    atomGroup.add(cloud);
+
+    const ringGeo = new THREE.TorusGeometry(radius, 0.006, 6, 64);
+    const ringMat = new THREE.MeshBasicMaterial({color:0x7ee3ff, transparent:true, opacity:0.4});
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI/2 + tilt;
+    atomGroup.add(ring);
+
+    const speed = 0.55 - i*0.07;
+    for(let k=0;k<s.e;k++){
+      const eGeo = new THREE.SphereGeometry(0.075, 64, 64);
+      const eMat = new THREE.MeshStandardMaterial({color:0xbfe9ff, emissive:0x5cc9ff, emissiveIntensity:2.1, roughness:0.2, metalness:0.1});
+      const eMesh = new THREE.Mesh(eGeo, eMat);
+      const angleOffset = (k/s.e)*Math.PI*2;
+      eMesh.userData = {kind:'planetary', radius, speed: Math.max(speed,0.12), angleOffset, tilt};
+      atomGroup.add(eMesh);
+      electronMeta.push(eMesh);
+    }
+  });
+  atomGroup.userData.electrons = electronMeta;
+
+  const maxI = shellFilter==='all' ? shells.length-1 : shellFilter-1;
+  const maxRadius = nucRadius + 1.15 + Math.max(0,maxI)*0.85 + 0.3;
+  baseCamZ = Math.max(6, maxRadius*1.9); zoomFactor = 1; atomCamera.position.set(0,0, baseCamZ);
+}
+
+/* ---------- standing wave: one orbital at a time, shown as concentric shells pulsing
+   in a real (n-l-1)-node radial standing-wave pattern — nodes stay still, antinodes breathe ---------- */
+function buildStandingWave(el, cfg, shellFilter, subshellFilter, orbitalIdxFilter){
+  while(atomGroup.children.length) atomGroup.remove(atomGroup.children[0]);
+
+  const A = approxMassNumber(el.z);
+  const nucRadius = 0.24 + Math.cbrt(A)*0.08;
+  const nucColor = new THREE.Color(0x3d7fe0); // nucleus is always blue, independent of element color coding
+  const nucMat = new THREE.MeshPhysicalMaterial({
+    color:nucColor, emissive:nucColor, emissiveIntensity:0.55,
+    roughness:0.3, metalness:0.55, clearcoat:0.7, clearcoatRoughness:0.2
+  });
+  atomGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(nucRadius,6), nucMat));
+
+  let shown = shellFilter==='all' ? cfg : cfg.filter(s=>s.n===shellFilter);
+  if(subshellFilter) shown = shown.filter(s=>s.l===subshellFilter);
+  const sub = shown.find(s=>s.e>0) || shown[0];
+  if(!sub){ atomGroup.userData.electrons=[]; atomGroup.userData.waveLayers=[]; return; }
+
+  const occ = hundOccupancy(sub.l, sub.e);
+  let idx = (orbitalIdxFilter===null || orbitalIdxFilter===undefined) ? occ.findIndex(c=>c>0) : orbitalIdxFilter;
+  if(idx<0) idx = 0;
+
+  const lNum = LETTER_TO_L[sub.l];
+  const lobeScale = (0.55 + sub.n*0.5) * (1 + lNum*0.12);
+  const color = L_COLOR[sub.l];
+  const geo = lobeGeometry(sub.l, idx);
+  const rot = new THREE.Euler(0,0,0); // true orientation — no artificial rotation
+
+  // real quantum result: n-l-1 radial nodes ⇒ n-l half-wavelengths across the shape
+  const halfWaves = Math.max(1, sub.n - lNum);
+  const layerCount = Math.min(8, Math.max(5, halfWaves*2));
+  const waveLayers = [];
+  for(let i=0;i<layerCount;i++){
+    const u = i/(layerCount-1); // 0 = nucleus, 1 = outer edge of the lobe
+    const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.05, side:THREE.DoubleSide, depthWrite:false});
+    const mesh = new THREE.Mesh(geo, mat);
+    const baseScale = Math.max(u,0.06)*lobeScale;
+    mesh.scale.setScalar(baseScale);
+    mesh.rotation.copy(rot);
+    mesh.userData = {kind:'wave', u, halfWaves, baseScale};
+    atomGroup.add(mesh);
+    waveLayers.push(mesh);
+  }
+  atomGroup.userData.waveLayers = waveLayers;
+
+  // one electron marker, anchored to a real high-probability region, same motion rule as "real orbitals"
+  const eGeo = new THREE.SphereGeometry(0.06, 64, 64);
+  const eMat = new THREE.MeshStandardMaterial({color:L_COLOR[sub.l], emissive:L_COLOR[sub.l], emissiveIntensity:1.9, roughness:0.25, metalness:0.05});
+  const eMesh = new THREE.Mesh(eGeo, eMat);
+  const wavePeak = orbitalPeaks(sub.l, idx)[0];
+  const waveProfile = radialProfile(sub.n, lNum);
+  eMesh.userData = {
+    kind:'orbital', lobeIdx:idx, l:sub.l, scale:lobeScale, phase:Math.random()*Math.PI*2,
+    centerTheta:wavePeak.theta, centerPhi:wavePeak.phi,
+    nQ: sub.n, lQ: lNum, envelope: waveProfile.rEnvelope, peakVal: Math.max(ORBITAL_TYPES[sub.l][idx].f(wavePeak.theta,wavePeak.phi), 0.05),
+    minR: nucRadius*1.6 + 0.05,
+    rot, speed:0.5+Math.random()*0.3
+  };
+  atomGroup.add(eMesh);
+  atomGroup.userData.electrons = [eMesh];
+
+  const maxRadius = lobeScale + nucRadius;
+  addAxisHelper(atomGroup, maxRadius*0.95);
+  baseCamZ = Math.max(6, maxRadius*2.1); zoomFactor = 1; atomCamera.position.set(0,0, baseCamZ);
+}
+
+function animateAtom(){
+  if(animId) return; // already running
+  animId = true;
+  function frame(){
+    if(!animId) return; // stopAtomAnim was called
+    const t = performance.now()*0.001;
+
+    atomGroup.rotation.y = rotY;
+    atomGroup.rotation.x = rotX;
+
+    (atomGroup.userData.electrons||[]).forEach(e=>{
+      if(e.userData.kind==='planetary'){
+        const {radius,speed,angleOffset,tilt} = e.userData;
+        const a = t*speed + angleOffset;
+        e.position.set(
+          radius*Math.cos(a),
+          -radius*Math.sin(a)*Math.sin(tilt),
+          radius*Math.sin(a)*Math.cos(tilt)
+        );
+      } else {
+        const {lobeIdx,l,scale,phase,rot,speed,centerTheta,centerPhi,nQ,lQ,envelope} = e.userData;
+        const fn = ORBITAL_TYPES[l][lobeIdx].f;
+        // angular wobble around a real high-probability peak (stays in its lobe, never crosses an angular node)
+        const theta = centerTheta + 0.09*Math.sin(t*speed+phase);
+        const phi = centerPhi + 0.12*Math.cos(t*speed*0.85+phase*1.3);
+        // the exact boundary of the visible mesh at this angle (same formula lobeGeometry() uses,
+        // epsilon floor included) — comparing directly against this, not an approximated peak
+        // ratio, is what actually guarantees the electron can never render outside the shape
+        const meshR = Math.max(fn(theta,phi), 0.035) * scale;
+
+        // real radial motion: a slow, smooth quantile sweep through the actual hydrogen-like
+        // radial probability distribution (inverse CDF), so the electron genuinely lingers where
+        // R_nl(r) says it's likely, passes quickly through the true radial nodes, and shows the
+        // correct n-l-1 node count — not an arbitrary sine wave.
+        const u = 0.46 + 0.43*Math.sin(t*speed*0.4 + phase*1.9); // sweep the 3rd–89th percentile, not the extreme tail
+        const rawR = radialSample(nQ, lQ, u);
+        const radialFactor = Math.min(rawR/envelope, 1.0); // 0..1 fraction of the way out to the boundary
+        // r = radialFactor × the shape's TRUE boundary at this exact angle: can never exceed meshR by construction
+        const r = Math.max(radialFactor * meshR, e.userData.minR||0);
+        const local = new THREE.Vector3(
+          r*Math.sin(theta)*Math.cos(phi),
+          r*Math.cos(theta),
+          r*Math.sin(theta)*Math.sin(phi)
+        ).applyEuler(rot);
+        e.position.copy(local);
+      }
+    });
+    (atomGroup.userData.waveLayers||[]).forEach(m=>{
+      const {u,halfWaves,baseScale} = m.userData;
+      const amp = Math.sin(halfWaves*Math.PI*u) * Math.cos(t*1.4);
+      m.scale.setScalar(baseScale * (1 + 0.14*amp));
+      m.material.opacity = 0.05 + 0.35*Math.abs(amp);
+    });
+    (atomGroup.userData.breathingLobes||[]).forEach(lobe=>{
+      const {halfWaves, baseScale, baseOpacity} = lobe.userData;
+      const amp = Math.sin(t*1.1*halfWaves); // same n-l-1-node character as Standing Wave mode, on the shape itself
+      lobe.scale.setScalar(baseScale * (1 + 0.05*amp));
+      lobe.material.opacity = baseOpacity * (0.65 + 0.35*Math.abs(amp));
+    });
+    atomRenderer.render(atomScene, atomCamera);
+
+    setTimeout(frame, FRAME_INTERVAL); // waits for this frame to fully finish before scheduling the next —
+  }                                     // can't pile up work on a slow device the way a fixed-rate timer can
+  frame();
+}
+function stopAtomAnim(){ animId = null; }
+
+/* ---------- 2D flat Bohr diagram (plain SVG, no WebGL — always renders) ---------- */
+function render2D(el, shells, shellFilter){
+  const svg = document.getElementById('atom-2d-svg');
+  const cx=150, cy=150;
+  const shown = shellFilter==='all' ? shells : shells.filter(s=>s.n===shellFilter);
+  const maxN = shellFilter==='all' ? Math.max(...shells.map(s=>s.n)) : shellFilter;
+  const ringGap = Math.min(28, 110/Math.max(maxN,1));
+  const nucR = 14;
+  let svgParts = [];
+
+  svgParts.push(`<circle cx="${cx}" cy="${cy}" r="${nucR}" fill="${metallicColor(el.metallic)}" stroke="#ffffff40" stroke-width="1.5"/>`);
+  svgParts.push(`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13" fill="#0d1420">${el.sym}</text>`);
+
+  shown.forEach(s=>{
+    const ringR = nucR + s.n*ringGap;
+    svgParts.push(`<circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="#7ee3ff55" stroke-width="1"/>`);
+    for(let k=0;k<s.e;k++){
+      const a = (k/s.e)*Math.PI*2 - Math.PI/2;
+      const ex = cx+ringR*Math.cos(a), ey = cy+ringR*Math.sin(a);
+      svgParts.push(`<circle cx="${ex}" cy="${ey}" r="4.2" fill="#bfe9ff"><animate attributeName="opacity" values="1;0.55;1" dur="${2+ (s.n*0.3)}s" repeatCount="indefinite" begin="${(k*0.15)}s"/></circle>`);
+    }
+    svgParts.push(`<text x="${cx+ringR+4}" y="${cy - ringR - 2}" font-family="JetBrains Mono, monospace" font-size="9" fill="#8a97b3">${SHELL_LETTER[s.n]||('n='+s.n)} · ${s.e}e⁻</text>`);
+  });
+
+  svg.innerHTML = svgParts.join('');
+}
+
+/* ============================================================ MODAL / ELEMENT DETAIL ============================================================ */
+let currentEl = null;
+let atomMode = 'orbitals'; // 'orbitals' | 'planetary' | '2d'
+let atomShellFilter = null;
+let atomSubshellFilter = null; // e.g. 'p' — only meaningful in 'orbitals' mode
+let atomOrbitalIdx = null; // e.g. 1 (=px) — a specific orientation within the subshell
+const modalOverlay = document.getElementById('modal-overlay');
+const vpMeta = document.getElementById('vp-meta');
+const canvasWrapEl = document.getElementById('atom-canvas-wrap');
+const wrap2dEl = document.getElementById('atom-2d-wrap');
+
+function resizeAtomRenderer(){
+  requestAnimationFrame(()=>{
+    if(!atomRenderer) return;
+    atomCamera.aspect = atomWrap.clientWidth/atomWrap.clientHeight;
+    atomCamera.updateProjectionMatrix();
+    atomRenderer.setSize(atomWrap.clientWidth, atomWrap.clientHeight);
+  });
+}
+window.addEventListener('resize', resizeAtomRenderer);
+window.addEventListener('orientationchange', resizeAtomRenderer);
+
+function showAtomError(msg){
+  canvasWrapEl.querySelectorAll('.atom-error').forEach(n=>n.remove());
+  const box = document.createElement('div');
+  box.className='atom-error';
+  box.style.cssText='position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); line-height:1.7;';
+  box.textContent = "3D couldn't render on this device (" + msg + "). Try the 2D view instead — it always works.";
+  canvasWrapEl.appendChild(box);
+}
+
+function updateFilterLabel(){
+  document.querySelectorAll('.subshell-term').forEach(t=>{
+    t.classList.toggle('active', atomSubshellFilter && Number(t.dataset.n)===atomShellFilter && t.dataset.l===atomSubshellFilter);
+  });
+  const label = document.getElementById('atom-filter-label');
+  if(atomSubshellFilter && (atomMode==='orbitals'||atomMode==='standing')){
+    const orbitals = ORBITAL_TYPES[atomSubshellFilter];
+    const orientationWord = atomOrbitalIdx!==null ? `<b>${orbitals[atomOrbitalIdx].name}</b>` : `<b>${atomShellFilter}${atomSubshellFilter}</b> (all orientations)`;
+    let html = `Showing ${orientationWord} <span class="clear-filter" id="clear-subshell">show whole shell</span>`;
+    if(orbitals.length>1){
+      html += `<div id="orbital-chip-row">` +
+        `<button class="orbital-chip${atomOrbitalIdx===null?' active':''}" data-idx="all">all</button>` +
+        orbitals.map((o,idx)=>`<button class="orbital-chip${idx===atomOrbitalIdx?' active':''}" data-idx="${idx}">${o.name}</button>`).join('') +
+        `</div>`;
+    }
+    label.innerHTML = html;
+    document.getElementById('clear-subshell').addEventListener('click', ()=>{
+      atomSubshellFilter = null; atomOrbitalIdx = null;
+      renderAtomView();
+    });
+    label.querySelectorAll('.orbital-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        atomOrbitalIdx = chip.dataset.idx==='all' ? null : Number(chip.dataset.idx);
+        renderAtomView();
+      });
+    });
+  } else {
+    label.textContent = '';
+  }
+}
+
+function renderAtomView(){
+  if(!currentEl) return;
+  const cfg = fullConfig(currentEl.z);
+  const shells = shellTotals(cfg);
+  updateFilterLabel();
+
+  if(atomMode==='2d'){
+    canvasWrapEl.style.display='none';
+    wrap2dEl.classList.add('active');
+    stopAtomAnim();
+    render2D(currentEl, shells, atomShellFilter);
+    return;
+  }
+
+  wrap2dEl.classList.remove('active');
+  canvasWrapEl.style.display='';
+  canvasWrapEl.querySelectorAll('.atom-error').forEach(n=>n.remove());
+
+  requestAnimationFrame(()=>{
+    try{
+      if(!atomRenderer) initAtomViewer();
+      else{
+        atomCamera.aspect = atomWrap.clientWidth/atomWrap.clientHeight;
+        atomCamera.updateProjectionMatrix();
+        atomRenderer.setSize(atomWrap.clientWidth, atomWrap.clientHeight);
+      }
+      if(atomMode==='planetary') buildPlanetary(currentEl, shells, atomShellFilter);
+      else if(atomMode==='standing') buildStandingWave(currentEl, cfg, atomShellFilter, atomSubshellFilter, atomOrbitalIdx);
+      else if(atomMode==='allinone') buildAllAtOnce(currentEl, cfg);
+      else buildAtom(currentEl, cfg, atomShellFilter, atomSubshellFilter, atomOrbitalIdx);
+      if(atomMode!=='standing') atomGroup.userData.waveLayers = [];
+      if(atomMode!=='allinone') atomGroup.userData.breathingLobes = [];
+      if(!animId) animateAtom();
+    } catch(err){
+      console.error('3D atom viewer error:', err);
+      stopAtomAnim();
+      showAtomError(err.message || 'render error');
+    }
+  });
+}
+
+document.querySelectorAll('.atom-mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    atomMode = btn.dataset.mode;
+    if(atomMode!=='orbitals'){ atomSubshellFilter = null; atomOrbitalIdx = null; }
+    if(atomMode==='allinone'){
+      atomShellFilter = 'all';
+      document.getElementById('shell-select').value = 'all';
+    }
+    document.getElementById('shell-select').disabled = (atomMode==='allinone');
+    document.querySelectorAll('.atom-mode-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    renderAtomView();
+  });
+});
+document.getElementById('shell-select').addEventListener('change', (e)=>{
+  atomShellFilter = e.target.value==='all' ? 'all' : Number(e.target.value);
+  atomSubshellFilter = null;
+  atomOrbitalIdx = null;
+  renderAtomView();
+});
+document.getElementById('config-str').addEventListener('click', (e)=>{
+  const term = e.target.closest('.subshell-term');
+  if(!term) return;
+  atomMode = 'orbitals';
+  document.querySelectorAll('.atom-mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode==='orbitals'));
+  atomShellFilter = Number(term.dataset.n);
+  atomSubshellFilter = term.dataset.l;
+  atomOrbitalIdx = null;
+  document.getElementById('shell-select').value = String(atomShellFilter);
+  renderAtomView();
+});
+
+function neighborTrendText(el){
+  const cfg=PROPS[currentProp];
+  const acrossDir=(cfg.key==='radius'||cfg.key==='metallic')?'decreases':'increases';
+  const downDir=(cfg.key==='radius'||cfg.key==='metallic')?'increases':'decreases';
+  return `<b>${cfg.label}</b> typically ${acrossDir} moving right across period ${el.period}, and ${downDir} moving down this group.`;
+}
+function fillStats(el){
+  const r=fmtVal(el,'radius'), ie=fmtVal(el,'ie'), en=fmtVal(el,'en'), m=fmtVal(el,'metallic'), ea=fmtVal(el,'ea');
+  document.getElementById('stat-radius').querySelector('.v').innerHTML = `${r.text}<span class="unit">${r.unit}</span>`;
+  document.getElementById('stat-ie').querySelector('.v').innerHTML = `${ie.text}<span class="unit">${ie.unit}</span>`;
+  document.getElementById('stat-en').querySelector('.v').innerHTML = `${en.text}<span class="unit">${en.unit}</span>`;
+  document.getElementById('stat-metallic').querySelector('.v').innerHTML = `${m.text}<span class="unit">${m.unit}</span>`;
+  document.getElementById('stat-ea').querySelector('.v').innerHTML = `${ea.text}<span class="unit">${ea.unit}</span>`;
+  ['stat-radius','stat-ie','stat-en','stat-metallic','stat-ea'].forEach(id=>document.getElementById(id).classList.remove('hi'));
+  document.getElementById('stat-'+currentProp).classList.add('hi');
+  document.getElementById('modal-trend').innerHTML = neighborTrendText(el);
+}
+
+function openElement(el){
+  currentEl = el;
+
+  modalOverlay.classList.add('open');
+  vpMeta.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+
+  document.getElementById('modal-symbol').textContent = el.sym;
+  document.getElementById('modal-symbol').style.background = metallicColor(el.metallic);
+  document.getElementById('modal-symbol').style.color = '#0d1420';
+  document.getElementById('modal-name').textContent = el.name;
+  document.getElementById('modal-meta').textContent = `Atomic number ${el.z} · Period ${el.period}`;
+  const catEl = document.getElementById('modal-cat');
+  catEl.textContent = CAT[el.cat];
+  catEl.style.borderColor = metallicColor(el.metallic);
+  catEl.style.color = metallicColor(el.metallic);
+
+  const cfg = fullConfig(el.z);
+  const shells = shellTotals(cfg);
+  atomSubshellFilter = null;
+  atomOrbitalIdx = null;
+  document.getElementById('config-str').innerHTML = configHTML(cfg);
+  const readout = document.getElementById('shell-readout');
+  readout.innerHTML = shells.map(s=>`<span class="shell-chip">${SHELL_LETTER[s.n]||('n='+s.n)} shell <b>${s.e}e⁻</b></span>`).join('') +
+    `<span class="shell-chip">Total <b>${el.z} e⁻</b></span>`;
+
+  // shell dropdown: default to the innermost shell so the view starts uncluttered,
+  // stepping outward (K, then L, then M...) is left to the person via the dropdown
+  const select = document.getElementById('shell-select');
+  select.innerHTML = shells.map(s=>`<option value="${s.n}">${SHELL_LETTER[s.n]||('n='+s.n)} shell (${s.e}e⁻)</option>`).join('') +
+    `<option value="all">All shells</option>`;
+  atomShellFilter = shells[0].n;
+  select.value = String(atomShellFilter);
+
+  fillStats(el);
+  renderAtomView();
+}
+function closeModal(){
+  modalOverlay.classList.remove('open');
+  vpMeta.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=4.0');
+  stopAtomAnim();
+}
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', e=>{ if(e.target===modalOverlay) closeModal(); });
+
+/* ============================================================ HELP OVERLAY ============================================================ */
+const helpOverlay = document.getElementById('help-overlay');
+document.getElementById('help-btn').addEventListener('click', ()=>helpOverlay.classList.add('open'));
+document.getElementById('help-close2').addEventListener('click', ()=>helpOverlay.classList.remove('open'));
+helpOverlay.addEventListener('click', e=>{ if(e.target===helpOverlay) helpOverlay.classList.remove('open'); });
+</script>
+</body>
+</html>

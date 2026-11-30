@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/ewald_oseen_extinction_theorem.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ewald–Oseen Extinction Theorem — Coupled-Dipole Lab</title>
+<style>
+  :root{--bg:#05070d;--panel:#0c1120;--panel2:#111830;--line:#1e2a4a;--txt:#dbe4ff;--dim:#8d9bc4;
+    --blue:#5ab4ff;--orange:#ff9650;--violet:#c99bff;--green:#7dffa0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  header{padding:16px 20px 8px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0a0e1c,#05070d)}
+  h1{margin:0 0 4px;font-size:1.2rem;font-weight:600}h1 span{color:var(--blue)}
+  .sub{color:var(--dim);font-size:.82rem;line-height:1.5;max-width:960px}
+  .sub b{color:var(--txt)}
+  .tabs{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+  .tab{padding:8px 15px;border-radius:9px 9px 0 0;background:var(--panel);border:1px solid var(--line);border-bottom:none;
+    color:var(--dim);cursor:pointer;font-size:.82rem;font-weight:600}
+  .tab.active{color:var(--blue);background:var(--panel2)}
+  main{display:flex;flex-wrap:wrap;gap:12px;padding:12px 20px 20px;align-items:flex-start}
+  #left{flex:1 1 620px;min-width:300px;position:relative}
+  .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .stage canvas{display:block;width:100%}
+  #c3d{height:560px}
+  #cprof{height:170px;margin-top:10px;border-top:1px solid var(--line);background:#080c18}
+  .tag{position:absolute;top:9px;left:11px;font-size:.7rem;color:var(--dim);background:rgba(5,7,13,.6);padding:4px 9px;
+    border-radius:7px;border:1px solid var(--line);pointer-events:none}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;color:var(--dim);padding:7px 11px;border-top:1px solid var(--line)}
+  .legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+  #status{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(5,7,13,.72);backdrop-filter:blur(2px);font-size:.85rem;color:var(--txt);gap:10px;z-index:5}
+  #status.hide{display:none}
+  .bar{width:240px;height:5px;border-radius:3px;background:#16203a;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--blue);transition:width .1s}
+  .side{width:310px;flex:0 0 310px;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .card h3{margin:0 0 8px;font-size:.74rem;color:var(--blue);text-transform:uppercase;letter-spacing:.6px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}
+  .row label{font-size:.76rem;color:var(--dim)}.row .val{font-size:.76rem;color:var(--green);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--blue)}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:7px 11px;border-radius:8px;font-size:.74rem;cursor:pointer}
+  button:hover{border-color:var(--blue);color:var(--blue)}button.on{background:#0f2a3a;border-color:var(--blue);color:var(--blue)}
+  .modes button{flex:1 1 100%;text-align:left}
+  .txt{font-size:.76rem;color:var(--dim);line-height:1.55}.txt b{color:var(--txt)}
+  .eq{font-size:.82rem;color:var(--green);background:#08101f;padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin:8px 0;text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;color:var(--dim);background:#0a0f1e;border:1px solid var(--line);padding:4px 9px;border-radius:20px;margin-right:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}.dot.off{background:#555}
+  #theory{max-width:880px;display:none;flex:1 1 100%}
+  @media(max-width:980px){.side{width:100%;flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ewald–Oseen <span>Extinction Theorem</span> — coupled-dipole lab</h1>
+  <div class="sub">This is not a pre-drawn animation. Hundreds of individual dipoles sit in the slab; each is driven by the
+  <b>incident beam plus the radiation of every other dipole</b>, the whole linear system is solved self-consistently, and the field you
+  see is the literal sum of all those radiated wavelets. The slowing to <b>c/n</b> and the bending of the beam (Snell’s law) are measured from that sum, not assumed.</div>
+</header>
+<div class="tabs">
+  <div class="tab active" data-tab="f2d">1 · Field map (2D)</div>
+  <div class="tab" data-tab="f3d">2 · Field surface (3D)</div>
+  <div class="tab" data-tab="t2d">3 · Switch-on (2D)</div>
+  <div class="tab" data-tab="t3d">4 · Switch-on (3D)</div>
+  <div class="tab" data-tab="b2d">5 · Build-up (2D)</div>
+  <div class="tab" data-tab="b3d">6 · Build-up (3D)</div>
+  <div class="tab" data-tab="theory">7 · Theory</div>
+</div>
+<main>
+  <div id="left">
+    <div class="stage" id="view2d">
+      <div class="tag">2D · beam travels left → right · slab outlined</div>
+      <canvas id="c2d"></canvas>
+      <canvas id="cprof"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--orange)"></i>Original wave E<sub>inc</sub> (as if no medium)</span>
+        <span><i style="background:var(--violet)"></i>All dipoles’ radiation E<sub>dip</sub></span>
+        <span><i style="background:var(--green)"></i>Total E = E<sub>inc</sub> + E<sub>dip</sub></span>
+        <span>profile: vertical line x = 0 slice along z</span>
+        <span>dashed white rays = Snell’s-law prediction, drawn for comparison only — the solver never uses it</span>
+      </div>
+    </div>
+    <div class="stage" id="view3d" style="display:none">
+      <div class="tag" id="apiTag">detecting GPU…</div>
+      <canvas id="c3d"></canvas>
+      <div class="legend"><span id="legend3d"></span></div>
+    </div>
+    <div class="stage" id="viewB" style="display:none">
+      <div class="tag">Layer-by-layer build-up of the transmitted wave, observed just behind the slab</div>
+      <canvas id="cB1"></canvas>
+      <canvas id="cB2"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--orange)"></i>Original wave at the observation point (reference, phase 0)</span>
+        <span><i style="background:var(--violet)"></i>Original + radiation of the first m rows of dipoles</span>
+        <span><i style="background:var(--green)"></i>Theory: phase lag k·depth·(√(n²−sin²θ) − cos θ)</span>
+      </div>
+    </div>
+    <div class="stage" id="viewT" style="display:none">
+      <div class="tag">Time-domain · each row is one instant · time runs upward · beam enters from the left</div>
+      <canvas id="cT1"></canvas>
+      <canvas id="cT2"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--orange)"></i>Original wave E<sub>inc</sub> (parallel run, no slab)</span>
+        <span><i style="background:var(--violet)"></i>Dipole radiation E<sub>dip</sub> = E − E<sub>inc</sub></span>
+        <span><i style="background:var(--green)"></i>Total E</span>
+        <span>dashed white = light front, speed c</span>
+      </div>
+    </div>
+    <div id="status"><div id="statusTxt">Starting…</div><div class="bar"><div id="bar"></div></div></div>
+    <div class="card" id="theory">
+      <h3>The theorem</h3>
+      <div class="txt">A plane wave E₀e^{i(kz−ωt)} enters a dielectric. It polarises every atom; each oscillating dipole radiates. The theorem says the
+      <b>sum of all that radiation</b> does two jobs at once: inside the medium it exactly <b>cancels (extinguishes) the original wave</b>,
+      and it simultaneously <b>builds a new wave with wavenumber nk</b> — phase velocity c/n. Outside the front face the same sum is the reflected wave;
+      beyond the back face it combines with the original wave to give the transmitted one.</div>
+      <div class="eq">E(r) = E<sub>inc</sub>(r) + k²χ a² Σ<sub>j</sub> G(r − r<sub>j</sub>) E<sub>j</sub> , &nbsp; E<sub>j</sub> = E<sub>inc</sub>(r<sub>j</sub>) + k²χ a² Σ<sub>m≠j</sub> G(r<sub>j</sub> − r<sub>m</sub>) E<sub>m</sub></div>
+      <div class="txt"><b>What this page computes.</b> A 2-D scalar version: a Gaussian beam hits a slab of dipoles on a λ/8 lattice, χ = n²−1, G = (i/4)H₀⁽¹⁾(kr).
+      The coupled equations are solved with BiCGSTAB (complex), then the radiated field of every dipole is summed at every pixel. Tilt the beam and the refracted direction comes out of the same sum: the tangential wavenumber kx is measured from the phase of the dipole amplitudes and the angle follows from it, agreeing with Snell’s law to a few percent. The index measured from the wave vector inside the slab agrees with the n you set to within about 2–3 % (limited by the finite lattice). Scalar waves and a finite beam mean edges diffract a little;
+      that is real physics of this model, not an artefact of plotting.</div>
+      <div class="txt" style="margin-top:8px"><b>What to look for.</b> In <i>dipole radiation only</i> view, inside the slab the dipole field is as strong as the incident beam
+      (often stronger) and phased to oppose it — that is the extinction. Add it back to the incident wave and what remains is a shorter-wavelength wave. Credit: P. P. Ewald (1912),
+      C. W. Oseen (1915); the same idea underlies the polariton picture in quantum electrodynamics.</div>
+    </div>
+  </div>
+  <div class="side" id="side">
+    <div class="card">
+      <h3>Medium</h3>
+      <div class="row"><label>Refractive index n</label><span class="val" id="nVal">1.50</span></div>
+      <input type="range" id="nSl" min="1.1" max="1.9" step="0.05" value="1.5">
+      <div class="row"><label>Slab thickness</label><span class="val" id="dVal">2.0 λ</span></div>
+      <input type="range" id="dSl" min="1" max="3" step="0.25" value="2">
+      <div class="row"><label>Angle of incidence θ <span style="opacity:.6">(field tabs)</span></label><span class="val" id="thVal">30°</span></div>
+      <input type="range" id="thSl" min="0" max="45" step="1" value="30">
+      <div class="row"><label>Drive frequency f <span style="opacity:.6">(switch-on tabs)</span></label><span class="val" id="fVal">1.00 f₀</span></div>
+      <input type="range" id="fSl" min="0.5" max="2.2" step="0.05" value="1">
+      <div class="txt">Changing n, thickness or θ re-solves the whole dipole system (about a second). The dipoles’ own resonance sits at 3 f₀, so raising f moves toward it: n grows (normal dispersion) and the medium starts to absorb. The switch-on tabs use normal incidence.</div>
+    </div>
+    <div class="card modes" id="cardMode">
+      <h3>What to display</h3>
+      <div class="btns">
+        <button id="mTot" class="on">Total field — what actually exists</button>
+        <button id="mInc">Original wave only — ignores the medium</button>
+        <button id="mSc">Dipole radiation only — the extinguishing field</button>
+        <button id="mSel">Selected dipole(s) only — click a dipole in the 2D map</button>
+      </div>
+      <div class="txt" id="modeTxt" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="cardInsp">
+      <h3>Dipole inspector</h3>
+      <div class="txt">On the <b>Field map (2D)</b> tab, click any dipole dot. You then see what that one dipole radiates, and how adding more of them builds the wave.</div>
+      <div class="btns">
+        <button id="kOne" class="on">One dipole</button><button id="kRow">Its whole layer</button>
+        <button id="kCol">Its column</button><button id="kUp">Front → this layer</button>
+        <button id="kSweep">▶ Add layers one by one</button>
+      </div>
+      <div class="txt" id="inspTxt" style="margin-top:8px">Nothing selected yet.</div>
+    </div>
+    <div class="card">
+      <h3>Playback</h3>
+      <div class="btns"><button id="play" class="on">⏸ Pause</button><button id="dipBtn" class="on">Dipoles shown</button>
+        <button id="rotBtn" class="on">Auto-rotate</button><button id="viewBtn">Reset view</button>
+        <button id="restartBtn">↻ Switch beam on again</button></div>
+      <div class="row"><label>Speed</label><span class="val" id="spVal">1.0×</span></div>
+      <input type="range" id="spSl" min="0.1" max="2.5" step="0.1" value="1">
+    </div>
+    <div class="card" id="cardT" style="display:none">
+      <h3>Measured live from the time-domain run</h3>
+      <div class="row"><label>Time since switch-on</label><span class="val" id="tNow">—</span></div>
+      <div class="row"><label>n (standing-wave fit)</label><span class="val" id="tN">—</span></div>
+      <div class="row"><label>Wavelength inside slab</label><span class="val" id="tLam">—</span></div>
+      <div class="row"><label>n(f) from Lorentz theory</label><span class="val" id="tNt">—</span></div>
+      <div class="row"><label>Phase velocity · group velocity</label><span class="val" id="tVel">—</span></div>
+      <div class="row"><label>Light absorbed in this slab</label><span class="val" id="tAb">—</span></div>
+      <canvas id="cD" style="width:100%;height:130px;border:1px solid var(--line);border-radius:8px;background:#080c18;margin-top:6px"></canvas>
+      <div class="txt" style="margin-top:4px">Green: n(f). Violet: absorption. Vertical line: the drive frequency; the dot is the n measured from the run. Slider stops at 2.2 f₀ — beyond that the solver can no longer resolve the wave.</div>
+      <div class="txt">Dipoles here are Lorentz oscillators (resonance at 3 f₀, weak damping) in a 1-D Maxwell solver. A parallel run without the slab supplies the original wave exactly.
+      The first light always arrives at c; the slow wave only settles after the dipoles have had a few cycles to respond.</div>
+    </div>
+    <div class="card" id="cardB" style="display:none">
+      <h3>Adding dipole rows, front to back</h3>
+      <div class="row"><label>Rows included</label><span class="val" id="bM">—</span></div>
+      <input type="range" id="buSl" min="0" max="16" step="1" value="0">
+      <div class="row"><label>Phase lag so far</label><span class="val" id="bP">—</span></div>
+      <div class="row"><label>Phase lag, full slab</label><span class="val" id="bF">—</span></div>
+      <div class="row"><label>n recovered from the build-up</label><span class="val" id="bN">—</span></div>
+      <div class="btns"><button id="buAuto" class="on">Auto-sweep</button></div>
+      <div class="txt">This is Feynman’s argument made numerical: each row’s radiation, added to the original wave, rotates the phase a little further without changing the amplitude much.
+      The accumulated lag after the whole slab is exactly what a wave of index n would show.</div>
+    </div>
+    <div class="card" id="cardS">
+      <h3>Measured from the solution</h3>
+      <div class="row"><label>n you set</label><span class="val" id="rSet">—</span></div>
+      <div class="row"><label>n measured (|k| inside slab)</label><span class="val" id="rMeas">—</span></div>
+      <div class="row"><label>Tangential kx / k</label><span class="val" id="rKx">—</span></div>
+      <div class="row"><label>Refraction angle measured</label><span class="val" id="rAng">—</span></div>
+      <div class="row"><label>Wavelength inside slab</label><span class="val" id="rLam">—</span></div>
+      <div class="row"><label>Dipoles solved</label><span class="val" id="rN">—</span></div>
+      <div class="row"><label>Solver residual</label><span class="val" id="rRes">—</span></div>
+      <div id="gpuPills" style="margin-top:6px;display:none"><span class="pill"><span class="dot" id="dGpu"></span>WebGPU</span><span class="pill"><span class="dot off" id="dGl"></span>WebGL2</span></div>
+    </div>
+  </div>
+</main>
+<script>
+/* ===== Physics: coupled-dipole (discrete Lippmann–Schwinger) solve, 2D scalar, lambda = 1 ===== */
+const K = 2 * Math.PI;
+function bessj0(x){const ax=Math.abs(x);let y,z,xx,a1,a2;
+ if(ax<8){y=x*x;a1=57568490574.0+y*(-13362590354.0+y*(651619640.7+y*(-11214424.18+y*(77392.33017+y*(-184.9052456)))));
+  a2=57568490411.0+y*(1029532985.0+y*(9494680.718+y*(59272.64853+y*(267.8532712+y))));return a1/a2;}
+ z=8/ax;y=z*z;xx=ax-0.785398164;
+ a1=1+y*(-0.1098628627e-2+y*(0.2734510407e-4+y*(-0.2073370639e-5+y*0.2093887211e-6)));
+ a2=-0.1562499995e-1+y*(0.1430488765e-3+y*(-0.6911147651e-5+y*(0.7621095161e-6-y*0.934935152e-7)));
+ return Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);}
+function bessy0(x){let y,z,xx,a1,a2;
+ if(x<8){y=x*x;a1=-2957821389.0+y*(7062834065.0+y*(-512359803.6+y*(10879881.29+y*(-86327.92757+y*228.4622733))));
+  a2=40076544269.0+y*(745249964.8+y*(7189466.438+y*(47447.26470+y*(226.1030244+y))));
+  return a1/a2+0.636619772*bessj0(x)*Math.log(x);}
+ z=8/x;y=z*z;xx=x-0.785398164;
+ a1=1+y*(-0.1098628627e-2+y*(0.2734510407e-4+y*(-0.2073370639e-5+y*0.2093887211e-6)));
+ a2=-0.1562499995e-1+y*(0.1430488765e-3+y*(-0.6911147651e-5+y*(0.7621095161e-6+y*(-0.934945152e-7))));
+ return Math.sqrt(0.636619772/x)*(Math.sin(xx)*a1+z*Math.cos(xx)*a2);}
+function bessj1(x){const ax=Math.abs(x);let y,z,xx,a1,a2,ans;
+ if(ax<8){y=x*x;a1=x*(72362614232.0+y*(-7895059235.0+y*(242396853.1+y*(-2972611.439+y*(15704.48260+y*(-30.16036606))))));
+  a2=144725228442.0+y*(2300535178.0+y*(18583304.74+y*(99447.43394+y*(376.9991397+y))));return a1/a2;}
+ z=8/ax;y=z*z;xx=ax-2.356194491;
+ a1=1+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6))));
+ a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+ ans=Math.sqrt(0.636619772/ax)*(Math.cos(xx)*a1-z*Math.sin(xx)*a2);return x<0?-ans:ans;}
+function bessy1(x){let y,z,xx,a1,a2;
+ if(x<8){y=x*x;a1=x*(-0.4900604943e13+y*(0.1275274390e13+y*(-0.5153438139e11+y*(0.7349264551e9+y*(-0.4237922726e7+y*0.8511937935e4)))));
+  a2=0.2499580570e14+y*(0.4244419664e12+y*(0.3733650367e10+y*(0.2245904002e8+y*(0.1020426050e6+y*(0.3549632885e3+y)))));
+  return a1/a2+0.636619772*(bessj1(x)*Math.log(x)-1/x);}
+ z=8/x;y=z*z;xx=x-2.356194491;
+ a1=1+y*(0.183105e-2+y*(-0.3516396496e-4+y*(0.2457520174e-5+y*(-0.240337019e-6))));
+ a2=0.04687499995+y*(-0.2002690873e-3+y*(0.8449199096e-5+y*(-0.88228987e-6+y*0.105787412e-6)));
+ return Math.sqrt(0.636619772/x)*(Math.sin(xx)*a1+z*Math.cos(xx)*a2);}
+
+const BEAM_W0 = 1.4, ZR = Math.PI * BEAM_W0 * BEAM_W0;
+/* paraxial Gaussian beam, waist at the centre of the slab's front face (0,0), propagating along (sin th, cos th) in (x,z) */
+function incident(x, z, th){
+  const sn = Math.sin(th), cs = Math.cos(th), u = x*sn + z*cs, v = x*cs - z*sn;
+  const s = u / ZR, den = 1 + s*s;
+  const amp = Math.pow(den, -0.25) * Math.exp(-v*v/(BEAM_W0*BEAM_W0*den));
+  const ph = K*u + (v*v/(BEAM_W0*BEAM_W0))*s/den - 0.5*Math.atan(s);
+  return [amp*Math.cos(ph), amp*Math.sin(ph)];
+}
+/* Generator so the UI can time-slice it. Yields {stage, frac}. Returns result object. */
+function* solveGen(n, dReq, opts){
+  const th = (opts&&opts.theta)||0;
+  const W = 6, a = 1/8;
+  const chi = n*n - 1;
+  const nx = Math.round(W/a), nz = Math.max(2, Math.round(dReq/a));
+  const N = nx*nz, dT = nz*a;
+  const cx = new Float64Array(N), cz = new Float64Array(N);
+  for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const q=j*nx+i; cx[q]=-W/2+(i+0.5)*a; cz[q]=(j+0.5)*a; }
+  const R = a/Math.sqrt(Math.PI);
+  const DR = 0.0025, NT = Math.ceil(20/DR)+3;
+  const tA = new Float64Array(NT), tB = new Float64Array(NT);
+  for(let i=0;i<NT;i++){ const r=Math.max(i*DR,R), x=K*r; tA[i]=-bessy0(x); tB[i]=bessj0(x); }
+  const cfac = K*K*chi*a*a/4;
+  const kR = K*R;
+  // self term of a uniformly-polarised disc: s = (pi kR/2)(-Y1 + i J1) - 1
+  const sRe = (Math.PI*kR/2)*(-bessy1(kR)) - 1, sIm = (Math.PI*kR/2)*bessj1(kR);
+  const d0r = 1 - (sRe*chi), d0i = -(sIm*chi);
+
+  yield {stage:'Building dipole coupling matrix', frac:0};
+  const Cr = new Float32Array(N*N), Ci = new Float32Array(N*N);
+  for(let j=0;j<N;j++){
+    for(let k=j+1;k<N;k++){
+      const dx=cx[j]-cx[k], dz=cz[j]-cz[k];
+      const r=Math.sqrt(dx*dx+dz*dz)/DR, i0=r|0, f=r-i0;
+      const A=tA[i0]+(tA[i0+1]-tA[i0])*f, B=tB[i0]+(tB[i0+1]-tB[i0])*f;
+      const re=cfac*A, im=cfac*B;
+      Cr[j*N+k]=re; Ci[j*N+k]=im; Cr[k*N+j]=re; Ci[k*N+j]=im;
+    }
+    if((j&63)===0) yield {stage:'Building dipole coupling matrix', frac:j/N};
+  }
+
+  // y = D x - C x
+  function matvec(xr,xi,yr,yi){
+    for(let j=0;j<N;j++){
+      let sr=0, si=0; const b=j*N;
+      for(let k=0;k<N;k++){ const cr=Cr[b+k], ci=Ci[b+k]; sr+=cr*xr[k]-ci*xi[k]; si+=cr*xi[k]+ci*xr[k]; }
+      yr[j]=d0r*xr[j]-d0i*xi[j]-sr; yi[j]=d0r*xi[j]+d0i*xr[j]-si;
+    }
+  }
+  const br=new Float64Array(N), bi=new Float64Array(N);
+  for(let q=0;q<N;q++){ const e=incident(cx[q],cz[q],th); br[q]=e[0]; bi[q]=e[1]; }
+  const xr=new Float64Array(N), xi=new Float64Array(N);
+  const rr=Float64Array.from(br), ri=Float64Array.from(bi);
+  const hr=Float64Array.from(br), hi=Float64Array.from(bi);   // r-hat
+  const pr=new Float64Array(N), pi=new Float64Array(N), vr=new Float64Array(N), vi=new Float64Array(N);
+  const sr_=new Float64Array(N), si_=new Float64Array(N), tr=new Float64Array(N), ti=new Float64Array(N);
+  let rhoR=1,rhoI=0, alR=1,alI=0, omR=1,omI=0;
+  const bn=Math.sqrt(br.reduce((s,v,q)=>s+v*v+bi[q]*bi[q],0));
+  let resid=1, it=0;
+  const cdiv=(ar,ai,br_,bi_)=>{const d=br_*br_+bi_*bi_;return [(ar*br_+ai*bi_)/d,(ai*br_-ar*bi_)/d];};
+  const maxIt = (opts&&opts.maxIt)||400, tol=(opts&&opts.tol)||1e-5;
+  while(it<maxIt && resid>tol){
+    it++;
+    // rho_new = <rhat, r> = sum conj(rhat) * r
+    let nR=0,nI=0; for(let q=0;q<N;q++){ nR+=hr[q]*rr[q]+hi[q]*ri[q]; nI+=hr[q]*ri[q]-hi[q]*rr[q]; }
+    if(Math.abs(nR)+Math.abs(nI)<1e-300) break;
+    // beta = (rho_new/rho)*(alpha/omega)
+    const q1=cdiv(nR,nI,rhoR,rhoI), q2=cdiv(alR,alI,omR,omI);
+    const bR=q1[0]*q2[0]-q1[1]*q2[1], bI=q1[0]*q2[1]+q1[1]*q2[0];
+    for(let q=0;q<N;q++){
+      const ur=pr[q]-(omR*vr[q]-omI*vi[q]), ui=pi[q]-(omR*vi[q]+omI*vr[q]);
+      pr[q]=rr[q]+bR*ur-bI*ui; pi[q]=ri[q]+bR*ui+bI*ur;
+    }
+    matvec(pr,pi,vr,vi);
+    let dR=0,dI=0; for(let q=0;q<N;q++){ dR+=hr[q]*vr[q]+hi[q]*vi[q]; dI+=hr[q]*vi[q]-hi[q]*vr[q]; }
+    const a_=cdiv(nR,nI,dR,dI); alR=a_[0]; alI=a_[1];
+    for(let q=0;q<N;q++){ sr_[q]=rr[q]-(alR*vr[q]-alI*vi[q]); si_[q]=ri[q]-(alR*vi[q]+alI*vr[q]); }
+    let sn=0; for(let q=0;q<N;q++) sn+=sr_[q]*sr_[q]+si_[q]*si_[q];
+    if(Math.sqrt(sn)/bn<tol){ for(let q=0;q<N;q++){ xr[q]+=alR*pr[q]-alI*pi[q]; xi[q]+=alR*pi[q]+alI*pr[q]; } resid=Math.sqrt(sn)/bn; break; }
+    matvec(sr_,si_,tr,ti);
+    let tsR=0,tsI=0,ttt=0; for(let q=0;q<N;q++){ tsR+=tr[q]*sr_[q]+ti[q]*si_[q]; tsI+=tr[q]*si_[q]-ti[q]*sr_[q]; ttt+=tr[q]*tr[q]+ti[q]*ti[q]; }
+    omR=tsR/ttt; omI=tsI/ttt;
+    for(let q=0;q<N;q++){
+      xr[q]+=alR*pr[q]-alI*pi[q]+omR*sr_[q]-omI*si_[q]; xi[q]+=alR*pi[q]+alI*pr[q]+omR*si_[q]+omI*sr_[q];
+      rr[q]=sr_[q]-(omR*tr[q]-omI*ti[q]); ri[q]=si_[q]-(omR*ti[q]+omI*tr[q]);
+    }
+    rhoR=nR; rhoI=nI;
+    let rn=0; for(let q=0;q<N;q++) rn+=rr[q]*rr[q]+ri[q]*ri[q];
+    resid=Math.sqrt(rn)/bn;
+    yield {stage:'Solving self-consistent dipole amplitudes', frac:Math.min(0.95,it/60), resid, it};
+  }
+
+  // ---- evaluate fields on the render grid ----
+  const GX=96, x0=-3, x1=3, z0=-2.5, z1=dT+3.5, dzg=1/16;
+  const GZ=Math.round((z1-z0)/dzg)+1;
+  const incR=new Float32Array(GX*GZ), incI=new Float32Array(GX*GZ), scR=new Float32Array(GX*GZ), scI=new Float32Array(GX*GZ);
+  for(let iz=0;iz<GZ;iz++){
+    const gz=z0+iz*dzg;
+    for(let ix=0;ix<GX;ix++){
+      const gx=x0+(x1-x0)*ix/(GX-1);
+      let sR=0,sI=0;
+      for(let q=0;q<N;q++){
+        const dx=gx-cx[q], dz=gz-cz[q];
+        let r=Math.sqrt(dx*dx+dz*dz)/DR; const i0=r|0, f=r-i0;
+        const A=tA[i0]+(tA[i0+1]-tA[i0])*f, B=tB[i0]+(tB[i0+1]-tB[i0])*f;
+        const er=xr[q], ei=xi[q];
+        sR+=A*er-B*ei; sI+=A*ei+B*er;
+      }
+      const e=incident(gx,gz,th), p=iz*GX+ix;
+      incR[p]=e[0]; incI[p]=e[1]; scR[p]=cfac*sR; scI[p]=cfac*sI;
+    }
+    if((iz&7)===0) yield {stage:'Summing every dipole\u2019s radiated field', frac:0.95+0.05*iz/GZ};
+  }
+
+  // ---- measure the wave vector inside the slab (no Snell's law used) ----
+  // tangential kx: phase advance between neighbouring cells along x, central patch, same for forward and reflected waves
+  const jlo=1, jhi=nz-2, ilo=[], clist=[];
+  for(let i=0;i<nx;i++){ const x=-W/2+(i+0.5)*a; if(Math.abs(x)<1.0) clist.push(i); }
+  let sr=0, si=0;
+  for(const i of clist) for(let j=jlo;j<=jhi;j++){ const q=j*nx+i, q1=q+1;
+    sr+=xr[q1]*xr[q]+xi[q1]*xi[q]; si+=xi[q1]*xr[q]-xr[q1]*xi[q]; }
+  const kxM=Math.atan2(si,sr)/a;
+  // normal kz: per column, fit forward + backward waves A e^{i kz z} + B e^{-i kz z}; common kz over columns
+  let bestS=-1, kzM=K;
+  const cols=clist.filter((_,t)=>t%2===0);
+  for(let kc=0.6*K; kc<2.4*K; kc+=0.004*K){
+    let tot=0;
+    for(const i of cols){
+      let g12r=0,g12i=0,r1r=0,r1i=0,r2r=0,r2i=0,m=0;
+      for(let j=jlo;j<=jhi;j++){ const q=j*nx+i, z=(j+0.5)*a, ur=Math.cos(kc*z), ui=Math.sin(kc*z), cr=xr[q], ci=xi[q];
+        g12r+=ur*ur-ui*ui; g12i+=-2*ur*ui;                                   // conj(u)*v with v=conj(u)
+        r1r+=ur*cr+ui*ci; r1i+=ur*ci-ui*cr; r2r+=ur*cr-ui*ci; r2i+=ur*ci+ui*cr; m++; }
+      const det=m*m-(g12r*g12r+g12i*g12i); if(det<1e-9) continue;
+      const t1=m*(r1r*r1r+r1i*r1i)+m*(r2r*r2r+r2i*r2i);
+      const xr_=g12r*r2r-g12i*r2i, xi_=g12r*r2i+g12i*r2r;
+      tot+=(t1-2*(r1r*xr_+r1i*xi_))/det;
+    }
+    if(tot>bestS){bestS=tot;kzM=kc;}
+  }
+  const nMeas=Math.hypot(kxM,kzM)/K, angMeas=Math.atan2(kxM,kzM);
+  return {GX,GZ,x0,x1,z0,z1,dzg,dT,N,cx,cz,Ejr:xr,Eji:xi,incR,incI,scR,scI,nMeas,kxM,kzM,angMeas,theta:th,nx,nz,cfac,R,tA,tB,DR,nSet:n,resid,iters:it,a};
+}
+
+/* Feynman-style build-up: the field at point P when only the first m rows of dipoles (front -> back) are allowed to radiate,
+   added to the original wave. Returns complex Z_m for m = 0..nz plus the unwrapped phase relative to E_inc(P). */
+function buildUp(sol, xP, zP){
+  const {nx,nz,cx,cz,Ejr,Eji,cfac,theta}=sol, e0=incident(xP,zP,theta);
+  const Zr=new Float64Array(nz+1), Zi=new Float64Array(nz+1), ph=new Float64Array(nz+1), depth=new Float64Array(nz+1);
+  Zr[0]=e0[0]; Zi[0]=e0[1];
+  let cr=e0[0], ci=e0[1], prev=0, off=0;
+  for(let j=0;j<nz;j++){
+    let sr=0, si=0;
+    for(let i=0;i<nx;i++){ const q=j*nx+i, dx=xP-cx[q], dz=zP-cz[q], r=K*Math.sqrt(dx*dx+dz*dz);
+      const A=-bessy0(r), B=bessj0(r), er=Ejr[q], ei=Eji[q]; sr+=A*er-B*ei; si+=A*ei+B*er; }
+    cr+=cfac*sr; ci+=cfac*si; Zr[j+1]=cr; Zi[j+1]=ci; depth[j+1]=(j+1)*sol.a;
+    let a=Math.atan2(ci*e0[0]-cr*e0[1], cr*e0[0]+ci*e0[1]);      // arg(Z/E_inc)
+    while(a+off-prev>Math.PI) off-=2*Math.PI; while(a+off-prev<-Math.PI) off+=2*Math.PI;
+    ph[j+1]=a+off; prev=ph[j+1];
+  }
+  return {Zr,Zi,ph,depth,e0};
+}
+
+/* field radiated on the render grid by a chosen subset of dipoles (indices into cell arrays), added into outR/outI */
+function accumulateSubset(sol, idx, outR, outI){
+  const {GX,GZ,x0,x1,z0,dzg,cx,cz,Ejr,Eji,cfac,tA,tB,DR}=sol, dxg=(x1-x0)/(GX-1);
+  for(const q of idx){
+    const er=Ejr[q], ei=Eji[q], qx=cx[q], qz=cz[q];
+    for(let iz=0;iz<GZ;iz++){
+      const dz=z0+iz*dzg-qz;
+      for(let ix=0;ix<GX;ix++){
+        const dx=x0+dxg*ix-qx, r=Math.sqrt(dx*dx+dz*dz)/DR, i0=r|0, f=r-i0;
+        const A=tA[i0]+(tA[i0+1]-tA[i0])*f, B=tB[i0]+(tB[i0+1]-tB[i0])*f, p=iz*GX+ix;
+        outR[p]+=cfac*(A*er-B*ei); outI[p]+=cfac*(A*ei+B*er);
+      }
+    }
+  }
+}
+
+/* ===== Scene building shared by 2D / 3D (pure JS, no DOM) ===== */
+const OMEGA_PERIOD = 3.0;           // seconds per optical cycle on screen
+const HS = 0.55;                    // world height per unit field amplitude
+function cmapRGB(v, out, o){
+  let a = Math.abs(v); if(a>1) a=1; const g = Math.pow(a, 0.8);
+  const hr = v>=0 ? 255:50, hg = v>=0 ? 150:140, hb = v>=0 ? 60:255;
+  out[o]   = 8  + (hr-8 )*g;
+  out[o+1] = 11 + (hg-11)*g;
+  out[o+2] = 22 + (hb-22)*g;
+}
+/* instantaneous real field on the grid for a given mode and phase */
+function fieldGrid(sol, mode, phase, out){
+  const c=Math.cos(phase), s=Math.sin(phase), n=sol.GX*sol.GZ;
+  const {incR,incI,scR,scI}=sol;
+  if(mode==='sel'){ const g=sol.selGain||1, R=sol.selR, I=sol.selI; for(let p=0;p<n;p++) out[p]=(R[p]*c+I[p]*s)*g; }
+  else if(mode==='inc') for(let p=0;p<n;p++) out[p]=incR[p]*c+incI[p]*s;
+  else if(mode==='sc') for(let p=0;p<n;p++) out[p]=scR[p]*c+scI[p]*s;
+  else for(let p=0;p<n;p++) out[p]=(incR[p]+scR[p])*c+(incI[p]+scI[p])*s;
+  return out;
+}
+/* 3D height-field mesh: interleaved pos(3) nrm(3) col(4) */
+function buildMesh(sol, h, verts){
+  const {GX,GZ,x0,x1,z0,z1,dzg}=sol, zc=(z0+z1)/2, dx=(x1-x0)/(GX-1);
+  const tmp=[0,0,0];
+  let o=0;
+  for(let iz=0;iz<GZ;iz++){
+    for(let ix=0;ix<GX;ix++){
+      const p=iz*GX+ix, v=h[p];
+      const hl=h[iz*GX+Math.max(ix-1,0)], hr=h[iz*GX+Math.min(ix+1,GX-1)];
+      const hd=h[Math.max(iz-1,0)*GX+ix], hu=h[Math.min(iz+1,GZ-1)*GX+ix];
+      const dhdZ=(hr-hl)*HS/(dx*(Math.min(ix+1,GX-1)-Math.max(ix-1,0)));
+      const dhdX=(hu-hd)*HS/(dzg*(Math.min(iz+1,GZ-1)-Math.max(iz-1,0)));
+      let nx=-dhdX, ny=1, nz=-dhdZ; const l=Math.hypot(nx,ny,nz); nx/=l; ny/=l; nz/=l;
+      cmapRGB(v/1.15,tmp,0);
+      verts[o++]=(z0+iz*dzg)-zc; verts[o++]=v*HS; verts[o++]=x0+dx*ix;
+      verts[o++]=nx; verts[o++]=ny; verts[o++]=nz;
+      verts[o++]=tmp[0]/255; verts[o++]=tmp[1]/255; verts[o++]=tmp[2]/255; verts[o++]=1;
+    }
+  }
+  return verts;
+}
+function buildIndices(GX,GZ){
+  const idx=new Uint32Array((GX-1)*(GZ-1)*6); let o=0;
+  for(let iz=0;iz<GZ-1;iz++) for(let ix=0;ix<GX-1;ix++){
+    const a=iz*GX+ix,b=a+1,c=a+GX,d=c+1;
+    idx[o++]=a;idx[o++]=c;idx[o++]=b; idx[o++]=b;idx[o++]=c;idx[o++]=d;
+  }
+  return idx;
+}
+/* wire box around slab + one small cross per dipole, bobbing with its real polarisation */
+function buildLines(sol, phase, showDip, lines){
+  const zc=(sol.z0+sol.z1)/2; let o=0;
+  function v(x,y,z,r,g,b,a){lines[o++]=x;lines[o++]=y;lines[o++]=z;lines[o++]=r;lines[o++]=g;lines[o++]=b;lines[o++]=a;}
+  const X0=0-zc, X1=sol.dT-zc, Z0=sol.x0, Z1=sol.x1, Y=1.05;
+  const c=[[X0,-Y,Z0],[X1,-Y,Z0],[X1,-Y,Z1],[X0,-Y,Z1],[X0,Y,Z0],[X1,Y,Z0],[X1,Y,Z1],[X0,Y,Z1]];
+  const e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  for(const [i,j] of e){ v(...c[i],0.45,0.6,0.9,0.55); v(...c[j],0.45,0.6,0.9,0.55); }
+  if(showDip){
+    const cs=Math.cos(phase), sn=Math.sin(phase), s=0.035;
+    for(let q=0;q<sol.N;q++){
+      const p=sol.Ejr[q]*cs+sol.Eji[q]*sn, y=p*HS, X=sol.cz[q]-zc, Z=sol.cx[q];
+      const al=0.45+0.4*Math.min(1,Math.abs(p));
+      v(X-s,y,Z,1,0.55,0.35,al); v(X+s,y,Z,1,0.55,0.35,al);
+      v(X,y,Z-s,1,0.55,0.35,al); v(X,y,Z+s,1,0.55,0.35,al);
+      v(X,y-s,Z,1,0.55,0.35,al); v(X,y+s,Z,1,0.55,0.35,al);
+    }
+  }
+  return o/7;   // vertex count
+}
+function maxLineVerts(N){ return 24+N*6; }
+/* column-major matrices (flat[col*4+row]); work with `mat * vec` in WGSL and GLSL */
+function m4(){return new Float32Array(16);}
+function m4mul(a,b,o){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let w=0;w<4;w++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+w]*b[c*4+k];r[c*4+w]=s;}o.set(r);return o;}
+function m4persp(f,asp,n,fa,o){const t=1/Math.tan(f/2);o.fill(0);o[0]=t/asp;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o;}
+function m4rx(a,o){const c=Math.cos(a),s=Math.sin(a);o.fill(0);o[0]=1;o[15]=1;o[5]=c;o[6]=s;o[9]=-s;o[10]=c;return o;}
+function m4ry(a,o){const c=Math.cos(a),s=Math.sin(a);o.fill(0);o[5]=1;o[15]=1;o[0]=c;o[2]=-s;o[8]=s;o[10]=c;return o;}
+function m4view(rx,ry,dist,o){const A=m4(),B=m4(),C=m4(),T=m4();m4rx(rx,A);m4ry(ry,B);m4mul(A,B,C);T.fill(0);T[0]=T[5]=T[10]=T[15]=1;T[14]=-dist;return m4mul(T,C,o);}
+
+/* ===== Time-domain model: 1D FDTD with Lorentz-oscillator dipoles, vacuum run in lock-step ===== */
+const TD = {dz:0.02, dt:0.01, zL:-4, zSrc:-3, NR:300, rec:2};
+/* complex refractive index of the Lorentz medium at drive frequency f (units of the reference frequency), set so that n(1)=nRef */
+function lorentzN(nRef, f){
+  const w=2*Math.PI*f, wr=2*Math.PI, w0=3*wr, gam=0.04*wr, wp2=(nRef*nRef-1)*(w0*w0-wr*wr);
+  const dr=w0*w0-w*w, di=-gam*w, den=dr*dr+di*di, cr=wp2*dr/den, ci=-wp2*di/den;   // chi = wp2/(dr + i di)
+  const re=1+cr, im=ci, m=Math.hypot(re,im), a=Math.sqrt((m+re)/2), b=Math.sqrt(Math.max(0,(m-re)/2));
+  return [a, b];
+}
+function makeSim(n, d, fdrive){
+  fdrive = fdrive || 1;
+  const dz=TD.dz, dt=TD.dt, zL=TD.zL, zR=d+5, Nz=Math.round((zR-zL)/dz)+1, r=dt/dz;
+  const wref=2*Math.PI, w=wref*fdrive, w0=3*wref, gam=0.04*wref, wp2=(n*n-1)*(w0*w0-wref*wref);
+  const nf=lorentzN(n,fdrive);
+  const iS=Math.round((TD.zSrc-zL)/dz), iA=Math.round((0-zL)/dz), iB=Math.round((d-zL)/dz);
+  const E=new Float64Array(Nz),H=new Float64Array(Nz),P=new Float64Array(Nz),Po=new Float64Array(Nz);
+  const Ev=new Float64Array(Nz),Hv=new Float64Array(Nz), sig=new Float64Array(Nz);
+  const sp=1.2/dz; for(let i=0;i<Nz;i++){ const a=Math.max(0,(sp-i)/sp), b=Math.max(0,(i-(Nz-1-sp*1.2))/(sp*1.2)); sig[i]=0.06*(a*a+b*b); }
+  const histT=new Float32Array(TD.NR*Nz), histV=new Float32Array(TD.NR*Nz);
+  const RL=500, J=14, pj=[], pz=[]; for(let j=0;j<J;j++){ const z=0.2+(d-0.4)*j/(J-1), i=Math.round((z-zL)/dz); pj.push(i); pz.push(zL+i*dz); }
+  const ring=new Float64Array(J*RL), tmr=new Float64Array(RL);
+  const S={n,d,Nz,zL,zR,E,Ev,H,Hv,P,iA,iB,t:0,steps:0,head:-1,rows:0,histT,histV,ring,
+           tValid:(3+d)*Math.max(1,nf[0])+10/fdrive, dz, f:fdrive, nTheory:nf[0], kappa:nf[1]};
+  const c1=1-gam*dt/2, c2=1+gam*dt/2, c3=2-w0*w0*dt*dt, c4=wp2*dt*dt;
+  S.step=function(){
+    S.t+=dt; S.steps++;
+    const tt=S.t, ramp=tt<0.5?Math.pow(Math.sin(Math.PI*tt),2):1, src=ramp*Math.sin(w*tt);
+    for(let i=0;i<Nz-1;i++){ Hv[i]+=r*(Ev[i+1]-Ev[i]); H[i]+=r*(E[i+1]-E[i]); }
+    for(let i=1;i<Nz;i++){
+      Ev[i]+=r*(Hv[i]-Hv[i-1]);
+      const eo=E[i]; let e=eo+r*(H[i]-H[i-1]);
+      if(i>=iA&&i<iB){ const pn=(c3*P[i]-c1*Po[i]+c4*eo)/c2; e-=(pn-P[i]); Po[i]=P[i]; P[i]=pn; }
+      E[i]=e;
+    }
+    Ev[iS]+=src; E[iS]+=src;
+    for(let i=0;i<Nz;i++){ const s=1-sig[i]; if(s<1){E[i]*=s;H[i]*=s;Ev[i]*=s;Hv[i]*=s;} }
+    const k=S.steps%RL; for(let j=0;j<J;j++) ring[j*RL+k]=E[pj[j]]; tmr[k]=tt;
+    if(S.steps%TD.rec===0){ S.head=(S.head+1)%TD.NR; S.rows++; const o=S.head*Nz; for(let i=0;i<Nz;i++){histT[o+i]=E[i];histV[o+i]=Ev[i];} }
+  };
+  /* lock-in at the drive frequency at J probes, then fit forward+backward waves e^{+-i n k z} to find n */
+  S.measure=function(){
+    if(S.steps<RL||S.t<S.tValid) return null;
+    const cr=new Float64Array(J), ci=new Float64Array(J), Nc=Math.max(1,Math.floor(RL*dt*fdrive)), M=Math.min(RL-1,Math.round(Nc/(fdrive*dt)));
+    for(let j=0;j<J;j++){ let a=0,b=0; for(let m=0;m<M;m++){ const k=((S.steps-m)%RL+RL)%RL, v=ring[j*RL+k], th=w*tmr[k]; a+=v*Math.cos(th); b+=v*Math.sin(th);} cr[j]=a; ci[j]=b; }
+    let best=-1, bn=1;
+    for(let nc=0.3; nc<6; nc+=0.005){
+      let g11=0,g22=0,g12r=0,g12i=0,r1r=0,r1i=0,r2r=0,r2i=0;
+      for(let j=0;j<J;j++){
+        const th=nc*w*pz[j], ur=Math.cos(th), ui=Math.sin(th), vr=ur, vi=-ui;
+        g11+=1; g22+=1; g12r+=ur*vr+ui*vi; g12i+=ur*vi-ui*vr;                       // conj(u)*v
+        r1r+=ur*cr[j]+ui*ci[j]; r1i+=ur*ci[j]-ui*cr[j];                             // conj(u)*c
+        r2r+=vr*cr[j]+vi*ci[j]; r2i+=vr*ci[j]-vi*cr[j];                             // conj(v)*c
+      }
+      // G=[[g11,g12],[conj(g12),g22]]; score = r^H G^-1 r
+      const det=g11*g22-(g12r*g12r+g12i*g12i); if(det<1e-9) continue;
+      // G^-1 = 1/det [[g22,-g12],[-conj(g12),g11]]
+      const t1=g22*(r1r*r1r+r1i*r1i)+g11*(r2r*r2r+r2i*r2i);
+      // cross: -2 Re( conj(r1) * g12 * r2 )
+      const xr=g12r*r2r-g12i*r2i, xi=g12r*r2i+g12i*r2r;
+      const cross=r1r*xr+r1i*xi;
+      const sc=(t1-2*cross)/det;
+      if(sc>best){best=sc;bn=nc;}
+    }
+    return bn;
+  };
+  return S;
+}
+
+/* ===== App: UI, solver driver, 2D drawing ===== */
+const $ = id => document.getElementById(id);
+const st = {n:1.5, d:2, theta:30, f:1, mode:'tot', speed:1, playing:true, showDip:true, autoRot:true, tab:'f2d', rotX:0.62, rotY:0.55, dist:12.5};
+const isT=()=>st.tab==='t2d'||st.tab==='t3d';
+const viewDist=()=>st.tab==='t3d'?17:(st.tab==='b3d'?11:12.5);
+const isB=()=>st.tab==='b2d'||st.tab==='b3d';
+let sol = null, T = 0;
+const MODE_TXT_T = {
+  sel:'(Not available in the time-domain tabs.)',
+  tot:'Total field E(z,t). The first light always travels at c; a few cycles later the wave inside the slab settles into wavelength λ/n.',
+  inc:'The original wave: a parallel run of the same source with no slab. This is exactly what gets extinguished inside the medium.',
+  sc:'Dipole radiation = total − original. It switches on the instant the light front arrives and then opposes the original wave inside the slab.'
+};
+const MODE_TXT = {
+  sel:'Only the field radiated by the selected dipole(s): a circular wavelet whose strength and phase were fixed by the local field plus all the other dipoles. Amplitude is magnified for a single dipole or a row, not for the layer sweep.',
+  tot:'Total field E = E_inc + E_dip. Inside the slab the wavelength shrinks to λ/n; behind the slab the wave is phase-delayed but back at wavelength λ.',
+  inc:'The original beam alone, as if the slab were not there: wavelength λ everywhere, speed c. This is the wave that gets extinguished inside the medium.',
+  sc:'Only the radiation of the dipoles. Left of the slab it is the reflected wave; inside it opposes the original wave (extinction) while building the slower one.'
+};
+function setMode(m){
+  st.mode=m; $('modeTxt').textContent=(isT()?MODE_TXT_T:MODE_TXT)[m];
+  for(const [id,k] of [['mTot','tot'],['mInc','inc'],['mSc','sc'],['mSel','sel']]) $(id).classList.toggle('on',k===m);
+}
+setMode('tot');
+$('mSel').onclick=()=>setMode('sel'); $('mTot').onclick=()=>setMode('tot'); $('mInc').onclick=()=>setMode('inc'); $('mSc').onclick=()=>setMode('sc');
+$('play').onclick=e=>{st.playing=!st.playing;e.target.textContent=st.playing?'⏸ Pause':'▶ Play';e.target.classList.toggle('on',st.playing);};
+$('dipBtn').onclick=e=>{st.showDip=!st.showDip;e.target.textContent=st.showDip?'Dipoles shown':'Dipoles hidden';e.target.classList.toggle('on',st.showDip);};
+$('rotBtn').onclick=e=>{st.autoRot=!st.autoRot;e.target.classList.toggle('on',st.autoRot);};
+$('viewBtn').onclick=()=>{st.rotX=st.tab==='b3d'?0.35:0.62;st.rotY=st.tab==='b3d'?0.7:0.55;st.dist=viewDist();};
+$('restartBtn').onclick=()=>restartT();
+$('spSl').oninput=e=>{st.speed=+e.target.value;$('spVal').textContent=st.speed.toFixed(1)+'×';};
+$('nSl').oninput=e=>{st.n=+e.target.value;$('nVal').textContent=st.n.toFixed(2);requestSolve();};
+let fdeb=null;
+$('fSl').oninput=e=>{st.f=+e.target.value;$('fVal').textContent=st.f.toFixed(2)+' f₀';clearTimeout(fdeb);fdeb=setTimeout(restartT,150);};
+$('thSl').oninput=e=>{st.theta=+e.target.value;$('thVal').textContent=st.theta+'°';requestSolve();};
+$('dSl').oninput=e=>{st.d=+e.target.value;$('dVal').textContent=st.d.toFixed(2)+' λ';requestSolve();};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
+  st.tab=t.dataset.tab;
+  $('view2d').style.display=st.tab==='f2d'?'block':'none';
+  $('view3d').style.display=(st.tab==='f3d'||st.tab==='t3d'||st.tab==='b3d')?'block':'none';
+  $('viewT').style.display=st.tab==='t2d'?'block':'none';
+  $('viewB').style.display=st.tab==='b2d'?'block':'none';
+  $('theory').style.display=st.tab==='theory'?'block':'none';
+  $('side').style.display=st.tab==='theory'?'none':'flex';
+  $('cardT').style.display=isT()?'block':'none'; $('cardS').style.display=isT()?'none':'block';
+  $('cardB').style.display=isB()?'block':'none'; $('cardMode').style.display=isB()?'none':'block';
+  $('restartBtn').style.display=isT()?'inline-block':'none';
+  $('mSel').style.display=isT()?'none':'block'; $('cardInsp').style.display=(st.tab==='f2d'||st.tab==='f3d')?'block':'none';
+  if(isT()&&st.mode==='sel') st.mode='tot';
+  setMode(st.mode); st.dist=viewDist();
+  if(st.tab==='b3d'){st.rotX=0.35;st.rotY=0.7;} else if(st.tab==='f3d'||st.tab==='t3d'){st.rotX=0.62;st.rotY=0.55;}
+  $('legend3d').textContent=st.tab==='t3d'?'Space–time surface: left→right = position, depth = time (newest nearest), height = field · drag to orbit · wheel to zoom'
+    :(st.tab==='b3d'?'Helix: position along the axis = depth into the slab, the other two axes = the phasor (original + radiation of the rows so far) relative to the original wave · drag to orbit'
+    :'Height = instantaneous field · drag to orbit · wheel to zoom · small orange crosses = dipoles bobbing with their own polarisation');
+  if(st.tab==='f3d'||st.tab==='t3d'||st.tab==='b3d') ensureGPU().then(syncIndices);
+  if(st.tab!=='t2d'&&st.tab!=='t3d'&&st.tab!=='theory'){ if(dirtySteady) startSolve(); }
+  sizeCanvases();
+});
+$('restartBtn').style.display='none'; $('mSel').style.display='block';
+$('legend3d').textContent='Height = instantaneous field · drag to orbit · wheel to zoom · small orange crosses = dipoles bobbing with their own polarisation';
+
+/* ---------- solver driver (time-sliced so the page stays responsive) ---------- */
+let deb=null, token=0;
+let dirtySteady=false;
+function requestSolve(){ clearTimeout(deb); deb=setTimeout(()=>{ restartT(); if(isT()){ dirtySteady=true; } else startSolve(); },220); }
+function startSolve(){
+  dirtySteady=false; const tok=++token, gen=solveGen(st.n,st.d,{theta:st.theta*Math.PI/180,maxIt:300,tol:1e-4});
+  $('status').classList.remove('hide'); $('statusTxt').textContent='Solving…'; $('bar').style.width='0%';
+  (function pump(){
+    if(tok!==token) return;
+    const t0=performance.now(); let r;
+    do{ r=gen.next(); if(r.done) break; const v=r.value; $('statusTxt').textContent=v.stage+(v.resid?'  (residual '+v.resid.toExponential(1)+')':''); $('bar').style.width=(100*v.frac).toFixed(0)+'%'; }
+    while(performance.now()-t0<14);
+    if(r.done) onSolved(r.value); else setTimeout(pump,0);
+  })();
+}
+let hBuf=null, meshBuf=null, lineBuf=null;
+function onSolved(s){
+  sol=s; s.selR=new Float32Array(s.GX*s.GZ); s.selI=new Float32Array(s.GX*s.GZ); s.selGain=1; st.sel=null; st.selIdx=null; st.sweep.on=false; $('kSweep').classList.remove('on');
+  if(st.mode==='sel') setMode('tot'); $('inspTxt').textContent='Nothing selected yet.';
+  hBuf=new Float32Array(s.GX*s.GZ); meshBuf=new Float32Array(s.GX*s.GZ*10); lineBuf=new Float32Array(maxLineVerts(s.N)*7);
+  syncIndices();
+  $('rSet').textContent=s.nSet.toFixed(2);
+  $('rMeas').textContent=s.nMeas.toFixed(3)+'  ('+(100*(s.nMeas/s.nSet-1)).toFixed(1)+'%)';
+  $('rLam').textContent=(1/s.nMeas).toFixed(3)+' λ  (expect '+(1/s.nSet).toFixed(3)+')';
+  const sn=Math.asin(Math.sin(s.theta)/s.nSet)*180/Math.PI;
+  $('rKx').textContent=(s.kxM/K).toFixed(3)+'  (sin θ = '+Math.sin(s.theta).toFixed(3)+')';
+  $('rAng').textContent=(s.angMeas*180/Math.PI).toFixed(1)+'°  (Snell: '+sn.toFixed(1)+'°)';
+  $('rN').textContent=s.N; $('rRes').textContent=s.resid.toExponential(1)+' · '+s.iters+' it';
+  computeBuildUp(s);
+  $('status').classList.add('hide'); sizeCanvases();
+}
+
+/* ---------- 2D drawing ---------- */
+const c2=$('cprof'), cm=$('c2d'), cx2=cm.getContext('2d'), cp=c2.getContext('2d');
+const off=document.createElement('canvas'), offx=off.getContext('2d');
+function sizeCanvases(){
+  const dpr=window.devicePixelRatio||1;
+  const w=Math.max(300,$('left').clientWidth);
+  const L=sol?(sol.z1-sol.z0):8, hh=Math.round(w*6/L);
+  cm.width=w*dpr; cm.height=hh*dpr; cm.style.height=hh+'px';
+  c2.width=w*dpr; c2.height=170*dpr;
+  const c3=document.getElementById('c3d'); if(c3){ c3.width=Math.max(300,$('view3d').clientWidth)*dpr; c3.height=560*dpr; }
+  const b1=$('cB1'),b2=$('cB2'); b1.width=w*dpr; b1.height=360*dpr; b1.style.height='360px'; b2.width=w*dpr; b2.height=230*dpr; b2.style.height='230px';
+  const t1=$('cT1'),t2=$('cT2'); t1.width=w*dpr; t1.height=320*dpr; t1.style.height='320px'; t2.width=w*dpr; t2.height=170*dpr; t2.style.height='170px';
+}
+window.addEventListener('resize',sizeCanvases);
+
+
+/* ---------- dipole inspector ---------- */
+st.sel=null; st.selIdx=null; st.sweep={on:false,j:-1,t:0,hold:0};
+function selIndices(kind,q){
+  const {nx,nz}=sol, i=q%nx, j=(q/nx)|0, idx=[];
+  if(kind==='one') idx.push(q);
+  else if(kind==='row') for(let k=0;k<nx;k++) idx.push(j*nx+k);
+  else if(kind==='col') for(let k=0;k<nz;k++) idx.push(k*nx+i);
+  else for(let jj=0;jj<=j;jj++) for(let k=0;k<nx;k++) idx.push(jj*nx+k);
+  return idx;
+}
+function clearSel(){ sol.selR.fill(0); sol.selI.fill(0); sol.selGain=1; st.selIdx=null; }
+function setGain(auto){
+  if(!auto){ sol.selGain=1; return; }
+  const v=[]; for(let p=0;p<sol.selR.length;p+=3) v.push(Math.hypot(sol.selR[p],sol.selI[p])); v.sort((x,y)=>x-y);
+  const p95=v[Math.floor(v.length*0.95)]||1e-6; sol.selGain=Math.max(1,0.9/p95);
+}
+function describeSel(){
+  if(!st.sel||!sol) return;
+  const q=st.sel.q, ei=incident(sol.cx[q],sol.cz[q],sol.theta), ej=[sol.Ejr[q],sol.Eji[q]];
+  const amp=Math.hypot(ej[0],ej[1])/Math.hypot(ei[0],ei[1]);
+  let lag=Math.atan2(ej[1]*ei[0]-ej[0]*ei[1], ej[0]*ei[0]+ej[1]*ei[1]);
+  const names={one:'single dipole',row:'whole layer ('+sol.nx+' dipoles)',col:'whole column ('+sol.nz+' dipoles)',upto:'all layers from the front to this one ('+(st.selIdx?st.selIdx.length:0)+' dipoles)'};
+  $('inspTxt').innerHTML='<b>'+names[st.sel.kind]+'</b><br>Clicked dipole: depth '+sol.cz[q].toFixed(2)+' λ, x = '+sol.cx[q].toFixed(2)+' λ.<br>Its local field is '+amp.toFixed(2)+'× the original wave there, phase '+(lag>=0?'+':'')+lag.toFixed(2)+' rad.'+(sol.selGain>1.01?'<br>Picture magnified ×'+sol.selGain.toFixed(0)+' so a single wavelet is visible.':'');
+}
+function recomputeSel(){
+  if(!sol||!st.sel) return; clearSel();
+  const idx=selIndices(st.sel.kind,st.sel.q); st.selIdx=idx;
+  accumulateSubset(sol,idx,sol.selR,sol.selI); setGain(st.sel.kind!=='upto'); describeSel();
+}
+function setKind(k){ st.sweep.on=false; $('kSweep').classList.remove('on'); if(st.sel) st.sel.kind=k;
+  for(const [id,kk] of [['kOne','one'],['kRow','row'],['kCol','col'],['kUp','upto']]) $(id).classList.toggle('on',kk===k);
+  if(st.sel){ setMode('sel'); recomputeSel(); } }
+$('kOne').onclick=()=>setKind('one'); $('kRow').onclick=()=>setKind('row'); $('kCol').onclick=()=>setKind('col'); $('kUp').onclick=()=>setKind('upto');
+$('kSweep').onclick=()=>{
+  if(!sol) return; const sw=st.sweep; sw.on=!sw.on; $('kSweep').classList.toggle('on',sw.on);
+  if(sw.on){ ['kOne','kRow','kCol','kUp'].forEach(id=>$(id).classList.remove('on')); sw.j=-1; sw.t=0; sw.hold=0; clearSel(); st.sel={q:0,kind:'upto'}; st.selIdx=[]; setMode('sel'); }
+};
+function stepSweep(dt){
+  const sw=st.sweep; if(!sw.on||!sol) return;
+  if(sw.j>=sol.nz-1){ sw.hold+=dt; if(sw.hold>1.6){ sw.hold=0; sw.j=-1; clearSel(); st.selIdx=[]; } return; }
+  sw.t+=dt; if(sw.t<0.32) return; sw.t=0; sw.j++;
+  const idx=[]; for(let k=0;k<sol.nx;k++) idx.push(sw.j*sol.nx+k);
+  accumulateSubset(sol,idx,sol.selR,sol.selI); st.selIdx=(st.selIdx||[]).concat(idx); sol.selGain=1; st.sel={q:sw.j*sol.nx+((sol.nx/2)|0),kind:'upto'};
+  $('inspTxt').innerHTML='<b>Adding layer '+(sw.j+1)+' of '+sol.nz+'</b> (depth '+((sw.j+1)*sol.a).toFixed(2)+' λ). Watch the dipoles’ combined wave grow behind the slab and fill in the cancelling field inside.';
+}
+cm.addEventListener('click',e=>{
+  if(!sol||st.tab!=='f2d') return;
+  const r=cm.getBoundingClientRect(), z=sol.z0+(e.clientX-r.left)/r.width*(sol.z1-sol.z0), x=sol.x0+(e.clientY-r.top)/r.height*(sol.x1-sol.x0);
+  let best=-1, bd=0.18;
+  for(let q=0;q<sol.N;q++){ const d=Math.hypot(sol.cz[q]-z,sol.cx[q]-x); if(d<bd){bd=d;best=q;} }
+  if(best<0) return;
+  st.sweep.on=false; $('kSweep').classList.remove('on');
+  const kind=st.sel?st.sel.kind:'one'; st.sel={q:best,kind}; setKind(kind);
+});
+
+function draw2D(phase){
+  if(!sol) { cx2.fillStyle='#05070d'; cx2.fillRect(0,0,cm.width,cm.height); return; }
+  const {GX,GZ}=sol, W=cm.width, H=cm.height, dpr=window.devicePixelRatio||1;
+  if(off.width!==GZ||off.height!==GX){off.width=GZ;off.height=GX;}
+  fieldGrid(sol,st.mode,phase,hBuf);
+  const img=offx.createImageData(GZ,GX), px=img.data, rgb=[0,0,0];
+  for(let iz=0;iz<GZ;iz++) for(let ix=0;ix<GX;ix++){
+    cmapRGB(hBuf[iz*GX+ix]/1.15,rgb,0); const o=(ix*GZ+iz)*4;
+    px[o]=rgb[0];px[o+1]=rgb[1];px[o+2]=rgb[2];px[o+3]=255;
+  }
+  offx.putImageData(img,0,0);
+  cx2.imageSmoothingEnabled=true; cx2.imageSmoothingQuality='high';
+  cx2.drawImage(off,0,0,W,H);
+  const zx=z=>(z-sol.z0)/(sol.z1-sol.z0)*W, xy=x=>(x-sol.x0)/(sol.x1-sol.x0)*H;
+  // slab outline
+  cx2.strokeStyle='rgba(180,210,255,.75)'; cx2.lineWidth=1.5*dpr; cx2.setLineDash([6*dpr,4*dpr]);
+  cx2.strokeRect(zx(0),xy(-3)+1,zx(sol.dT)-zx(0),H-2); cx2.setLineDash([]);
+  // Snell-law rays for comparison (prediction only)
+  { const th=sol.theta, ts=Math.tan(th), tr=Math.tan(Math.asin(Math.sin(th)/sol.nSet)), dT=sol.dT;
+    const pts=[[sol.z0,sol.z0*ts],[0,0],[dT,dT*tr],[sol.z1,dT*tr+(sol.z1-dT)*ts]];
+    cx2.strokeStyle='rgba(255,255,255,.8)'; cx2.lineWidth=1.2*dpr; cx2.setLineDash([2*dpr,5*dpr]); cx2.beginPath();
+    pts.forEach((p,i)=>{ const X=zx(p[0]),Y=xy(p[1]); i?cx2.lineTo(X,Y):cx2.moveTo(X,Y); }); cx2.stroke(); cx2.setLineDash([]); }
+  // dipoles
+  if(st.showDip){
+    const c=Math.cos(phase), s=Math.sin(phase);
+    for(let q=0;q<sol.N;q+=1){
+      const p=sol.Ejr[q]*c+sol.Eji[q]*s, a=0.25+0.5*Math.min(1,Math.abs(p));
+      cx2.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';
+      cx2.fillRect(zx(sol.cz[q])-0.8*dpr, xy(sol.cx[q])-0.8*dpr, 1.6*dpr, 1.6*dpr);
+    }
+  }
+  if(st.selIdx&&st.selIdx.length){ cx2.fillStyle='rgba(255,230,90,.95)';
+    for(const q of st.selIdx) cx2.fillRect(zx(sol.cz[q])-1.6*dpr, xy(sol.cx[q])-1.6*dpr, 3.2*dpr, 3.2*dpr); }
+  cx2.fillStyle='rgba(219,228,255,.7)'; cx2.font=(11*dpr)+'px sans-serif';
+  cx2.fillText('vacuum',10*dpr,16*dpr); cx2.fillText('slab  n = '+sol.nSet.toFixed(2),zx(0)+8*dpr,16*dpr);
+  cx2.fillText('beam θ = '+(sol.theta*180/Math.PI).toFixed(0)+'°  ·  dashed = Snell ray',10*dpr,H-10*dpr);
+
+  // ---- axis profile: the extinction in one picture ----
+  const PW=c2.width, PH=c2.height, ci=(GX-1)/2|0, cs=Math.cos(phase), sn=Math.sin(phase);
+  cp.clearRect(0,0,PW,PH); cp.fillStyle='#080c18'; cp.fillRect(0,0,PW,PH);
+  const sx=z=>(z-sol.z0)/(sol.z1-sol.z0)*PW, sy=v=>PH/2-v*(PH*0.36);
+  cp.fillStyle='rgba(90,180,255,.10)'; cp.fillRect(sx(0),0,sx(sol.dT)-sx(0),PH);
+  cp.strokeStyle='rgba(255,255,255,.12)'; cp.beginPath(); cp.moveTo(0,sy(0)); cp.lineTo(PW,sy(0)); cp.stroke();
+  function line(get,color,width,dash){
+    cp.beginPath();
+    for(let iz=0;iz<GZ;iz++){ const p=iz*GX+ci, y=sy(get(p)); const x=sx(sol.z0+iz*sol.dzg); iz?cp.lineTo(x,y):cp.moveTo(x,y); }
+    cp.strokeStyle=color; cp.lineWidth=width*dpr; cp.setLineDash(dash?[5*dpr,4*dpr]:[]); cp.stroke(); cp.setLineDash([]);
+  }
+  line(p=>sol.incR[p]*cs+sol.incI[p]*sn,'#ff9650',1.6,true);
+  line(p=>sol.scR[p]*cs+sol.scI[p]*sn,'#c99bff',1.6,false);
+  line(p=>(sol.incR[p]+sol.scR[p])*cs+(sol.incI[p]+sol.scI[p])*sn,'#7dffa0',2.4,false);
+  if(st.selIdx&&st.selIdx.length) line(p=>(sol.selR[p]*cs+sol.selI[p]*sn)*(sol.selGain||1),'#ffffff',1.4,false);
+  cp.fillStyle='rgba(219,228,255,.55)'; cp.font=(10.5*dpr)+'px sans-serif';
+  cp.fillText('E along x = 0  ·  shaded = slab',8*dpr,14*dpr);
+}
+
+
+
+/* ---------- build-up (Feynman) ---------- */
+let bu=null, buM=0, buHold=0;
+function computeBuildUp(s){
+  const th=s.theta, tr=Math.tan(Math.asin(Math.sin(th)/s.nSet)), zP=s.dT+1.5, xP=s.dT*tr+(zP-s.dT)*Math.tan(th);
+  const B=buildUp(s,xP,zP), nz=s.nz, e2=B.e0[0]*B.e0[0]+B.e0[1]*B.e0[1];
+  const wr=new Float64Array(nz+1), wi=new Float64Array(nz+1);
+  for(let m=0;m<=nz;m++){ wr[m]=(B.Zr[m]*B.e0[0]+B.Zi[m]*B.e0[1])/e2; wi[m]=(B.Zi[m]*B.e0[0]-B.Zr[m]*B.e0[1])/e2; }
+  const kth=(Math.sqrt(s.nSet*s.nSet-Math.sin(th)**2)-Math.cos(th))*K;
+  const nEst=Math.sqrt((B.ph[nz]/(K*s.dT)+Math.cos(th))**2+Math.sin(th)**2);
+  bu={B,wr,wi,nz,kth,nEst,xP,zP,d:s.dT,a:s.a,th};
+  $('buSl').max=nz; buM=0; buHold=0;
+  $('bF').textContent=B.ph[nz].toFixed(2)+' rad  (theory '+(kth*s.dT).toFixed(2)+')';
+  $('bN').textContent=nEst.toFixed(3)+'  (set '+s.nSet.toFixed(2)+')';
+}
+let buAuto=true;
+$('buAuto').onclick=e=>{buAuto=!buAuto;e.target.classList.toggle('on',buAuto);};
+$('buSl').oninput=e=>{buAuto=false;$('buAuto').classList.remove('on');buM=+e.target.value;};
+function advanceB(dt){
+  if(!bu) return;
+  if(buAuto&&st.playing){
+    if(buM>=bu.nz){ buHold+=dt; if(buHold>1.4){buM=0;buHold=0;} }
+    else buM=Math.min(bu.nz,buM+dt*st.speed*bu.nz/6);
+    $('buSl').value=Math.floor(buM);
+  }
+  const m=Math.floor(buM);
+  $('bM').textContent=m+' / '+bu.nz+'  (depth '+(m*bu.a).toFixed(2)+' λ)';
+  $('bP').textContent=bu.B.ph[m].toFixed(2)+' rad  (theory '+(bu.kth*m*bu.a).toFixed(2)+')';
+}
+function drawB(){
+  if(!bu) return;
+  const c1=$('cB1'), x=c1.getContext('2d'), c2=$('cB2'), y=c2.getContext('2d'), dpr=window.devicePixelRatio||1;
+  const W=c1.width,H=c1.height, m=Math.floor(buM), nz=bu.nz;
+  x.fillStyle='#080c18'; x.fillRect(0,0,W,H);
+  const cxp=W/2, cyp=H/2, R=Math.min(W,H)*0.36, X=v=>cxp+v*R, Y=v=>cyp-v*R;
+  x.strokeStyle='rgba(255,255,255,.14)'; x.lineWidth=1*dpr; x.beginPath(); x.moveTo(0,cyp); x.lineTo(W,cyp); x.moveTo(cxp,0); x.lineTo(cxp,H); x.stroke();
+  x.setLineDash([4*dpr,5*dpr]); x.strokeStyle='rgba(125,255,160,.55)'; x.beginPath(); x.arc(cxp,cyp,R,0,Math.PI*2); x.stroke(); x.setLineDash([]);
+  // path of the phasor as rows are added
+  x.beginPath(); for(let k=0;k<=m;k++){ const px=X(bu.wr[k]), py=Y(bu.wi[k]); k?x.lineTo(px,py):x.moveTo(px,py); }
+  x.strokeStyle='#c99bff'; x.lineWidth=2.4*dpr; x.stroke();
+  for(let k=0;k<=m;k+=2){ x.fillStyle='rgba(201,155,255,.9)'; x.beginPath(); x.arc(X(bu.wr[k]),Y(bu.wi[k]),2.2*dpr,0,7); x.fill(); }
+  function arrow(x0,y0,x1,y1,col,w){ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*dpr; x.beginPath(); x.moveTo(x0,y0); x.lineTo(x1,y1); x.stroke();
+    const a=Math.atan2(y1-y0,x1-x0), s=9*dpr; x.beginPath(); x.moveTo(x1,y1); x.lineTo(x1-s*Math.cos(a-0.4),y1-s*Math.sin(a-0.4)); x.lineTo(x1-s*Math.cos(a+0.4),y1-s*Math.sin(a+0.4)); x.fill(); }
+  arrow(cxp,cyp,X(1),Y(0),'#ff9650',2.2);                       // original wave
+  arrow(cxp,cyp,X(bu.wr[m]),Y(bu.wi[m]),'#7dffa0',2.8);        // original + rows so far
+  const tang=bu.kth*m*bu.a;
+  x.strokeStyle='rgba(125,255,160,.9)'; x.lineWidth=1.6*dpr; x.beginPath(); x.arc(X(Math.cos(tang)),Y(Math.sin(tang)),5*dpr,0,7); x.stroke();
+  x.fillStyle='rgba(219,228,255,.75)'; x.font=(11*dpr)+'px sans-serif';
+  x.fillText('Re',W-26*dpr,cyp-6*dpr); x.fillText('Im',cxp+6*dpr,14*dpr);
+  x.fillText('orange: original wave (reference)   green: original + first '+m+' rows   ring: theory',10*dpr,H-10*dpr);
+  // phase / amplitude vs depth
+  const PW=c2.width, PH=c2.height, d=bu.d, sx=z=>40*dpr+(PW-60*dpr)*z/d;
+  y.fillStyle='#080c18'; y.fillRect(0,0,PW,PH);
+  const pmax=Math.max(bu.kth*d,bu.B.ph[nz])*1.15+0.5, py=v=>10*dpr+(PH*0.6-10*dpr)*(1-v/pmax), ay=v=>PH*0.66+(PH*0.3)*(1-Math.min(v,1.6)/1.6);
+  y.strokeStyle='rgba(255,255,255,.12)'; y.lineWidth=1*dpr; y.beginPath(); y.moveTo(sx(0),py(0)); y.lineTo(sx(d),py(0)); y.moveTo(sx(0),ay(1)); y.lineTo(sx(d),ay(1)); y.stroke();
+  y.strokeStyle='#7dffa0'; y.setLineDash([5*dpr,4*dpr]); y.lineWidth=1.8*dpr; y.beginPath(); y.moveTo(sx(0),py(0)); y.lineTo(sx(d),py(bu.kth*d)); y.stroke(); y.setLineDash([]);
+  y.strokeStyle='#c99bff'; y.lineWidth=2.4*dpr; y.beginPath(); for(let k=0;k<=m;k++){ const X_=sx(k*bu.a), Y_=py(bu.B.ph[k]); k?y.lineTo(X_,Y_):y.moveTo(X_,Y_); } y.stroke();
+  y.strokeStyle='#c99bff'; y.lineWidth=1.8*dpr; y.beginPath(); for(let k=0;k<=m;k++){ const X_=sx(k*bu.a), Y_=ay(Math.hypot(bu.wr[k],bu.wi[k])); k?y.lineTo(X_,Y_):y.moveTo(X_,Y_); } y.stroke();
+  y.strokeStyle='rgba(255,255,255,.5)'; y.beginPath(); y.moveTo(sx(m*bu.a),0); y.lineTo(sx(m*bu.a),PH); y.stroke();
+  y.fillStyle='rgba(219,228,255,.75)'; y.font=(10.5*dpr)+'px sans-serif';
+  y.fillText('phase lag vs depth of dipoles included (rad)',44*dpr,14*dpr); y.fillText('amplitude |original + rows| / |original|  (stays near 1)',44*dpr,PH*0.66-4*dpr);
+  y.fillText('depth →',PW-70*dpr,PH-6*dpr);
+}
+function buildHelix(){
+  const nz=bu.nz, d=bu.d, L=lineBuf3, sx=2.4, rr=1.25; let o=0;
+  const v=(X,Yv,Z,r,g,b,al)=>{L[o++]=X;L[o++]=Yv;L[o++]=Z;L[o++]=r;L[o++]=g;L[o++]=b;L[o++]=al;};
+  const P=(depth,wr,wi)=>[(depth-d/2)*sx, wr*rr, wi*rr];
+  // axis + reference rings at the two faces
+  v(...P(0,0,0),.5,.6,.9,.5); v(...P(d,0,0),.5,.6,.9,.5);
+  for(const dep of [0,d]){ for(let s=0;s<48;s++){ const a0=s/48*6.2832,a1=(s+1)/48*6.2832;
+    v(...P(dep,Math.cos(a0),Math.sin(a0)),.5,.6,.9,.45); v(...P(dep,Math.cos(a1),Math.sin(a1)),.5,.6,.9,.45); } }
+  // theory helix (faint green)
+  const NS=96; for(let s=0;s<NS;s++){ const d0=d*s/NS, d1=d*(s+1)/NS;
+    v(...P(d0,Math.cos(bu.kth*d0),Math.sin(bu.kth*d0)),.49,1,.63,.55); v(...P(d1,Math.cos(bu.kth*d1),Math.sin(bu.kth*d1)),.49,1,.63,.55); }
+  // computed build-up helix (violet), up to the current row, plus spokes from the axis
+  const m=Math.floor(buM);
+  for(let k=0;k<m;k++){ v(...P(k*bu.a,bu.wr[k],bu.wi[k]),.79,.61,1,.95); v(...P((k+1)*bu.a,bu.wr[k+1],bu.wi[k+1]),.79,.61,1,.95); }
+  for(let k=0;k<=m;k+=2){ v(...P(k*bu.a,0,0),.79,.61,1,.18); v(...P(k*bu.a,bu.wr[k],bu.wi[k]),.79,.61,1,.4); }
+  v(...P(m*bu.a,0,0),.49,1,.63,1); v(...P(m*bu.a,bu.wr[m],bu.wi[m]),.49,1,.63,1);
+  v(...P(0,0,0),1,.59,.31,1); v(...P(0,1,0),1,.59,.31,1);
+  return o/7;
+}
+const lineBuf3=new Float32Array(900*7);
+const floorMesh=(()=>{ const f=new Float32Array(40), c=[0.045,0.055,0.095,1], pts=[[-4.5,-1.7,-2.2],[4.5,-1.7,-2.2],[-4.5,-1.7,2.2],[4.5,-1.7,2.2]];
+  pts.forEach((p,i)=>{ f.set([p[0],p[1],p[2],0,1,0,c[0],c[1],c[2],c[3]],i*10); }); return f; })();
+
+/* ---------- time-domain engine ---------- */
+let tMeas=null, tsim=null, tH=null, tMeshBuf=null, tLineBuf=null, tFake=null, tAcc=0, tFrame=0;
+const T_COLS=4, T_ROWS=2;
+function restartT(){
+  tsim=makeSim(st.n,st.d,st.f);
+  { const f=st.f, h=0.01, n0=lorentzN(st.n,f)[0], dn=(lorentzN(st.n,f+h)[0]-lorentzN(st.n,f-h)[0])/(2*h), ng=n0+f*dn, al=4*Math.PI*f*tsim.kappa;
+    $('tNt').textContent=n0.toFixed(3)+'  (κ = '+tsim.kappa.toFixed(4)+')';
+    $('tVel').textContent=(1/n0).toFixed(3)+'c · '+(1/ng).toFixed(3)+'c';
+    $('tAb').textContent=(100*(1-Math.exp(-al*st.d))).toFixed(1)+' %'; }
+  const GX=Math.floor(TD.NR/T_ROWS), GZ=Math.ceil(tsim.Nz/T_COLS);
+  tFake={GX,GZ,x0:-3,x1:3,z0:tsim.zL,z1:tsim.zR,dzg:tsim.dz*T_COLS,dT:st.d,N:0};
+  tH=new Float32Array(GX*GZ); tMeshBuf=new Float32Array(GX*GZ*10); tLineBuf=new Float32Array(maxLineVerts(0)*7);
+  syncIndices(); $('tN').textContent='settling…'; $('tLam').textContent='—'; tMeas=null;
+}
+function tField(i,row){ const o=row*tsim.Nz+i; return st.mode==='inc'?tsim.histV[o]:(st.mode==='sc'?tsim.histT[o]-tsim.histV[o]:tsim.histT[o]); }
+function tRow(age){ return (tsim.head-age+TD.NR*4)%TD.NR; }
+function advanceT(dt){
+  if(!tsim||!st.playing) return;
+  tAcc+=dt*60*2*st.speed; let n=Math.min(40,Math.floor(tAcc)); tAcc-=n;
+  while(n-->0) tsim.step();
+  if((++tFrame)%12===0){
+    $('tNow').textContent=tsim.t.toFixed(1)+' cycles';
+    const m=tsim.measure(); if(m){ $('tN').textContent=m.toFixed(3)+'  (set '+tsim.n.toFixed(2)+')'; $('tLam').textContent=(1/(st.f*m)).toFixed(3)+' λ₀'; tMeas=m; }
+  }
+}
+const offT=document.createElement('canvas'), offTx=offT.getContext('2d');
+function drawT(){
+  const c1=$('cT1'), x1=c1.getContext('2d'), c2=$('cT2'), x2=c2.getContext('2d'), dpr=window.devicePixelRatio||1;
+  if(!tsim) return; const S=tsim, Nz=S.Nz, NR=TD.NR, W=c1.width, H=c1.height;
+  if(offT.width!==Nz||offT.height!==NR){offT.width=Nz;offT.height=NR;}
+  const img=offTx.createImageData(Nz,NR), px=img.data, rgb=[0,0,0];
+  for(let age=0;age<NR;age++){
+    const valid=age<S.rows, row=tRow(age);
+    for(let i=0;i<Nz;i++){ const v=valid?tField(i,row):0; cmapRGB(v/1.15,rgb,0); const o=(age*Nz+i)*4; px[o]=rgb[0];px[o+1]=rgb[1];px[o+2]=rgb[2];px[o+3]=255; }
+  }
+  offTx.putImageData(img,0,0); x1.imageSmoothingEnabled=true; x1.drawImage(offT,0,0,W,H);
+  const zx=z=>(z-S.zL)/(S.zR-S.zL)*W;
+  x1.strokeStyle='rgba(180,210,255,.75)'; x1.lineWidth=1.5*dpr; x1.setLineDash([6*dpr,4*dpr]);
+  x1.beginPath(); x1.moveTo(zx(0),0); x1.lineTo(zx(0),H); x1.moveTo(zx(S.d),0); x1.lineTo(zx(S.d),H); x1.stroke();
+  // light front, speed c, launched from the source at z=-3 when t=0
+  const ageEnd=Math.min(NR-1,S.t/(TD.dt*TD.rec)); x1.strokeStyle='rgba(255,255,255,.85)'; x1.setLineDash([3*dpr,5*dpr]); x1.beginPath();
+  x1.moveTo(zx(TD.zSrc+S.t),0); x1.lineTo(zx(TD.zSrc+S.t-ageEnd*TD.dt*TD.rec),ageEnd/NR*H); x1.stroke(); x1.setLineDash([]);
+  x1.fillStyle='rgba(219,228,255,.75)'; x1.font=(11*dpr)+'px sans-serif';
+  x1.fillText('slab  n = '+S.n.toFixed(2),zx(0)+8*dpr,16*dpr); x1.fillText('time ↑ (newest at top)',10*dpr,16*dpr); x1.fillText('light front (c)',10*dpr,H-10*dpr);
+  // instantaneous traces
+  const PW=c2.width, PH=c2.height, sx=z=>(z-S.zL)/(S.zR-S.zL)*PW, sy=v=>PH/2-v*(PH*0.36);
+  x2.fillStyle='#080c18'; x2.fillRect(0,0,PW,PH); x2.fillStyle='rgba(90,180,255,.10)'; x2.fillRect(sx(0),0,sx(S.d)-sx(0),PH);
+  x2.strokeStyle='rgba(255,255,255,.12)'; x2.beginPath(); x2.moveTo(0,sy(0)); x2.lineTo(PW,sy(0)); x2.stroke();
+  function line(get,color,w,dash){ x2.beginPath(); for(let i=0;i<Nz;i+=2){ const x=sx(S.zL+i*S.dz), y=sy(get(i)); i?x2.lineTo(x,y):x2.moveTo(x,y); }
+    x2.strokeStyle=color; x2.lineWidth=w*dpr; x2.setLineDash(dash?[5*dpr,4*dpr]:[]); x2.stroke(); x2.setLineDash([]); }
+  line(i=>S.Ev[i],'#ff9650',1.6,true); line(i=>S.E[i]-S.Ev[i],'#c99bff',1.6,false); line(i=>S.E[i],'#7dffa0',2.4,false);
+  x2.fillStyle='rgba(219,228,255,.55)'; x2.font=(10.5*dpr)+'px sans-serif'; x2.fillText('E(z) right now  ·  shaded = slab',8*dpr,14*dpr);
+}
+
+function drawDisp(){
+  const c=$('cD'); if(!c||!tsim) return; const dpr=window.devicePixelRatio||1, w=c.clientWidth||280, h=130;
+  if(c.width!==w*dpr){c.width=w*dpr;c.height=h*dpr;} const x=c.getContext('2d'), W=c.width, H=c.height;
+  x.fillStyle='#080c18'; x.fillRect(0,0,W,H);
+  const f0=0.2, f1=2.95, X=f=>6*dpr+(W-12*dpr)*(f-f0)/(f1-f0), nmin=0.9, nmax=3.2, Yn=v=>H-8*dpr-(H-16*dpr)*(Math.min(Math.max(v,nmin),nmax)-nmin)/(nmax-nmin);
+  x.fillStyle='rgba(255,255,255,.05)'; x.fillRect(X(2.2),0,W-X(2.2),H);
+  x.strokeStyle='rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(0,Yn(1)); x.lineTo(W,Yn(1)); x.stroke();
+  let kmax=0; for(let f=f0;f<=f1;f+=0.01) kmax=Math.max(kmax,lorentzN(st.n,f)[1]);
+  x.lineWidth=1.8*dpr; x.strokeStyle='#7dffa0'; x.beginPath();
+  for(let f=f0,i=0;f<=f1;f+=0.01,i++){ const y=Yn(lorentzN(st.n,f)[0]); i?x.lineTo(X(f),y):x.moveTo(X(f),y); } x.stroke();
+  x.strokeStyle='#c99bff'; x.beginPath();
+  for(let f=f0,i=0;f<=f1;f+=0.01,i++){ const k=lorentzN(st.n,f)[1]/kmax, y=H-8*dpr-(H-16*dpr)*0.45*k; i?x.lineTo(X(f),y):x.moveTo(X(f),y); } x.stroke();
+  x.strokeStyle='rgba(255,255,255,.7)'; x.setLineDash([4*dpr,3*dpr]); x.beginPath(); x.moveTo(X(st.f),0); x.lineTo(X(st.f),H); x.stroke(); x.setLineDash([]);
+  if(tMeas){ x.fillStyle='#ffffff'; x.beginPath(); x.arc(X(st.f),Yn(tMeas),3.5*dpr,0,7); x.fill(); }
+  x.fillStyle='rgba(219,228,255,.6)'; x.font=(10*dpr)+'px sans-serif'; x.fillText('f / f₀  →',W-60*dpr,H-12*dpr); x.fillText('resonance 3 f₀',X(3)-82*dpr,12*dpr);
+}
+function fillTMesh(){
+  const S=tsim, {GX,GZ}=tFake;
+  for(let iz=0;iz<GZ;iz++){ const col=Math.min(S.Nz-1,iz*T_COLS);
+    for(let ix=0;ix<GX;ix++){ const age=(GX-1-ix)*T_ROWS; tH[iz*GX+ix]=age<S.rows?tField(col,tRow(age)):0; } }
+}
+let idxKind='';
+function syncIndices(){
+  if(!backend) return;
+  if(st.tab==='b3d'){ backend.setIndices(buildIndices(2,2)); idxKind='b'; }
+  else if(st.tab==='t3d'&&tFake){ backend.setIndices(buildIndices(tFake.GX,tFake.GZ)); idxKind='t'; }
+  else if(sol&&(st.tab==='f3d')){ backend.setIndices(buildIndices(sol.GX,sol.GZ)); idxKind='s'; }
+}
+
+/* ---------- GPU back-ends ---------- */
+let backend=null, gpuTried=false;
+function freshCanvas(){ const old=document.getElementById('c3d'); const nc=old.cloneNode(false); old.replaceWith(nc); return nc; }
+async function makeWebGPU(canvas){
+  if(!('gpu' in navigator)) return null;
+  try{
+    const adapter=await navigator.gpu.requestAdapter(); if(!adapter) return null;
+    const device=await adapter.requestDevice();
+    const ctx=canvas.getContext('webgpu'); if(!ctx) return null;
+    const format=navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({device,format,alphaMode:'opaque'});
+    const mod=device.createShaderModule({code:`
+      struct LitU{mvp:mat4x4<f32>,light:vec4<f32>};
+      @group(0) @binding(0) var<uniform> lu:LitU;
+      struct VI{@location(0) p:vec3<f32>,@location(1) n:vec3<f32>,@location(2) c:vec4<f32>};
+      struct VO{@builtin(position) pos:vec4<f32>,@location(0) n:vec3<f32>,@location(1) c:vec4<f32>};
+      @vertex fn vs(i:VI)->VO{var o:VO;o.pos=lu.mvp*vec4<f32>(i.p,1.0);o.n=i.n;o.c=i.c;return o;}
+      @fragment fn fs(i:VO)->@location(0) vec4<f32>{
+        let n=normalize(i.n);let l=normalize(lu.light.xyz);
+        let lit=0.32+0.78*max(dot(n,l),0.0)+0.25*pow(max(dot(n,normalize(l+vec3<f32>(0.0,1.0,0.0))),0.0),24.0);
+        return vec4<f32>(i.c.rgb*lit*i.c.a,i.c.a);}
+      struct UnU{mvp:mat4x4<f32>};
+      @group(0) @binding(0) var<uniform> uu:UnU;
+      struct LI{@location(0) p:vec3<f32>,@location(1) c:vec4<f32>};
+      struct LO{@builtin(position) pos:vec4<f32>,@location(0) c:vec4<f32>};
+      @vertex fn vs2(i:LI)->LO{var o:LO;o.pos=uu.mvp*vec4<f32>(i.p,1.0);o.c=i.c;return o;}
+      @fragment fn fs2(i:LO)->@location(0) vec4<f32>{return vec4<f32>(i.c.rgb*i.c.a,i.c.a);}
+    `});
+    const blend={color:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha',operation:'add'}};
+    const meshPipe=device.createRenderPipeline({layout:'auto',
+      vertex:{module:mod,entryPoint:'vs',buffers:[{arrayStride:40,attributes:[{shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x3'},{shaderLocation:2,offset:24,format:'float32x4'}]}]},
+      fragment:{module:mod,entryPoint:'fs',targets:[{format}]},primitive:{topology:'triangle-list'},
+      depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'less'}});
+    const linePipe=device.createRenderPipeline({layout:'auto',
+      vertex:{module:mod,entryPoint:'vs2',buffers:[{arrayStride:28,attributes:[{shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x4'}]}]},
+      fragment:{module:mod,entryPoint:'fs2',targets:[{format,blend}]},primitive:{topology:'line-list'},
+      depthStencil:{format:'depth24plus',depthWriteEnabled:false,depthCompare:'always'}});
+    const litUB=device.createBuffer({size:80,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const unUB=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const litBG=device.createBindGroup({layout:meshPipe.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:litUB}}]});
+    const unBG=device.createBindGroup({layout:linePipe.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:unUB}}]});
+    let meshVB=null,lineVB=null,idxBuf=null,idxCount=0,depthTex=null,dw=0,dh=0; const lit=new Float32Array(20);
+    function ensure(cur,bytes){ if(cur&&cur.size>=bytes) return cur; if(cur) cur.destroy();
+      return device.createBuffer({size:Math.ceil(bytes/4)*4,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST}); }
+    return {name:'WebGPU',
+      setIndices(ix){ if(idxBuf) idxBuf.destroy(); idxBuf=device.createBuffer({size:ix.byteLength,usage:GPUBufferUsage.INDEX|GPUBufferUsage.COPY_DST});
+        device.queue.writeBuffer(idxBuf,0,ix); idxCount=ix.length; },
+      draw(f){
+        if(!idxBuf) return;
+        if(!depthTex||dw!==canvas.width||dh!==canvas.height){ if(depthTex) depthTex.destroy(); dw=canvas.width; dh=canvas.height;
+          depthTex=device.createTexture({size:[dw,dh],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT}); }
+        lit.set(f.mvp,0); lit.set([0.45,0.85,0.35,0],16);
+        device.queue.writeBuffer(litUB,0,lit); device.queue.writeBuffer(unUB,0,f.mvp);
+        meshVB=ensure(meshVB,f.mesh.byteLength); lineVB=ensure(lineVB,f.lines.byteLength);
+        device.queue.writeBuffer(meshVB,0,f.mesh); device.queue.writeBuffer(lineVB,0,f.lines,0,f.lineVerts*7);
+        const enc=device.createCommandEncoder();
+        const pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:{r:0.02,g:0.027,b:0.05,a:1},loadOp:'clear',storeOp:'store'}],
+          depthStencilAttachment:{view:depthTex.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
+        pass.setPipeline(meshPipe); pass.setBindGroup(0,litBG); pass.setVertexBuffer(0,meshVB); pass.setIndexBuffer(idxBuf,'uint32'); pass.drawIndexed(idxCount);
+        pass.setPipeline(linePipe); pass.setBindGroup(0,unBG); pass.setVertexBuffer(0,lineVB); pass.draw(f.lineVerts);
+        pass.end(); device.queue.submit([enc.finish()]);
+      }};
+  }catch(e){ console.warn('WebGPU unavailable',e); return null; }
+}
+function makeWebGL2(canvas){
+  const gl=canvas.getContext('webgl2',{antialias:true}); if(!gl) return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o;};
+  const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p;};
+  const litP=prog(`#version 300 es
+    layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC;
+    uniform mat4 uM; out vec3 vN; out vec4 vC; void main(){gl_Position=uM*vec4(aP,1.0);vN=aN;vC=aC;}`,
+   `#version 300 es
+    precision mediump float; in vec3 vN; in vec4 vC; uniform vec3 uL; out vec4 o;
+    void main(){vec3 n=normalize(vN);vec3 l=normalize(uL);
+      float lit=0.32+0.78*max(dot(n,l),0.0)+0.25*pow(max(dot(n,normalize(l+vec3(0.0,1.0,0.0))),0.0),24.0);
+      o=vec4(vC.rgb*lit*vC.a,vC.a);}`);
+  const lineP=prog(`#version 300 es
+    layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; uniform mat4 uM; out vec4 vC;
+    void main(){gl_Position=uM*vec4(aP,1.0);vC=aC;}`,
+   `#version 300 es
+    precision mediump float; in vec4 vC; out vec4 o; void main(){o=vec4(vC.rgb*vC.a,vC.a);}`);
+  const uMl=gl.getUniformLocation(litP,'uM'), uL=gl.getUniformLocation(litP,'uL'), uMn=gl.getUniformLocation(lineP,'uM');
+  const vaoM=gl.createVertexArray(), vboM=gl.createBuffer(), ebo=gl.createBuffer();
+  gl.bindVertexArray(vaoM); gl.bindBuffer(gl.ARRAY_BUFFER,vboM);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);
+  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ebo);
+  const vaoL=gl.createVertexArray(), vboL=gl.createBuffer();
+  gl.bindVertexArray(vaoL); gl.bindBuffer(gl.ARRAY_BUFFER,vboL);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);
+  let idxCount=0;
+  return {name:'WebGL2',
+    setIndices(ix){ gl.bindVertexArray(vaoM); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ebo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW); idxCount=ix.length; },
+    draw(f){
+      if(!idxCount) return;
+      gl.viewport(0,0,canvas.width,canvas.height); gl.clearColor(0.02,0.027,0.05,1); gl.clearDepth(1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
+      gl.useProgram(litP); gl.bindVertexArray(vaoM); gl.bindBuffer(gl.ARRAY_BUFFER,vboM); gl.bufferData(gl.ARRAY_BUFFER,f.mesh,gl.DYNAMIC_DRAW);
+      gl.uniformMatrix4fv(uMl,false,f.mvp); gl.uniform3f(uL,0.45,0.85,0.35); gl.drawElements(gl.TRIANGLES,idxCount,gl.UNSIGNED_INT,0);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(lineP); gl.bindVertexArray(vaoL); gl.bindBuffer(gl.ARRAY_BUFFER,vboL); gl.bufferData(gl.ARRAY_BUFFER,f.lines.subarray(0,f.lineVerts*7),gl.DYNAMIC_DRAW);
+      gl.uniformMatrix4fv(uMn,false,f.mvp); gl.drawArrays(gl.LINES,0,f.lineVerts);
+    }};
+}
+async function ensureGPU(){
+  if(gpuTried) return; gpuTried=true;
+  let c=document.getElementById('c3d'); sizeCanvases();
+  backend=await makeWebGPU(c);
+  if(!backend){ c=freshCanvas(); sizeCanvases(); backend=makeWebGL2(c); }
+  $('gpuPills').style.display='block';
+  $('dGpu').classList.toggle('off',!(backend&&backend.name==='WebGPU')); $('dGl').classList.toggle('off',!(backend&&backend.name==='WebGL2'));
+  $('apiTag').textContent=backend?(backend.name==='WebGPU'?'WebGPU · hardware accelerated':'WebGL2 · fallback path'):'No GPU backend available in this browser';
+  syncIndices();
+}
+/* orbit controls on the stage container (survives the canvas swap) */
+(function(){
+  const v=$('view3d'); let drag=false,lx=0,ly=0;
+  v.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;st.autoRot=false;$('rotBtn').classList.remove('on');});
+  window.addEventListener('pointerup',()=>drag=false);
+  window.addEventListener('pointermove',e=>{if(!drag)return;st.rotY+=(e.clientX-lx)*0.005;st.rotX=Math.max(0.05,Math.min(1.5,st.rotX+(e.clientY-ly)*0.005));lx=e.clientX;ly=e.clientY;});
+  v.addEventListener('wheel',e=>{e.preventDefault();st.dist=Math.max(6,Math.min(24,st.dist*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+})();
+
+/* ---------- main loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(st.playing) T+=dt*st.speed;
+  const phase=2*Math.PI*T/OMEGA_PERIOD;
+  if(isT()){ advanceT(dt); if((tFrame%6)===0) drawDisp(); }
+  if(isB()) advanceB(dt);
+  if(st.tab==='f2d'||st.tab==='f3d') stepSweep(dt);
+  if(st.tab==='f2d') draw2D(phase);
+  else if(st.tab==='t2d') drawT();
+  else if(st.tab==='b2d') drawB();
+  else if((st.tab==='f3d'&&sol||st.tab==='t3d'&&tsim||st.tab==='b3d'&&bu) && backend && idxKind===(st.tab==='t3d'?'t':(st.tab==='b3d'?'b':'s'))){
+    if(st.autoRot) st.rotY+=0.0035;
+    let mesh,lines,lv;
+    if(st.tab==='f3d'){ fieldGrid(sol,st.mode,phase,hBuf); buildMesh(sol,hBuf,meshBuf); lv=buildLines(sol,phase,st.showDip,lineBuf); mesh=meshBuf; lines=lineBuf; }
+    else if(st.tab==='b3d'){ lv=buildHelix(); mesh=floorMesh; lines=lineBuf3; }
+    else { fillTMesh(); buildMesh(tFake,tH,tMeshBuf); lv=buildLines(tFake,0,false,tLineBuf); mesh=tMeshBuf; lines=tLineBuf; }
+    const c=document.getElementById('c3d'), P=m4(),V=m4(),M=m4();
+    m4persp(0.8,c.width/c.height,0.1,100,P); m4view(st.rotX,st.rotY,st.dist,V); m4mul(P,V,M);
+    backend.draw({mesh,lines,lineVerts:lv,mvp:M});
+  }
+  requestAnimationFrame(frame);
+}
+sizeCanvases(); restartT(); startSolve(); requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

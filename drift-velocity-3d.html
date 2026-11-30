@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/drift-velocity-3d.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Drift Velocity of Free Electrons — 3D Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#070a12;
+  --panel-bg: rgba(14,19,32,0.82);
+  --panel-border: rgba(120,170,220,0.16);
+  --text-main:#e7edf9;
+  --text-dim:#8b96ab;
+  --copper:#e8804f;
+  --cyan:#5ee1ff;
+  --brass:#f2c94c;
+  --ivory:#f2ead8;
+  --phosphor:#4dffa3;
+  --font-display:'Space Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--font-display);color:var(--text-main);-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+#app{position:relative;width:100vw;height:100vh;}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+
+.corner-bracket{position:absolute;width:22px;height:22px;border-color:rgba(140,180,220,0.28);pointer-events:none;z-index:3;}
+.corner-bracket.tl{top:10px;left:10px;border-top:2px solid;border-left:2px solid;}
+.corner-bracket.tr{top:10px;right:10px;border-top:2px solid;border-right:2px solid;}
+.corner-bracket.bl{bottom:10px;left:10px;border-bottom:2px solid;border-left:2px solid;}
+.corner-bracket.br{bottom:10px;right:10px;border-bottom:2px solid;border-right:2px solid;}
+
+#title-bar{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;padding:0 60px;animation:fadeIn .7s ease both;}
+#title-bar h1{font-size:1.05rem;margin:0;font-weight:600;letter-spacing:.3px;color:#f2f6ff;}
+#title-bar p{margin:4px 0 0;font-size:.72rem;color:var(--text-dim);}
+
+#labels3d{position:absolute;inset:0;pointer-events:none;z-index:4;}
+#tap-feedback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.6);font-size:3.4rem;color:#f2f6ff;text-shadow:0 2px 18px rgba(0,0,0,0.65);opacity:0;pointer-events:none;z-index:8;}
+#tap-feedback.show{animation:tapPulse .55s ease-out;}
+@keyframes tapPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.6);}18%{opacity:.9;transform:translate(-50%,-50%) scale(1.08);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2);}}
+.label3d{position:absolute;top:0;left:0;font-family:var(--font-mono);font-size:.8rem;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(7,10,18,0.6);white-space:nowrap;}
+#lbl-neg{color:#4fa8ff;}
+#lbl-pos{color:var(--copper);}
+#lbl-field{color:var(--brass);}
+#lbl-current{color:var(--ivory);}
+#lbl-drift{color:var(--phosphor);}
+
+#panel-toggle{position:absolute;top:14px;right:14px;z-index:10;width:40px;height:40px;border-radius:50%;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--text-main);font-size:1.05rem;cursor:pointer;display:none;align-items:center;justify-content:center;}
+
+#hud-panels{position:absolute;inset:0;pointer-events:none;z-index:6;animation:fadeIn .7s ease both;animation-delay:.1s;}
+.hud-panel{position:absolute;pointer-events:auto;background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:14px;padding:14px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:270px;overflow-wrap:break-word;}
+.hud-panel h2{font-family:var(--font-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-dim);margin:0 0 10px;font-weight:700;}
+
+#panel-controls{top:66px;left:14px;}
+#panel-legend{bottom:14px;left:14px;max-width:225px;}
+#panel-readout{top:66px;right:14px;}
+#panel-equations{bottom:14px;right:14px;max-width:290px;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;cursor:pointer;font-size:.85rem;}
+.toggle-row input{position:absolute;opacity:0;width:0;height:0;}
+.toggle-track{width:38px;height:20px;border-radius:12px;background:rgba(255,255,255,0.12);position:relative;transition:background .2s;flex-shrink:0;}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--text-dim);transition:transform .2s,background .2s;}
+.toggle-row input:checked + .toggle-track{background:rgba(94,225,255,0.35);}
+.toggle-row input:checked + .toggle-track .toggle-thumb{transform:translateX(18px);background:var(--cyan);}
+
+.control-row{margin-bottom:12px;}
+.control-row label{display:block;font-size:.78rem;color:#c3cde0;margin-bottom:5px;}
+.control-row label span{font-family:var(--font-mono);font-weight:700;}
+#val-current{color:var(--ivory);}
+#val-area{color:var(--copper);}
+input[type=range]{width:100%;accent-color:var(--cyan);}
+select{width:100%;appearance:none;-webkit-appearance:none;background:rgba(255,255,255,0.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b96ab'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid rgba(255,255,255,0.14);color:var(--text-main);padding:7px 28px 7px 9px;border-radius:8px;font-size:.8rem;font-family:var(--font-display);}
+.button-row{display:flex;gap:8px;margin-top:13px;}
+.button-row button{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--panel-border);background:rgba(94,225,255,0.08);color:var(--text-main);font-size:.76rem;font-family:var(--font-display);cursor:pointer;}
+.button-row button:hover{background:rgba(94,225,255,0.18);}
+.mode-row{display:flex;gap:6px;}
+.mode-btn{flex:1;padding:7px 6px;border-radius:8px;border:1px solid var(--panel-border);background:rgba(255,255,255,0.04);color:var(--text-dim);font-size:.74rem;font-family:var(--font-display);cursor:pointer;}
+.mode-btn:hover{background:rgba(255,255,255,0.09);}
+.mode-btn.active{background:rgba(94,225,255,0.2);color:var(--text-main);border-color:rgba(94,225,255,0.4);}
+.mode-btn.retrace-btn{flex:0 0 34px;font-size:.9rem;}
+#trace-stats{display:none;margin-top:4px;}
+.button-row button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+.hint{margin:11px 0 0;font-size:.67rem;color:#5c6779;}
+
+.readout-row{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.readout-row span:first-child{color:var(--text-dim);}
+.readout-row span:last-child{font-family:var(--font-mono);text-align:right;}
+.hl{color:var(--phosphor);font-family:var(--font-mono);font-weight:700;}
+.note{font-size:.71rem;color:var(--text-dim);margin:10px 0 0;line-height:1.45;}
+
+.equation-block{margin-bottom:14px;}
+.equation-block:last-child{margin-bottom:0;}
+.equation{font-family:'Cambria Math','STIX Two Math',Georgia,serif;font-size:1.05rem;color:#f2f6ff;}
+.equation-derived{font-family:var(--font-display);font-size:.72rem;color:var(--text-dim);margin-top:6px;line-height:1.5;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.85em;}
+.frac .num{border-bottom:1.3px solid currentColor;padding:0 3px 1px;}
+.frac .den{padding:1px 3px 0;}
+
+.legend-row{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#c3cde0;margin-bottom:7px;}
+.legend-row:last-child{margin-bottom:0;}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.dot-electron{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.dot-ion{background:var(--copper);}
+.swatch{width:14px;height:3px;border-radius:2px;flex-shrink:0;}
+.swatch-field{background:var(--brass);}
+.swatch-current{background:var(--ivory);}
+.swatch-drift{background:var(--phosphor);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+@media (max-width:760px){
+  #panel-toggle{display:flex;}
+  #hud-panels{top:auto;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:14px;padding-bottom:22px;max-height:64vh;overflow-y:auto;background:linear-gradient(180deg, rgba(7,10,18,0) 0%, rgba(7,10,18,0.88) 14%, rgba(7,10,18,0.94) 100%);transform:translateY(100%);transition:transform .28s ease;}
+  #hud-panels.drawer-open{transform:translateY(0);}
+  .hud-panel{position:static;max-width:none;width:100%;}
+  #title-bar{padding:0 54px;}
+  #title-bar h1{font-size:.9rem;}
+  #title-bar p{display:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  #hud-panels,#title-bar{animation:none;}
+  #hud-panels{transition:none;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <div class="corner-bracket tl"></div>
+  <div class="corner-bracket tr"></div>
+  <div class="corner-bracket bl"></div>
+  <div class="corner-bracket br"></div>
+
+  <div id="labels3d">
+    <div class="label3d" id="lbl-neg">−</div>
+    <div class="label3d" id="lbl-pos">+</div>
+    <div class="label3d" id="lbl-field">E</div>
+    <div class="label3d" id="lbl-current">I</div>
+    <div class="label3d" id="lbl-drift">v_d</div>
+  </div>
+
+  <div id="title-bar">
+    <h1>Drift Velocity of Free Electrons</h1>
+    <p>Random thermal motion plus a tiny field-driven drift, inside a current-carrying conductor</p>
+  </div>
+
+  <div id="tap-feedback"></div>
+
+  <button id="panel-toggle" aria-label="Toggle panels">⚙</button>
+
+  <div id="hud-panels">
+    <section class="hud-panel" id="panel-controls">
+      <h2>Controls</h2>
+      <label class="toggle-row">
+        <span>Current</span>
+        <input type="checkbox" id="toggle-current" checked>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>
+      <div class="control-row">
+        <label for="slider-current">Current, I — <span id="val-current">2.0</span> A</label>
+        <input type="range" id="slider-current" min="0.5" max="6" step="0.1" value="2.0">
+      </div>
+      <div class="control-row">
+        <label for="slider-area">Cross-section, A — <span id="val-area">1.0</span> mm²</label>
+        <input type="range" id="slider-area" min="0.3" max="3" step="0.1" value="1.0">
+      </div>
+      <div class="control-row">
+        <label for="slider-layers">Lattice layers — <span id="val-layers">10</span></label>
+        <input type="range" id="slider-layers" min="5" max="24" step="1" value="10">
+      </div>
+      <div class="control-row">
+        <label for="slider-temp">Temperature / purity — <span id="val-temp">1.0</span>×</label>
+        <input type="range" id="slider-temp" min="0.4" max="2.5" step="0.1" value="1.0">
+      </div>
+      <div class="control-row">
+        <label for="select-material">Material</label>
+        <select id="select-material">
+          <option value="copper" selected>Copper</option>
+          <option value="aluminum">Aluminum</option>
+          <option value="silver">Silver</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <label>View mode</label>
+        <div class="mode-row">
+          <button class="mode-btn active" id="mode-swarm" type="button">Swarm</button>
+          <button class="mode-btn" id="mode-trace" type="button">Trace one</button>
+          <button class="mode-btn retrace-btn" id="btn-retrace" type="button" title="Pick a new electron to trace" style="display:none;">⟳</button>
+        </div>
+      </div>
+      <div class="button-row">
+        <button id="btn-play" type="button">Pause</button>
+        <button id="btn-reset" type="button">Reset view</button>
+      </div>
+      <p class="hint">Drag to rotate · scroll or pinch to zoom</p>
+    </section>
+
+    <section class="hud-panel" id="panel-readout">
+      <h2>Live values</h2>
+      <div class="readout-row"><span>Material</span><span id="ro-material">Copper</span></div>
+      <div class="readout-row"><span>Electron density, n</span><span id="ro-n">—</span></div>
+      <div class="readout-row"><span>Electrons shown</span><span id="ro-ecount">—</span></div>
+      <div class="readout-row"><span>Lattice atoms shown</span><span id="ro-ioncount">—</span></div>
+      <div class="readout-row"><span>Drift velocity, v_d</span><span id="ro-vd">—</span></div>
+      <div class="readout-row"><span>vs. thermal speed</span><span id="ro-ratio">—</span></div>
+      <div class="readout-row"><span>vs. a garden snail</span><span id="ro-snail">—</span></div>
+      <p class="note" id="ro-note"></p>
+      <p class="note">Despite this slow drift, a bulb lights up almost instantly — it's the electric field, not the electrons, that races through the wire near light-speed.</p>
+      <div id="trace-stats">
+        <div class="readout-row"><span>Tracing</span><span id="tr-index">—</span></div>
+        <div class="readout-row"><span>Elapsed</span><span id="tr-time">—</span></div>
+        <div class="readout-row"><span>Collisions</span><span id="tr-collisions">—</span></div>
+        <div class="readout-row"><span>Path traveled / net</span><span id="tr-path">—</span></div>
+        <p class="note" id="tr-note">Trail fades with age — shows the actual zig-zag path, not a straight line back to start</p>
+      </div>
+    </section>
+
+    <section class="hud-panel" id="panel-equations">
+      <h2>Key equations</h2>
+      <div class="equation-block">
+        <div class="equation">I&nbsp;=&nbsp;n A e v<sub>d</sub></div>
+        <p class="equation-derived" id="eq-vd-value"></p>
+      </div>
+      <div class="equation-block">
+        <div class="equation">v<sub>after</sub>&nbsp;=&nbsp;v<sub>before</sub>&nbsp;+&nbsp;aτ</div>
+        <p class="equation-derived">Average over the swarm: ⟨v<sub>random</sub>⟩ = <span class="hl">0</span> — even with the field on, only the aτ term survives. Since a = −eE/m, drift points opposite E, toward the +.</p>
+      </div>
+      <div class="equation-block">
+        <div class="equation">v<sub>d</sub>&nbsp;=&nbsp;<span class="frac"><span class="num">eEτ</span><span class="den">m</span></span></div>
+        <p class="equation-derived" id="eq-e-value"></p>
+      </div>
+    </section>
+
+    <section class="hud-panel" id="panel-legend">
+      <h2>Legend</h2>
+      <div class="legend-row"><span class="dot dot-electron"></span> Free electrons — drift toward +</div>
+      <div class="legend-row"><span class="dot dot-ion"></span> Lattice ions — fixed, positive</div>
+      <div class="legend-row"><span class="swatch swatch-field"></span> E — electric field</div>
+      <div class="legend-row"><span class="swatch swatch-current"></span> I — conventional current</div>
+      <div class="legend-row"><span class="swatch swatch-drift"></span> v_d — drift (exaggerated)</div>
+    </section>
+  </div>
+</div>
+
+<script>
+if (typeof THREE === 'undefined') {
+  document.getElementById('app').innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;font-family:sans-serif;color:#e7edf9;">Could not load the 3D library (Three.js). Check your internet connection and reload the page.</div>';
+} else {
+  init();
+}
+
+function init(){
+  // ---------- constants ----------
+  var MATERIALS = {
+    copper:   { label:'Copper',   n:8.5e28, ionColor:0xe8804f, ionEmissive:0x8a3a1c, visualMult:1.0 },
+    aluminum: { label:'Aluminum', n:6.0e28, ionColor:0xc4cad2, ionEmissive:0x3a3f45, visualMult:1.3 },
+    silver:   { label:'Silver',   n:5.9e28, ionColor:0xeceef2, ionEmissive:0x55585e, visualMult:1.5 }
+  };
+  var E_CHARGE = 1.602176634e-19;
+  var M_ELECTRON = 9.1093837015e-31;
+  var TAU_REPRESENTATIVE = 2.5e-14;
+  var THERMAL_SPEED_REAL = 1.0e5;
+  var SNAIL_SPEED_REAL = 0.01;
+  var BASE_RADIUS = 0.5;
+  var TUBE_LENGTH = 6;
+  var TUBE_HALF = TUBE_LENGTH/2;
+  var THERMAL_SPEED_WORLD = 2.2;
+  var MEAN_FREE_TIME_BASE = 0.45;
+  var DRIFT_FRAC_MAX = 0.55;
+  var VD_REF = 2.0/(MATERIALS.copper.n*1e-6*E_CHARGE);
+  var ELECTRON_COUNT = 70;
+  var SPARK_COUNT = 14;
+  var SPARK_LIFE = 0.22;
+  var SPARK_TRIGGER_PROB = 0.15;
+  var TRAIL_MAX_POINTS = 400;
+  var LAYERS_MIN = 5;
+  var LAYERS_MAX = 24;
+  var LAYERS_DEFAULT = 10;
+  var TEMP_DEFAULT = 1.0;
+
+  var state = { currentOn:true, current:2.0, area:1.0, material:'copper', playing:true, mode:'swarm', layers:LAYERS_DEFAULT, temp:TEMP_DEFAULT };
+  var meanFreeTimeVisual = MEAN_FREE_TIME_BASE;
+  var tubeRadius = BASE_RADIUS;
+  var currentDriftWorld = 0;
+  var tracedIndex = 0;
+  var trailPoints = [];
+  var traceStartPos = new THREE.Vector3();
+  var traceStartTime = 0;
+  var traceTotalPathLength = 0;
+  var traceCollisionCount = 0;
+  var activeElectronCount = ELECTRON_COUNT;
+
+  // ---------- renderer / scene / camera ----------
+  var canvasEl = document.getElementById('scene');
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070a12);
+  var camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+  var renderer = new THREE.WebGLRenderer({ canvas:canvasEl, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+
+  function resize(){
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w,h);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  scene.add(new THREE.AmbientLight(0x8fa8c9, 0.55));
+  var keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+  keyLight.position.set(6,9,7);
+  scene.add(keyLight);
+  var fillLight = new THREE.DirectionalLight(0x6fa8ff, 0.35);
+  fillLight.position.set(-6,-3,-5);
+  scene.add(fillLight);
+
+  // ---------- starfield ----------
+  (function buildStars(){
+    var count = 400;
+    var geo = new THREE.BufferGeometry();
+    var pos = new Float32Array(count*3);
+    for (var i=0;i<count;i++){
+      var r = 30+Math.random()*40;
+      var theta = Math.random()*Math.PI*2;
+      var phi = Math.acos(2*Math.random()-1);
+      pos[i*3]   = r*Math.sin(phi)*Math.cos(theta);
+      pos[i*3+1] = r*Math.sin(phi)*Math.sin(theta);
+      pos[i*3+2] = r*Math.cos(phi);
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    var mat = new THREE.PointsMaterial({ color:0x7a94b8, size:0.15, transparent:true, opacity:0.5 });
+    scene.add(new THREE.Points(geo,mat));
+  })();
+
+  // ---------- conductor tube + terminal caps ----------
+  var tubeGeo = new THREE.CylinderGeometry(1,1,TUBE_LENGTH,28,1,true);
+  var tubeMat = new THREE.MeshBasicMaterial({ color:0x3fa9d0, wireframe:true, transparent:true, opacity:0.32 });
+  var tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+  tubeMesh.rotation.z = Math.PI/2;
+  scene.add(tubeMesh);
+
+  var capGeo = new THREE.CircleGeometry(1,32);
+  var capNegMat = new THREE.MeshBasicMaterial({ color:0x4fa8ff, transparent:true, opacity:0.85, side:THREE.DoubleSide });
+  var capPosMat = new THREE.MeshBasicMaterial({ color:0xe8804f, transparent:true, opacity:0.85, side:THREE.DoubleSide });
+  var capNeg = new THREE.Mesh(capGeo, capNegMat);
+  capNeg.position.set(-TUBE_HALF,0,0);
+  capNeg.rotation.y = Math.PI/2;
+  scene.add(capNeg);
+  var capPos = new THREE.Mesh(capGeo, capPosMat);
+  capPos.position.set(TUBE_HALF,0,0);
+  capPos.rotation.y = Math.PI/2;
+  scene.add(capPos);
+
+  // ---------- lattice ions (alternating layers) ----------
+  var LATTICE_CELL_SIZE = 0.167;
+  function buildLatticePattern(offY, offZ, radius){
+    var gridN = Math.max(1, Math.round(radius/LATTICE_CELL_SIZE));
+    var pts = [];
+    for (var iy=-gridN; iy<=gridN; iy++){
+      for (var iz=-gridN; iz<=gridN; iz++){
+        var y = iy*LATTICE_CELL_SIZE+offY, z = iz*LATTICE_CELL_SIZE+offZ;
+        var rr = Math.sqrt(y*y+z*z);
+        if (rr<=radius*1.03) pts.push({ rFrac:Math.min(rr/radius,1), angle:Math.atan2(z,y) });
+      }
+    }
+    return pts;
+  }
+
+  var ionDataA = [], ionDataB = [];
+  function buildIonData(numLayers){
+    var patternA = buildLatticePattern(0,0,tubeRadius);
+    var patternB = buildLatticePattern(LATTICE_CELL_SIZE*0.5, LATTICE_CELL_SIZE*0.5, tubeRadius);
+    ionDataA = []; ionDataB = [];
+    for (var il=0; il<=numLayers; il++){
+      var ix = -TUBE_HALF + il*(TUBE_LENGTH/numLayers);
+      var odd = (il%2===1);
+      var pattern = odd ? patternB : patternA;
+      var target = odd ? ionDataB : ionDataA;
+      for (var lp=0; lp<pattern.length; lp++){
+        target.push({ x:ix, rFrac:pattern[lp].rFrac, angle:pattern[lp].angle });
+      }
+    }
+  }
+
+  var ionGeo = new THREE.SphereGeometry(0.055,8,8);
+  var ionGlowGeo = new THREE.SphereGeometry(0.095,8,8);
+  var ionMatA = new THREE.MeshStandardMaterial({ color:0xe8804f, emissive:0x8a3a1c, emissiveIntensity:0.65, roughness:0.5, metalness:0.2 });
+  var ionMatB = new THREE.MeshStandardMaterial({ color:0xe8804f, emissive:0x8a3a1c, emissiveIntensity:0.65, roughness:0.5, metalness:0.2 });
+  var ionGlowMatA = new THREE.MeshBasicMaterial({ color:0xe8804f, transparent:true, opacity:0.2, blending:THREE.AdditiveBlending, depthWrite:false });
+  var ionGlowMatB = new THREE.MeshBasicMaterial({ color:0xe8804f, transparent:true, opacity:0.2, blending:THREE.AdditiveBlending, depthWrite:false });
+  var ionsMeshA=null, ionsMeshB=null, ionGlowMeshA=null, ionGlowMeshB=null;
+
+  function rebuildIonMeshes(){
+    if (ionsMeshA) scene.remove(ionsMeshA);
+    if (ionsMeshB) scene.remove(ionsMeshB);
+    if (ionGlowMeshA) scene.remove(ionGlowMeshA);
+    if (ionGlowMeshB) scene.remove(ionGlowMeshB);
+    ionsMeshA = new THREE.InstancedMesh(ionGeo, ionMatA, Math.max(1,ionDataA.length));
+    ionsMeshB = new THREE.InstancedMesh(ionGeo, ionMatB, Math.max(1,ionDataB.length));
+    ionGlowMeshA = new THREE.InstancedMesh(ionGlowGeo, ionGlowMatA, Math.max(1,ionDataA.length));
+    ionGlowMeshB = new THREE.InstancedMesh(ionGlowGeo, ionGlowMatB, Math.max(1,ionDataB.length));
+    scene.add(ionsMeshA); scene.add(ionsMeshB); scene.add(ionGlowMeshA); scene.add(ionGlowMeshB);
+    layoutIons();
+  }
+
+  function layoutIons(){
+    var m = new THREE.Matrix4();
+    var i, d, rad;
+    for (i=0;i<ionDataA.length;i++){
+      d = ionDataA[i]; rad = d.rFrac*tubeRadius;
+      m.makeTranslation(d.x, rad*Math.cos(d.angle), rad*Math.sin(d.angle));
+      ionsMeshA.setMatrixAt(i,m);
+      ionGlowMeshA.setMatrixAt(i,m);
+    }
+    ionsMeshA.instanceMatrix.needsUpdate = true;
+    ionGlowMeshA.instanceMatrix.needsUpdate = true;
+    for (i=0;i<ionDataB.length;i++){
+      d = ionDataB[i]; rad = d.rFrac*tubeRadius;
+      m.makeTranslation(d.x, rad*Math.cos(d.angle), rad*Math.sin(d.angle));
+      ionsMeshB.setMatrixAt(i,m);
+      ionGlowMeshB.setMatrixAt(i,m);
+    }
+    ionsMeshB.instanceMatrix.needsUpdate = true;
+    ionGlowMeshB.instanceMatrix.needsUpdate = true;
+  }
+
+  function applyMaterialVisuals(){
+    var m = MATERIALS[state.material];
+    ionMatA.color.setHex(m.ionColor);
+    ionMatA.emissive.setHex(m.ionEmissive);
+    ionMatB.color.setHex(m.ionColor);
+    ionMatB.color.multiplyScalar(0.55);
+    ionMatB.emissive.setHex(m.ionEmissive);
+    ionMatB.emissive.multiplyScalar(0.55);
+    ionGlowMatA.color.setHex(m.ionColor);
+    ionGlowMatB.color.setHex(m.ionColor);
+    ionGlowMatB.color.multiplyScalar(0.55);
+    capPosMat.color.setHex(m.ionColor);
+    activeElectronCount = Math.max(8, Math.round(ELECTRON_COUNT*(m.n/MATERIALS.copper.n)));
+  }
+
+  // ---------- free electrons ----------
+  var electronGeo = new THREE.SphereGeometry(0.075,10,10);
+  var electronMat = new THREE.MeshStandardMaterial({ color:0x5ee1ff, emissive:0x1fb8e0, emissiveIntensity:1.05, roughness:0.3, metalness:0.1 });
+  var electronsMesh = new THREE.InstancedMesh(electronGeo, electronMat, ELECTRON_COUNT);
+  scene.add(electronsMesh);
+
+  var glowGeo = new THREE.SphereGeometry(0.16,8,8);
+  var glowMat = new THREE.MeshBasicMaterial({ color:0x5ee1ff, transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false });
+  var glowMesh = new THREE.InstancedMesh(glowGeo, glowMat, ELECTRON_COUNT);
+  scene.add(glowMesh);
+
+  function randomUnitVector(){
+    var z = Math.random()*2-1;
+    var t = Math.random()*Math.PI*2;
+    var r = Math.sqrt(Math.max(0,1-z*z));
+    return new THREE.Vector3(r*Math.cos(t), r*Math.sin(t), z);
+  }
+  function spawnElectron(){
+    var x = (Math.random()*2-1)*TUBE_HALF;
+    var rr = tubeRadius*0.85*Math.sqrt(Math.random());
+    var ang = Math.random()*Math.PI*2;
+    var y = rr*Math.cos(ang), z = rr*Math.sin(ang);
+    var speed = THERMAL_SPEED_WORLD*(0.85+Math.random()*0.3);
+    return {
+      pos: new THREE.Vector3(x,y,z),
+      vel: randomUnitVector().multiplyScalar(speed),
+      nextCollision: -MEAN_FREE_TIME_BASE*Math.log(Math.random())
+    };
+  }
+  var electronData = [];
+  for (var ei=0; ei<ELECTRON_COUNT; ei++) electronData.push(spawnElectron());
+
+  // ---------- collision sparks (signature detail) ----------
+  var sparkGeo = new THREE.SphereGeometry(0.09,8,8);
+  var sparks = [];
+  for (var si=0; si<SPARK_COUNT; si++){
+    var sMat = new THREE.MeshBasicMaterial({ color:0xfff4e0, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+    var sMesh = new THREE.Mesh(sparkGeo, sMat);
+    sMesh.visible = false;
+    scene.add(sMesh);
+    sparks.push({ mesh:sMesh, life:0 });
+  }
+  var sparkCursor = 0;
+  function triggerSpark(pos){
+    var s = sparks[sparkCursor];
+    sparkCursor = (sparkCursor+1)%SPARK_COUNT;
+    s.mesh.position.copy(pos);
+    s.life = SPARK_LIFE;
+    s.mesh.visible = true;
+    s.mesh.scale.setScalar(1);
+    s.mesh.material.opacity = 0.9;
+  }
+  function updateSparks(dt){
+    for (var i=0;i<SPARK_COUNT;i++){
+      var s = sparks[i];
+      if (s.life>0){
+        s.life -= dt;
+        var t = Math.max(0, s.life/SPARK_LIFE);
+        s.mesh.material.opacity = 0.9*t;
+        s.mesh.scale.setScalar(1+(1-t)*2.2);
+        if (s.life<=0) s.mesh.visible = false;
+      }
+    }
+  }
+
+  // ---------- single-electron trace mode ----------
+  var trailGeo = new THREE.BufferGeometry();
+  var trailPosArr = new Float32Array(TRAIL_MAX_POINTS*3);
+  var trailColArr = new Float32Array(TRAIL_MAX_POINTS*3);
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPosArr,3));
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(trailColArr,3));
+  trailGeo.setDrawRange(0,0);
+  var trailMat = new THREE.LineBasicMaterial({ vertexColors:true, transparent:true, opacity:0.95 });
+  var trailLine = new THREE.Line(trailGeo, trailMat);
+  trailLine.visible = false;
+  scene.add(trailLine);
+
+  function updateTrailGeometry(){
+    var n = trailPoints.length;
+    var posAttr = trailGeo.attributes.position;
+    var colAttr = trailGeo.attributes.color;
+    for (var i=0;i<n;i++){
+      posAttr.array[i*3]   = trailPoints[i].x;
+      posAttr.array[i*3+1] = trailPoints[i].y;
+      posAttr.array[i*3+2] = trailPoints[i].z;
+      var t = n>1 ? i/(n-1) : 1;
+      var fade = 0.15+0.85*t;
+      colAttr.array[i*3]   = 0.302*fade;
+      colAttr.array[i*3+1] = 1.0*fade;
+      colAttr.array[i*3+2] = 0.639*fade;
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    trailGeo.setDrawRange(0,n);
+    if (n>1) trailGeo.computeBoundingSphere();
+  }
+
+  function updateTraceReadout(curPos){
+    var netDist = traceStartPos.distanceTo(curPos);
+    var elapsed = Math.max(0, clock.elapsedTime-traceStartTime);
+    var pathTL = traceTotalPathLength/TUBE_LENGTH;
+    var netTL = netDist/TUBE_LENGTH;
+    var pct = pathTL>0.0005 ? (netTL/pathTL*100) : 0;
+    document.getElementById('tr-index').textContent = 'electron #'+(tracedIndex+1);
+    document.getElementById('tr-time').textContent = elapsed.toFixed(1)+' s';
+    document.getElementById('tr-collisions').textContent = String(traceCollisionCount);
+    document.getElementById('tr-path').textContent = pathTL.toFixed(2)+' / '+netTL.toFixed(2)+' ('+pct.toFixed(0)+'%)';
+  }
+
+  function startNewTrace(){
+    tracedIndex = Math.floor(Math.random()*ELECTRON_COUNT);
+    trailPoints = [];
+    traceTotalPathLength = 0;
+    traceCollisionCount = 0;
+    traceStartTime = clock.elapsedTime;
+    traceStartPos.copy(electronData[tracedIndex].pos);
+  }
+
+  function updateTrace(){
+    if (state.mode!=='trace') return;
+    var e = electronData[tracedIndex];
+    var last = trailPoints.length ? trailPoints[trailPoints.length-1] : null;
+    if (last && Math.abs(e.pos.x-last.x)>TUBE_HALF){
+      trailPoints = [];
+      traceStartPos.copy(e.pos);
+      traceStartTime = clock.elapsedTime;
+      traceTotalPathLength = 0;
+      traceCollisionCount = 0;
+      last = null;
+    }
+    if (last) traceTotalPathLength += last.distanceTo(e.pos);
+    trailPoints.push(e.pos.clone());
+    if (trailPoints.length>TRAIL_MAX_POINTS) trailPoints.shift();
+    updateTrailGeometry();
+    updateTraceReadout(e.pos);
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    document.getElementById('mode-swarm').classList.toggle('active', mode==='swarm');
+    document.getElementById('mode-trace').classList.toggle('active', mode==='trace');
+    document.getElementById('btn-retrace').style.display = mode==='trace' ? 'inline-block' : 'none';
+    document.getElementById('trace-stats').style.display = mode==='trace' ? 'block' : 'none';
+    trailLine.visible = (mode==='trace');
+    if (mode==='trace') startNewTrace();
+  }
+
+  // ---------- battery + wires ----------
+  function makeWire(points, color){
+    var geo = new THREE.BufferGeometry().setFromPoints(points);
+    var mat = new THREE.LineBasicMaterial({ color:color, transparent:true, opacity:0.6 });
+    return new THREE.Line(geo, mat);
+  }
+  scene.add(makeWire([
+    new THREE.Vector3(-TUBE_HALF,0,0),
+    new THREE.Vector3(-TUBE_HALF,2.3,0),
+    new THREE.Vector3(-0.22,2.3,0)
+  ], 0x5c7a99));
+  scene.add(makeWire([
+    new THREE.Vector3(TUBE_HALF,0,0),
+    new THREE.Vector3(TUBE_HALF,2.3,0),
+    new THREE.Vector3(0.22,2.3,0)
+  ], 0x5c7a99));
+
+  var plateNeg = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4,0.32,0.4),
+    new THREE.MeshStandardMaterial({ color:0x4fa8ff, emissive:0x1c4a72, emissiveIntensity:0.4 })
+  );
+  plateNeg.position.set(-0.22,2.3,0);
+  scene.add(plateNeg);
+
+  var platePos = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16,0.62,0.4),
+    new THREE.MeshStandardMaterial({ color:0xe8804f, emissive:0x7a3414, emissiveIntensity:0.4 })
+  );
+  platePos.position.set(0.22,2.3,0);
+  scene.add(platePos);
+
+  // ---------- E / I / drift arrows ----------
+  var fieldArrows = [], currentArrows = [];
+  [-2,0,2].forEach(function(x){
+    var fa = new THREE.ArrowHelper(new THREE.Vector3(-1,0,0), new THREE.Vector3(x+0.55,1.15,0), 1.1, 0xf2c94c, 0.32, 0.16);
+    scene.add(fa); fieldArrows.push(fa);
+    var ca = new THREE.ArrowHelper(new THREE.Vector3(-1,0,0), new THREE.Vector3(x+0.55,-1.15,0), 1.1, 0xf2ead8, 0.32, 0.16);
+    scene.add(ca); currentArrows.push(ca);
+  });
+  var driftArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(-0.55,0,1.3), 1.1, 0x4dffa3, 0.3, 0.15);
+  scene.add(driftArrow);
+
+  function applyArrowVisibility(){
+    fieldArrows.forEach(function(a){ a.visible = state.currentOn; });
+    currentArrows.forEach(function(a){ a.visible = state.currentOn; });
+    driftArrow.visible = state.currentOn;
+  }
+  applyArrowVisibility();
+
+  function updateDriftArrowScale(vd){
+    var ratio = vd/VD_REF;
+    var len = clamp(0.5+0.9*ratio, 0.5, 2.0);
+    driftArrow.setLength(len, len*0.27, len*0.14);
+  }
+
+  // ---------- radius-dependent layout ----------
+  function applyTubeRadius(){
+    tubeMesh.scale.set(tubeRadius,1,tubeRadius);
+    capNeg.scale.set(tubeRadius*1.05, tubeRadius*1.05, 1);
+    capPos.scale.set(tubeRadius*1.05, tubeRadius*1.05, 1);
+    layoutIons();
+  }
+  buildIonData(state.layers);
+  rebuildIonMeshes();
+  applyTubeRadius();
+  applyMaterialVisuals();
+
+  // ---------- camera orbit controls ----------
+  var camState = { theta: THREE.MathUtils.degToRad(35), phi: THREE.MathUtils.degToRad(18), radius: 9 };
+  var lastInteractionTime = performance.now();
+  var IDLE_AUTOROTATE_MS = 5000;
+  var AUTOROTATE_SPEED = 0.06;
+  var prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function markInteraction(){ lastInteractionTime = performance.now(); }
+  function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
+  function updateCamera(){
+    var theta = camState.theta, phi = camState.phi, radius = camState.radius;
+    camera.position.set(
+      radius*Math.cos(phi)*Math.sin(theta),
+      radius*Math.sin(phi),
+      radius*Math.cos(phi)*Math.cos(theta)
+    );
+    camera.lookAt(0,0,0);
+  }
+
+  var activePointers = new Map();
+  var lastPinchDist = null;
+  var tapCandidate = null;
+  var TAP_MAX_DIST = 12;
+  var TAP_MAX_TIME = 350;
+  canvasEl.style.touchAction = 'none';
+  canvasEl.addEventListener('contextmenu', function(ev){ ev.preventDefault(); });
+  canvasEl.addEventListener('pointerdown', function(ev){
+    markInteraction();
+    tapCandidate = (activePointers.size===0) ? { pointerId:ev.pointerId, x:ev.clientX, y:ev.clientY, t:performance.now() } : null;
+    activePointers.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
+    canvasEl.setPointerCapture(ev.pointerId);
+  });
+  canvasEl.addEventListener('pointermove', function(ev){
+    if (!activePointers.has(ev.pointerId)) return;
+    markInteraction();
+    var prev = activePointers.get(ev.pointerId);
+    var cur = { x:ev.clientX, y:ev.clientY };
+    activePointers.set(ev.pointerId, cur);
+
+    if (tapCandidate && ev.pointerId===tapCandidate.pointerId){
+      if (Math.hypot(cur.x-tapCandidate.x, cur.y-tapCandidate.y) > TAP_MAX_DIST) tapCandidate = null;
+    }
+
+    if (activePointers.size===2){
+      var pts = Array.from(activePointers.values());
+      var dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if (lastPinchDist!==null){
+        var delta = dist-lastPinchDist;
+        camState.radius = clamp(camState.radius - delta*0.02, 4, 18);
+      }
+      lastPinchDist = dist;
+    } else if (activePointers.size===1){
+      var dx = cur.x-prev.x, dy = cur.y-prev.y;
+      camState.theta -= dx*0.006;
+      camState.phi = clamp(camState.phi - dy*0.006, THREE.MathUtils.degToRad(-75), THREE.MathUtils.degToRad(80));
+      lastPinchDist = null;
+    }
+  });
+  function endPointer(ev){
+    activePointers.delete(ev.pointerId);
+    if (activePointers.size<2) lastPinchDist = null;
+  }
+  canvasEl.addEventListener('pointerup', function(ev){
+    if (tapCandidate && ev.pointerId===tapCandidate.pointerId && performance.now()-tapCandidate.t<=TAP_MAX_TIME){
+      togglePlaying();
+    }
+    tapCandidate = null;
+    endPointer(ev);
+  });
+  canvasEl.addEventListener('pointercancel', function(ev){ tapCandidate=null; endPointer(ev); });
+  canvasEl.addEventListener('pointerleave', function(ev){ tapCandidate=null; endPointer(ev); });
+  canvasEl.addEventListener('wheel', function(ev){
+    ev.preventDefault();
+    markInteraction();
+    camState.radius = clamp(camState.radius + ev.deltaY*0.01, 4, 18);
+  }, { passive:false });
+
+  window.addEventListener('keydown', function(ev){
+    var tag = ev.target && ev.target.tagName;
+    if (tag==='INPUT'||tag==='SELECT'||tag==='BUTTON'||tag==='TEXTAREA') return;
+    if (ev.code==='Space'){
+      ev.preventDefault();
+      togglePlaying();
+    } else if (ev.code==='ArrowLeft'){
+      markInteraction();
+      camState.theta -= 0.12;
+    } else if (ev.code==='ArrowRight'){
+      markInteraction();
+      camState.theta += 0.12;
+    } else if (ev.code==='ArrowUp'){
+      markInteraction();
+      camState.phi = clamp(camState.phi+0.08, THREE.MathUtils.degToRad(-75), THREE.MathUtils.degToRad(80));
+    } else if (ev.code==='ArrowDown'){
+      markInteraction();
+      camState.phi = clamp(camState.phi-0.08, THREE.MathUtils.degToRad(-75), THREE.MathUtils.degToRad(80));
+    }
+  });
+
+  // ---------- physics update ----------
+  var _m4 = new THREE.Matrix4();
+  var _q0 = new THREE.Quaternion();
+  var _scaleVisible = new THREE.Vector3(1,1,1);
+  var _scaleHidden = new THREE.Vector3(0,0,0);
+  var _scaleTraced = new THREE.Vector3(1.8,1.8,1.8);
+  function updatePhysics(dt){
+    for (var i=0;i<ELECTRON_COUNT;i++){
+      var e = electronData[i];
+      e.nextCollision -= dt;
+      if (e.nextCollision<=0){
+        var speed = THERMAL_SPEED_WORLD*(0.85+Math.random()*0.3);
+        e.vel.copy(randomUnitVector()).multiplyScalar(speed);
+        e.nextCollision = -meanFreeTimeVisual*Math.log(Math.random());
+        if (state.mode==='trace'){
+          if (i===tracedIndex){ triggerSpark(e.pos); traceCollisionCount++; }
+        } else if (Math.random()<SPARK_TRIGGER_PROB){
+          triggerSpark(e.pos);
+        }
+      }
+
+      e.pos.x += e.vel.x*dt + currentDriftWorld*dt;
+      e.pos.y += e.vel.y*dt;
+      e.pos.z += e.vel.z*dt;
+
+      var r = Math.sqrt(e.pos.y*e.pos.y + e.pos.z*e.pos.z);
+      if (r>tubeRadius){
+        var ny = e.pos.y/r, nz = e.pos.z/r;
+        var vDotN = e.vel.y*ny + e.vel.z*nz;
+        e.vel.y -= 2*vDotN*ny;
+        e.vel.z -= 2*vDotN*nz;
+        var clampR = tubeRadius*0.97;
+        e.pos.y = ny*clampR;
+        e.pos.z = nz*clampR;
+      }
+      if (e.pos.x>TUBE_HALF) e.pos.x -= TUBE_LENGTH;
+      if (e.pos.x<-TUBE_HALF) e.pos.x += TUBE_LENGTH;
+
+      var scaleVec = _scaleVisible;
+      if (state.mode==='trace'){
+        scaleVec = (i===tracedIndex) ? _scaleTraced : _scaleHidden;
+      } else if (i>=activeElectronCount){
+        scaleVec = _scaleHidden;
+      }
+      _m4.compose(e.pos, _q0, scaleVec);
+      electronsMesh.setMatrixAt(i,_m4);
+      glowMesh.setMatrixAt(i,_m4);
+    }
+    electronsMesh.instanceMatrix.needsUpdate = true;
+    glowMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- formatting helpers ----------
+  function superscript(n){
+    var map = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+    return String(n).split('').map(function(ch){ return map[ch]||ch; }).join('');
+  }
+  function formatSci(value, sigfigs){
+    if (sigfigs===undefined) sigfigs = 2;
+    if (value===0) return '0';
+    var exp = Math.floor(Math.log10(Math.abs(value)));
+    var mantissa = value/Math.pow(10,exp);
+    return mantissa.toFixed(sigfigs) + ' × 10' + superscript(exp);
+  }
+
+  // ---------- physics-derived values ----------
+  function computeDriftVelocity(){
+    if (!state.currentOn) return 0;
+    var nSel = MATERIALS[state.material].n;
+    var Am2 = state.area*1e-6;
+    return state.current/(nSel*Am2*E_CHARGE);
+  }
+  function driftWorldSpeed(vd){
+    var frac = DRIFT_FRAC_MAX*(1-Math.exp(-vd/VD_REF));
+    frac *= MATERIALS[state.material].visualMult;
+    frac = Math.min(frac, 0.75);
+    return frac*THERMAL_SPEED_WORLD;
+  }
+
+  // ---------- UI refs ----------
+  var sliderCurrent = document.getElementById('slider-current');
+  var sliderArea = document.getElementById('slider-area');
+  var sliderLayers = document.getElementById('slider-layers');
+  var sliderTemp = document.getElementById('slider-temp');
+  var selectMaterial = document.getElementById('select-material');
+  var toggleCurrent = document.getElementById('toggle-current');
+  var valCurrent = document.getElementById('val-current');
+  var valArea = document.getElementById('val-area');
+  var valLayers = document.getElementById('val-layers');
+  var valTemp = document.getElementById('val-temp');
+  var btnPlay = document.getElementById('btn-play');
+  var btnReset = document.getElementById('btn-reset');
+  var panelToggleBtn = document.getElementById('panel-toggle');
+  var hudPanels = document.getElementById('hud-panels');
+  var modeSwarmBtn = document.getElementById('mode-swarm');
+  var modeTraceBtn = document.getElementById('mode-trace');
+  var btnRetrace = document.getElementById('btn-retrace');
+
+  function refreshReadout(){
+    var mat = MATERIALS[state.material];
+    document.getElementById('ro-material').textContent = mat.label;
+    document.getElementById('ro-n').innerHTML = '<span class="hl">'+formatSci(mat.n,1)+'</span> m⁻³';
+    document.getElementById('ro-ecount').textContent = activeElectronCount+' / '+ELECTRON_COUNT;
+    document.getElementById('ro-ioncount').textContent = (ionDataA.length+ionDataB.length);
+
+    var roVd = document.getElementById('ro-vd');
+    var roRatio = document.getElementById('ro-ratio');
+    var roSnail = document.getElementById('ro-snail');
+    var roNote = document.getElementById('ro-note');
+    var trNote = document.getElementById('tr-note');
+    var eqVd = document.getElementById('eq-vd-value');
+    var eqE = document.getElementById('eq-e-value');
+    var effectiveTau = TAU_REPRESENTATIVE/state.temp;
+
+    if (!state.currentOn){
+      roVd.innerHTML = '<span class="hl">0</span> m/s';
+      roRatio.textContent = '—';
+      roSnail.textContent = '—';
+      roNote.textContent = 'Electrons keep moving at thermal speed (~10\u2075 m/s) — direction is random, so the average velocity is zero.';
+      trNote.textContent = "This electron is still moving fast (that's the zig-zag) — zero average velocity only shows up across many electrons or a long time.";
+      eqVd.innerHTML = 'I = 0 ⟹ v<sub>d</sub> = 0';
+      eqE.textContent = '';
+    } else {
+      var vd = computeDriftVelocity();
+      roVd.innerHTML = '<span class="hl">'+formatSci(vd,2)+'</span> m/s';
+      var ratio = THERMAL_SPEED_REAL/vd;
+      roRatio.textContent = formatSci(ratio,1)+' × slower';
+      var snailRatio = SNAIL_SPEED_REAL/vd;
+      roSnail.textContent = (snailRatio>=1 ? formatSci(snailRatio,1)+' × slower' : formatSci(1/snailRatio,1)+' × faster');
+      roNote.textContent = "Drift is exaggerated here so it's visible — in reality it's swamped by thermal motion.";
+      trNote.textContent = 'Trail fades with age — shows the actual zig-zag path, not a straight line back to start';
+      eqVd.innerHTML = 'I='+state.current.toFixed(1)+'A, A='+state.area.toFixed(1)+'mm², n='+formatSci(mat.n,1)+' ⟹ v<sub>d</sub> ≈ <span class="hl">'+formatSci(vd,2)+'</span> m/s';
+      var eField = (vd*M_ELECTRON)/(E_CHARGE*effectiveTau);
+      var tempLabel = Math.abs(state.temp-1.0)<0.05 ? '(typical)' : (state.temp>1.0 ? '(hotter/impure \u2192 more collisions)' : '(colder/purer \u2192 fewer collisions)');
+      eqE.innerHTML = 'With τ ≈ '+formatSci(effectiveTau,1)+' s '+tempLabel+', this needs an internal field E ≈ <span class="hl">'+formatSci(eField,2)+'</span> V/m.';
+    }
+  }
+
+  sliderCurrent.addEventListener('input', function(){
+    state.current = parseFloat(sliderCurrent.value);
+    valCurrent.textContent = state.current.toFixed(1);
+    refreshReadout();
+  });
+  sliderArea.addEventListener('input', function(){
+    state.area = parseFloat(sliderArea.value);
+    valArea.textContent = state.area.toFixed(1);
+    tubeRadius = BASE_RADIUS*Math.sqrt(state.area/1.0);
+    applyTubeRadius();
+    buildIonData(state.layers);
+    rebuildIonMeshes();
+    refreshReadout();
+  });
+  sliderLayers.addEventListener('input', function(){
+    state.layers = parseInt(sliderLayers.value,10);
+    valLayers.textContent = String(state.layers);
+    buildIonData(state.layers);
+    rebuildIonMeshes();
+  });
+  sliderTemp.addEventListener('input', function(){
+    state.temp = parseFloat(sliderTemp.value);
+    valTemp.textContent = state.temp.toFixed(1);
+    meanFreeTimeVisual = MEAN_FREE_TIME_BASE/state.temp;
+    refreshReadout();
+  });
+  selectMaterial.addEventListener('change', function(){
+    state.material = selectMaterial.value;
+    applyMaterialVisuals();
+    refreshReadout();
+  });
+  toggleCurrent.addEventListener('change', function(){
+    state.currentOn = toggleCurrent.checked;
+    applyArrowVisibility();
+    refreshReadout();
+  });
+  function togglePlaying(){
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? 'Pause' : 'Play';
+    showTapFeedback(state.playing ? '▶' : '⏸');
+  }
+  var tapFeedbackEl = document.getElementById('tap-feedback');
+  function showTapFeedback(symbol){
+    tapFeedbackEl.textContent = symbol;
+    tapFeedbackEl.classList.remove('show');
+    void tapFeedbackEl.offsetWidth;
+    tapFeedbackEl.classList.add('show');
+  }
+  btnPlay.addEventListener('click', togglePlaying);
+  btnReset.addEventListener('click', function(){
+    camState.theta = THREE.MathUtils.degToRad(35);
+    camState.phi = THREE.MathUtils.degToRad(18);
+    camState.radius = 9;
+  });
+  panelToggleBtn.addEventListener('click', function(){
+    hudPanels.classList.toggle('drawer-open');
+  });
+  modeSwarmBtn.addEventListener('click', function(){ setMode('swarm'); });
+  modeTraceBtn.addEventListener('click', function(){ setMode('trace'); });
+  btnRetrace.addEventListener('click', function(){ startNewTrace(); });
+
+  // ---------- 3D label overlay ----------
+  var labelAnchors = {
+    'lbl-neg': new THREE.Vector3(-TUBE_HALF-0.3,0,0),
+    'lbl-pos': new THREE.Vector3(TUBE_HALF+0.3,0,0),
+    'lbl-field': new THREE.Vector3(0,1.45,0),
+    'lbl-current': new THREE.Vector3(0,-1.45,0),
+    'lbl-drift': new THREE.Vector3(0,0,1.6)
+  };
+  var _proj = new THREE.Vector3();
+  function updateLabels(){
+    var w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    for (var id in labelAnchors){
+      var el = document.getElementById(id);
+      if (!el) continue;
+      _proj.copy(labelAnchors[id]).project(camera);
+      if (_proj.z>1){ el.style.display = 'none'; continue; }
+      el.style.display = 'block';
+      var x = (_proj.x*0.5+0.5)*w;
+      var y = (-_proj.y*0.5+0.5)*h;
+      el.style.transform = 'translate(-50%,-50%) translate('+x+'px,'+y+'px)';
+    }
+  }
+
+  // ---------- animation loop ----------
+  var clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var vd = computeDriftVelocity();
+    if (state.playing){
+      var targetDrift = driftWorldSpeed(vd);
+      currentDriftWorld += (targetDrift-currentDriftWorld)*Math.min(1, dt*3);
+      updatePhysics(dt);
+      updateSparks(dt);
+      updateTrace();
+    }
+    updateDriftArrowScale(vd);
+    if (!prefersReducedMotion && activePointers.size===0 && (performance.now()-lastInteractionTime)>IDLE_AUTOROTATE_MS){
+      camState.theta += AUTOROTATE_SPEED*dt;
+    }
+    updateCamera();
+    updateLabels();
+    renderer.render(scene,camera);
+  }
+
+  refreshReadout();
+  animate();
+}
+</script>
+</body>
+</html>

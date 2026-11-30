@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/magnetic-field-shapes-lab.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnetic Field — Shapes &amp; Fields</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0913;
+    --bg2:#0f0d1c;
+    --panel:#131024;
+    --panel2:#181530;
+    --line:#292345;
+    --text:#ece9f5;
+    --muted:#8983a8;
+    --violet:#a78bfa;
+    --cyan:#5cd0e8;
+    --red:#ec6a4a;
+    --copper:#e0a24a;
+    --blue:#4a8fec;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(ellipse at 20% 0%, #150f2a 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    overflow:hidden;
+  }
+  .app{
+    display:grid;
+    grid-template-columns:76px 1fr 380px;
+    grid-template-rows:64px 1fr;
+    height:100vh;
+    height:100dvh;
+    width:100vw;
+  }
+  header{
+    grid-column:1 / 4;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:0.2px;
+  }
+  .brand span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+  }
+  .credit{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:0.4px;
+    text-align:right;
+    max-width:420px;
+  }
+  nav.rail{
+    grid-row:2;
+    min-height:0;
+    border-right:1px solid var(--line);
+    background:var(--bg2);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:16px 0;
+    gap:4px;
+    overflow-y:auto;
+  }
+  .tab{
+    width:52px;
+    height:58px;
+    border-radius:10px;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    font-family:'IBM Plex Mono', monospace;
+    transition:background 0.15s, border-color 0.15s, color 0.15s;
+    flex-shrink:0;
+  }
+  .tab .num{font-size:10px; letter-spacing:1px; opacity:0.75;}
+  .tab .glyph{font-size:18px; line-height:1;}
+  .tab:hover{background:rgba(255,255,255,0.04); color:var(--text);}
+  .tab.active{
+    background:var(--panel2);
+    border-color:var(--line);
+    color:var(--violet);
+  }
+  .tab.active .glyph{color:var(--cyan);}
+  .rail-track{
+    width:2px;
+    height:10px;
+    background:var(--line);
+    border-radius:2px;
+    flex-shrink:0;
+  }
+  main.viewport{
+    grid-row:2;
+    position:relative;
+    background:var(--bg);
+  }
+  #gpu-canvas{width:100%; height:100%; display:block; touch-action:none;}
+  .viewport-hint{
+    position:absolute;
+    left:18px; bottom:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:0.3px;
+    pointer-events:none;
+  }
+  .zoom-controls{
+    position:absolute;
+    right:18px; bottom:16px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .zoom-controls button{
+    width:36px; height:36px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:rgba(19,16,36,0.75);
+    color:var(--text);
+    font-size:19px;
+    font-family:'IBM Plex Mono', monospace;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center;
+    line-height:1;
+  }
+  .zoom-controls button:active{background:var(--panel2); color:var(--cyan);}
+  .legend{
+    position:absolute;
+    right:18px; top:16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    display:flex; flex-direction:column; gap:6px;
+    background:rgba(13,11,24,0.55);
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    backdrop-filter:blur(4px);
+    max-width:190px;
+  }
+  .legend .row{display:flex; align-items:center; gap:8px;}
+  .dot{width:9px;height:9px;border-radius:50%; display:inline-block; flex-shrink:0;}
+  .legend .divider-thin{height:1px; background:var(--line); margin:4px 0 2px;}
+  .heat-toggle{display:flex; align-items:center; gap:7px; cursor:pointer; user-select:none;}
+  .heat-toggle input{accent-color:var(--cyan); cursor:pointer;}
+  .heat-bar{
+    height:8px; border-radius:4px; margin-top:2px;
+    background:linear-gradient(90deg, #0f1730, #1a7aa8, #4dcc8c, #f5cc42, #f44932);
+  }
+  .heat-scale{display:flex; justify-content:space-between; font-size:9.5px; color:var(--muted); margin-top:2px;}
+  .fallback{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:40px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:13px;
+    line-height:1.6;
+  }
+  aside.panel{
+    grid-row:2;
+    min-height:0;
+    border-left:1px solid var(--line);
+    background:var(--panel);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:24px 22px 40px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--cyan);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .mode-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:25px;
+    margin-bottom:16px;
+    letter-spacing:-0.3px;
+  }
+  .formula-block{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--violet);
+    border-radius:8px;
+    padding:14px 16px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    line-height:1.9;
+    color:#e7defb;
+    margin-bottom:22px;
+  }
+  .control-block{margin-bottom:22px;}
+  .control-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .control-label b{
+    color:var(--cyan);
+    font-weight:600;
+    font-size:12px;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    width:100%;
+    height:3px;
+    border-radius:3px;
+    background:var(--line);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 0 4px rgba(92,208,232,0.15);
+    cursor:pointer;
+    margin-top:-6px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px; height:15px; border-radius:50%; border:none;
+    background:var(--cyan); box-shadow:0 0 0 4px rgba(92,208,232,0.15); cursor:pointer;
+  }
+  .readout{
+    display:flex; justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+  .readout .val{color:var(--copper); font-weight:600;}
+  .graph-wrap{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 12px 6px;
+    margin-bottom:20px;
+  }
+  .graph-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.5px;
+    margin-bottom:6px;
+  }
+  #graph-canvas{width:100%; height:160px; display:block;}
+  .caption{
+    font-size:13.5px;
+    line-height:1.65;
+    color:#cbc6e0;
+  }
+  .caption b{color:var(--text);}
+  .divider{height:1px; background:var(--line); margin:20px 0;}
+  .footnote{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .sign-btn{
+    flex:1;
+    padding:10px 0;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .sign-btn.pos.active{background:rgba(236,106,74,0.16); border-color:var(--red); color:#f5a284;}
+  .sign-btn.neg.active{background:rgba(74,143,236,0.16); border-color:var(--blue); color:#8fb6f5;}
+  .clear-btn{
+    width:100%;
+    padding:9px 0;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    margin-bottom:16px;
+  }
+  .clear-btn:hover{color:var(--text); border-color:#4a4270;}
+  .charge-list{
+    display:flex; flex-direction:column; gap:6px;
+    max-height:200px;
+    overflow-y:auto;
+  }
+  .charge-row{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:7px 9px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:#cbc6e0;
+  }
+  .charge-row span:nth-child(2){flex:1;}
+  .charge-remove{
+    background:transparent; border:none; color:var(--muted);
+    font-size:15px; cursor:pointer; line-height:1; padding:0 2px;
+  }
+  .charge-remove:hover{color:var(--red);}
+  .charge-empty{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    padding:10px 2px;
+    line-height:1.6;
+  }
+  .disc-tabs{display:flex; gap:6px;}
+  .disc-tab{
+    flex:1;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:8px 0;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--panel2);
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .disc-tab.active{background:rgba(92,208,232,0.14); border-color:var(--cyan); color:#a7e9f7;}
+  .disc-tab-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--line);
+    border:1px solid #4a4270;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .disc-tab-dot.on{background:var(--cyan); border-color:var(--cyan); box-shadow:0 0 5px rgba(92,208,232,0.7);}
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+  @media (max-width:900px){
+    .app{grid-template-columns:60px 1fr; grid-template-rows:56px 1fr 40vh;}
+    aside.panel{grid-column:1/3; grid-row:3; border-left:none; border-top:1px solid var(--line);}
+    nav.rail{grid-row:2; flex-direction:row;}
+    main.viewport{grid-row:2;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Magnetic Field</h1>
+      <span>SHAPES &amp; FIELDS</span>
+    </div>
+    <div class="credit">STRAIGHT WIRE → LOOP → SOLENOID → TOROID → MOVING CHARGE → BAR MAGNET → HORSESHOE → SANDBOX</div>
+  </header>
+
+  <nav class="rail" id="rail"></nav>
+
+  <main class="viewport">
+    <canvas id="gpu-canvas"></canvas>
+    <div class="viewport-hint">drag to orbit · pinch or use +/− to zoom</div>
+    <div class="zoom-controls">
+      <button id="zoom-in" title="Zoom in">+</button>
+      <button id="zoom-out" title="Zoom out">-</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="fallback" id="fallback" style="display:none"></div>
+  </main>
+
+  <aside class="panel">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="mode-title" id="mode-title"></div>
+    <div class="formula-block" id="formula-block"></div>
+
+    <div class="control-block" id="control-block"></div>
+
+    <div class="graph-wrap">
+      <div class="graph-title" id="graph-title">B(r) vs r</div>
+      <canvas id="graph-canvas"></canvas>
+    </div>
+
+    <div class="caption" id="caption"></div>
+    <div class="divider"></div>
+    <div class="footnote" id="footnote"></div>
+
+    <div class="divider"></div>
+    <div class="eyebrow" style="margin-top:2px;">PROBE DISCS — work in every mode</div>
+    <div class="disc-tabs" id="disc-tabs">
+      <button class="disc-tab active" data-idx="0"><span class="disc-tab-dot on" data-idx="0"></span>Disc 1</button>
+      <button class="disc-tab" data-idx="1"><span class="disc-tab-dot" data-idx="1"></span>Disc 2</button>
+      <button class="disc-tab" data-idx="2"><span class="disc-tab-dot" data-idx="2"></span>Disc 3</button>
+    </div>
+    <label class="heat-toggle" style="margin-top:12px;"><input type="checkbox" id="disc-enabled" checked> show this disc</label>
+
+    <div class="control-label" style="margin-top:12px;"><span>DISTANCE FROM CENTRE</span><b id="disc-dist-readout">0.00</b></div>
+    <input type="range" id="disc-distance" min="0" max="3" step="0.01" value="0">
+
+    <div class="control-label" style="margin-top:14px;"><span>POSITION — AZIMUTH</span><b id="disc-posaz-readout">0°</b></div>
+    <input type="range" id="disc-posaz" min="0" max="360" step="1" value="51">
+    <div class="control-label" style="margin-top:10px;"><span>POSITION — ELEVATION</span><b id="disc-posel-readout">0°</b></div>
+    <input type="range" id="disc-posel" min="-90" max="90" step="1" value="29">
+
+    <div class="control-label" style="margin-top:14px;"><span>TILT — AZIMUTH</span><b id="disc-orientaz-readout">0°</b></div>
+    <input type="range" id="disc-orientaz" min="0" max="360" step="1" value="0">
+    <div class="control-label" style="margin-top:10px;"><span>TILT — ELEVATION</span><b id="disc-orientel-readout">90°</b></div>
+    <input type="range" id="disc-orientel" min="0" max="180" step="1" value="90">
+
+    <div class="control-label" style="margin-top:14px;"><span>DISC RADIUS</span><b id="disc-radius-readout">3.0</b></div>
+    <input type="range" id="disc-radius" min="0.3" max="12" step="0.05" value="3">
+
+    <div class="readout" style="margin-top:12px;"><span id="disc-field-readout-label">field at disc centre</span><span class="val" id="disc-field-readout">&mdash;</span></div>
+    <button id="disc-reset" class="clear-btn" style="margin-top:12px;">Reset this disc</button>
+  </aside>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------------------------------------------------------
+   Vector / matrix helpers (column-major, matches WGSL mat4x4<f32>)
+--------------------------------------------------------------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const len3=(a)=>Math.sqrt(dot3(a,a));
+const norm3=(a)=>{const l=len3(a)||1e-9; return [a[0]/l,a[1]/l,a[2]/l];};
+
+function mat4Identity(){return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);}
+function mat4Multiply(a,b){
+  const out=new Float32Array(16);
+  for(let c=0;c<4;c++)for(let r=0;r<4;r++){
+    let s=0;
+    for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k];
+    out[c*4+r]=s;
+  }
+  return out;
+}
+function mat4Perspective(fovy,aspect,near,far){
+  const f=1/Math.tan(fovy/2), nf=1/(near-far);
+  const out=new Float32Array(16);
+  out[0]=f/aspect; out[5]=f; out[10]=far*nf; out[11]=-1; out[14]=far*near*nf;
+  return out;
+}
+function mat4LookAt(eye,center,up){
+  const z=norm3(sub(eye,center));
+  const x=norm3(cross(up,z));
+  const y=cross(z,x);
+  return new Float32Array([
+    x[0],y[0],z[0],0,
+    x[1],y[1],z[1],0,
+    x[2],y[2],z[2],0,
+    -dot3(x,eye),-dot3(y,eye),-dot3(z,eye),1
+  ]);
+}
+function mat4Translate(tx,ty,tz){return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]);}
+function mat4Scale(sx,sy,sz){return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);}
+function mat4FromAxisAngle(axis,angle){
+  const [x,y,z]=axis, c=Math.cos(angle), s=Math.sin(angle), t=1-c;
+  return new Float32Array([
+    t*x*x+c,    t*x*y+s*z, t*x*z-s*y, 0,
+    t*x*y-s*z,  t*y*y+c,   t*y*z+s*x, 0,
+    t*x*z+s*y,  t*y*z-s*x, t*z*z+c,   0,
+    0,0,0,1
+  ]);
+}
+function rotateAlignYTo(dir){
+  const y=[0,1,0], d=norm3(dir), dp=dot3(y,d);
+  if(dp>0.99999) return mat4Identity();
+  if(dp<-0.99999) return mat4FromAxisAngle([1,0,0],Math.PI);
+  const axis=norm3(cross(y,d));
+  return mat4FromAxisAngle(axis, Math.acos(Math.max(-1,Math.min(1,dp))));
+}
+function sphToCart(theta, phi){
+  return [Math.cos(phi)*Math.cos(theta), Math.sin(phi), Math.cos(phi)*Math.sin(theta)];
+}
+
+/* ---------------------------------------------------------------
+   Geometry generators
+--------------------------------------------------------------- */
+function generateSphere(radius, bands){
+  const positions=[], normals=[], indices=[];
+  for(let lat=0; lat<=bands; lat++){
+    const theta=lat*Math.PI/bands, st=Math.sin(theta), ct=Math.cos(theta);
+    for(let lon=0; lon<=bands; lon++){
+      const phi=lon*2*Math.PI/bands, sp=Math.sin(phi), cp=Math.cos(phi);
+      const nx=cp*st, ny=ct, nz=sp*st;
+      positions.push(nx*radius, ny*radius, nz*radius);
+      normals.push(nx,ny,nz);
+    }
+  }
+  for(let lat=0; lat<bands; lat++){
+    for(let lon=0; lon<bands; lon++){
+      const a=lat*(bands+1)+lon, b=a+bands+1;
+      indices.push(a,b,a+1, b,b+1,a+1);
+    }
+  }
+  return {positions:new Float32Array(positions), normals:new Float32Array(normals), indices:new Uint16Array(indices)};
+}
+function generateCylinder(segments){
+  // unit cylinder, radius 1, from y=0 to y=1 (used for arrows, wire, solenoid)
+  const positions=[], normals=[], indices=[];
+  for(let i=0;i<=segments;i++){
+    const a=i*2*Math.PI/segments, cx=Math.cos(a), cz=Math.sin(a);
+    positions.push(cx,0,cz); normals.push(cx,0,cz);
+    positions.push(cx,1,cz); normals.push(cx,0,cz);
+  }
+  for(let i=0;i<segments;i++){
+    const a0=i*2, a1=a0+1, b0=a0+2, b1=a0+3;
+    indices.push(a0,b0,a1, b0,b1,a1);
+  }
+  return {positions:new Float32Array(positions), normals:new Float32Array(normals), indices:new Uint16Array(indices)};
+}
+function generateAnnulusRing(rInner, rOuter, segments){
+  // flat ring band lying in local XZ plane at y=0 (used for the loop and toroid core)
+  const out=[];
+  for(let i=0;i<segments;i++){
+    const a0=i*2*Math.PI/segments, a1=(i+1)*2*Math.PI/segments;
+    const pI0=[rInner*Math.cos(a0),0,rInner*Math.sin(a0)];
+    const pO0=[rOuter*Math.cos(a0),0,rOuter*Math.sin(a0)];
+    const pI1=[rInner*Math.cos(a1),0,rInner*Math.sin(a1)];
+    const pO1=[rOuter*Math.cos(a1),0,rOuter*Math.sin(a1)];
+    out.push(pI0[0],pI0[1],pI0[2], 0,1,0);
+    out.push(pO0[0],pO0[1],pO0[2], 0,1,0);
+    out.push(pO1[0],pO1[1],pO1[2], 0,1,0);
+    out.push(pI0[0],pI0[1],pI0[2], 0,1,0);
+    out.push(pO1[0],pO1[1],pO1[2], 0,1,0);
+    out.push(pI1[0],pI1[1],pI1[2], 0,1,0);
+  }
+  return new Float32Array(out);
+}
+function generateDisc(radius, segments){
+  // flat circular disc lying in local XZ plane, centred at origin (triangle-list, fan from centre)
+  const positions=[];
+  for(let i=0;i<segments;i++){
+    const a0=i*2*Math.PI/segments, a1=(i+1)*2*Math.PI/segments;
+    positions.push(0,0,0);
+    positions.push(radius*Math.cos(a0),0,radius*Math.sin(a0));
+    positions.push(radius*Math.cos(a1),0,radius*Math.sin(a1));
+  }
+  return new Float32Array(positions);
+}
+function generateGrid(size,divisions){
+  const positions=[];
+  const step=size/divisions, half=size/2;
+  for(let i=0;i<=divisions;i++){
+    const p=-half+i*step;
+    positions.push(-half,0,p, half,0,p);
+    positions.push(p,0,-half, p,0,half);
+  }
+  return new Float32Array(positions);
+}
+function generateBox(hx,hy,hz){
+  // axis-aligned box centred at origin, interleaved pos+normal (litVertexLayout-ready, 36 verts)
+  const faces = [
+    {n:[1,0,0],  v:[[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz], [hx,-hy,-hz],[hx,hy,hz],[hx,-hy,hz]]},
+    {n:[-1,0,0], v:[[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz], [-hx,-hy,hz],[-hx,hy,-hz],[-hx,-hy,-hz]]},
+    {n:[0,1,0],  v:[[-hx,hy,-hz],[-hx,hy,hz],[hx,hy,hz], [-hx,hy,-hz],[hx,hy,hz],[hx,hy,-hz]]},
+    {n:[0,-1,0], v:[[-hx,-hy,hz],[-hx,-hy,-hz],[hx,-hy,-hz], [-hx,-hy,hz],[hx,-hy,-hz],[hx,-hy,hz]]},
+    {n:[0,0,1],  v:[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz], [-hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]},
+    {n:[0,0,-1], v:[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz], [hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]]},
+  ];
+  const out=[];
+  for(const f of faces) for(const p of f.v) out.push(p[0],p[1],p[2], f.n[0],f.n[1],f.n[2]);
+  return new Float32Array(out);
+}
+function generateDipoleFieldLines(Cvals){
+  // classic N-to-S dipole field lines: r = C*sin^2(theta) in the meridional plane,
+  // replicated around several azimuthal planes for a 3D "flower" look (line-list)
+  const positions=[];
+  Cvals = Cvals || [0.55,0.8,1.05,1.3];
+  const azimuths=8;
+  const thetaSteps=48;
+  for(let a=0;a<azimuths;a++){
+    const phi = a*2*Math.PI/azimuths;
+    const cf=Math.cos(phi), sf=Math.sin(phi);
+    for(const C of Cvals){
+      let prev=null;
+      for(let i=0;i<=thetaSteps;i++){
+        const theta = 0.06 + (Math.PI-0.12)*i/thetaSteps;
+        const r = C*Math.sin(theta)*Math.sin(theta);
+        const rho = r*Math.sin(theta);
+        const y = r*Math.cos(theta);
+        const cur=[rho*cf, y, rho*sf];
+        if(prev){ positions.push(prev[0],prev[1],prev[2], cur[0],cur[1],cur[2]); }
+        prev=cur;
+      }
+    }
+  }
+  return new Float32Array(positions);
+}
+function generateHelix(radius, height, turns, segmentsPerTurn){
+  const positions=[];
+  const total = Math.round(turns*segmentsPerTurn);
+  let prev=null;
+  for(let i=0;i<=total;i++){
+    const t=i/total;
+    const angle = t*turns*2*Math.PI;
+    const y = -height/2 + t*height;
+    const cur=[radius*Math.cos(angle), y, radius*Math.sin(angle)];
+    if(prev){ positions.push(prev[0],prev[1],prev[2], cur[0],cur[1],cur[2]); }
+    prev=cur;
+  }
+  return new Float32Array(positions);
+}
+function generateVerticalLines(radii, height, azimuths){
+  const positions=[];
+  for(const r of radii){
+    for(let a=0;a<azimuths;a++){
+      const ang=a*2*Math.PI/azimuths;
+      const x=r*Math.cos(ang), z=r*Math.sin(ang);
+      positions.push(x,-height/2,z, x,height/2,z);
+    }
+  }
+  return new Float32Array(positions);
+}
+
+/* ---------------------------------------------------------------
+   WGSL shaders
+--------------------------------------------------------------- */
+const LIT_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Obj { model: mat4x4<f32>, color: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> obj: Obj;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) normal: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>, @location(1) nrm: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = obj.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.normal = normalize((obj.model * vec4<f32>(nrm, 0.0)).xyz);
+  return out;
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let l = normalize(globals.light.xyz);
+  let diff = max(dot(in.normal, l), 0.0);
+  let rim = pow(1.0 - max(dot(in.normal, vec3<f32>(0.0,0.0,1.0)), 0.0), 2.5) * 0.25;
+  let shade = 0.38 + diff * 0.62 + rim;
+  return vec4<f32>(obj.color.rgb * shade, obj.color.a);
+}
+`;
+
+const LINE_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Obj { model: mat4x4<f32>, color: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> obj: Obj;
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> @builtin(position) vec4<f32> {
+  return globals.viewProj * obj.model * vec4<f32>(pos, 1.0);
+}
+
+@fragment
+fn fs() -> @location(0) vec4<f32> {
+  return obj.color;
+}
+`;
+
+const HEATMAP_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Params { model: mat4x4<f32>, p: vec4<f32> };
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> hp: Params;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) localPos: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = hp.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.localPos = world.xyz;
+  return out;
+}
+
+fn colormap(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.06, 0.09, 0.24);
+  let c1 = vec3<f32>(0.10, 0.46, 0.66);
+  let c2 = vec3<f32>(0.30, 0.80, 0.55);
+  let c3 = vec3<f32>(0.96, 0.80, 0.26);
+  let c4 = vec3<f32>(0.96, 0.28, 0.20);
+  if (t < 0.25) { return mix(c0, c1, t / 0.25); }
+  else if (t < 0.5) { return mix(c1, c2, (t - 0.25) / 0.25); }
+  else if (t < 0.75) { return mix(c2, c3, (t - 0.5) / 0.25); }
+  else { return mix(c3, c4, min((t - 0.75) / 0.25, 1.0)); }
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let kind = hp.p.x;
+  let refVal = hp.p.y;
+  let chargeY = hp.p.z;
+  let maxAlpha = hp.p.w;
+  let potentialMode = globals.light.w;
+  var gField: f32 = 0.0;
+  var gPot: f32 = 0.0;
+  var scaleField: f32 = 1.0;
+  var scalePot: f32 = 1.0;
+
+  if (kind < 0.5) {
+    // infinite straight wire: field falls as 1/r (circulates).
+    // vector potential |A| falls LOGARITHMICALLY — neither 1/r nor 1/r^2
+    let rn = max(length(in.localPos.xz), 0.06);
+    gField = 1.0 / rn;
+    gPot = abs(log(rn));
+    scalePot = 4.0;
+  } else if (kind < 1.5) {
+    // long solenoid: field is uniform inside, ~zero outside.
+    // |A| instead GROWS linearly inside (peaking at the surface) then falls as 1/r outside
+    let rn = length(in.localPos.xz);
+    gField = select(0.0, 1.0, rn < 1.0);
+    gPot = select(0.5 / max(rn, 0.06), rn * 0.5, rn < 1.0);
+  } else if (kind < 2.5) {
+    // moving point charge: field is zero on-axis, max equatorial (sin-theta pattern).
+    // |A| has NO angular dependence at all — it simply falls as 1/r in every direction
+    let p = vec3<f32>(in.localPos.x, in.localPos.y - chargeY, in.localPos.z);
+    let r = max(length(p), 0.08);
+    let rn = length(p.xz);
+    gField = rn / (r * r * r);
+    gPot = 1.0 / r;
+    scaleField = 3.0;
+  } else if (kind < 3.5) {
+    // toroid: field confined to the annular core, falling as 1/r inside it.
+    // |A| (same confined region) follows a logarithmic profile instead
+    let rn = length(in.localPos.xz);
+    let inside = rn >= 0.55 && rn <= 1.0;
+    gField = select(0.0, 1.0 / max(rn, 0.06), inside);
+    gPot = select(0.0, abs(log(max(rn, 0.06))), inside);
+    scalePot = 0.6;
+  } else if (kind < 4.5) {
+    // circular loop / bar magnet (magnetic dipole): field ~ sqrt(1+3cos^2)/r^3.
+    // |A| has a simpler sin(theta)/r^2 form — falls as 1/r^2, not 1/r^3
+    let r = max(length(in.localPos), 0.08);
+    let ct = in.localPos.y / r;
+    gField = 0.5 * sqrt(1.0 + 3.0 * ct * ct) / (r * r * r);
+    gPot = sqrt(max(1.0 - ct * ct, 0.0)) / (r * r);
+    scaleField = 3.0; scalePot = 2.0;
+  } else {
+    // horseshoe magnet: two poles facing each other across a gap. Field uses vector
+    // superposition; the potential-style analogue here is a scalar pole difference,
+    // the same simplified two-pole model used for the field, just scalar not vector
+    let pN = vec3<f32>(-0.32, 0.0, 0.32);
+    let pS = vec3<f32>(0.32, 0.0, 0.32);
+    let d1 = in.localPos - pN;
+    let d2 = in.localPos - pS;
+    let r1 = max(length(d1), 0.08);
+    let r2 = max(length(d2), 0.08);
+    let f1 = (d1 / r1) * (1.0 / (r1 * r1));
+    let f2 = (-d2 / r2) * (1.0 / (r2 * r2));
+    gField = length(f1 + f2);
+    gPot = abs(1.0 / r1 - 1.0 / r2);
+    scaleField = 3.0; scalePot = 1.5;
+  }
+
+  let g = select(gField, gPot, potentialMode > 0.5);
+  let scale = select(scaleField, scalePot, potentialMode > 0.5);
+  let t = clamp((g / refVal) / scale, 0.0, 1.0);
+  let rgb = colormap(t);
+  let alpha = maxAlpha * (0.10 + 0.85 * t);
+  return vec4<f32>(rgb, alpha);
+}
+`;
+
+const MAX_SANDBOX_WIRES = 16;
+const SANDBOX_HEATMAP_WGSL = `
+struct Globals { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct SandboxParams {
+  model: mat4x4<f32>,
+  p: vec4<f32>,
+  wires: array<vec4<f32>, ${MAX_SANDBOX_WIRES}>,
+};
+@group(0) @binding(0) var<uniform> globals: Globals;
+@group(1) @binding(0) var<uniform> hp: SandboxParams;
+
+struct VSOut {
+  @builtin(position) position: vec4<f32>,
+  @location(0) localPos: vec3<f32>,
+};
+
+@vertex
+fn vs(@location(0) pos: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  let world = hp.model * vec4<f32>(pos, 1.0);
+  out.position = globals.viewProj * world;
+  out.localPos = world.xyz;
+  return out;
+}
+
+fn colormap(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.06, 0.09, 0.24);
+  let c1 = vec3<f32>(0.10, 0.46, 0.66);
+  let c2 = vec3<f32>(0.30, 0.80, 0.55);
+  let c3 = vec3<f32>(0.96, 0.80, 0.26);
+  let c4 = vec3<f32>(0.96, 0.28, 0.20);
+  if (t < 0.25) { return mix(c0, c1, t / 0.25); }
+  else if (t < 0.5) { return mix(c1, c2, (t - 0.25) / 0.25); }
+  else if (t < 0.75) { return mix(c2, c3, (t - 0.5) / 0.25); }
+  else { return mix(c3, c4, min((t - 0.75) / 0.25, 1.0)); }
+}
+
+@fragment
+fn fs(in: VSOut) -> @location(0) vec4<f32> {
+  let count = i32(hp.p.x);
+  let refVal = hp.p.y;
+  let maxAlpha = hp.p.w;
+  let potentialMode = globals.light.w;
+  var net = vec2<f32>(0.0, 0.0);
+  var potSum: f32 = 0.0;
+  for (var i: i32 = 0; i < count; i = i + 1) {
+    let w = hp.wires[i];
+    let wp = vec2<f32>(w.x, w.y);
+    let d = in.localPos.xz - wp;
+    let r = max(length(d), 0.07);
+    // each wire's field circulates around it (tangential), magnitude falls as 1/r
+    let perp = vec2<f32>(-d.y, d.x) / r;
+    net = net + perp * (w.z / r);
+    // vector potential A_y is parallel to each wire, so it's a plain scalar sum
+    // (each wire's own log falloff), unlike the field which needs vector cancellation
+    potSum = potSum + w.z * (-log(r));
+  }
+  let gField = length(net);
+  let g = select(gField, abs(potSum), potentialMode > 0.5);
+  let scale = select(3.0, 3.0, potentialMode > 0.5);
+  let t = clamp((g / refVal) / scale, 0.0, 1.0);
+  let rgb = colormap(t);
+  let alpha = maxAlpha * (0.10 + 0.85 * t);
+  return vec4<f32>(rgb, alpha);
+}
+`;
+
+/* ---------------------------------------------------------------
+   Mode configuration (Class 12 magnetism — common shapes)
+--------------------------------------------------------------- */
+/* ---------------------------------------------------------------
+   Horseshoe magnet: two fixed poles facing each other across a gap
+   (matches the constants hardcoded in HEATMAP_WGSL's horseshoe branch)
+--------------------------------------------------------------- */
+const HORSESHOE_N = [-0.32, 0, 0.32];
+const HORSESHOE_S = [0.32, 0, 0.32];
+function horseshoeFieldAt(worldPos){
+  const d1=sub(worldPos,HORSESHOE_N), r1=Math.max(len3(d1),0.08);
+  const d2=sub(worldPos,HORSESHOE_S), r2=Math.max(len3(d2),0.08);
+  const f1=[d1[0]/r1/(r1*r1), d1[1]/r1/(r1*r1), d1[2]/r1/(r1*r1)];
+  const f2=[-d2[0]/r2/(r2*r2), -d2[1]/r2/(r2*r2), -d2[2]/r2/(r2*r2)];
+  return len3([f1[0]+f2[0], f1[1]+f2[1], f1[2]+f2[2]]);
+}
+function horseshoePotentialAt(worldPos){
+  const r1=Math.max(len3(sub(worldPos,HORSESHOE_N)),0.08);
+  const r2=Math.max(len3(sub(worldPos,HORSESHOE_S)),0.08);
+  return Math.abs(1/r1 - 1/r2);
+}
+
+const MODES = [
+  {
+    id:'wire', number:'01', glyph:'\u2503', label:'Straight Wire', R:1,
+    threeDKind:'wire', arrowStyle:'tangential', color:[0.88,0.62,0.29], heatKind:0,
+    eyebrow:'01 / AMPERE\u2019S LAW',
+    formulaHTML:'B&nbsp;=&nbsp;\u03bc\u2080I&nbsp;/&nbsp;(2\u03c0r)',
+    slider:{min:0.15,max:2.4,step:0.01,default:1.0, label:(v)=>`perpendicular distance = ${v.toFixed(2)}`},
+    xDomain:[0.15,2.4], xLabel:'perpendicular distance r', yLabel:'B (relative units)',
+    fn:(r)=> 1/r,
+    potentialFn:(r)=> Math.abs(Math.log(r)),
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — falls LOGARITHMICALLY, not as 1/r',
+    graphTitle:'B(r) vs r — falls as 1/r around the wire',
+    caption:'An infinite straight current-carrying wire produces a field that <b>circles around it</b> (right-hand rule) and falls off as <b>1/r</b> \u2014 the same rate as an infinite line of charge, but circulating instead of radiating outward.'
+  },
+  {
+    id:'loop', number:'02', glyph:'\u25ef', label:'Circular Loop', R:1,
+    threeDKind:'loop', arrowStyle:'axial', color:[0.88,0.62,0.29],
+    eyebrow:'02 / FIELD OF A CURRENT LOOP',
+    formulaHTML:'At centre: B = \u03bc\u2080I/2R<br>On axis: B = \u03bc\u2080IR&sup2; / 2(R&sup2;+x&sup2;)<sup>3/2</sup>',
+    slider:{min:0.6,max:3.0,step:0.02,default:1.2, label:(v)=>`distance along axis = ${v.toFixed(2)}`},
+    xDomain:[0.6,3.0], xLabel:'distance along axis x', yLabel:'B (relative units)',
+    fn:(r)=> 2/(r*r*r),
+    potentialFn:(r)=> 1/(r*r),
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — equatorial slice (|A| is exactly zero ON the axis)',
+    graphTitle:'B(x) vs x — on-axis, dipole-like far field',
+    caption:'A circular current loop behaves like a tiny bar magnet \u2014 a <b>magnetic dipole</b>. On its axis the field is strongest at the centre and fades with distance; off-axis it weakens faster still, exactly like an electric dipole\u2019s axial vs equatorial split.'
+  },
+  {
+    id:'solenoid', number:'03', glyph:'\u25a4', label:'Solenoid', R:1,
+    threeDKind:'solenoid', arrowStyle:'axial', color:[0.62,0.52,0.86], alpha:0.30, heatKind:1,
+    eyebrow:'03 / LONG CURRENT-CARRYING COIL',
+    formulaHTML:'Inside: B = \u03bc\u2080nI<br>Outside: B \u2248 0',
+    slider:{min:0.05,max:2.4,step:0.01,default:1.0, label:(v)=>`r = ${v.toFixed(2)} R`},
+    xDomain:[0,2.4], xLabel:'r (\u00d7 R)', yLabel:'B (relative units)',
+    fn:(r)=> r<1 ? 1 : 0,
+    potentialFn:(r)=> r<1 ? r*0.5 : 0.5/r,
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — GROWS inside, peaks at the surface, falls outside',
+    graphTitle:'B(r) vs r — uniform inside, zero outside',
+    caption:'Inside a long, tightly-wound solenoid the field is <b>uniform</b> and points straight along the axis; outside it is essentially zero. It is the magnetic mirror image of a charged conducting shell, whose field is zero <i>inside</i> and non-zero outside.'
+  },
+  {
+    id:'toroid', number:'04', glyph:'\u2299', label:'Toroid', R:1,
+    threeDKind:'toroid', arrowStyle:'tangential', color:[0.52,0.58,0.72], alpha:0.4, heatKind:3,
+    eyebrow:'04 / A SOLENOID BENT INTO A RING',
+    formulaHTML:'Inside the core: B = \u03bc\u2080NI / 2\u03c0r<br>Elsewhere: B = 0',
+    slider:{min:0.05,max:2.4,step:0.01,default:0.75, label:(v)=>`r = ${v.toFixed(2)}`},
+    xDomain:[0,2.4], xLabel:'r (distance from centre)', yLabel:'B (relative units)',
+    fn:(r)=> (r>=0.55 && r<=1.0) ? 1/r : 0,
+    potentialFn:(r)=> (r>=0.55 && r<=1.0) ? Math.abs(Math.log(r)) : 0,
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — logarithmic within the confined core',
+    graphTitle:'B(r) vs r — confined entirely to the core',
+    caption:'A toroid is a solenoid bent into a ring. Its field lives <b>entirely inside the doughnut-shaped core</b> \u2014 zero in the central hole and zero outside \u2014 and, unlike the solenoid, varies slightly with r, following 1/r inside the core.'
+  },
+  {
+    id:'movingcharge', number:'05', glyph:'\u26a1', label:'Moving Charge', R:1,
+    threeDKind:'movingcharge', arrowStyle:'tangential', color:[0.88,0.62,0.29],
+    eyebrow:'05 / BIOT\u2013SAVART FOR A POINT CHARGE',
+    formulaHTML:'B&nbsp;=&nbsp;(\u03bc\u2080/4\u03c0)&nbsp;\u00b7&nbsp;qv&times;r&#770;&nbsp;/&nbsp;r&sup2;',
+    slider:{min:0.25,max:2.4,step:0.01,default:1.0, label:(v)=>`r = ${v.toFixed(2)} (equatorial slice)`},
+    xDomain:[0.25,2.4], xLabel:'r (equatorial slice)', yLabel:'B (relative units)',
+    fn:(r)=> 1/(r*r),
+    potentialFn:(r)=> 1/r,
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — falls as 1/r with NO angular dependence',
+    graphTitle:'B(r) vs r — equatorial slice, perpendicular to v',
+    caption:'A single moving charge makes a magnetic field too \u2014 but unlike a static charge\u2019s electric field, it is <b>exactly zero along its direction of motion</b> and strongest in the plane perpendicular to the velocity. Watch the heat map go dark near the top and bottom of the sphere.'
+  },
+  {
+    id:'barmagnet', number:'06', glyph:'\u25ac', label:'Bar Magnet', R:1,
+    threeDKind:'barmagnet', heatKind:4,
+    eyebrow:'06 / N\u2013S DIPOLE',
+    formulaHTML:'Same shape as a current loop:<br>B \u2248 \u03bc\u2080m / 2\u03c0x&sup3; on the axis',
+    slider:{min:0.6,max:3.0,step:0.02,default:1.2, label:(v)=>`distance along axis = ${v.toFixed(2)}`},
+    xDomain:[0.6,3.0], xLabel:'distance along axis x', yLabel:'B (relative units)',
+    fn:(r)=> 2/(r*r*r),
+    potentialFn:(r)=> 1/(r*r),
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(r) vs r — equatorial slice (|A| is exactly zero ON the axis)',
+    graphTitle:'B(x) vs x — axial field, same shape as the loop',
+    caption:'A bar magnet is nothing but a stack of tiny current loops \u2014 NCERT treats it as <b>equivalent to a solenoid</b>, both behaving as a single magnetic dipole with field lines emerging from the North pole, arcing around, and returning into the South pole. That\u2019s exactly the curve traced here.'
+  },
+  {
+    id:'horseshoe', number:'07', glyph:'\u2229', label:'Horseshoe Magnet', R:1,
+    threeDKind:'horseshoe', heatKind:5,
+    eyebrow:'07 / TWO POLES FACING EACH OTHER',
+    formulaHTML:'Same two-pole model as the bar magnet \u2014<br>but N and S face each other across a gap',
+    slider:{min:0.32,max:2.4,step:0.01,default:0.32,
+      label:(v)=> v<0.45 ? 'right in the gap between the poles' : `distance beyond the gap = ${(v-0.32).toFixed(2)}`},
+    xDomain:[0.32,2.4], xLabel:'distance along the gap axis', yLabel:'B (relative units)',
+    fn:(r)=> horseshoeFieldAt([0,0,r]),
+    potentialFn:(r)=> horseshoePotentialAt([0,0,r]),
+    potentialYLabel:'|A| (relative units)', potentialGraphTitle:'|A|(z) vs z — same two-pole scalar model, gap-strong here too',
+    graphTitle:'B(z) vs z — strong in the gap, then falls off outside',
+    caption:'A horseshoe magnet is just a bar magnet <b>bent so its two poles face each other</b> across a small gap. Packing N and S close together like this makes the field in the gap strong and fairly uniform \u2014 exactly why horseshoe magnets are good at picking things up. Step out past the poles and it falls off like an ordinary dipole again.'
+  },
+  {
+    id:'sandbox', number:'08', glyph:'\u2726', label:'Wire Sandbox', R:1,
+    threeDKind:'sandbox', heatKind:5,
+    eyebrow:'08 / SUPERPOSITION OF MANY WIRES',
+    formulaHTML:'B<sub>net</sub>&nbsp;=&nbsp;\u03a3&nbsp;B<sub>i</sub>&nbsp;&nbsp;(vector superposition)',
+    caption:'Every field on the previous seven tabs ultimately comes from summing contributions exactly like this. Place several current-carrying wires \u2014 some carrying current out of the page, some into it \u2014 and watch their circulating fields combine into one pattern.'
+  },
+];
+
+/* ---------------------------------------------------------------
+   Probe discs (three independent, work identically in every mode)
+--------------------------------------------------------------- */
+function defaultDisc(distance,posAz,posEl,orientAz,orientEl,enabled,radius){
+  return { distance, posAz, posEl, orientAz, orientEl, enabled, radius: radius===undefined?3:radius };
+}
+const DEFAULT_DISCS = [
+  defaultDisc(0,    0.9,  0.5,  0.0, Math.PI/2, true),
+  defaultDisc(1.3,  2.4,  0.3,  1.2, 1.0,        false),
+  defaultDisc(1.9,  4.4, -0.35, 2.6, 0.6,        false),
+];
+
+/* ---------------------------------------------------------------
+   App state
+--------------------------------------------------------------- */
+const state = {
+  modeIndex: 0,
+  sliderValues: {},
+  cam:{theta:0.7, phi:0.32, dist:3.6, autoTheta:0},
+  dragging:false, lastX:0, lastY:0,
+  showHeatmap:true,
+  showShape:true,
+  showFlow:false,
+  autoRotate:false,
+  showProbe:false,
+  animateSource:true,
+  showPotential:true,
+  wires: [],
+  nextSign: 1,
+  tapStart: null,
+  discs: DEFAULT_DISCS.map(d=>({...d})),
+  activeDiscIndex: 0,
+};
+MODES.forEach(m=>{ if(m.slider) state.sliderValues[m.id]=m.slider.default; });
+
+function computeFieldAtWorldPos(mode, val, worldPos){
+  if(mode.threeDKind==='sandbox'){
+    let net=[0,0];
+    for(const w of state.wires){
+      const d=[worldPos[0]-w.x, worldPos[2]-w.z];
+      const r=Math.max(Math.hypot(d[0],d[1]),0.07);
+      const perp=[-d[1]/r, d[0]/r];
+      net=[net[0]+perp[0]*(w.sign/r), net[1]+perp[1]*(w.sign/r)];
+    }
+    return Math.hypot(net[0],net[1]);
+  }
+  if(mode.threeDKind==='movingcharge'){
+    const cy = state.movingChargeY||0;
+    const p = [worldPos[0], worldPos[1]-cy, worldPos[2]];
+    const r=Math.max(len3(p),0.08);
+    const rn=Math.hypot(p[0],p[2]);
+    return rn/(r*r*r);
+  }
+  if(mode.threeDKind==='loop' || mode.threeDKind==='barmagnet'){
+    const r=Math.max(len3(worldPos),0.08);
+    const ct=worldPos[1]/r;
+    return 0.5*Math.sqrt(1+3*ct*ct)/(r*r*r);
+  }
+  if(mode.threeDKind==='horseshoe'){
+    return horseshoeFieldAt(worldPos);
+  }
+  // wire / solenoid / toroid: translation-symmetric along the wire's axis (world Y)
+  const rn = Math.hypot(worldPos[0], worldPos[2]) * mode.R;
+  return mode.fn(rn);
+}
+
+function computePotentialAtWorldPos(mode, val, worldPos){
+  if(mode.threeDKind==='sandbox'){
+    let sum=0;
+    for(const w of state.wires){
+      const r=Math.max(Math.hypot(worldPos[0]-w.x, worldPos[2]-w.z),0.07);
+      sum += w.sign * (-Math.log(r));
+    }
+    return Math.abs(sum);
+  }
+  if(mode.threeDKind==='movingcharge'){
+    const cy = state.movingChargeY||0;
+    const r=Math.max(len3([worldPos[0], worldPos[1]-cy, worldPos[2]]),0.08);
+    return 1/r;
+  }
+  if(mode.threeDKind==='loop' || mode.threeDKind==='barmagnet'){
+    const r=Math.max(len3(worldPos),0.08);
+    const ct=worldPos[1]/r;
+    return Math.sqrt(Math.max(1-ct*ct,0))/(r*r);
+  }
+  if(mode.threeDKind==='horseshoe'){
+    const d1=sub(worldPos,HORSESHOE_N), r1=Math.max(len3(d1),0.08);
+    const d2=sub(worldPos,HORSESHOE_S), r2=Math.max(len3(d2),0.08);
+    return Math.abs(1/r1 - 1/r2);
+  }
+  if(mode.threeDKind==='wire'){
+    const rn = Math.max(Math.hypot(worldPos[0],worldPos[2]),0.06);
+    return Math.abs(Math.log(rn));
+  }
+  if(mode.threeDKind==='solenoid'){
+    const rn = Math.hypot(worldPos[0],worldPos[2]);
+    return rn<1 ? rn*0.5 : 0.5/Math.max(rn,0.06);
+  }
+  if(mode.threeDKind==='toroid'){
+    const rn = Math.hypot(worldPos[0],worldPos[2]);
+    return (rn>=0.55 && rn<=1.0) ? Math.abs(Math.log(Math.max(rn,0.06))) : 0;
+  }
+  return 0;
+}
+
+/* ---------------------------------------------------------------
+   Build sidebar + panel UI
+--------------------------------------------------------------- */
+const rail = document.getElementById('rail');
+MODES.forEach((m,i)=>{
+  const btn=document.createElement('button');
+  btn.className='tab'+(i===state.modeIndex?' active':'');
+  btn.innerHTML=`<span class="glyph">${m.glyph}</span><span class="num">${m.number}</span>`;
+  btn.title=m.label;
+  btn.addEventListener('click',()=>setMode(i));
+  rail.appendChild(btn);
+  if(i<MODES.length-1){
+    const track=document.createElement('div');
+    track.className='rail-track';
+    rail.appendChild(track);
+  }
+});
+
+const legend = document.getElementById('legend');
+
+function renderChargeList(){
+  const listEl = document.getElementById('charge-list');
+  const countEl = document.getElementById('charge-count-readout');
+  if(!listEl) return;
+  if(countEl) countEl.textContent = `${state.wires.length} / 16 placed`;
+  if(state.wires.length===0){
+    listEl.innerHTML = `<div class="charge-empty">No wires yet \u2014 tap the ground plane in the viewport to add one.</div>`;
+    return;
+  }
+  listEl.innerHTML = state.wires.map((w,i)=>`
+    <div class="charge-row">
+      <span class="dot" style="background:${w.sign>0?'#ec6a4a':'#4a8fec'}"></span>
+      <span>${w.sign>0?'out of page':'into page'} at (${w.x.toFixed(2)}, ${w.z.toFixed(2)})</span>
+      <button data-idx="${i}" class="charge-remove">\u00d7</button>
+    </div>
+  `).join('');
+  listEl.querySelectorAll('.charge-remove').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      const idx=parseInt(e.currentTarget.getAttribute('data-idx'));
+      state.wires.splice(idx,1);
+      renderChargeList();
+    });
+  });
+}
+
+function renderLegend(mode){
+  let rows;
+  if(mode.threeDKind==='sandbox'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> current out of page</div>
+      <div class="row"><span class="dot" style="background:#4a8fec"></span> current into page</div>`;
+  } else if(mode.threeDKind==='movingcharge'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#e0a24a"></span> moving charge</div>
+      <div class="row"><span class="dot" style="background:#7be08f"></span> velocity v</div>
+      <div class="row"><span class="dot" style="background:#5cd0e8"></span> field probe</div>
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> field vector B</div>`;
+  } else if(mode.threeDKind==='barmagnet'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> North pole</div>
+      <div class="row"><span class="dot" style="background:#4a8fec"></span> South pole</div>
+      <div class="row"><span class="dot" style="background:#b7aef0"></span> field lines (N \u2192 S)</div>
+      <div class="row"><span class="dot" style="background:#5cd0e8"></span> field probe</div>`;
+  } else if(mode.threeDKind==='horseshoe'){
+    rows = `
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> North pole / arm</div>
+      <div class="row"><span class="dot" style="background:#4a8fec"></span> South pole / arm</div>
+      <div class="row"><span class="dot" style="background:#5cd0e8"></span> field probe</div>
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> field vector B</div>`;
+  } else {
+    const bodyColor = mode.color ? `rgb(${mode.color.map(c=>Math.round(c*255)).join(',')})` : '#e0a24a';
+    const bodyLabel = mode.threeDKind==='wire' ? 'current-carrying wire'
+                     : mode.threeDKind==='solenoid' ? 'solenoid coil'
+                     : mode.threeDKind==='toroid' ? 'toroid core'
+                     : 'current loop';
+    rows = `
+      <div class="row"><span class="dot" style="background:${bodyColor}"></span> ${bodyLabel}</div>
+      <div class="row"><span class="dot" style="background:#5cd0e8"></span> field probe</div>
+      <div class="row"><span class="dot" style="background:#ec6a4a"></span> field vector B(r)</div>`;
+  }
+  const hasFlow = ['wire','solenoid','toroid','loop','sandbox','movingcharge'].includes(mode.threeDKind);
+  const flowToggleHTML = hasFlow
+    ? `<label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="flow-toggle" ${state.showFlow?'checked':''}> current flow animation</label>`
+    : '';
+  const motionToggleHTML = mode.threeDKind==='movingcharge'
+    ? `<label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="motion-toggle" ${state.animateSource?'checked':''}> animate the charge\u2019s motion</label>`
+    : '';
+  legend.innerHTML = rows + `
+      <div class="divider-thin"></div>
+      <label class="heat-toggle"><input type="checkbox" id="shape-toggle" ${state.showShape?'checked':''}> show shape</label>
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="probe-toggle" ${state.showProbe?'checked':''}> show field probe</label>
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="autorotate-toggle" ${state.autoRotate?'checked':''}> auto-rotate</label>
+      ${motionToggleHTML}
+      ${flowToggleHTML}
+      <label class="heat-toggle" style="margin-top:4px;"><input type="checkbox" id="heatmap-toggle" ${state.showHeatmap?'checked':''}> influence heat map</label>
+      <label class="heat-toggle" style="margin-top:8px; color:#a78bfa;"><input type="checkbox" id="potential-toggle" ${state.showPotential?'checked':''}> <b>show |A| (vector potential), not field</b></label>
+      <div class="heat-bar"></div>
+      <div class="heat-scale"><span>weak</span><span>strong</span></div>`;
+  const hmToggle = document.getElementById('heatmap-toggle');
+  hmToggle.addEventListener('change',(e)=>{ state.showHeatmap = e.target.checked; });
+  const shapeToggle = document.getElementById('shape-toggle');
+  shapeToggle.addEventListener('change',(e)=>{ state.showShape = e.target.checked; });
+  const probeToggle = document.getElementById('probe-toggle');
+  probeToggle.addEventListener('change',(e)=>{ state.showProbe = e.target.checked; });
+  const autoRotateToggle = document.getElementById('autorotate-toggle');
+  autoRotateToggle.addEventListener('change',(e)=>{ state.autoRotate = e.target.checked; });
+  const flowToggle = document.getElementById('flow-toggle');
+  if(flowToggle) flowToggle.addEventListener('change',(e)=>{ state.showFlow = e.target.checked; });
+  const motionToggle = document.getElementById('motion-toggle');
+  if(motionToggle) motionToggle.addEventListener('change',(e)=>{ state.animateSource = e.target.checked; });
+  const potentialToggle = document.getElementById('potential-toggle');
+  potentialToggle.addEventListener('change',(e)=>{
+    state.showPotential = e.target.checked;
+    renderPanel(mode);
+  });
+}
+
+function renderPanel(mode){
+  document.getElementById('eyebrow').innerHTML = mode.eyebrow;
+  document.getElementById('mode-title').textContent = mode.label;
+  document.getElementById('formula-block').innerHTML = mode.formulaHTML;
+  document.getElementById('caption').innerHTML = mode.caption;
+  const graphWrap = document.querySelector('.graph-wrap');
+
+  if(mode.threeDKind==='sandbox'){
+    graphWrap.style.display='none';
+    document.getElementById('footnote').innerHTML = 'Tap or click anywhere on the ground plane to drop a wire carrying the selected current direction. Remove individual wires from the list below, or clear everything and start fresh.';
+    const cb = document.getElementById('control-block');
+    cb.innerHTML = `
+      <div class="control-label"><span>NEXT WIRE TO PLACE</span><b id="charge-count-readout">0 / 16 placed</b></div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button id="sign-pos" class="sign-btn pos">out of page</button>
+        <button id="sign-neg" class="sign-btn neg">into page</button>
+      </div>
+      <button id="clear-charges" class="clear-btn">Clear all wires</button>
+      <div id="charge-list" class="charge-list"></div>
+    `;
+    const posBtn=document.getElementById('sign-pos');
+    const negBtn=document.getElementById('sign-neg');
+    function updateSignButtons(){
+      posBtn.classList.toggle('active', state.nextSign===1);
+      negBtn.classList.toggle('active', state.nextSign===-1);
+    }
+    updateSignButtons();
+    posBtn.addEventListener('click', ()=>{ state.nextSign=1; updateSignButtons(); });
+    negBtn.addEventListener('click', ()=>{ state.nextSign=-1; updateSignButtons(); });
+    document.getElementById('clear-charges').addEventListener('click', ()=>{ state.wires=[]; renderChargeList(); });
+    renderLegend(mode);
+    renderChargeList();
+    return;
+  }
+
+  graphWrap.style.display='';
+  document.getElementById('graph-title').textContent = mode.graphTitle;
+  document.getElementById('footnote').innerHTML = mode.threeDKind==='loop'
+    ? 'The probe slides outward along the loop\u2019s axis. Off-axis, the same distance gives a noticeably weaker field \u2014 the heat map shows this asymmetry directly.'
+    : mode.threeDKind==='barmagnet'
+    ? 'The violet curves are the classic field lines: they leave the North pole, arc outward, and curve back into the South pole \u2014 the same shape iron filings make around a real bar magnet. The probe slides outward along the axis just like the loop.'
+    : mode.threeDKind==='horseshoe'
+    ? 'The probe starts right in the gap between the poles, where the field is strongest, then slides outward past them. Try moving a Probe Disc into the gap itself to see just how concentrated the field is there.'
+    : mode.threeDKind==='movingcharge'
+    ? 'The probe orbits at a fixed tilt so you can see a representative non-zero value; push it toward the poles (directly above/below the charge) and the field would vanish entirely.'
+    : mode.threeDKind==='solenoid'
+    ? 'The probe moves outward from the coil\u2019s axis. Inside, the field points straight up the axis at constant strength; step outside r = R and it drops to zero.'
+    : 'The probe (cyan) sits on a slowly turning ring around the axis. The field vector always points along the circulation direction (right-hand rule), scaled to the field strength at that radius.';
+
+  const cb = document.getElementById('control-block');
+  const val = state.sliderValues[mode.id];
+  cb.innerHTML = `
+    <div class="control-label"><span>PROBE POSITION</span><b id="slider-readout"></b></div>
+    <input type="range" id="mode-slider" min="${mode.slider.min}" max="${mode.slider.max}" step="${mode.slider.step}" value="${val}">
+    <div class="readout"><span id="readout-left">B (relative units)</span><span class="val" id="readout-right"></span></div>
+  `;
+  const slider = document.getElementById('mode-slider');
+  const roL = document.getElementById('readout-left');
+  const roR = document.getElementById('readout-right');
+  const roTop = document.getElementById('slider-readout');
+
+  function updateReadouts(v){
+    roTop.textContent = mode.slider.label(v);
+    const usePotential = state.showPotential && !!mode.potentialFn;
+    if(usePotential){
+      roL.textContent = mode.potentialYLabel||'|A| (relative units)';
+      roR.textContent = mode.potentialFn(v).toFixed(3);
+    } else {
+      roL.textContent = 'B (relative units)';
+      roR.textContent = mode.fn(v).toFixed(3);
+    }
+  }
+  updateReadouts(val);
+  slider.addEventListener('input',(e)=>{
+    const v=parseFloat(e.target.value);
+    state.sliderValues[mode.id]=v;
+    updateReadouts(v);
+    drawGraph(mode, v);
+  });
+  renderLegend(mode);
+  drawGraph(mode, val);
+}
+
+function setMode(i){
+  state.modeIndex=i;
+  document.querySelectorAll('.tab').forEach((b,idx)=>b.classList.toggle('active', idx===i));
+  renderPanel(MODES[i]);
+}
+
+/* ---------------------------------------------------------------
+   Probe disc controls (three independent discs, persistent across all modes)
+--------------------------------------------------------------- */
+function wireDiscControls(){
+  const tabs = [...document.querySelectorAll('.disc-tab')];
+  const dots = [...document.querySelectorAll('.disc-tab-dot')];
+  const enabledEl=document.getElementById('disc-enabled');
+  const distEl=document.getElementById('disc-distance');
+  const posAzEl=document.getElementById('disc-posaz');
+  const posElEl=document.getElementById('disc-posel');
+  const orAzEl=document.getElementById('disc-orientaz');
+  const orElEl=document.getElementById('disc-orientel');
+  const radiusEl=document.getElementById('disc-radius');
+  const resetBtn=document.getElementById('disc-reset');
+
+  function currentDisc(){ return state.discs[state.activeDiscIndex]; }
+
+  function syncDots(){
+    dots.forEach(dot=>{
+      const idx = parseInt(dot.getAttribute('data-idx'));
+      dot.classList.toggle('on', state.discs[idx].enabled);
+    });
+  }
+
+  function loadIntoUI(){
+    const d = currentDisc();
+    enabledEl.checked = d.enabled;
+    distEl.value = d.distance;
+    posAzEl.value = Math.round(d.posAz*180/Math.PI);
+    posElEl.value = Math.round(d.posEl*180/Math.PI);
+    orAzEl.value = Math.round(d.orientAz*180/Math.PI);
+    orElEl.value = Math.round(d.orientEl*180/Math.PI);
+    radiusEl.value = d.radius;
+    refreshReadouts();
+    syncDots();
+  }
+  function refreshReadouts(){
+    const d = currentDisc();
+    document.getElementById('disc-dist-readout').textContent = d.distance.toFixed(2);
+    document.getElementById('disc-posaz-readout').textContent = Math.round(d.posAz*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-posel-readout').textContent = Math.round(d.posEl*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-orientaz-readout').textContent = Math.round(d.orientAz*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-orientel-readout').textContent = Math.round(d.orientEl*180/Math.PI)+'\u00b0';
+    document.getElementById('disc-radius-readout').textContent = d.radius.toFixed(1);
+  }
+
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      state.activeDiscIndex = parseInt(tab.getAttribute('data-idx'));
+      tabs.forEach((t,i)=>t.classList.toggle('active', i===state.activeDiscIndex));
+      loadIntoUI();
+    });
+  });
+
+  dots.forEach(dot=>{
+    dot.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const idx = parseInt(dot.getAttribute('data-idx'));
+      state.discs[idx].enabled = !state.discs[idx].enabled;
+      dot.classList.toggle('on', state.discs[idx].enabled);
+      if(idx===state.activeDiscIndex) enabledEl.checked = state.discs[idx].enabled;
+    });
+  });
+
+  enabledEl.addEventListener('change',(e)=>{ currentDisc().enabled = e.target.checked; syncDots(); });
+  distEl.addEventListener('input',(e)=>{ currentDisc().distance=parseFloat(e.target.value); refreshReadouts(); });
+  posAzEl.addEventListener('input',(e)=>{ currentDisc().posAz=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  posElEl.addEventListener('input',(e)=>{ currentDisc().posEl=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  orAzEl.addEventListener('input',(e)=>{ currentDisc().orientAz=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  orElEl.addEventListener('input',(e)=>{ currentDisc().orientEl=parseFloat(e.target.value)*Math.PI/180; refreshReadouts(); });
+  radiusEl.addEventListener('input',(e)=>{ currentDisc().radius=parseFloat(e.target.value); refreshReadouts(); });
+
+  resetBtn.addEventListener('click', ()=>{
+    const def = DEFAULT_DISCS[state.activeDiscIndex];
+    state.discs[state.activeDiscIndex] = {...def};
+    loadIntoUI();
+  });
+
+  loadIntoUI();
+}
+wireDiscControls();
+
+/* ---------------------------------------------------------------
+   2D graph (canvas)
+--------------------------------------------------------------- */
+const graphCanvas = document.getElementById('graph-canvas');
+const gctx = graphCanvas.getContext('2d');
+function fitGraphCanvas(){
+  const dpr = window.devicePixelRatio||1;
+  const rect = graphCanvas.getBoundingClientRect();
+  graphCanvas.width = Math.max(1,rect.width*dpr);
+  graphCanvas.height = Math.max(1,rect.height*dpr);
+}
+function drawGraph(mode, currentX){
+  fitGraphCanvas();
+  const W=graphCanvas.width, H=graphCanvas.height;
+  gctx.clearRect(0,0,W,H);
+  const padL=44, padR=14, padT=10, padB=26;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+
+  const usePotential = state.showPotential && !!mode.potentialFn;
+  const graphFn = usePotential ? mode.potentialFn : mode.fn;
+  const curveColor = usePotential ? '#a78bfa' : '#5cd0e8';
+  const curveFillColor = usePotential ? 'rgba(167,139,250,0.10)' : 'rgba(92,208,232,0.08)';
+  document.getElementById('graph-title').textContent = usePotential ? (mode.potentialGraphTitle||mode.graphTitle) : mode.graphTitle;
+
+  const [xmin,xmax]=mode.xDomain;
+  const N=160;
+  const samples=[];
+  let ymax=0;
+  for(let i=0;i<=N;i++){
+    const x=xmin+(xmax-xmin)*i/N;
+    const y=graphFn(x);
+    samples.push([x,y]);
+    if(y>ymax) ymax=y;
+  }
+  ymax*=1.18; if(ymax<=0) ymax=1;
+
+  const X=(x)=> padL + (x-xmin)/(xmax-xmin)*plotW;
+  const Y=(y)=> padT + plotH - (y/ymax)*plotH;
+
+  gctx.strokeStyle='#2a2450';
+  gctx.lineWidth=1;
+  gctx.beginPath();
+  gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+plotH); gctx.lineTo(padL+plotW,padT+plotH);
+  gctx.stroke();
+
+  gctx.strokeStyle=curveColor;
+  gctx.lineWidth=2*(window.devicePixelRatio||1);
+  gctx.beginPath();
+  samples.forEach(([x,y],i)=>{
+    const px=X(x), py=Y(y);
+    if(i===0) gctx.moveTo(px,py); else gctx.lineTo(px,py);
+  });
+  gctx.stroke();
+
+  gctx.lineTo(X(xmax),Y(0)); gctx.lineTo(X(xmin),Y(0)); gctx.closePath();
+  gctx.fillStyle=curveFillColor;
+  gctx.fill();
+
+  const cy = graphFn(currentX);
+  const px=X(currentX), py=Y(cy);
+  gctx.strokeStyle='rgba(236,106,74,0.55)';
+  gctx.setLineDash([4*(window.devicePixelRatio||1),4*(window.devicePixelRatio||1)]);
+  gctx.lineWidth=1;
+  gctx.beginPath(); gctx.moveTo(px,padT); gctx.lineTo(px,padT+plotH); gctx.stroke();
+  gctx.beginPath(); gctx.moveTo(padL,py); gctx.lineTo(padL+plotW,py); gctx.stroke();
+  gctx.setLineDash([]);
+
+  gctx.fillStyle='#ec6a4a';
+  gctx.beginPath(); gctx.arc(px,py,4.2*(window.devicePixelRatio||1),0,Math.PI*2); gctx.fill();
+  gctx.strokeStyle='#fff1ec'; gctx.lineWidth=1.2; gctx.stroke();
+
+  const dpr=window.devicePixelRatio||1;
+  gctx.fillStyle='#8983a8';
+  gctx.font = `${10*dpr}px 'IBM Plex Mono', monospace`;
+  gctx.textAlign='left';
+  gctx.fillText(usePotential ? (mode.potentialYLabel||mode.yLabel) : mode.yLabel, 4, 12*dpr);
+  gctx.textAlign='center';
+  gctx.fillText(mode.xLabel, padL+plotW/2, H-4*dpr);
+  gctx.textAlign='right';
+  gctx.fillText(ymax.toFixed(2), padL-4*dpr, padT+8*dpr);
+  gctx.fillText('0', padL-4*dpr, padT+plotH);
+}
+
+/* ---------------------------------------------------------------
+   WebGPU init
+--------------------------------------------------------------- */
+async function initWebGPU(){
+  const canvas = document.getElementById('gpu-canvas');
+  if(!navigator.gpu){
+    showFallback('WebGPU is not available in this browser.\nOpen this page in a recent desktop Chrome or Edge to see the 3D simulation.\n(The formulas, sliders and graph on the right still work.)');
+    return null;
+  }
+  const adapter = await navigator.gpu.requestAdapter();
+  if(!adapter){
+    showFallback('No compatible WebGPU adapter was found on this device.');
+    return null;
+  }
+  const device = await adapter.requestDevice();
+  const context = canvas.getContext('webgpu');
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device, format, alphaMode:'opaque'});
+
+  return {canvas, device, context, format};
+}
+function showFallback(msg){
+  const fb=document.getElementById('fallback');
+  fb.style.display='flex';
+  fb.textContent=msg;
+  document.getElementById('gpu-canvas').style.display='none';
+}
+
+async function main(){
+  const gpu = await initWebGPU();
+  renderPanel(MODES[state.modeIndex]);
+  if(!gpu) return;
+  const {canvas, device, context, format} = gpu;
+
+  const globalsLayout = device.createBindGroupLayout({
+    entries:[{binding:0, visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT, buffer:{type:'uniform'}}]
+  });
+  const objLayout = device.createBindGroupLayout({
+    entries:[{binding:0, visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT, buffer:{type:'uniform'}}]
+  });
+  const pipelineLayout = device.createPipelineLayout({bindGroupLayouts:[globalsLayout, objLayout]});
+
+  const depthFormat='depth24plus';
+
+  const litModule = device.createShaderModule({code:LIT_WGSL});
+  const lineModule = device.createShaderModule({code:LINE_WGSL});
+  const heatmapModule = device.createShaderModule({code:HEATMAP_WGSL});
+
+  const litVertexLayout = [{
+    arrayStride:24,
+    attributes:[
+      {shaderLocation:0, offset:0, format:'float32x3'},
+      {shaderLocation:1, offset:12, format:'float32x3'},
+    ]
+  }];
+  const lineVertexLayout = [{
+    arrayStride:12,
+    attributes:[{shaderLocation:0, offset:0, format:'float32x3'}]
+  }];
+
+  function makeLitPipeline(blend){
+    return device.createRenderPipeline({
+      layout:pipelineLayout,
+      vertex:{module:litModule, entryPoint:'vs', buffers:litVertexLayout},
+      fragment:{module:litModule, entryPoint:'fs', targets:[{
+        format,
+        blend: blend ? {
+          color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+          alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+        } : undefined
+      }]},
+      primitive:{topology:'triangle-list', cullMode: blend ? 'none' : 'back'},
+      depthStencil:{format:depthFormat, depthWriteEnabled: !blend, depthCompare:'less'}
+    });
+  }
+  const litOpaquePipeline = makeLitPipeline(false);
+  const litBlendPipeline = makeLitPipeline(true);
+  const linePipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:lineModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:lineModule, entryPoint:'fs', targets:[{format}]},
+    primitive:{topology:'line-list'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:true, depthCompare:'less'}
+  });
+  const heatmapPipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:heatmapModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:heatmapModule, entryPoint:'fs', targets:[{
+      format,
+      blend:{
+        color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+        alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+      }
+    }]},
+    primitive:{topology:'triangle-list', cullMode:'none'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:false, depthCompare:'less'}
+  });
+
+  const sandboxHeatmapModule = device.createShaderModule({code:SANDBOX_HEATMAP_WGSL});
+  const sandboxHeatmapPipeline = device.createRenderPipeline({
+    layout:pipelineLayout,
+    vertex:{module:sandboxHeatmapModule, entryPoint:'vs', buffers:lineVertexLayout},
+    fragment:{module:sandboxHeatmapModule, entryPoint:'fs', targets:[{
+      format,
+      blend:{
+        color:{srcFactor:'src-alpha', dstFactor:'one-minus-src-alpha', operation:'add'},
+        alpha:{srcFactor:'one', dstFactor:'one-minus-src-alpha', operation:'add'}
+      }
+    }]},
+    primitive:{topology:'triangle-list', cullMode:'none'},
+    depthStencil:{format:depthFormat, depthWriteEnabled:false, depthCompare:'less'}
+  });
+  const sandboxParamsBuffers = [0,1,2].map(()=> device.createBuffer({size:336, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+  const sandboxParamsBindGroups = sandboxParamsBuffers.map(buf=> device.createBindGroup({layout:objLayout, entries:[{binding:0, resource:{buffer:buf}}]}));
+
+  function makeBuffer(data, usage){
+    const buf = device.createBuffer({size: (data.byteLength+3)&~3, usage, mappedAtCreation:true});
+    new (data.constructor)(buf.getMappedRange()).set(data);
+    buf.unmap();
+    return buf;
+  }
+  function interleave(pos,nrm){
+    const out=new Float32Array(pos.length/3*6);
+    for(let i=0;i<pos.length/3;i++){
+      out[i*6+0]=pos[i*3+0]; out[i*6+1]=pos[i*3+1]; out[i*6+2]=pos[i*3+2];
+      out[i*6+3]=nrm[i*3+0]; out[i*6+4]=nrm[i*3+1]; out[i*6+5]=nrm[i*3+2];
+    }
+    return out;
+  }
+
+  const sphereGeo = generateSphere(1, 28);
+  const sphereVB = makeBuffer(interleave(sphereGeo.positions, sphereGeo.normals), GPUBufferUsage.VERTEX);
+  const sphereIB = makeBuffer(sphereGeo.indices, GPUBufferUsage.INDEX);
+  const sphereIndexCount = sphereGeo.indices.length;
+
+  const cylGeo = generateCylinder(16);
+  const cylVB = makeBuffer(interleave(cylGeo.positions, cylGeo.normals), GPUBufferUsage.VERTEX);
+  const cylIB = makeBuffer(cylGeo.indices, GPUBufferUsage.INDEX);
+  const cylIndexCount = cylGeo.indices.length;
+
+  const loopRingPositions = generateAnnulusRing(0.92, 1.0, 64);
+  const loopRingVB = makeBuffer(loopRingPositions, GPUBufferUsage.VERTEX);
+  const loopRingVertexCount = loopRingPositions.length/6;
+
+  const toroidRingPositions = generateAnnulusRing(0.55, 1.0, 64);
+  const toroidRingVB = makeBuffer(toroidRingPositions, GPUBufferUsage.VERTEX);
+  const toroidRingVertexCount = toroidRingPositions.length/6;
+
+  const magnetHalfBoxPositions = generateBox(0.34, 0.25, 0.34);
+  const magnetHalfBoxVB = makeBuffer(magnetHalfBoxPositions, GPUBufferUsage.VERTEX);
+  const magnetHalfBoxVertexCount = magnetHalfBoxPositions.length/6;
+
+  const fieldLinePositions = generateDipoleFieldLines();
+  const fieldLineVB = makeBuffer(fieldLinePositions, GPUBufferUsage.VERTEX);
+  const fieldLineVertexCount = fieldLinePositions.length/3;
+
+  // horseshoe body: two arms running from the back bend out to each pole tip,
+  // plus a connecting bar at the back — all axis-aligned boxes, no rotation needed
+  const hsArmPositions = generateBox(0.08, 0.08, 0.435);
+  const hsArmVB = makeBuffer(hsArmPositions, GPUBufferUsage.VERTEX);
+  const hsArmVertexCount = hsArmPositions.length/6;
+  const hsBarPositions = generateBox(0.4, 0.08, 0.08);
+  const hsBarVB = makeBuffer(hsBarPositions, GPUBufferUsage.VERTEX);
+  const hsBarVertexCount = hsBarPositions.length/6;
+
+  const coilPositions = generateHelix(1.0, 2.4, 14, 16);
+  const coilVB = makeBuffer(coilPositions, GPUBufferUsage.VERTEX);
+  const coilVertexCount = coilPositions.length/3;
+
+  const solenoidInternalPositions = generateVerticalLines([0, 0.45, 0.75], 2.2, 6);
+  const solenoidInternalVB = makeBuffer(solenoidInternalPositions, GPUBufferUsage.VERTEX);
+  const solenoidInternalVertexCount = solenoidInternalPositions.length/3;
+
+  const solenoidExternalPositions = generateDipoleFieldLines([1.0,1.4,1.8]);
+  const solenoidExternalVB = makeBuffer(solenoidExternalPositions, GPUBufferUsage.VERTEX);
+  const solenoidExternalVertexCount = solenoidExternalPositions.length/3;
+
+  const gridPositions = generateGrid(6, 12);
+  const gridVB = makeBuffer(gridPositions, GPUBufferUsage.VERTEX);
+  const gridVertexCount = gridPositions.length/3;
+
+  const DISC_RADIUS = 60;
+  const discPositions = generateDisc(DISC_RADIUS, 40);
+  const discVB = makeBuffer(discPositions, GPUBufferUsage.VERTEX);
+  const discVertexCount = discPositions.length/3;
+
+  const globalsBuffer = device.createBuffer({size:80, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const globalsBindGroup = device.createBindGroup({layout:globalsLayout, entries:[{binding:0, resource:{buffer:globalsBuffer}}]});
+
+  const MAX_OBJECTS=96;
+  const pool=[];
+  for(let i=0;i<MAX_OBJECTS;i++){
+    const buf = device.createBuffer({size:80, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    const bg = device.createBindGroup({layout:objLayout, entries:[{binding:0, resource:{buffer:buf}}]});
+    pool.push({buf,bg});
+  }
+  let poolIndex=0;
+  function nextObj(){ const o=pool[poolIndex%MAX_OBJECTS]; poolIndex++; return o; }
+  function writeObj(o, model, color){
+    const data=new Float32Array(20);
+    data.set(model,0);
+    data.set(color,16);
+    device.queue.writeBuffer(o.buf,0,data);
+  }
+
+  let depthTexture=null;
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1, 1.5);
+    const rect = canvas.getBoundingClientRect();
+    const w=Math.max(1,Math.floor(rect.width*dpr));
+    const h=Math.max(1,Math.floor(rect.height*dpr));
+    if(canvas.width!==w || canvas.height!==h){
+      canvas.width=w; canvas.height=h;
+      if(depthTexture) depthTexture.destroy();
+      depthTexture = device.createTexture({size:[w,h], format:depthFormat, usage:GPUTextureUsage.RENDER_ATTACHMENT});
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- camera controls (touch-friendly: drag orbit, pinch/wheel/+- zoom) ----
+  const activePointers = new Map();
+  let pinchStartDist = null;
+  let pinchStartCamDist = null;
+  let tapCandidate = null;
+
+  function pointerDist(){
+    const pts=[...activePointers.values()];
+    if(pts.length<2) return null;
+    const dx=pts[0].x-pts[1].x, dy=pts[0].y-pts[1].y;
+    return Math.hypot(dx,dy);
+  }
+
+  function placeWireFromScreen(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    const relX = (clientX-rect.left)/rect.width;
+    const relY = (clientY-rect.top)/rect.height;
+    const ndcX = relX*2-1;
+    const ndcY = -(relY*2-1);
+    const eye = state.cam.lastEye || [0,3,3];
+    const aspect = state.cam.lastAspect || 1;
+    const forward = norm3(sub([0,0,0], eye));
+    const right = norm3(cross(forward,[0,1,0]));
+    const camUp = cross(right, forward);
+    const fov = 50*Math.PI/180;
+    const halfH = Math.tan(fov/2);
+    const halfW = halfH*aspect;
+    const rayDir = norm3([
+      forward[0]+right[0]*(ndcX*halfW)+camUp[0]*(ndcY*halfH),
+      forward[1]+right[1]*(ndcX*halfW)+camUp[1]*(ndcY*halfH),
+      forward[2]+right[2]*(ndcX*halfW)+camUp[2]*(ndcY*halfH),
+    ]);
+    if(Math.abs(rayDir[1])<1e-5) return;
+    const t=(0-eye[1])/rayDir[1];
+    if(t<=0) return;
+    const half=2.7;
+    const px=Math.max(-half,Math.min(half, eye[0]+rayDir[0]*t));
+    const pz=Math.max(-half,Math.min(half, eye[2]+rayDir[2]*t));
+    if(state.wires.length>=16) return;
+    state.wires.push({x:px, z:pz, sign:state.nextSign});
+    renderChargeList();
+  }
+
+  canvas.addEventListener('pointerdown', (e)=>{
+    canvas.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      state.dragging=false;
+      tapCandidate=null;
+      pinchStartDist=pointerDist();
+      pinchStartCamDist=state.cam.dist;
+    } else {
+      state.dragging=true; state.lastX=e.clientX; state.lastY=e.clientY;
+      tapCandidate={x:e.clientX,y:e.clientY,t:performance.now()};
+    }
+  });
+  window.addEventListener('pointerup', (e)=>{
+    activePointers.delete(e.pointerId);
+    pinchStartDist=null;
+    if(tapCandidate){
+      const dist = Math.hypot(e.clientX-tapCandidate.x, e.clientY-tapCandidate.y);
+      const dt = performance.now()-tapCandidate.t;
+      if(dist<8 && dt<500 && MODES[state.modeIndex].threeDKind==='sandbox'){
+        placeWireFromScreen(e.clientX, e.clientY);
+      }
+    }
+    tapCandidate=null;
+    state.dragging = activePointers.size===1;
+    if(state.dragging){
+      const p=[...activePointers.values()][0];
+      state.lastX=p.x; state.lastY=p.y;
+    }
+  });
+  window.addEventListener('pointercancel', (e)=>{ activePointers.delete(e.pointerId); pinchStartDist=null; tapCandidate=null; state.dragging=false; });
+  window.addEventListener('pointermove',(e)=>{
+    if(activePointers.has(e.pointerId)) activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      const d=pointerDist();
+      if(pinchStartDist && d){
+        const factor = pinchStartDist/d;
+        state.cam.dist = Math.max(1.4, Math.min(10, pinchStartCamDist*factor));
+      }
+      return;
+    }
+    if(!state.dragging) return;
+    const dx=e.clientX-state.lastX, dy=e.clientY-state.lastY;
+    if(Math.hypot(dx,dy)>8) tapCandidate=null;
+    state.lastX=e.clientX; state.lastY=e.clientY;
+    state.cam.theta -= dx*0.006;
+    state.cam.phi = Math.max(-1.3, Math.min(1.3, state.cam.phi - dy*0.006));
+  });
+  canvas.addEventListener('wheel',(e)=>{
+    e.preventDefault();
+    state.cam.dist = Math.max(1.4, Math.min(10, state.cam.dist + e.deltaY*0.002));
+  }, {passive:false});
+
+  const zoomIn = document.getElementById('zoom-in');
+  const zoomOut = document.getElementById('zoom-out');
+  if(zoomIn) zoomIn.addEventListener('click', ()=>{ state.cam.dist = Math.max(1.4, state.cam.dist - 0.5); });
+  if(zoomOut) zoomOut.addEventListener('click', ()=>{ state.cam.dist = Math.min(10, state.cam.dist + 0.5); });
+
+  const ARROW_MAX_LEN = 1.15;
+  const ARROW_MIN_LEN = 0.12;
+
+  let lastT=performance.now();
+
+  function frame(now){
+    const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+    resize();
+    if(!state.dragging && state.autoRotate) state.cam.autoTheta += dt*0.06;
+
+    const mode = MODES[state.modeIndex];
+    const val = state.sliderValues[mode.id];
+
+    if(mode.threeDKind==='movingcharge'){
+      const travelHalf = 2.2;
+      state.movingChargeY = state.animateSource ? (((now/1000*0.7) % (travelHalf*2)) - travelHalf) : 0;
+    }
+
+    // probe discs: position and orientation from spherical-angle sliders (works the same in every mode)
+    const discTransforms = state.discs.map((d,i)=>{
+      const pos = sphToCart(d.posAz, d.posEl).map(c=>c*d.distance);
+      const normal = sphToCart(d.orientAz, d.orientEl);
+      const eps = 0.004 + i*0.0015;
+      const center = [pos[0]+normal[0]*eps, pos[1]+normal[1]*eps, pos[2]+normal[2]*eps];
+      const scaleFactor = (d.radius||3) / DISC_RADIUS;
+      const model = mat4Multiply(mat4Multiply(mat4Translate(center[0],center[1],center[2]), rotateAlignYTo(normal)), mat4Scale(scaleFactor,1,scaleFactor));
+      return {pos, normal, model, enabled:d.enabled};
+    });
+    {
+      const fieldReadout = document.getElementById('disc-field-readout');
+      const fieldReadoutLabel = document.getElementById('disc-field-readout-label');
+      if(fieldReadout){
+        const active = discTransforms[state.activeDiscIndex];
+        if(state.showPotential){
+          const v = computePotentialAtWorldPos(mode, val, active.pos);
+          fieldReadout.textContent = v.toFixed(3) + ' (relative units)';
+          if(fieldReadoutLabel) fieldReadoutLabel.textContent = '|A| at disc centre';
+        } else {
+          const v = computeFieldAtWorldPos(mode, val, active.pos);
+          fieldReadout.textContent = v.toFixed(3);
+          if(fieldReadoutLabel) fieldReadoutLabel.textContent = 'field at disc centre';
+        }
+      }
+    }
+
+    const eye=[
+      state.cam.dist*Math.cos(state.cam.phi)*Math.sin(state.cam.theta+state.cam.autoTheta),
+      state.cam.dist*Math.sin(state.cam.phi)+0.3,
+      state.cam.dist*Math.cos(state.cam.phi)*Math.cos(state.cam.theta+state.cam.autoTheta)
+    ];
+    const view = mat4LookAt(eye,[0,0,0],[0,1,0]);
+    const aspect = canvas.width/canvas.height;
+    state.cam.lastEye = eye;
+    state.cam.lastAspect = aspect;
+    const proj = mat4Perspective(50*Math.PI/180, aspect, 0.1, 150);
+    const viewProj = mat4Multiply(proj, view);
+
+    const globalsData = new Float32Array(20);
+    globalsData.set(viewProj,0);
+    globalsData.set([0.55,0.85,0.45, state.showPotential?1:0],16);
+    device.queue.writeBuffer(globalsBuffer,0,globalsData);
+
+    poolIndex=0;
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({
+      colorAttachments:[{
+        view: context.getCurrentTexture().createView(),
+        clearValue:{r:0.039,g:0.035,b:0.075,a:1},
+        loadOp:'clear', storeOp:'store'
+      }],
+      depthStencilAttachment:{
+        view: depthTexture.createView(),
+        depthClearValue:1, depthLoadOp:'clear', depthStoreOp:'store'
+      }
+    });
+
+    // grid
+    pass.setPipeline(linePipeline);
+    pass.setBindGroup(0, globalsBindGroup);
+    {
+      const o=nextObj();
+      writeObj(o, mat4Translate(0,-1.15,0), [0.16,0.15,0.26,1]);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,gridVB);
+      pass.draw(gridVertexCount);
+    }
+
+    function drawHeatmap(chargeYOffset){
+      if(!state.showHeatmap) return;
+      pass.setPipeline(heatmapPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setVertexBuffer(0,discVB);
+      for(const dt of discTransforms){
+        if(!dt.enabled) continue;
+        const o=nextObj();
+        writeObj(o, dt.model, [mode.heatKind, 1.0, chargeYOffset||0, 1.0]);
+        pass.setBindGroup(1,o.bg);
+        pass.draw(discVertexCount);
+      }
+    }
+    function drawSphereAt(pos, radius, color, alpha, opaque){
+      const o=nextObj();
+      const model = mat4Multiply(mat4Translate(pos[0],pos[1],pos[2]), mat4Scale(radius,radius,radius));
+      writeObj(o, model, [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+      pass.setPipeline(opaque ? litOpaquePipeline : litBlendPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,sphereVB);
+      pass.setIndexBuffer(sphereIB,'uint16');
+      pass.drawIndexed(sphereIndexCount);
+    }
+    function drawArrow(origin, dir, length, color){
+      if(!state.showProbe) return;
+      const L=Math.max(ARROW_MIN_LEN, Math.min(ARROW_MAX_LEN, length));
+      const sizeFrac = (L-ARROW_MIN_LEN)/(ARROW_MAX_LEN-ARROW_MIN_LEN);
+      const thickness = 0.018 + sizeFrac*0.05;
+      const rot = rotateAlignYTo(dir);
+      const model = mat4Multiply(mat4Translate(origin[0],origin[1],origin[2]), mat4Multiply(rot, mat4Scale(thickness, L, thickness)));
+      const o=nextObj();
+      writeObj(o, model, [color[0],color[1],color[2],1]);
+      pass.setPipeline(litOpaquePipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,cylVB);
+      pass.setIndexBuffer(cylIB,'uint16');
+      pass.drawIndexed(cylIndexCount);
+      const tip=[origin[0]+dir[0]*L, origin[1]+dir[1]*L, origin[2]+dir[2]*L];
+      drawSphereAt(tip, 0.04+sizeFrac*0.045, color, 1, true);
+    }
+    function drawVerticalRod(radius, height, color, alpha, opaque){
+      const o=nextObj();
+      const model = mat4Multiply(mat4Translate(0,-height/2,0), mat4Scale(radius,height,radius));
+      writeObj(o, model, [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+      pass.setPipeline(opaque ? litOpaquePipeline : litBlendPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,cylVB);
+      pass.setIndexBuffer(cylIB,'uint16');
+      pass.drawIndexed(cylIndexCount);
+    }
+    function drawWireRodAt(x,z, radius, height, color, alpha, opaque){
+      const o=nextObj();
+      const model = mat4Multiply(mat4Translate(x,-height/2,z), mat4Scale(radius,height,radius));
+      writeObj(o, model, [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+      pass.setPipeline(opaque ? litOpaquePipeline : litBlendPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,cylVB);
+      pass.setIndexBuffer(cylIB,'uint16');
+      pass.drawIndexed(cylIndexCount);
+    }
+    function drawRing(vb, vertexCount, color, alpha){
+      const o=nextObj();
+      writeObj(o, mat4Identity(), [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+      pass.setPipeline(litBlendPipeline);
+      pass.setBindGroup(0, globalsBindGroup);
+      pass.setBindGroup(1,o.bg);
+      pass.setVertexBuffer(0,vb);
+      pass.draw(vertexCount);
+    }
+    function tangentAt(pos){
+      const radial=[pos[0],0,pos[2]];
+      const t = cross([0,1,0], radial);
+      return norm3(t);
+    }
+
+    // animated current-flow "sparks" — small bright dots travelling along the
+    // actual current path of each shape, so the direction of current is visible
+    const flowT = (now/1000 * 0.35) % 1;
+    function drawFlowDots(pathFn, count){
+      if(!state.showFlow) return;
+      const n = count||6;
+      for(let i=0;i<n;i++){
+        const t=(flowT + i/n) % 1;
+        const p=pathFn(t);
+        drawSphereAt(p, 0.045, [1.0,0.92,0.55], 1, true);
+      }
+    }
+    function pathWire(t){ return [0, -1.8+t*3.6, 0]; }
+    function pathLoop(t){ const a=t*2*Math.PI; return [0.96*Math.cos(a),0,0.96*Math.sin(a)]; }
+    function pathToroid(t){ const a=t*2*Math.PI, r=0.775; return [r*Math.cos(a),0,r*Math.sin(a)]; }
+    function pathSolenoid(t){ const turns=14, a=t*turns*2*Math.PI; return [Math.cos(a), -1.2+t*2.4, Math.sin(a)]; }
+    function pathWireAt(x,z,sign){ return (t)=>{ const y = sign>0 ? (-1.6+t*3.2) : (1.6-t*3.2); return [x,y,z]; }; }
+
+    const refG = mode.fn ? mode.fn(mode.R) : 1;
+
+    if(mode.threeDKind==='sandbox'){
+      if(state.showHeatmap){
+        pass.setPipeline(sandboxHeatmapPipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setVertexBuffer(0,discVB);
+        discTransforms.forEach((dt,i)=>{
+          if(!dt.enabled) return;
+          const data=new Float32Array(84);
+          data.set(dt.model,0);
+          data.set([state.wires.length, 1.0, 0, 1.0],16);
+          for(let k=0;k<MAX_SANDBOX_WIRES;k++){
+            if(k<state.wires.length){
+              const w=state.wires[k];
+              data.set([w.x, w.z, w.sign, 0], 20+k*4);
+            }
+          }
+          device.queue.writeBuffer(sandboxParamsBuffers[i],0,data);
+          pass.setBindGroup(1, sandboxParamsBindGroups[i]);
+          pass.draw(discVertexCount);
+        });
+      }
+      for(const w of state.wires){
+        if(state.showShape) drawWireRodAt(w.x, w.z, 0.045, 3.2, w.sign>0?[0.93,0.42,0.29]:[0.29,0.56,0.93], 1, true);
+        drawFlowDots(pathWireAt(w.x, w.z, w.sign), 3);
+      }
+    } else if(mode.threeDKind==='wire'){
+      if(state.showShape) drawVerticalRod(0.05, 6, mode.color, 1, true);
+      drawHeatmap();
+      drawFlowDots(pathWire, 8);
+      const ang = state.cam.autoTheta*1.4 + 0.8;
+      const probePos=[val*Math.cos(ang), 0, val*Math.sin(ang)];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const gVal = mode.fn(val);
+      const arrowLen = 0.18 + 0.85*(gVal/refG);
+      drawArrow(probePos, tangentAt(probePos), arrowLen, [0.93,0.42,0.29]);
+    } else if(mode.threeDKind==='solenoid'){
+      if(state.showShape){
+        const o=nextObj();
+        const model = mat4Multiply(mat4Translate(0,-1.2,0), mat4Scale(1,2.4,1));
+        writeObj(o, model, [mode.color[0],mode.color[1],mode.color[2], mode.alpha]);
+        pass.setPipeline(litBlendPipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,cylVB);
+        pass.setIndexBuffer(cylIB,'uint16');
+        pass.drawIndexed(cylIndexCount);
+      }
+      // actual coil winding
+      if(state.showShape){
+        const o=nextObj();
+        writeObj(o, mat4Identity(), [0.88,0.62,0.29,1]);
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,coilVB);
+        pass.draw(coilVertexCount);
+      }
+      // straight internal field lines (uniform, axial) + curved external return lines
+      {
+        const o=nextObj();
+        writeObj(o, mat4Identity(), [0.93,0.42,0.29,1]);
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,solenoidInternalVB);
+        pass.draw(solenoidInternalVertexCount);
+      }
+      {
+        const o=nextObj();
+        writeObj(o, mat4Identity(), [0.72,0.68,0.94,0.7]);
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,solenoidExternalVB);
+        pass.draw(solenoidExternalVertexCount);
+      }
+      drawHeatmap();
+      drawFlowDots(pathSolenoid, 10);
+      const ang = state.cam.autoTheta*1.4 + 0.8;
+      const probePos=[val*Math.cos(ang), 0, val*Math.sin(ang)];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const gVal = mode.fn(val);
+      if(gVal>1e-6){
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, [0,1,0], arrowLen, [0.93,0.42,0.29]);
+      }
+    } else if(mode.threeDKind==='toroid'){
+      if(state.showShape) drawRing(toroidRingVB, toroidRingVertexCount, mode.color, mode.alpha);
+      drawHeatmap();
+      drawFlowDots(pathToroid, 8);
+      const ang = state.cam.autoTheta*1.4 + 0.8;
+      const probePos=[val*Math.cos(ang), 0, val*Math.sin(ang)];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const gVal = mode.fn(val);
+      if(gVal>1e-6){
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, tangentAt(probePos), arrowLen, [0.93,0.42,0.29]);
+      }
+    } else if(mode.threeDKind==='loop'){
+      if(state.showShape) drawRing(loopRingVB, loopRingVertexCount, mode.color, 1);
+      drawHeatmap();
+      drawFlowDots(pathLoop, 8);
+      const probePos=[0, val, 0];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const gVal = mode.fn(val);
+      const arrowLen = 0.18 + 0.85*(gVal/refG);
+      drawArrow(probePos, [0,1,0], arrowLen, [0.93,0.42,0.29]);
+    } else if(mode.threeDKind==='barmagnet'){
+      // North pole (top, warm) and South pole (bottom, cool) halves of the bar
+      if(state.showShape){
+        const o=nextObj();
+        writeObj(o, mat4Translate(0,0.25,0), [0.93,0.42,0.29,1]);
+        pass.setPipeline(litOpaquePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,magnetHalfBoxVB);
+        pass.draw(magnetHalfBoxVertexCount);
+      }
+      if(state.showShape){
+        const o=nextObj();
+        writeObj(o, mat4Translate(0,-0.25,0), [0.29,0.56,0.93,1]);
+        pass.setPipeline(litOpaquePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,magnetHalfBoxVB);
+        pass.draw(magnetHalfBoxVertexCount);
+      }
+      // classic N-to-S field lines
+      {
+        const o=nextObj();
+        writeObj(o, mat4Identity(), [0.72,0.68,0.94,1]);
+        pass.setPipeline(linePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,fieldLineVB);
+        pass.draw(fieldLineVertexCount);
+      }
+      drawHeatmap();
+      const probePos=[0, val, 0];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const gVal = mode.fn(val);
+      const arrowLen = 0.18 + 0.85*(gVal/refG);
+      drawArrow(probePos, [0,1,0], arrowLen, [0.93,0.42,0.29]);
+    } else if(mode.threeDKind==='horseshoe'){
+      function drawBox(vb, count, cx,cy,cz, color, alpha){
+        const o=nextObj();
+        writeObj(o, mat4Translate(cx,cy,cz), [color[0],color[1],color[2], alpha===undefined?1:alpha]);
+        pass.setPipeline(litOpaquePipeline);
+        pass.setBindGroup(0, globalsBindGroup);
+        pass.setBindGroup(1,o.bg);
+        pass.setVertexBuffer(0,vb);
+        pass.draw(count);
+      }
+      // North arm (red) and South arm (blue) running back from the pole tips,
+      // joined by a neutral connecting bar — an axis-aligned "U" shape
+      if(state.showShape){
+        drawBox(hsArmVB, hsArmVertexCount, -0.32, 0, -0.115, [0.93,0.42,0.29]);
+        drawBox(hsArmVB, hsArmVertexCount,  0.32, 0, -0.115, [0.29,0.56,0.93]);
+        drawBox(hsBarVB, hsBarVertexCount,  0, 0, -0.55, [0.55,0.55,0.62]);
+      }
+      drawHeatmap();
+      const probePos=[0,0,val];
+      const gVal = horseshoeFieldAt(probePos);
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      if(gVal>1e-6){
+        const d1=sub(probePos,HORSESHOE_N), r1=Math.max(len3(d1),0.08);
+        const d2=sub(probePos,HORSESHOE_S), r2=Math.max(len3(d2),0.08);
+        const f1=[d1[0]/r1/(r1*r1), d1[1]/r1/(r1*r1), d1[2]/r1/(r1*r1)];
+        const f2=[-d2[0]/r2/(r2*r2), -d2[1]/r2/(r2*r2), -d2[2]/r2/(r2*r2)];
+        const dir=norm3([f1[0]+f2[0], f1[1]+f2[1], f1[2]+f2[2]]);
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, dir, arrowLen, [0.93,0.42,0.29]);
+      }
+    } else if(mode.threeDKind==='movingcharge'){
+      const chargeY = state.movingChargeY||0;
+      if(state.showShape) drawSphereAt([0,chargeY,0], 0.12, [0.88,0.62,0.29], 1, true);
+      drawArrow([0,chargeY,0], [0,1,0], 0.85, [0.48,0.88,0.56]);
+      drawHeatmap(chargeY);
+      drawFlowDots((t)=>{ const a=t*2*Math.PI; const r=0.5; return [r*Math.cos(a), chargeY, r*Math.sin(a)]; }, 6);
+      const elev=0.42, ang = state.cam.autoTheta*1.4 + 0.8;
+      const dir=[Math.cos(elev)*Math.cos(ang), Math.sin(elev), Math.cos(elev)*Math.sin(ang)];
+      const probePos=[dir[0]*val, chargeY+dir[1]*val, dir[2]*val];
+      if(state.showProbe) drawSphereAt(probePos, 0.05, [0.36,0.82,0.91], 1, true);
+      const relPos=[probePos[0], probePos[1]-chargeY, probePos[2]];
+      const r=Math.max(len3(relPos),0.08);
+      const rn=Math.hypot(relPos[0],relPos[2]);
+      const gVal = rn/(r*r*r);
+      if(gVal>1e-6){
+        const arrowLen = 0.18 + 0.85*(gVal/refG);
+        drawArrow(probePos, tangentAt(relPos), arrowLen, [0.93,0.42,0.29]);
+      }
+    }
+
+    pass.end();
+    device.queue.submit([encoder.finish()]);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+main();
+</script>
+</body>
+</html>

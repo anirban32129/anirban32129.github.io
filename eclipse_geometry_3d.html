@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://mathintphys.com/eclipse_geometry_3d.html">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358"
+     crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eclipse Geometry — Sun, Earth & Moon Orbital Planes (3D)</title>
+<style>
+  :root{
+    --bg:#050810; --panel:#0c1220ee; --panel-border:#1e2a45; --text:#dbe4ff;
+    --muted:#8291b8; --accent:#5fb8ff; --accent2:#ffcf5f; --danger:#ff5f6d;
+    --ok:#5fffb0;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; width:100%; height:100%; background:var(--bg); overflow:hidden;
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color:var(--text); }
+  #canvas-wrap{ position:fixed; inset:0; }
+  canvas{ display:block; width:100%; height:100%; }
+
+  /* ---------- top bar ---------- */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; z-index:20; padding:10px 14px;
+    display:flex; align-items:center; gap:10px; justify-content:space-between;
+    background:linear-gradient(to bottom, rgba(3,6,14,.9), rgba(3,6,14,0));
+    pointer-events:none;
+  }
+  #topbar .title{ font-size:14px; font-weight:600; letter-spacing:.3px; color:var(--text); }
+  #topbar .title span{ color:var(--accent2); }
+  #renderer-badge{
+    pointer-events:auto; font-size:11px; padding:4px 9px; border-radius:20px;
+    border:1px solid var(--panel-border); background:var(--panel); color:var(--muted);
+  }
+  #renderer-badge.gpu{ color:var(--ok); border-color:#1e4c38; }
+
+  /* ---------- scale disclaimer ---------- */
+  #disclaimer{
+    position:fixed; top:44px; left:50%; transform:translateX(-50%); z-index:20;
+    font-size:11px; color:var(--muted); background:var(--panel); border:1px solid var(--panel-border);
+    padding:5px 12px; border-radius:20px; pointer-events:none; text-align:center; max-width:90vw;
+  }
+
+  /* ---------- eclipse status ---------- */
+  #status{
+    position:fixed; top:84px; left:50%; transform:translateX(-50%); z-index:20;
+    font-size:13px; font-weight:600; padding:7px 16px; border-radius:20px;
+    border:1px solid var(--panel-border); background:var(--panel); color:var(--muted);
+    transition:all .25s ease; pointer-events:none; text-align:center;
+  }
+  #status.solar{ color:#0a0d14; background:linear-gradient(90deg,var(--accent2),#ffe08a); border-color:#ffcf5f;
+    animation: pulseSolar 1.1s ease-in-out infinite; }
+  #status.lunar{ color:#0a0d14; background:linear-gradient(90deg,#ff8a8a,var(--danger)); border-color:var(--danger);
+    animation: pulseLunar 1.1s ease-in-out infinite; }
+  @keyframes pulseSolar{
+    0%,100%{ box-shadow:0 0 0 0 rgba(255,207,95,0); }
+    50%{ box-shadow:0 0 22px 6px rgba(255,207,95,.85); }
+  }
+  @keyframes pulseLunar{
+    0%,100%{ box-shadow:0 0 0 0 rgba(255,95,109,0); }
+    50%{ box-shadow:0 0 22px 6px rgba(255,95,109,.85); }
+  }
+
+  /* ---------- floating moon-phase widget ---------- */
+  #phasePanel{
+    position:fixed; left:12px; bottom:12px; z-index:20;
+    display:flex; align-items:center; gap:10px;
+    background:var(--panel); border:1px solid var(--panel-border); border-radius:12px;
+    padding:9px 14px 9px 9px; backdrop-filter:blur(6px); pointer-events:none;
+  }
+  #phaseCanvas{ display:block; width:52px; height:52px; flex:0 0 auto; }
+  #phaseText{ display:flex; flex-direction:column; gap:1px; }
+  #phaseName{ font-size:12.5px; font-weight:600; color:var(--text); }
+  #phasePct{ font-size:10.5px; color:var(--muted); }
+
+  /* ---------- control panel ---------- */
+  #panel{
+    position:fixed; right:12px; bottom:12px; z-index:20; width:290px; max-width:calc(100vw - 24px);
+    background:var(--panel); border:1px solid var(--panel-border); border-radius:14px;
+    padding:0 12px 12px; backdrop-filter:blur(6px); max-height:calc(100vh - 24px); overflow-y:scroll;
+    max-height:calc(100dvh - 24px); /* dynamic viewport height where supported — more accurate when the browser's address bar shows/hides */
+    touch-action:pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    pointer-events:auto;
+  }
+  #panel-sticky-head{
+    position:sticky; top:0; z-index:2; background:var(--panel); padding:10px 0 6px;
+    margin-bottom:4px; border-bottom:1px solid var(--panel-border);
+  }
+  #panel h3{ margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .row{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .row label{ flex:0 0 auto; font-size:12px; color:var(--muted); width:98px; }
+  .row input[type=range]{ flex:1; accent-color:var(--accent); }
+  .row .val{ width:52px; text-align:right; font-size:11px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .btnrow{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px; }
+  button{
+    font-family:inherit; font-size:11.5px; cursor:pointer; color:var(--text);
+    background:#131c30; border:1px solid var(--panel-border); border-radius:8px; padding:6px 8px;
+    transition:.15s; flex:1 1 auto; text-align:center;
+  }
+  button:hover{ background:#1b2740; border-color:var(--accent); }
+  button.active{ background:var(--accent); border-color:var(--accent); color:#04101c; font-weight:600; }
+  #playBtn{ min-width:78px; }
+  hr.sep{ border:none; border-top:1px solid var(--panel-border); margin:8px 0; }
+  .legend{ font-size:10px; color:var(--muted); line-height:1.45; }
+  .legend .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+
+  /* ---------- CSS2D labels ---------- */
+  .lbl{
+    font-size:11px; color:#fff; padding:2px 7px; border-radius:6px; white-space:nowrap;
+    background:rgba(6,10,20,.72); border:1px solid rgba(255,255,255,.12); pointer-events:none;
+    transform:translate(-50%,-140%); font-weight:500;
+  }
+  .lbl.small{ font-size:9.5px; opacity:.85; padding:1px 5px; }
+  .lbl.sun{ color:#ffcf5f; border-color:#7a5f1a; }
+  .lbl.earth{ color:#7ec8ff; border-color:#1a4a7a; }
+  .lbl.moon{ color:#cfd6e6; border-color:#3a4258; }
+  .lbl.plane{ color:#9db4ff; border-color:#2c3a6b; }
+  .lbl.plane2{ color:#ff9fd0; border-color:#6b2c52; }
+  .lbl.node{ color:#8affb0; border-color:#1f5a3a; }
+  .lbl.shadow{ color:#ff8a8a; border-color:#6b2020; }
+
+  @media (max-width:560px){
+    #panel{ width:calc(100vw - 24px); }
+    #topbar .title{ font-size:12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+
+<div id="topbar">
+  <div class="title">🌘 Eclipse Geometry <span>· Sun–Earth–Moon Planes</span></div>
+  <div id="renderer-badge">detecting renderer…</div>
+</div>
+
+<div id="disclaimer">⚠️ Sizes &amp; distances are NOT to scale — exaggerated so the orbital geometry stays visible.</div>
+<div id="status">No eclipse — Moon is above/below the Sun–Earth line</div>
+
+<div id="phasePanel">
+  <canvas id="phaseCanvas" width="104" height="104"></canvas>
+  <div id="phaseText">
+    <div id="phaseName">New Moon</div>
+    <div id="phasePct">0% illuminated</div>
+  </div>
+</div>
+
+<div id="panel">
+  <div id="panel-sticky-head">
+    <h3 style="margin-bottom:0;">Playback</h3>
+  </div>
+  <div class="btnrow" style="margin-top:8px;">
+    <button id="playBtn" class="active">⏸ Pause</button>
+    <button id="resetBtn">⟲ Reset</button>
+  </div>
+  <div class="row">
+    <label>Speed</label>
+    <input id="speed" type="range" min="0" max="6" step="0.05" value="1">
+    <span class="val" id="speedVal">1.00×</span>
+  </div>
+
+  <hr class="sep">
+  <h3>Camera / View</h3>
+  <div class="btnrow">
+    <button id="viewOrbit" class="active">🪐 Orbit View</button>
+    <button id="viewSolar">☀️ Solar Eclipse View</button>
+    <button id="viewLunar">🌑 Lunar Eclipse View</button>
+    <button id="viewTop">⬆ Top-down</button>
+  </div>
+
+  <hr class="sep">
+  <h3>Moon Orbit Tilt</h3>
+  <div class="row">
+    <label>Inclination</label>
+    <input id="tilt" type="range" min="0" max="60" step="0.1" value="5.1">
+    <span class="val" id="tiltVal">5.1°</span>
+  </div>
+  <div class="btnrow">
+    <button id="tiltReal">Real (5.1°)</button>
+    <button id="tiltExag">Exaggerate (30°)</button>
+    <button id="tiltExtreme">Extreme (50°)</button>
+  </div>
+
+  <hr class="sep">
+  <h3>Node Precession</h3>
+  <div class="row">
+    <label>Precession ×</label>
+    <input id="precMult" type="range" min="1" max="80" step="1" value="25">
+    <span class="val" id="precMultVal">25×</span>
+  </div>
+  <div class="row">
+    <label>Node angle</label>
+    <span class="val" id="nodeAngleVal" style="width:auto;color:#8affb0;font-weight:600;">0.0°</span>
+    <span style="font-size:10px;color:var(--muted);">(dashed line = starting position)</span>
+  </div>
+
+  <hr class="sep">
+  <h3>Show</h3>
+  <div class="btnrow">
+    <button id="toggleShadows" class="active">Umbra/Penumbra</button>
+    <button id="toggleLabels">Labels</button>
+    <button id="togglePlanes" class="active">Planes</button>
+    <button id="togglePrecession" class="active">Node Precession</button>
+    <button id="toggleTiltCouple" class="active">Tilt Moves Nodes</button>
+  </div>
+
+  <hr class="sep">
+  <div class="legend">
+    <div><span class="dot" style="background:#9db4ff"></span>Ecliptic plane (Earth's orbit around Sun)</div>
+    <div><span class="dot" style="background:#ff9fd0"></span>Moon's orbital plane (tilted)</div>
+    <div><span class="dot" style="background:#8affb0"></span>Line of nodes — where planes cross</div>
+    <div><span class="dot" style="background:#8affb0"></span>Nodes precess (regress) ~18.6-yr cycle when on</div>
+    <div><span class="dot" style="background:#ffcf5f"></span>Tilt slider also swings the node line (demo aid — not physically linked in reality)</div>
+    <div><span class="dot" style="background:#5fb8ff"></span>Blue pulse on the Moon = New/Full Moon (phase only, no eclipse)</div>
+    <div><span class="dot" style="background:#ffffff;border:1px solid #667;"></span>Umbra (dark shadow core)</div>
+    <div><span class="dot" style="background:#ffffff;opacity:0.45;border:1px solid #667;"></span>Penumbra (partial shadow)</div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+/* ===================================================================
+   0.  RENDERER — try WebGPU, gracefully fall back to WebGL
+   =================================================================== */
+const wrap = document.getElementById("canvas-wrap");
+let renderer, usingWebGPU = false;
+
+async function buildRenderer(){
+  if (navigator.gpu) {
+    // Only use the addons-path WebGPURenderer — it's built to render a scene graph made
+    // from the standard 'three' module. The separate 'three/webgpu' bundle uses its own
+    // internal namespace, which can silently break lighting on materials (e.g. Earth/Moon
+    // going black) even though the renderer itself "succeeds" and looks fine otherwise.
+    try {
+      const mod = await import("three/addons/renderers/webgpu/WebGPURenderer.js");
+      const WebGPURenderer = mod.default || mod.WebGPURenderer;
+      if (WebGPURenderer) {
+        const r = new WebGPURenderer({ antialias: true, alpha: false });
+        await r.init();
+        renderer = r;
+        usingWebGPU = true;
+      }
+    } catch (err) {
+      console.warn("[eclipse-lab] WebGPU unavailable, falling back to WebGL:", err);
+    }
+  }
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    usingWebGPU = false;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x03060d, 1);
+  wrap.appendChild(renderer.domElement);
+
+  const badge = document.getElementById("renderer-badge");
+  badge.textContent = usingWebGPU ? "⚡ WebGPU renderer" : "🖥 WebGL renderer (fallback)";
+  badge.classList.toggle("gpu", usingWebGPU);
+}
+await buildRenderer();
+document.getElementById("panel").scrollTop = 0; // in case the browser auto-scrolled the panel into view on load
+
+/* label renderer (always plain DOM/CSS — identical on both paths) */
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(window.innerWidth, window.innerHeight);
+labelRenderer.domElement.style.position = "absolute";
+labelRenderer.domElement.style.top = "0";
+labelRenderer.domElement.style.left = "0";
+labelRenderer.domElement.style.pointerEvents = "none";
+wrap.appendChild(labelRenderer.domElement);
+
+/* ===================================================================
+   1.  SCENE / CAMERA / CONTROLS
+   =================================================================== */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 4000);
+camera.position.set(120, 90, 160);
+
+const controls = new OrbitControls(camera, labelRenderer.domElement);
+controls.domElement.style.pointerEvents = "auto";
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 20;
+controls.maxDistance = 900;
+controls.target.set(0,0,0);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  labelRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* starfield */
+{
+  const N = 2200, pos = new Float32Array(N*3);
+  for (let i=0;i<N;i++){
+    const r = 900 + Math.random()*600;
+    const th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1);
+    pos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+    pos[i*3+1] = r*Math.cos(ph);
+    pos[i*3+2] = r*Math.sin(ph)*Math.sin(th);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  const m = new THREE.PointsMaterial({ color:0xaab4d6, size:1.4, sizeAttenuation:true, transparent:true, opacity:.75 });
+  scene.add(new THREE.Points(g,m));
+}
+
+/* ===================================================================
+   2.  CONSTANTS  (NOT TO SCALE — chosen purely for visual clarity)
+   =================================================================== */
+const SUN_R          = 9;
+const EARTH_ORBIT_R  = 70;   // Sun–Earth distance (ecliptic radius)
+const EARTH_R        = 3.4;
+const MOON_ORBIT_R   = 14;   // Earth–Moon distance
+const MOON_R         = 1.1;
+
+const W_EARTH = 0.10;             // Earth's angular speed (rad / sim-second)
+const W_MOON  = W_EARTH * 13.37;  // Moon: ~13.37 orbits per Earth orbit (real ratio)
+const W_NODE  = -(W_EARTH / 18.6); // node-line regression: real cycle is ~18.6 Earth-years, retrograde (opposite sense to orbital motion)
+
+const NEW_MOON_THRESH  = 11;   // deg — elongation window counted as "new-moon-ish"
+const FULL_MOON_THRESH = 11;   // deg — elongation window counted as "full-moon-ish"
+const NODE_LAT_THRESH  = 2.1;  // deg — ecliptic-latitude window counted as "near a node"
+
+let inclinationDeg = 5.1;      // live, editable via slider
+let thetaE = -Math.PI/2;       // Earth's orbital angle (start so Sun-Earth-Moon reads nicely)
+let phiM   = 0;                // Moon's angle in its own orbital plane (0 = ascending node)
+let nodeAngle = 0;             // current rotation of the line of nodes around the ecliptic pole (Y axis), from precession
+let precessionOn = true;       // whether the node line sweeps around over time
+let precessionMult = 25;       // extra multiplier on precession rate ONLY (independent of orbital "speed"), so drift is visible without spinning the Moon dizzyingly fast
+let tiltCouplesNodes = true;   // demo aid: tilt slider also rotates the node line (not physically linked in reality)
+
+/* ===================================================================
+   3.  MATERIALS / HELPERS
+   =================================================================== */
+const deg2rad = d => d*Math.PI/180;
+
+const allLabels = []; // every CSS2DObject label, so the Labels toggle can reliably show/hide them
+
+function makeLabel(text, cls){
+  const div = document.createElement("div");
+  div.className = "lbl " + (cls||"");
+  div.textContent = text;
+  const obj = new CSS2DObject(div);
+  allLabels.push(obj);
+  return obj;
+}
+
+/* ---- Sun ---- */
+const sunMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(SUN_R, 40, 28),
+  new THREE.MeshBasicMaterial({ color:0xffd873 })
+);
+scene.add(sunMesh);
+{
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: (function(){
+      const c=document.createElement("canvas"); c.width=c.height=256;
+      const ctx=c.getContext("2d");
+      const g=ctx.createRadialGradient(128,128,0,128,128,128);
+      g.addColorStop(0,"rgba(255,220,140,0.55)"); g.addColorStop(1,"rgba(255,220,140,0)");
+      ctx.fillStyle=g; ctx.fillRect(0,0,256,256);
+      return new THREE.CanvasTexture(c);
+    })(),
+    transparent:true, depthWrite:false
+  }));
+  glow.scale.set(SUN_R*7, SUN_R*7, 1);
+  sunMesh.add(glow);
+}
+sunMesh.add(makeLabel("☀ Sun", "lbl sun"));
+
+/* ---- real lighting from the Sun: this is what actually produces correct phase shading
+       (a day/night terminator) on the Earth and Moon as they orbit — not a faked effect,
+       it falls straight out of real 3D geometry once the material responds to light. ---- */
+const sunLight = new THREE.PointLight(0xfff2d9, 9, 0, 0); // decay=0: no falloff, since distances here are stylized/not-to-scale; strong intensity for a clearly visible day/night terminator
+sunLight.position.set(0, 0, 0); // Sun sits at the origin
+scene.add(sunLight);
+const ambientFill = new THREE.AmbientLight(0x0e1220, 0.12); // kept deliberately dim — just enough that the dark side isn't pure black, without washing out the phase contrast
+scene.add(ambientFill);
+
+/* ---- Ecliptic plane (Sun–Earth orbital plane) ---- */
+const eclipticGroup = new THREE.Group();
+scene.add(eclipticGroup);
+
+const eclipticDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(EARTH_ORBIT_R + 34, 96),
+  new THREE.MeshBasicMaterial({ color:0x5f7fff, transparent:true, opacity:0.055, side:THREE.DoubleSide, depthWrite:false })
+);
+eclipticDisc.rotation.x = -Math.PI/2;
+eclipticGroup.add(eclipticDisc);
+
+const eclipticGrid = new THREE.PolarGridHelper(EARTH_ORBIT_R + 34, 16, 8, 96, 0x3d59b0, 0x24345f);
+eclipticGrid.material.transparent = true;
+eclipticGrid.material.opacity = 0.35;
+eclipticGroup.add(eclipticGrid);
+
+const earthOrbitRing = new THREE.Mesh(
+  new THREE.RingGeometry(EARTH_ORBIT_R-0.15, EARTH_ORBIT_R+0.15, 128),
+  new THREE.MeshBasicMaterial({ color:0x7ea6ff, transparent:true, opacity:0.55, side:THREE.DoubleSide })
+);
+earthOrbitRing.rotation.x = -Math.PI/2;
+eclipticGroup.add(earthOrbitRing);
+eclipticGroup.add(makeLabel("Ecliptic Plane (Sun–Earth orbital plane)", "lbl plane"));
+eclipticGroup.children[eclipticGroup.children.length-1].position.set(EARTH_ORBIT_R+34, 0, 0);
+
+/* ---- Earth pivot (translated to Earth's position each frame; NOT rotated) ---- */
+const earthPivot = new THREE.Group();
+scene.add(earthPivot);
+
+const earthMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(EARTH_R, 32, 24),
+  new THREE.MeshStandardMaterial({ color:0x4d9bff, roughness:1, metalness:0 })
+);
+earthMesh.add(makeLabel("🌍 Earth", "lbl earth"));
+earthPivot.add(earthMesh);
+
+/* tiny axial tilt ring just so the "equatorial plane" reference exists (optional / muted) */
+const earthEquator = new THREE.Mesh(
+  new THREE.RingGeometry(EARTH_R*1.35, EARTH_R*1.4, 48),
+  new THREE.MeshBasicMaterial({ color:0x88a9ff, transparent:true, opacity:0.25, side:THREE.DoubleSide })
+);
+earthEquator.rotation.x = -Math.PI/2 + deg2rad(23.4); // just a subtle reference, de-emphasized
+earthPivot.add(earthEquator);
+
+/* ---- Moon system group (child of earthPivot): carries node precession (rotation.y),
+       so everything tied to the line of nodes — the plane, the moon, the node markers,
+       the tilt arc — sweeps around together, exactly like real nodal precession. ---- */
+const moonSystemGroup = new THREE.Group();
+earthPivot.add(moonSystemGroup);
+
+/* ---- Moon's orbital plane (child of moonSystemGroup, re-tilted live around the current node line) ---- */
+const moonPlaneGroup = new THREE.Group();
+moonSystemGroup.add(moonPlaneGroup);
+
+const moonPlaneDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(MOON_ORBIT_R + 4, 64).rotateX(Math.PI/2), // bake into XZ-plane, phi=0 along +X, matching the Moon's own pre-tilt formula
+  new THREE.MeshBasicMaterial({ color:0xff8fd0, transparent:true, opacity:0.11, side:THREE.DoubleSide, depthWrite:false })
+);
+moonPlaneGroup.add(moonPlaneDisc);
+
+const moonOrbitRing = new THREE.Mesh(
+  new THREE.RingGeometry(MOON_ORBIT_R-0.08, MOON_ORBIT_R+0.08, 96).rotateX(Math.PI/2),
+  new THREE.MeshBasicMaterial({ color:0xff9fd6, transparent:true, opacity:0.8, side:THREE.DoubleSide })
+);
+moonPlaneGroup.add(moonOrbitRing);
+
+const moonPlaneLabel = makeLabel("Moon's Orbital Plane (tilted)", "lbl plane2");
+moonPlaneLabel.position.set(0, 0, MOON_ORBIT_R+4);
+moonPlaneGroup.add(moonPlaneLabel);
+
+/* ---- Moon mesh (position set directly each frame, child of moonSystemGroup) ----
+   MeshStandardMaterial + the sunLight above means the Moon's phase shading is REAL:
+   the day/night terminator on the sphere itself falls out of actual 3D geometry as it
+   orbits, matching the phase name/icon shown in the floating widget — not a separate fake. */
+const moonMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(MOON_R, 32, 24),
+  new THREE.MeshStandardMaterial({ color:0xd9dde8, roughness:1, metalness:0 })
+);
+moonMesh.add(makeLabel("🌙 Moon", "lbl moon"));
+moonSystemGroup.add(moonMesh);
+
+/* ---- pulsing "eclipse active" highlight ring around the Moon ---- */
+const eclipseHighlight = new THREE.Mesh(
+  new THREE.RingGeometry(MOON_R*1.6, MOON_R*2.3, 32),
+  new THREE.MeshBasicMaterial({ color:0xffcf5f, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })
+);
+moonMesh.add(eclipseHighlight);
+
+/* ---- Line of nodes (child of moonSystemGroup, along its local +/- X — sweeps with precession) ---- */
+const nodeLineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-(MOON_ORBIT_R+6), 0, 0),
+  new THREE.Vector3( (MOON_ORBIT_R+6), 0, 0),
+]);
+const nodeLine = new THREE.Line(nodeLineGeo, new THREE.LineDashedMaterial({ color:0x8affb0, dashSize:1.4, gapSize:0.9, transparent:true, opacity:0.85 }));
+nodeLine.computeLineDistances();
+moonSystemGroup.add(nodeLine);
+
+/* ---- static reference line: the node direction AT START, fixed in earthPivot (does NOT rotate) —
+       purely so precession drift is visible against something that isn't moving ---- */
+const refNodeLineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(-(MOON_ORBIT_R+6), 0.03, 0),
+  new THREE.Vector3( (MOON_ORBIT_R+6), 0.03, 0),
+]);
+const refNodeLine = new THREE.Line(refNodeLineGeo, new THREE.LineDashedMaterial({ color:0x556680, dashSize:0.6, gapSize:1.2, transparent:true, opacity:0.55 }));
+refNodeLine.computeLineDistances();
+earthPivot.add(refNodeLine);
+
+const ascNodeMarker = new THREE.Mesh(new THREE.SphereGeometry(0.55,16,12), new THREE.MeshBasicMaterial({color:0x8affb0}));
+ascNodeMarker.position.set(MOON_ORBIT_R, 0, 0);
+ascNodeMarker.add(makeLabel("Ascending Node ☊", "lbl node"));
+moonSystemGroup.add(ascNodeMarker);
+
+const descNodeMarker = new THREE.Mesh(new THREE.SphereGeometry(0.55,16,12), new THREE.MeshBasicMaterial({color:0x5fd6a0}));
+descNodeMarker.position.set(-MOON_ORBIT_R, 0, 0);
+descNodeMarker.add(makeLabel("Descending Node ☋", "lbl node"));
+moonSystemGroup.add(descNodeMarker);
+
+/* ---- inclination arc (drawn at the ascending node, in the Y-Z plane, child of moonSystemGroup) ---- */
+const arcGroup = new THREE.Group();
+moonSystemGroup.add(arcGroup);
+const arcLine = new THREE.Line(
+  new THREE.BufferGeometry(),
+  new THREE.LineBasicMaterial({ color:0xffcf5f, transparent:true, opacity:0.9 })
+);
+arcGroup.add(arcLine);
+const inclLabel = makeLabel("5.1° inclination", "lbl small");
+arcGroup.add(inclLabel);
+
+function updateInclinationArc(){
+  const R = 6.5, N = 24, pts = [];
+  const base = new THREE.Vector3(MOON_ORBIT_R*0.42, 0, 0);
+  for (let i=0;i<=N;i++){
+    const t = deg2rad(inclinationDeg) * (i/N);
+    pts.push(new THREE.Vector3(base.x, R*Math.sin(t), R*Math.cos(t)));
+  }
+  arcLine.geometry.dispose();
+  arcLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+  const mid = pts[Math.floor(pts.length/2)];
+  inclLabel.position.copy(mid).multiplyScalar(1.25);
+  inclLabel.element.textContent = inclinationDeg.toFixed(1) + "° inclination";
+}
+updateInclinationArc();
+
+/* ---- Sun–Earth–Moon alignment line ---- */
+const alignLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]),
+  new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.5 })
+);
+scene.add(alignLine);
+
+/* ---- shadow cones (umbra + penumbra), one pair cast by Earth (lunar-eclipse shadow)
+       and one pair cast by the Moon (solar-eclipse shadow) ---- */
+function makeConeMesh(color, opacity){
+  const geo = new THREE.ConeGeometry(1, 1, 40, 1, true);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent:true, opacity, side:THREE.DoubleSide, depthWrite:false });
+  return new THREE.Mesh(geo, mat);
+}
+function makeFrustumMesh(color, opacity, topRatio){
+  const geo = new THREE.CylinderGeometry(topRatio, 1, 1, 40, 1, true);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent:true, opacity, side:THREE.DoubleSide, depthWrite:false });
+  return new THREE.Mesh(geo, mat);
+}
+
+const earthUmbra    = makeConeMesh(0xffffff, 0.55);
+const earthPenumbra = makeFrustumMesh(0xffffff, 0.20, 2.6);
+const moonUmbra      = makeConeMesh(0xffffff, 0.65);
+const moonPenumbra   = makeFrustumMesh(0xffffff, 0.25, 2.6);
+scene.add(earthUmbra, earthPenumbra, moonUmbra, moonPenumbra);
+
+const umbraLabel = makeLabel("Umbra (total shadow)", "lbl shadow");
+const penumbraLabel = makeLabel("Penumbra (partial shadow)", "lbl shadow small");
+scene.add(umbraLabel, penumbraLabel);
+
+function orientShadow(mesh, bodyPos, sunPos, length, radiusScale){
+  const dir = new THREE.Vector3().subVectors(bodyPos, sunPos).normalize();
+  mesh.position.copy(bodyPos).addScaledVector(dir, length/2);
+  mesh.scale.set(radiusScale, length, radiusScale);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir);
+  return dir;
+}
+
+/* ===================================================================
+   4.  UI STATE + WIRING
+   =================================================================== */
+let playing = true;
+let speed = 1.0;
+let showShadows = true;
+let showLabels = false;
+let showPlanes = true;
+
+const els = {
+  play: document.getElementById("playBtn"),
+  reset: document.getElementById("resetBtn"),
+  speed: document.getElementById("speed"),
+  speedVal: document.getElementById("speedVal"),
+  tilt: document.getElementById("tilt"),
+  tiltVal: document.getElementById("tiltVal"),
+  tiltReal: document.getElementById("tiltReal"),
+  tiltExag: document.getElementById("tiltExag"),
+  tiltExtreme: document.getElementById("tiltExtreme"),
+  status: document.getElementById("status"),
+  vOrbit: document.getElementById("viewOrbit"),
+  vSolar: document.getElementById("viewSolar"),
+  vLunar: document.getElementById("viewLunar"),
+  vTop: document.getElementById("viewTop"),
+  tShadows: document.getElementById("toggleShadows"),
+  tLabels: document.getElementById("toggleLabels"),
+  tPlanes: document.getElementById("togglePlanes"),
+  tPrecession: document.getElementById("togglePrecession"),
+  tTiltCouple: document.getElementById("toggleTiltCouple"),
+  precMult: document.getElementById("precMult"),
+  precMultVal: document.getElementById("precMultVal"),
+  nodeAngleVal: document.getElementById("nodeAngleVal"),
+};
+
+function setPlaying(state){
+  playing = state;
+  els.play.textContent = playing ? "⏸ Pause" : "▶ Play";
+  els.play.classList.toggle("active", playing);
+}
+
+els.play.onclick = () => {
+  setPlaying(!playing);
+};
+els.reset.onclick = () => { thetaE = -Math.PI/2; phiM = 0; nodeAngle = 0; };
+
+/* --- touching the screen toggles play/pause: first touch pauses (so rotating with a finger
+       is easier to read), touching again resumes it. --- */
+function handleTouchStart(){
+  setPlaying(!playing);
+}
+const touchTarget = labelRenderer.domElement;
+touchTarget.addEventListener("pointerdown", handleTouchStart, { passive: true });
+
+els.speed.oninput = e => { speed = parseFloat(e.target.value); els.speedVal.textContent = speed.toFixed(2)+"×"; };
+els.tilt.oninput  = e => { inclinationDeg = parseFloat(e.target.value); els.tiltVal.textContent = inclinationDeg.toFixed(1)+"°"; updateInclinationArc(); };
+els.tiltReal.onclick = () => { inclinationDeg = 5.1; els.tilt.value = 5.1; els.tiltVal.textContent = "5.1°"; updateInclinationArc(); };
+els.tiltExag.onclick = () => { inclinationDeg = 30; els.tilt.value = 30; els.tiltVal.textContent = "30.0°"; updateInclinationArc(); };
+els.tiltExtreme.onclick = () => { inclinationDeg = 50; els.tilt.value = 50; els.tiltVal.textContent = "50.0°"; updateInclinationArc(); };
+
+let viewMode = "orbit";
+function setViewButtons(mode){
+  viewMode = mode;
+  [els.vOrbit,els.vSolar,els.vLunar,els.vTop].forEach(b=>b.classList.remove("active"));
+  ({orbit:els.vOrbit, solar:els.vSolar, lunar:els.vLunar, top:els.vTop})[mode].classList.add("active");
+}
+els.vOrbit.onclick = () => setViewButtons("orbit");
+els.vTop.onclick   = () => { setViewButtons("top"); };
+els.vSolar.onclick = () => {
+  // jump the simulation to a New-Moon-at-node configuration
+  phiM = 0; // ascending node
+  thetaE = Math.PI; // choose Earth position so Sun-Earth-Moon lines up through this node
+  setViewButtons("solar");
+};
+els.vLunar.onclick = () => {
+  phiM = Math.PI; // descending node (opposite side) gives Full Moon alignment through a node
+  thetaE = Math.PI;
+  setViewButtons("lunar");
+};
+
+els.tShadows.onclick = () => { showShadows = !showShadows; els.tShadows.classList.toggle("active", showShadows); };
+els.tLabels.onclick  = () => {
+  showLabels = !showLabels; els.tLabels.classList.toggle("active", showLabels);
+  // toggle the CSS2DObject's .visible (not the DOM style) — CSS2DRenderer overwrites
+  // inline display styles every frame based on object.visible, so setting style.display
+  // directly gets silently reverted on the next render call.
+  allLabels.forEach(obj => { obj.visible = showLabels; });
+};
+els.tPlanes.onclick = () => {
+  showPlanes = !showPlanes; els.tPlanes.classList.toggle("active", showPlanes);
+  eclipticDisc.visible = eclipticGrid.visible = moonPlaneDisc.visible = showPlanes;
+};
+els.tPrecession.onclick = () => {
+  precessionOn = !precessionOn;
+  els.tPrecession.classList.toggle("active", precessionOn);
+};
+els.precMult.oninput = e => { precessionMult = parseFloat(e.target.value); els.precMultVal.textContent = precessionMult.toFixed(0)+"×"; };
+els.tTiltCouple.onclick = () => {
+  tiltCouplesNodes = !tiltCouplesNodes;
+  els.tTiltCouple.classList.toggle("active", tiltCouplesNodes);
+};
+
+/* ===================================================================
+   5.  MAIN LOOP
+   =================================================================== */
+allLabels.forEach(obj => { obj.visible = showLabels; }); // labels start hidden by default
+
+/* ---------- floating moon-phase widget: canvas icon + name + illuminated % ---------- */
+const phaseCanvas = document.getElementById("phaseCanvas");
+const phaseCtx = phaseCanvas.getContext("2d");
+const phaseNameEl = document.getElementById("phaseName");
+const phasePctEl  = document.getElementById("phasePct");
+
+const PHASE_NAMES = [
+  "New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous",
+  "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent",
+];
+function phaseNameFromDeg(deg){
+  // 8 bins of 45°, centered on each named phase (New Moon centered on 0°)
+  const idx = Math.round(deg / 45) % 8;
+  return PHASE_NAMES[idx];
+}
+
+/* Draws the correct lit silhouette for a synodic phase angle p (radians, 0 = new, π = full),
+   using a single clipped path: an outer semicircle (the "anchor" side, right while waxing,
+   left while waning) closed off by a terminator ellipse whose horizontal radius is r*cos(p) —
+   the ellipse bulges toward the anchor side (rx≥0, crescent) or away from it (rx<0, gibbous). */
+function drawMoonPhaseIcon(ctx, size, p){
+  const cx = size/2, cy = size/2, r = size*0.42;
+  ctx.clearRect(0,0,size,size);
+
+  // dark base disc (unlit hemisphere)
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = "#232b40";
+  ctx.fill();
+
+  const anchorRight = (p < Math.PI);
+  const rx = r * Math.cos(p);
+  const bulgeSameSide = rx >= 0; // true => bulge toward anchor side (crescent), false => away (gibbous)
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, Math.PI/2, !anchorRight); // outer semicircle: right side if anchorRight, else left
+  // connecting terminator: bulge same side as anchor <=> sweep through angle 0 (right); opposite <=> through angle π (left)
+  const bulgeRight = anchorRight ? bulgeSameSide : !bulgeSameSide;
+  if (bulgeRight){
+    ctx.ellipse(cx, cy, Math.abs(rx), r, 0, Math.PI/2, -Math.PI/2, true);  // through angle 0
+  } else {
+    ctx.ellipse(cx, cy, Math.abs(rx), r, 0, Math.PI/2, -Math.PI/2, false); // through angle π
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#e9edf7";
+  ctx.fill();
+
+  // thin outline for the whole disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+const clock = new THREE.Clock();
+const sunPos = new THREE.Vector3(0,0,0);
+
+function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (playing){
+    thetaE += W_EARTH * speed * dt;
+    phiM   += W_MOON  * speed * dt;
+    if (precessionOn) nodeAngle += W_NODE * precessionMult * speed * dt;
+  }
+
+  /* --- Earth position on the ecliptic --- */
+  const earthPos = new THREE.Vector3(
+    EARTH_ORBIT_R * Math.cos(thetaE), 0, EARTH_ORBIT_R * Math.sin(thetaE)
+  );
+  earthPivot.position.copy(earthPos);
+
+  /* --- Moon position relative to Earth, tilted by inclinationDeg around the (precessing) node line ---
+     moonRel is expressed in moonSystemGroup's own local frame (local X = current node line);
+     Three.js's scene graph applies moonSystemGroup.rotation.y = nodeAngle automatically for rendering,
+     but for world-space eclipse math below we need that same rotation applied explicitly. */
+  const inc = deg2rad(inclinationDeg);
+  const xp = MOON_ORBIT_R * Math.cos(phiM);
+  const zp = MOON_ORBIT_R * Math.sin(phiM);
+  const moonRel = new THREE.Vector3(xp, zp*Math.sin(inc), zp*Math.cos(inc));
+  moonMesh.position.copy(moonRel);
+  moonPlaneGroup.rotation.set(-inc, 0, 0); // matches the sign convention of the Moon's own tilt formula (see fix note above)
+
+  // total node-line rotation = precession-over-time + (optionally) a live offset driven by the tilt slider itself,
+  // so dragging Inclination visibly swings the node line around, not just the plane's steepness.
+  const tiltNodeExtra = tiltCouplesNodes ? inc : 0;
+  const totalNodeAngle = nodeAngle + tiltNodeExtra;
+  moonSystemGroup.rotation.y = totalNodeAngle;  // sweeps the whole node-line apparatus (plane, nodes, arc, moon) around the ecliptic pole
+
+  const Y_AXIS = new THREE.Vector3(0,1,0);
+  const moonRelWorld = moonRel.clone().applyAxisAngle(Y_AXIS, totalNodeAngle);
+  const moonPos = earthPos.clone().add(moonRelWorld);
+
+  // live readout of pure precession drift (excludes the tilt-coupling offset, so it reflects actual time-based motion)
+  let nodeAngleDegDisplay = THREE.MathUtils.radToDeg(nodeAngle) % 360;
+  if (nodeAngleDegDisplay > 180) nodeAngleDegDisplay -= 360;
+  if (nodeAngleDegDisplay < -180) nodeAngleDegDisplay += 360;
+  els.nodeAngleVal.textContent = nodeAngleDegDisplay.toFixed(1) + "°";
+
+  /* --- eclipse geometry: elongation (new/full) + ecliptic latitude (near node) --- */
+  const earthToSun  = new THREE.Vector3().subVectors(sunPos, earthPos).normalize();
+  const earthToMoon = moonRelWorld.clone().normalize();
+  const elongationDeg = THREE.MathUtils.radToDeg(earthToSun.angleTo(earthToMoon));
+  const latDeg = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(moonRelWorld.y / moonRelWorld.length(), -1, 1)));
+
+  /* --- moon phase widget: signed synodic phase angle (ecliptic longitude difference) --- */
+  const sunLon  = Math.atan2(earthToSun.z, earthToSun.x);
+  const moonLon = Math.atan2(moonRelWorld.z, moonRelWorld.x);
+  let phaseAngleRad = (moonLon - sunLon) % (Math.PI*2);
+  if (phaseAngleRad < 0) phaseAngleRad += Math.PI*2;
+  const phaseAngleDeg = THREE.MathUtils.radToDeg(phaseAngleRad);
+  const illumPct = Math.round((1 - Math.cos(phaseAngleRad)) * 50); // 0 at new, 100 at full
+
+  drawMoonPhaseIcon(phaseCtx, phaseCanvas.width, phaseAngleRad);
+  phaseNameEl.textContent = phaseNameFromDeg(phaseAngleDeg);
+  phasePctEl.textContent = illumPct + "% illuminated";
+
+  const nearNode   = Math.abs(latDeg) < NODE_LAT_THRESH;
+  const isNewMoon  = elongationDeg < NEW_MOON_THRESH;
+  const isFullMoon = elongationDeg > (180 - FULL_MOON_THRESH);
+  const solarEclipse = isNewMoon && nearNode;
+  const lunarEclipse = isFullMoon && nearNode;
+
+  els.status.classList.remove("solar","lunar");
+  if (solarEclipse){
+    els.status.textContent = "☀️🌑 SOLAR ECLIPSE — New Moon crossing a node, shadow falls on Earth";
+    els.status.classList.add("solar");
+  } else if (lunarEclipse){
+    els.status.textContent = "🌕🌍 LUNAR ECLIPSE — Full Moon crossing a node, passing through Earth's shadow";
+    els.status.classList.add("lunar");
+  } else if (isNewMoon || isFullMoon){
+    els.status.textContent = (isNewMoon ? "New Moon" : "Full Moon") +
+      " — but " + Math.abs(latDeg).toFixed(1) + "° off the ecliptic, so the shadow/Moon miss. No eclipse this cycle.";
+  } else {
+    els.status.textContent = "No eclipse — Moon (" + elongationDeg.toFixed(0) + "° from new/full) is off the Sun–Earth line";
+  }
+
+  /* --- alignment line Sun–Earth–Moon --- */
+  alignLine.geometry.dispose();
+  alignLine.geometry = new THREE.BufferGeometry().setFromPoints([sunPos, earthPos, moonPos]);
+  alignLine.material.color.set(solarEclipse ? 0xffcf5f : lunarEclipse ? 0xff5f6d : 0x6f7fa0);
+  alignLine.material.opacity = (solarEclipse||lunarEclipse) ? 0.95 : 0.35;
+
+  /* --- shadow cones --- */
+  const showEarthShadow = showShadows;
+  const showMoonShadow  = showShadows;
+  earthUmbra.visible = earthPenumbra.visible = showEarthShadow;
+  moonUmbra.visible  = moonPenumbra.visible  = showMoonShadow;
+
+  if (showEarthShadow){
+    orientShadow(earthUmbra, earthPos, sunPos, EARTH_R*9, EARTH_R);
+    orientShadow(earthPenumbra, earthPos, sunPos, EARTH_R*9, EARTH_R);
+    earthUmbra.material.opacity    = lunarEclipse ? 0.5 : 0.16;
+    earthPenumbra.material.opacity = lunarEclipse ? 0.22 : 0.07;
+  }
+  if (showMoonShadow){
+    orientShadow(moonUmbra, moonPos, sunPos, MOON_R*22, MOON_R*1.6);
+    orientShadow(moonPenumbra, moonPos, sunPos, MOON_R*22, MOON_R*1.6);
+    moonUmbra.material.opacity    = solarEclipse ? 0.65 : 0.18;
+    moonPenumbra.material.opacity = solarEclipse ? 0.28 : 0.08;
+  }
+  umbraLabel.position.copy(earthPos).addScaledVector(new THREE.Vector3().subVectors(earthPos,sunPos).normalize(), EARTH_R*7);
+  penumbraLabel.position.copy(earthPos).addScaledVector(new THREE.Vector3().subVectors(earthPos,sunPos).normalize(), EARTH_R*9.5);
+  umbraLabel.visible = penumbraLabel.visible = showShadows && showLabels;
+
+  /* --- pulsing highlight ring on the Moon: continuous fade in/out (no hard on/off pop), and a
+         smooth color cross-fade from blue (plain new/full moon) toward yellow/red (actual eclipse)
+         as the Moon's ecliptic latitude tightens toward a node — instead of an abrupt color swap. --- */
+  const PHASE_FADE_DEG = 22;  // outer edge where the ring starts fading in, well before the hard "isNewMoon" threshold
+  const NODE_FADE_DEG  = 4.5; // outer edge where the color starts shifting toward eclipse colors
+
+  const smooth01 = t => { t = THREE.MathUtils.clamp(t, 0, 1); return t*t*(3 - 2*t); };
+  const newMoonFactor  = smooth01(1 - elongationDeg / PHASE_FADE_DEG);
+  const fullMoonFactor = smooth01(1 - (180 - elongationDeg) / PHASE_FADE_DEG);
+  const phaseFactor    = Math.max(newMoonFactor, fullMoonFactor);       // 0..1, ring visibility envelope
+  const nodeFactor      = smooth01(1 - Math.abs(latDeg) / NODE_FADE_DEG); // 0..1, blue→eclipse-color blend
+
+  eclipseHighlight.visible = true; // always true now — opacity carries the fade, so there's no visibility "pop"
+  eclipseHighlight.quaternion.copy(camera.quaternion); // billboard toward camera
+
+  const blueColor    = new THREE.Color(0x5fb8ff);
+  const eclipseColor = new THREE.Color(newMoonFactor >= fullMoonFactor ? 0xffcf5f : 0xff5f6d);
+  eclipseHighlight.material.color.copy(blueColor).lerp(eclipseColor, nodeFactor);
+
+  const baseOp = THREE.MathUtils.lerp(0.15, 0.35, nodeFactor);
+  const ampOp  = THREE.MathUtils.lerp(0.30, 0.45, nodeFactor);
+  const pulse = baseOp + ampOp * (0.5 + 0.5*Math.sin(performance.now()*0.006));
+  eclipseHighlight.material.opacity = pulse * phaseFactor;
+
+  /* --- camera scripted views --- */
+  if (viewMode === "solar"){
+    const target = moonPos.clone();
+    const camPos = moonPos.clone().addScaledVector(earthToMoon, 14).add(new THREE.Vector3(0,4,0));
+    camera.position.lerp(camPos, 0.04);
+    controls.target.lerp(earthPos, 0.04);
+  } else if (viewMode === "lunar"){
+    const camPos = earthPos.clone().add(new THREE.Vector3(0,18,26));
+    camera.position.lerp(camPos, 0.04);
+    controls.target.lerp(earthPos, 0.04);
+  } else if (viewMode === "top"){
+    camera.position.lerp(new THREE.Vector3(0.001, 260, 0.001), 0.05);
+    controls.target.lerp(new THREE.Vector3(0,0,0), 0.05);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+frame();
+</script>
+</body>
+</html>
