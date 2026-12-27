@@ -32,8 +32,13 @@
   #tog{position:fixed;top:10px;right:10px;padding:7px 11px;border-radius:8px;border:1px solid #33416a;background:rgba(12,16,28,.85);color:#c9d4ee;font-size:12px;cursor:pointer;display:none}
   @media(max-width:640px){#tog{display:block}#panel.hide{display:none}#hint{display:none}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <a href="index.html" style="position:fixed;bottom:10px;left:10px;z-index:99999;background:rgba(10,12,18,.85);color:#ffb92e;font:11px monospace;text-decoration:none;padding:7px 12px;border:1px solid rgba(255,185,46,.4);border-radius:8px">&larr; Home</a>
 <button id="tog">Controls</button>
 <div id="panel">
@@ -426,5 +431,6 @@ addEventListener('resize', () => {
 });
 renderer.setAnimationLoop(frame);
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

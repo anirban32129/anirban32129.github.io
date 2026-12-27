@@ -60,8 +60,13 @@
   #theory{max-width:880px;display:none;flex:1 1 100%}
   @media(max-width:980px){.side{width:100%;flex:1 1 100%}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <header>
   <h1>Ewald–Oseen <span>Extinction Theorem</span> — coupled-dipole lab</h1>
   <div class="sub">This is not a pre-drawn animation. Hundreds of individual dipoles sit in the slab; each is driven by the
@@ -1114,5 +1119,6 @@ function frame(now){
 sizeCanvases(); restartT(); startSolve(); requestAnimationFrame(frame);
 
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

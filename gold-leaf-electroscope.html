@@ -275,8 +275,13 @@ input[type="range"]{width:100%; accent-color:var(--brass); height:4px;}
   font-size:14px;
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 
 <header class="app-header">
   <div class="eyebrow">Electrostatics &middot; Demonstration Apparatus</div>
@@ -985,5 +990,6 @@ input[type="range"]{width:100%; accent-color:var(--brass); height:4px;}
   requestAnimationFrame(animate);
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

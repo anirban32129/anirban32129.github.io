@@ -47,8 +47,13 @@ details{border:1px solid var(--line);border-radius:10px;background:var(--panel);
 summary{cursor:pointer;color:var(--gold)}
 details p{margin-top:10px;font-size:15px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <h1>Neutron interferometer</h1>
 <p class="sub">The spin-rotation experiment. Drag the scene to orbit.</p>
 <div class="row" style="flex-wrap:wrap">
@@ -251,5 +256,6 @@ function frame(t){
 resize();update();counts();requestAnimationFrame(frame);
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

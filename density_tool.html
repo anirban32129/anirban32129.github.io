@@ -77,14 +77,14 @@ setVhAdj();
 </script>
 <style>
   :root{
-    --bg:#05070a;
+    --bg:#0b1220;
     --bg-soft:#0b1016;
     --panel-bg:#12181f;
     --panel-border:#1c2530;
-    --text:#e8edf4;
+    --text:#eef3f9;
     --text-dim:#7c8a9c;
     --text-faint:#566176;
-    --torch:#ffb92e;
+    --torch:#e3a83b;
     --accent:#7c5cff;
     --accent-strong:#b8a8ff;
     --accent-soft:rgba(124,92,255,0.16);
@@ -275,8 +275,13 @@ setVhAdj();
   }
 </style>
 <link rel="stylesheet" href="ask-question.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <div class="viz-content-wrap">
 <a href="index.html" style="position:fixed;top:10px;left:10px;z-index:99999;background:rgba(10,12,18,0.85);color:#ffb92e;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.5px;text-decoration:none;padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.35);">&larr; Home</a>
 <noscript><div class="fatal" style="position:fixed;inset:0;">This tool needs JavaScript enabled to run.</div></noscript>
@@ -1252,5 +1257,6 @@ function handleResize() {
 </div>
 <div class="ad-reserve-bar"></div>
 <script src="ask-question.js"></script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

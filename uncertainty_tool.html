@@ -311,8 +311,13 @@ canvas{width:100%;display:block;border-radius:8px;}
   *{transition:none !important;}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <div class="wrap">
   <header>
     <p class="kicker">Heisenberg Uncertainty Principle</p>
@@ -1092,5 +1097,6 @@ canvas{width:100%;display:block;border-radius:8px;}
   requestAnimationFrame(tick);
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

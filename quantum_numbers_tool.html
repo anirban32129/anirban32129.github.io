@@ -153,8 +153,13 @@ select { background: var(--panel-solid); color: var(--fg); border: 1px solid var
   padding:7px 12px;border:1px solid rgba(255,185,46,0.4);border-radius:8px;backdrop-filter:blur(6px);
   box-shadow:0 4px 14px rgba(0,0,0,0.35);}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <a href="index.html" class="home-badge">&larr; Home</a>
 
 
@@ -1340,5 +1345,6 @@ select { background: var(--panel-solid); color: var(--fg); border: 1px solid var
 })();
 </script>
 
+<script src="lab-theme.js"></script>
 </body>
 </html>

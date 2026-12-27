@@ -117,8 +117,13 @@
 
   footer{text-align:center;color:var(--text-dim);font-size:0.72rem;margin-top:18px;}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <div class="wrap">
   <h1>Cyclotron</h1>
   <p class="tag">Resonant acceleration in a uniform magnetic field — Class XII electromagnetism</p>
@@ -843,5 +848,6 @@ resetSim();
 initThree(document.getElementById('c3dContainer'));
 requestAnimationFrame(frame);
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

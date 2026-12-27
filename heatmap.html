@@ -103,8 +103,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;heigh
 .leg-lbl{font-size:8px;letter-spacing:.09em;text-transform:uppercase;display:flex;justify-content:space-between;width:110px;opacity:.6}
 .leg-title{font-size:9px;font-family:'Orbitron',sans-serif;letter-spacing:.09em;color:var(--label)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 
 <h1>Thermal Field Simulator</h1>
 <p class="subtitle">Real heat equation · ∂T/∂t = α∇²T · Finite-difference PDE solver</p>
@@ -1266,5 +1271,6 @@ if(window.ResizeObserver) new ResizeObserver(onResize).observe(document.getEleme
 layoutView();
 render();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

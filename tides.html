@@ -49,8 +49,13 @@ summary{padding:10px 14px;cursor:pointer;color:var(--gold)}
 details div{padding:0 14px 12px;font-size:.92rem;color:var(--ink);max-width:70ch}
 details code{color:var(--cyan)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <header>
 <h1>Tides from the Sun and Moon</h1>
 <p>Equilibrium tide on an Earth that spins under two bulges. Drag to rotate the view.</p>
@@ -255,5 +260,6 @@ requestAnimationFrame(frame);}
 resize();requestAnimationFrame(frame);
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

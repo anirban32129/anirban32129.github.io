@@ -71,8 +71,13 @@
   #widget-divider{display:flex;align-items:center;gap:10px;margin-bottom:16px;color:var(--dim);font-size:11.5px;}
   #widget-divider::before,#widget-divider::after{content:"";flex:1;height:1px;background:var(--grid);}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <a href="index.html" class="home-badge">&larr; Home</a>
 <header class="page-head">
   <h1>Delete Your <span>Mathinphys</span> Account</h1>
@@ -381,5 +386,6 @@ this is a manual process, so it isn't instant, but we aim to handle it within a 
   })();
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

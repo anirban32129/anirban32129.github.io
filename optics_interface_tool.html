@@ -82,8 +82,13 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
 } }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <a href="index.html" class="home-badge">&larr; Home</a>
 <div id="stage"></div>
 <div id="labels">
@@ -552,5 +557,6 @@ addEventListener('resize',()=>{
   renderer.setSize(innerWidth,innerHeight); lastFresKey='';
 });
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

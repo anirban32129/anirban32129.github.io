@@ -73,8 +73,13 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
   .mode-btn{font-size:10px;padding:8px 4px;}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 
 <div id="canvas-container"></div>
 <div id="loading">Building circuit…</div>
@@ -705,5 +710,6 @@ animate();
 }
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

@@ -286,8 +286,13 @@
   #help-close2{position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:rgba(0,0,0,0.3); color:var(--ink-dim); font-family:var(--mono); cursor:pointer;}
   #help-card .note{margin-top:14px; font-family:var(--mono); font-size:10px; color:var(--ink-faint); line-height:1.6;}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 
 <div id="topbar">
   <div id="title-block">
@@ -1637,5 +1642,6 @@ document.getElementById('help-btn').addEventListener('click', ()=>helpOverlay.cl
 document.getElementById('help-close2').addEventListener('click', ()=>helpOverlay.classList.remove('open'));
 helpOverlay.addEventListener('click', e=>{ if(e.target===helpOverlay) helpOverlay.classList.remove('open'); });
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>

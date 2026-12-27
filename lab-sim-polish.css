@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Interactive Math & Physics Lab — Safe Unified Polish for Simulator Pages
+   Loaded on all 136 interactive math/physics tool, lab, and simulator pages.
+   NEVER alters canvas sizes, layouts, or simulation scripts.
+   ========================================================================== */
+
+:root {
+  --mip-dock-bg: rgba(15, 23, 38, 0.86);
+  --mip-dock-border: rgba(148, 179, 219, 0.24);
+  --mip-dock-ink: #eef3f9;
+  --mip-dock-accent: #60a5fa;
+  --mip-dock-shadow: 0 8px 26px rgba(0, 0, 0, 0.36);
+}
+:root[data-theme="light"] {
+  --mip-dock-bg: rgba(255, 255, 255, 0.92);
+  --mip-dock-border: rgba(16, 32, 51, 0.16);
+  --mip-dock-ink: #102033;
+  --mip-dock-accent: #1d4ed8;
+  --mip-dock-shadow: 0 8px 24px rgba(16, 32, 51, 0.15);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 145, 175, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(120, 145, 175, 0.58); }
+
+:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+/* Compact collapsible Lab Nav pill tucked cleanly beside AQ button
+   (clear of bottom-left Play controls and top-left Home/title bars). */
+#mip-sim-dock {
+  position: fixed;
+  right: 84px;
+  bottom: 22px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--mip-dock-bg);
+  border: 1px solid var(--mip-dock-border);
+  box-shadow: var(--mip-dock-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+}
+#mip-sim-dock .mip-dock-items {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.22s ease, opacity 0.18s ease;
+}
+#mip-sim-dock:hover .mip-dock-items,
+#mip-sim-dock:focus-within .mip-dock-items,
+#mip-sim-dock.mip-open .mip-dock-items {
+  max-width: 240px;
+  opacity: 1;
+}
+.mip-dock-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--mip-dock-ink);
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.mip-dock-toggle:hover {
+  background: rgba(96, 165, 250, 0.18);
+  color: var(--mip-dock-accent);
+}
+.mip-dock-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: var(--mip-dock-ink) !important;
+  text-decoration: none !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.mip-dock-link:hover {
+  background: rgba(96, 165, 250, 0.18);
+  color: var(--mip-dock-accent) !important;
+}
+.mip-dock-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--mip-dock-border);
+  margin: 0 2px;
+}
+.mip-dock-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--mip-dock-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease;
+}
+.mip-dock-btn:hover { background: rgba(96, 165, 250, 0.18); }
+
+@media (max-width: 520px) {
+  #mip-sim-dock { right: 76px; bottom: 18px; }
+}

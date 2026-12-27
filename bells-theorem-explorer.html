@@ -244,8 +244,13 @@
   .kid-bridge{margin-top:20px;padding-top:14px;border-top:1px dashed var(--bezel);font-size:.76rem;color:var(--dim);font-family:var(--f-mono);line-height:1.6;}
   @media(max-width:380px){ .kid-fab span.full{display:none;} }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem("mip.theme");document.documentElement.setAttribute("data-theme",(t==="dark"||t==="light")?t:"light");}catch(e){}})();</script>
+<link rel="stylesheet" href="lab-sim-polish.css">
 </head>
-<body>
+<body data-mip-sim="true">
 <div class="app">
 
   <div class="nameplate">
@@ -1318,5 +1323,6 @@ startStageLoop();
 
 })();
 </script>
+<script src="lab-theme.js"></script>
 </body>
 </html>
