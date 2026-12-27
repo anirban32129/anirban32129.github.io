@@ -1,0 +1,498 @@
+/* ==========================================================================
+   Interactive Math Lab — Per-Page Unique Theme & Identity Engine
+   Each of the 49 math lab pages injects its own --u-* custom properties
+   so every simulator feels bespoke, clean, and unmistakably distinct.
+   Supports both Light (default) and Dark ([data-theme="dark"]) modes.
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --u-page-bg: var(--u-bg-light, #f6f4ee);
+  --u-surface: var(--u-surface-light, #ffffff);
+  --u-surface-2: var(--u-surface2-light, #f1efe8);
+  --u-ink: #111f2e;
+  --u-ink-2: #3b4f66;
+  --u-ink-muted: #5d7086;
+  --u-border: rgba(16, 32, 51, 0.12);
+  --u-border-strong: rgba(16, 32, 51, 0.22);
+  --u-shadow-sm: 0 1px 3px rgba(16, 32, 51, 0.06);
+  --u-shadow-md: 0 10px 28px rgba(16, 32, 51, 0.08), 0 2px 6px rgba(16, 32, 51, 0.04);
+  --u-nav-bg: rgba(255, 255, 255, 0.84);
+  --u-accent: var(--u-a1-light, #0f766e);
+  --u-accent-2: var(--u-a2-light, #1d4ed8);
+  --u-accent-soft: var(--u-soft-light, rgba(15, 118, 110, 0.10));
+  --u-on-accent: #ffffff;
+  --u-watermark-opacity: 0.085;
+  /* Override legacy variables gently for UI chrome */
+  --bg: var(--u-page-bg) !important;
+  --panel: var(--u-surface) !important;
+  --grid: var(--u-border) !important;
+  --text: var(--u-ink) !important;
+  --dim: var(--u-ink-muted) !important;
+  --torch: var(--u-accent) !important;
+  --violet: var(--u-accent-2) !important;
+  --pink: var(--u-accent) !important;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --u-page-bg: var(--u-bg-dark, #0c1421);
+  --u-surface: var(--u-surface-dark, #131e30);
+  --u-surface-2: var(--u-surface2-dark, #1a2840);
+  --u-ink: #eef3f9;
+  --u-ink-2: #bccadd;
+  --u-ink-muted: #8296b0;
+  --u-border: rgba(148, 179, 219, 0.16);
+  --u-border-strong: rgba(148, 179, 219, 0.28);
+  --u-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30);
+  --u-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --u-nav-bg: rgba(12, 20, 33, 0.84);
+  --u-accent: var(--u-a1-dark, #2dd4bf);
+  --u-accent-2: var(--u-a2-dark, #60a5fa);
+  --u-accent-soft: var(--u-soft-dark, rgba(45, 212, 191, 0.14));
+  --u-on-accent: #09121e;
+  --u-watermark-opacity: 0.11;
+  --bg: var(--u-page-bg) !important;
+  --panel: var(--u-surface) !important;
+  --grid: var(--u-border) !important;
+  --text: var(--u-ink) !important;
+  --dim: var(--u-ink-muted) !important;
+  --torch: var(--u-accent) !important;
+  --violet: var(--u-accent-2) !important;
+  --pink: var(--u-accent) !important;
+  color-scheme: dark;
+}
+
+/* Hide the old shared purple/pink black-hole starfield canvas */
+#bhBackground {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+body {
+  background: var(--u-page-bg) !important;
+  color: var(--u-ink) !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Distinct per-page ambient backdrop driven by data-u-bg */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 44% at 10% 0%, var(--u-accent-soft), transparent 65%),
+    radial-gradient(ellipse 56% 40% at 92% 6%, color-mix(in srgb, var(--u-accent-2) 10%, transparent), transparent 62%);
+}
+
+/* Subtle decorative motif in top-right / corners unique to each family */
+.u-backdrop-motif {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--u-watermark-opacity);
+  color: var(--u-accent);
+}
+.u-backdrop-motif svg {
+  position: absolute;
+  top: 56px;
+  right: -40px;
+  width: min(56vw, 520px);
+  height: auto;
+}
+.u-backdrop-motif .u-motif-left {
+  top: auto;
+  right: auto;
+  bottom: -60px;
+  left: -50px;
+  width: min(44vw, 380px);
+  color: var(--u-accent-2);
+  opacity: 0.7;
+}
+
+.viz-content-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Unique Single Sticky Topic Header (replaces old duplicate sitenav)
+   ========================================================================== */
+.u-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 220;
+  width: 100%;
+  background: var(--u-nav-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--u-border);
+}
+.u-topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.u-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none !important;
+  color: var(--u-ink) !important;
+  min-width: 0;
+}
+.u-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--u-accent), var(--u-accent-2));
+  color: var(--u-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--u-accent) 30%, transparent);
+}
+.u-emblem svg { width: 20px; height: 20px; display: block; }
+.u-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+.u-brand-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--u-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.u-brand-parent {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--u-ink-muted);
+}
+.u-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.u-nav-link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--u-ink-2) !important;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.u-nav-link:hover {
+  background: var(--u-surface-2);
+  color: var(--u-ink) !important;
+  border-color: var(--u-border);
+}
+.u-theme-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--u-border-strong);
+  background: var(--u-surface);
+  color: var(--u-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: var(--u-shadow-sm);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.u-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--u-accent);
+}
+
+/* ==========================================================================
+   Bespoke Topic Hero (Compact, Unique per Page)
+   ========================================================================== */
+.u-hero {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 26px 20px 16px;
+  text-align: center;
+}
+.u-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--u-accent);
+  background: var(--u-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--u-accent) 24%, transparent);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 11px;
+}
+.u-title {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-size: clamp(1.9rem, 4vw, 2.75rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--u-ink) !important;
+  margin: 0 0 8px !important;
+}
+.u-title em {
+  font-style: italic;
+  color: var(--u-accent);
+}
+.u-sub {
+  max-width: 58ch;
+  margin: 0 auto;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--u-ink-2);
+}
+
+/* Subtle bottom attribution footer (replaces cluttered links above controls) */
+.u-credit-footer {
+  max-width: 980px;
+  margin: 22px auto 34px;
+  padding: 14px 20px 0;
+  border-top: 1px solid var(--u-border);
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  color: var(--u-ink-muted);
+}
+.u-credit-footer a {
+  color: var(--u-ink-2) !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  margin: 0 6px;
+}
+.u-credit-footer a:hover { color: var(--u-accent) !important; }
+
+/* ==========================================================================
+   Unique Controls Card, Inputs, Dropdowns, Action Buttons & Stage Frame
+   ========================================================================== */
+.controls {
+  background: var(--u-surface) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 3px 0 0 var(--u-accent), var(--u-shadow-md) !important;
+  color: var(--u-ink) !important;
+  padding: 20px 22px !important;
+  max-width: 1120px;
+  margin: 0 auto 18px !important;
+}
+.controls label,
+.controls .ctrl-label,
+.ctrl-group label {
+  color: var(--u-ink-muted) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+}
+.controls input[type="number"],
+.controls input[type="text"],
+.controls select,
+.csel-trigger {
+  background: var(--u-surface-2) !important;
+  color: var(--u-ink) !important;
+  border: 1px solid var(--u-border-strong) !important;
+  border-radius: 10px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  box-shadow: none !important;
+}
+.csel-trigger {
+  min-width: 210px;
+}
+.controls input[type="number"]:focus,
+.controls input[type="text"]:focus,
+.controls select:focus,
+.csel-trigger:focus-visible {
+  border-color: var(--u-accent) !important;
+  outline: 2px solid color-mix(in srgb, var(--u-accent) 26%, transparent) !important;
+  outline-offset: 1px !important;
+}
+.csel-panel,
+.csel-menu {
+  background: var(--u-surface) !important;
+  border: 1px solid var(--u-border-strong) !important;
+  color: var(--u-ink) !important;
+  box-shadow: var(--u-shadow-md) !important;
+}
+.csel-option {
+  color: var(--u-ink-2) !important;
+}
+.csel-option:hover,
+.csel-option.csel-selected {
+  background: var(--u-accent-soft) !important;
+  color: var(--u-accent) !important;
+}
+.controls input[type="checkbox"],
+.controls input[type="range"] {
+  accent-color: var(--u-accent) !important;
+}
+.controls p,
+.controls small,
+.controls .hint,
+.controls .op-hint,
+.ctrl-group .hint {
+  color: var(--u-ink-2) !important;
+  max-width: 56ch !important;
+}
+
+/* Keep dark-stage overlay buttons crisp in both light and dark modes */
+.stage3d .cdo-mode-btn:not(.active),
+#clockCustomBtn:not(.active),
+#cdoCustomBtn:not(.active),
+#clockLiveBtn:not(.active),
+#cdoLiveBtn:not(.active) {
+  color: #e2e8f0 !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Primary button replaces generic pink-to-purple gradient with unique page palette! */
+.btn {
+  background: linear-gradient(135deg, var(--u-accent), var(--u-accent-2)) !important;
+  color: var(--u-on-accent) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--u-accent) 28%, transparent) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.06) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--u-accent) 36%, transparent) !important;
+}
+.btn.amber {
+  background: linear-gradient(135deg, var(--u-accent-2), var(--u-accent)) !important;
+  color: var(--u-on-accent) !important;
+}
+.btn.ghost {
+  background: var(--u-surface-2) !important;
+  color: var(--u-ink) !important;
+  border: 1px solid var(--u-border-strong) !important;
+  box-shadow: none !important;
+}
+.btn.ghost:hover:not(:disabled) {
+  border-color: var(--u-accent) !important;
+  color: var(--u-accent) !important;
+  background: var(--u-accent-soft) !important;
+}
+
+/* Frame the 3D stage cleanly so dark-canvas 3D models pop inside BOTH light & dark modes! */
+.viewport,
+.canvas-wrap,
+#canvasWrap,
+#viewportWrap,
+.stage-wrap,
+.three-wrap,
+#threeWrap {
+  border-radius: 16px !important;
+  border: 1px solid var(--u-border-strong) !important;
+  box-shadow: var(--u-shadow-md) !important;
+  overflow: hidden;
+  background: #0b111b;
+}
+
+/* Lock button & toolbar accents match the unique page palette */
+.lock-btn.locked {
+  background: linear-gradient(135deg, var(--u-accent), var(--u-accent-2)) !important;
+  color: var(--u-on-accent) !important;
+  border-color: transparent !important;
+}
+
+/* Loading screen matches theme instead of stark black */
+.loading {
+  background: var(--u-page-bg) !important;
+  color: var(--u-ink-muted) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+/* Hide redundant floating π dock since .u-topbar already has Lab / Tools / Theme! */
+#mip-sim-dock {
+  display: none !important;
+}
+
+/* Keep the page cards/modals harmonious too */
+.card, .panel-box, .result, .result-card, .info-card, .summary-card, .steps-card {
+  border-color: var(--u-border);
+}
+
+/* HCF Calculator standalone bespoke card polish */
+body.u-hcf-calc {
+  background-image: none !important;
+}
+body.u-hcf-calc .u-topbar {
+  align-self: stretch;
+  width: 100%;
+}
+body.u-hcf-calc .card {
+  background: var(--u-surface) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 3px 0 0 var(--u-accent), var(--u-shadow-md) !important;
+  color: var(--u-ink) !important;
+}
+body.u-hcf-calc .field input {
+  background: var(--u-surface-2) !important;
+  border: 1px solid var(--u-border-strong) !important;
+  color: var(--u-ink) !important;
+  border-radius: 10px !important;
+}
+body.u-hcf-calc #calcBtn {
+  background: linear-gradient(135deg, var(--u-accent), var(--u-accent-2)) !important;
+  color: var(--u-on-accent) !important;
+  border-radius: 10px !important;
+  border: none !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--u-accent) 28%, transparent) !important;
+}
+body.u-hcf-calc .result {
+  background: var(--u-accent-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--u-accent) 28%, transparent) !important;
+  color: var(--u-ink) !important;
+}
+body.u-hcf-calc .answer {
+  color: var(--u-accent) !important;
+}
+
+@media (max-width: 640px) {
+  .u-topbar-inner { padding: 9px 14px; }
+  .u-brand-name { font-size: 13.5px; }
+  .u-brand-parent { display: none; }
+  .u-nav-link { padding: 5px 9px; font-size: 12px; }
+  .u-hero { padding: 20px 14px 12px; }
+  .controls { padding: 14px 14px !important; border-radius: 12px !important; }
+}
