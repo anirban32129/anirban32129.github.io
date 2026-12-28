@@ -910,14 +910,15 @@ footer.site-footer {
 :root[data-theme="dark"] #modal-forgot-submit-btn { color: #0b1220; }
 #modal-submit-btn:hover, #modal-forgot-submit-btn:hover { background: var(--accent-hover); }
 #modal-submit-btn:disabled, #modal-forgot-submit-btn:disabled { opacity: 0.6; cursor: default; }
-#modal-google-btn {
+#modal-google-btn,
+#modal-github-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
   padding: 10px 14px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-elev);
@@ -927,9 +928,15 @@ footer.site-footer {
   font-weight: 600;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
-#modal-google-btn:hover { background: var(--bg-subtle); border-color: var(--accent); }
+#modal-github-btn {
+  margin-bottom: 14px;
+}
+#modal-google-btn:hover,
+#modal-github-btn:hover { background: var(--bg-subtle); border-color: var(--accent); }
+#modal-google-btn:disabled,
+#modal-github-btn:disabled { opacity: 0.6; cursor: default; }
 #modal-divider {
   display: flex;
   align-items: center;
