@@ -54,7 +54,8 @@
     <button id="login-close-btn" aria-label="Close">&times;</button>
 
     <div id="modal-auth-view">
-      <h3 id="modal-form-title">Log In</h3>
+      <h3 id="modal-form-title">Sign In</h3>
+      <p id="modal-oauth-note">Fast, secure sign-in with your Google account — no password needed.</p>
       <button type="button" id="modal-google-btn">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.6 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -65,19 +66,22 @@
         <span>Continue with Google</span>
       </button>
       <div id="modal-divider"><span>or</span></div>
-      <form id="modal-auth-form">
-        <input class="modal-field" type="email" id="modal-email" placeholder="Email" autocomplete="email" required>
-        <input class="modal-field" type="password" id="modal-password" placeholder="Password" autocomplete="current-password" required>
-        <button type="submit" id="modal-submit-btn">Log In</button>
-      </form>
+      <button type="button" id="modal-email-toggle" aria-expanded="false" aria-controls="modal-email-section">Use email &amp; password instead</button>
+      <div id="modal-email-section" hidden>
+        <form id="modal-auth-form">
+          <input class="modal-field" type="email" id="modal-email" placeholder="Email" autocomplete="email" required>
+          <input class="modal-field" type="password" id="modal-password" placeholder="Password" autocomplete="current-password" required>
+          <button type="submit" id="modal-submit-btn">Log In</button>
+        </form>
+        <div class="modal-toggle-row">
+          <span id="modal-forgot-link">Forgot password?</span>
+        </div>
+        <div class="modal-toggle-row">
+          <span id="modal-toggle-text">Don't have an account?</span>
+          <span id="modal-toggle-link">Sign up</span>
+        </div>
+      </div>
       <div id="modal-message"></div>
-      <div class="modal-toggle-row">
-        <span id="modal-forgot-link">Forgot password?</span>
-      </div>
-      <div class="modal-toggle-row">
-        <span id="modal-toggle-text">Don't have an account?</span>
-        <span id="modal-toggle-link">Sign up</span>
-      </div>
     </div>
 
     <div id="modal-forgot-view">
@@ -93,7 +97,10 @@
     </div>
 
     <div id="modal-app-view">
+      <img id="modal-user-avatar" alt="" referrerpolicy="no-referrer">
+      <span id="modal-user-name"></span>
       <span id="modal-user-email"></span>
+      <span id="modal-provider-pill"></span>
       <button id="modal-logout-btn">Log Out</button>
       <div id="modal-danger-zone">
         <button type="button" id="modal-delete-account-btn">Delete Account</button>

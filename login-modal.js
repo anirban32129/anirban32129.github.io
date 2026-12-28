@@ -1,6 +1,8 @@
 // login-modal.js
-// Handles the login/signup popup modal on the homepage.
-// Requires supabase-client.js to be loaded first (for signIn, signUp, signOut, getCurrentUser).
+// Handles the OAuth-first login/signup modal across the site.
+// Keeps email/password sign-in, sign-up, and password reset available behind
+// a clean toggle so existing accounts continue to work seamlessly.
+// Requires supabase-client.js to be loaded first.
 
 (function () {
   let mode = "login"; // or "signup"
@@ -14,10 +16,16 @@
   const formTitle = document.getElementById("modal-form-title");
   const submitBtn = document.getElementById("modal-submit-btn");
   const googleBtn = document.getElementById("modal-google-btn");
+  const githubBtn = document.getElementById("modal-github-btn");
+  const emailToggle = document.getElementById("modal-email-toggle");
+  const emailSection = document.getElementById("modal-email-section");
   const toggleText = document.getElementById("modal-toggle-text");
   const toggleLink = document.getElementById("modal-toggle-link");
   const messageEl = document.getElementById("modal-message");
   const userEmailEl = document.getElementById("modal-user-email");
+  const userNameEl = document.getElementById("modal-user-name");
+  const userAvatarEl = document.getElementById("modal-user-avatar");
+  const providerPillEl = document.getElementById("modal-provider-pill");
   const logoutBtn = document.getElementById("modal-logout-btn");
   const forgotLink = document.getElementById("modal-forgot-link");
   const forgotView = document.getElementById("modal-forgot-view");
@@ -35,149 +43,190 @@
   let isLoggedIn = false;
 
   function openModal() {
-    overlay.style.display = "flex";
+    if (overlay) overlay.style.display = "flex";
   }
 
   function closeModal() {
+    if (!overlay) return;
     overlay.style.display = "none";
-    // If the user closes the modal mid-delete-flow, don't leave the
-    // confirmation view showing (with a live "DELETE" typed in) next time
-    // they reopen it.
-    if (deleteView.style.display === "block") {
+    if (deleteView && deleteView.style.display === "block") {
       deleteView.style.display = "none";
-      appView.style.display = "block";
+      if (appView) appView.style.display = "block";
       resetDeleteView();
     }
   }
 
-  toggleBtn.addEventListener("click", openModal);
-  closeBtn.addEventListener("click", closeModal);
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) closeModal();
-  });
+  if (toggleBtn) toggleBtn.addEventListener("click", openModal);
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  if (overlay) {
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+  }
 
   function showMessage(text, type) {
+    if (!messageEl) return;
     messageEl.textContent = text;
-    messageEl.style.color = type === "error" ? "#ff3d81" : type === "success" ? "#4ade80" : "var(--dim)";
+    messageEl.style.color =
+      type === "error" ? "var(--danger, #be123c)" : type === "success" ? "var(--teal, #0f766e)" : "var(--dim)";
+  }
+
+  function setEmailSectionOpen(open) {
+    if (!emailSection || !emailToggle) return;
+    emailSection.hidden = !open;
+    emailSection.classList.toggle("open", open);
+    emailToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    emailToggle.textContent = open ? "Hide email & password" : "Use email & password instead";
+  }
+
+  if (emailToggle && emailSection) {
+    setEmailSectionOpen(false);
+    emailToggle.addEventListener("click", () => {
+      setEmailSectionOpen(emailSection.hidden);
+    });
   }
 
   function setMode(newMode) {
     mode = newMode;
     showMessage("", "");
     if (mode === "login") {
-      formTitle.textContent = "Log In";
-      submitBtn.textContent = "Log In";
-      toggleText.textContent = "Don't have an account?";
-      toggleLink.textContent = "Sign up";
+      if (formTitle) formTitle.textContent = "Sign In";
+      if (submitBtn) submitBtn.textContent = "Log In";
+      if (toggleText) toggleText.textContent = "Don't have an account?";
+      if (toggleLink) toggleLink.textContent = "Sign up";
     } else {
-      formTitle.textContent = "Sign Up";
-      submitBtn.textContent = "Sign Up";
-      toggleText.textContent = "Already have an account?";
-      toggleLink.textContent = "Log in";
+      if (formTitle) formTitle.textContent = "Create Account";
+      if (submitBtn) submitBtn.textContent = "Sign Up";
+      if (toggleText) toggleText.textContent = "Already have an account?";
+      if (toggleLink) toggleLink.textContent = "Log in";
     }
   }
 
-  toggleLink.addEventListener("click", () => {
-    setMode(mode === "login" ? "signup" : "login");
-  });
+  if (toggleLink) {
+    toggleLink.addEventListener("click", () => {
+      setMode(mode === "login" ? "signup" : "login");
+      setEmailSectionOpen(true);
+    });
+  }
 
   function showForgotMessage(text, type) {
+    if (!forgotMessageEl) return;
     forgotMessageEl.textContent = text;
-    forgotMessageEl.style.color = type === "error" ? "#ff3d81" : type === "success" ? "#4ade80" : "var(--dim)";
+    forgotMessageEl.style.color =
+      type === "error" ? "var(--danger, #be123c)" : type === "success" ? "var(--teal, #0f766e)" : "var(--dim)";
   }
 
-  forgotLink.addEventListener("click", () => {
-    authView.style.display = "none";
-    forgotView.style.display = "block";
-    showForgotMessage("", "");
-  });
+  if (forgotLink) {
+    forgotLink.addEventListener("click", () => {
+      if (authView) authView.style.display = "none";
+      if (forgotView) forgotView.style.display = "block";
+      showForgotMessage("", "");
+    });
+  }
 
-  forgotBackLink.addEventListener("click", () => {
-    forgotView.style.display = "none";
-    authView.style.display = "block";
-    forgotForm.reset();
-  });
+  if (forgotBackLink) {
+    forgotBackLink.addEventListener("click", () => {
+      if (forgotView) forgotView.style.display = "none";
+      if (authView) authView.style.display = "block";
+      if (forgotForm) forgotForm.reset();
+    });
+  }
 
-  forgotForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("modal-forgot-email").value.trim();
-    const btn = document.getElementById("modal-forgot-submit-btn");
+  if (forgotForm) {
+    forgotForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("modal-forgot-email").value.trim();
+      const btn = document.getElementById("modal-forgot-submit-btn");
+      btn.disabled = true;
+      showForgotMessage("", "");
+      try {
+        const { error } = await resetPassword(email);
+        if (error) {
+          showForgotMessage(error.message, "error");
+        } else {
+          showForgotMessage("Check your email for a reset link.", "success");
+        }
+      } catch (err) {
+        showForgotMessage("Something went wrong. Try again.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("modal-email").value.trim();
+      const password = document.getElementById("modal-password").value;
+
+      submitBtn.disabled = true;
+      showMessage("", "");
+
+      try {
+        if (mode === "login") {
+          const { data, error } = await signIn(email, password);
+          if (error) {
+            showMessage(error.message, "error");
+          } else {
+            showLoggedIn(data.user);
+          }
+        } else {
+          const { error } = await signUp(email, password);
+          if (error) {
+            showMessage(error.message, "error");
+          } else {
+            showMessage("Check your email to confirm your account.", "success");
+          }
+        }
+      } catch (err) {
+        showMessage("Something went wrong. Try again.", "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  async function startOAuth(btn, fn, label) {
+    if (!btn) return;
     btn.disabled = true;
-    showForgotMessage("", "");
+    showMessage(`Redirecting to ${label}…`, "info");
     try {
-      const { error } = await resetPassword(email);
+      const { error } = await fn();
       if (error) {
-        showForgotMessage(error.message, "error");
-      } else {
-        showForgotMessage("Check your email for a reset link.", "success");
+        showMessage(error.message || `Could not sign in with ${label}.`, "error");
+        btn.disabled = false;
       }
     } catch (err) {
-      showForgotMessage("Something went wrong. Try again.", "error");
-    } finally {
+      showMessage("Something went wrong. Try again.", "error");
       btn.disabled = false;
     }
-  });
+  }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("modal-email").value.trim();
-    const password = document.getElementById("modal-password").value;
+  if (googleBtn) {
+    googleBtn.addEventListener("click", () => startOAuth(googleBtn, signInWithGoogle, "Google"));
+  }
+  if (githubBtn && typeof signInWithGitHub === "function") {
+    githubBtn.addEventListener("click", () => startOAuth(githubBtn, signInWithGitHub, "GitHub"));
+  }
 
-    submitBtn.disabled = true;
-    showMessage("", "");
-
-    try {
-      if (mode === "login") {
-        const { data, error } = await signIn(email, password);
-        if (error) {
-          showMessage(error.message, "error");
-        } else {
-          showLoggedIn(data.user);
-        }
-      } else {
-        const { data, error } = await signUp(email, password);
-        if (error) {
-          showMessage(error.message, "error");
-        } else {
-          showMessage("Check your email to confirm your account.", "success");
-        }
-      }
-    } catch (err) {
-      showMessage("Something went wrong. Try again.", "error");
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-
-  googleBtn.addEventListener("click", async () => {
-    googleBtn.disabled = true;
-    showMessage("", "");
-    try {
-      const { error } = await signInWithGoogle();
-      if (error) {
-        showMessage(error.message, "error");
-        googleBtn.disabled = false;
-      }
-      // On success Supabase redirects the browser to Google, so we leave
-      // the button disabled and don't reset it here.
-    } catch (err) {
-      showMessage("Something went wrong. Try again.", "error");
-      googleBtn.disabled = false;
-    }
-  });
-
-  logoutBtn.addEventListener("click", async () => {
-    await signOut();
-    setLoggedOut();
-    closeModal();
-  });
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await signOut();
+      setLoggedOut();
+      closeModal();
+    });
+  }
 
   function showDeleteMessage(text, type) {
+    if (!deleteMessageEl) return;
     deleteMessageEl.textContent = text;
-    deleteMessageEl.style.color = type === "error" ? "#ff3d81" : type === "success" ? "#4ade80" : "var(--dim)";
+    deleteMessageEl.style.color =
+      type === "error" ? "var(--danger, #be123c)" : type === "success" ? "var(--teal, #0f766e)" : "var(--dim)";
   }
 
   function resetDeleteView() {
+    if (!deleteConfirmInput || !deleteConfirmBtn || !deleteCancelBtn) return;
     deleteConfirmInput.value = "";
     deleteConfirmBtn.disabled = true;
     deleteConfirmBtn.textContent = "Permanently Delete My Account";
@@ -186,92 +235,160 @@
     showDeleteMessage("", "");
   }
 
-  deleteAccountBtn.addEventListener("click", () => {
-    appView.style.display = "none";
-    resetDeleteView();
-    deleteView.style.display = "block";
-  });
+  if (deleteAccountBtn && deleteView) {
+    deleteAccountBtn.addEventListener("click", () => {
+      if (appView) appView.style.display = "none";
+      resetDeleteView();
+      deleteView.style.display = "block";
+    });
+  }
 
-  deleteCancelBtn.addEventListener("click", () => {
-    deleteView.style.display = "none";
-    appView.style.display = "block";
-  });
+  if (deleteCancelBtn && deleteView) {
+    deleteCancelBtn.addEventListener("click", () => {
+      deleteView.style.display = "none";
+      if (appView) appView.style.display = "block";
+    });
+  }
 
-  deleteConfirmInput.addEventListener("input", () => {
-    deleteConfirmBtn.disabled = deleteConfirmInput.value.trim() !== "DELETE";
-  });
+  if (deleteConfirmInput && deleteConfirmBtn) {
+    deleteConfirmInput.addEventListener("input", () => {
+      deleteConfirmBtn.disabled = deleteConfirmInput.value.trim() !== "DELETE";
+    });
 
-  deleteConfirmBtn.addEventListener("click", async () => {
-    // Belt-and-suspenders: only proceed if the confirmation text is exact,
-    // even though the button is disabled otherwise.
-    if (deleteConfirmInput.value.trim() !== "DELETE") return;
+    deleteConfirmBtn.addEventListener("click", async () => {
+      if (deleteConfirmInput.value.trim() !== "DELETE") return;
 
-    deleteConfirmBtn.disabled = true;
-    deleteCancelBtn.disabled = true;
-    deleteConfirmInput.disabled = true;
-    deleteConfirmBtn.textContent = "Deleting…";
-    showDeleteMessage("Deleting your account. Please wait…", "info");
+      deleteConfirmBtn.disabled = true;
+      deleteCancelBtn.disabled = true;
+      deleteConfirmInput.disabled = true;
+      deleteConfirmBtn.textContent = "Deleting…";
+      showDeleteMessage("Deleting your account. Please wait…", "info");
 
-    try {
-      const { error } = await deleteAccount();
+      try {
+        const { error } = await deleteAccount();
 
-      if (error) {
-        showDeleteMessage(error.message || "Could not delete your account. Try again.", "error");
+        if (error) {
+          showDeleteMessage(error.message || "Could not delete your account. Try again.", "error");
+          deleteConfirmBtn.disabled = false;
+          deleteCancelBtn.disabled = false;
+          deleteConfirmInput.disabled = false;
+          deleteConfirmBtn.textContent = "Permanently Delete My Account";
+          return;
+        }
+
+        showDeleteMessage("Your account has been deleted. Signing you out…", "success");
+        try {
+          await signOut();
+        } catch (e) {}
+        clearSupabaseAuthStorage();
+
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 1200);
+      } catch (err) {
+        showDeleteMessage("Something went wrong. Try again.", "error");
         deleteConfirmBtn.disabled = false;
         deleteCancelBtn.disabled = false;
         deleteConfirmInput.disabled = false;
         deleteConfirmBtn.textContent = "Permanently Delete My Account";
-        return;
       }
-
-      showDeleteMessage("Your account has been deleted. Signing you out…", "success");
-
-      // Best-effort: the account is already gone server-side, so this call
-      // mainly exists to let the Supabase client tidy up its own state.
-      try {
-        await signOut();
-      } catch (e) {
-        /* account no longer exists server-side — safe to ignore */
-      }
-      clearSupabaseAuthStorage();
-
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 1200);
-    } catch (err) {
-      showDeleteMessage("Something went wrong. Try again.", "error");
-      deleteConfirmBtn.disabled = false;
-      deleteCancelBtn.disabled = false;
-      deleteConfirmInput.disabled = false;
-      deleteConfirmBtn.textContent = "Permanently Delete My Account";
-    }
-  });
+    });
+  }
 
   function showLoggedIn(user) {
+    if (!user) return;
     isLoggedIn = true;
-    authView.style.display = "none";
-    forgotView.style.display = "none";
-    appView.style.display = "block";
-    userEmailEl.textContent = user.email;
-    toggleBtn.textContent = "👤 Account";
-    toggleBtn.title = user.email;
+    if (authView) authView.style.display = "none";
+    if (forgotView) forgotView.style.display = "none";
+    if (appView) appView.style.display = "block";
+
+    const meta = user.user_metadata || {};
+    const displayName = meta.full_name || meta.name || "";
+    const avatarUrl = meta.avatar_url || meta.picture || "";
+    const provider = (user.app_metadata && user.app_metadata.provider) || "email";
+    const providerLabel =
+      provider === "google" ? "Signed in with Google" :
+      provider === "github" ? "Signed in with GitHub" :
+      "Signed in with Email";
+
+    if (userEmailEl) userEmailEl.textContent = user.email || "";
+    if (userNameEl) {
+      userNameEl.textContent = displayName;
+      userNameEl.style.display = displayName ? "block" : "none";
+    }
+    if (userAvatarEl) {
+      if (avatarUrl) {
+        userAvatarEl.src = avatarUrl;
+        userAvatarEl.style.display = "block";
+      } else {
+        userAvatarEl.removeAttribute("src");
+        userAvatarEl.style.display = "none";
+      }
+    }
+    if (providerPillEl) providerPillEl.textContent = providerLabel;
+
+    if (toggleBtn) {
+      toggleBtn.classList.add("logged-in");
+      toggleBtn.textContent = displayName ? displayName.split(" ")[0] : "Account";
+      toggleBtn.title = user.email || "Account";
+    }
   }
 
   function setLoggedOut() {
     isLoggedIn = false;
-    appView.style.display = "none";
-    forgotView.style.display = "none";
-    deleteView.style.display = "none";
-    authView.style.display = "block";
-    form.reset();
+    if (appView) appView.style.display = "none";
+    if (forgotView) forgotView.style.display = "none";
+    if (deleteView) deleteView.style.display = "none";
+    if (authView) authView.style.display = "block";
+    if (form) form.reset();
     setMode("login");
-    toggleBtn.textContent = "Login";
-    toggleBtn.removeAttribute("title");
+    if (emailSection && emailToggle) setEmailSectionOpen(false);
+    if (toggleBtn) {
+      toggleBtn.classList.remove("logged-in");
+      toggleBtn.textContent = "Sign In";
+      toggleBtn.removeAttribute("title");
+    }
   }
 
-  // If already logged in, reflect that state (modal still stays closed until clicked)
+  // Surface any OAuth redirect error cleanly and scrub params from the URL
+  function handleOAuthRedirectError() {
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const errDesc =
+        searchParams.get("error_description") ||
+        hashParams.get("error_description") ||
+        searchParams.get("error") ||
+        hashParams.get("error");
+      if (!errDesc) return;
+
+      openModal();
+      showMessage(decodeURIComponent(errDesc.replace(/\+/g, " ")), "error");
+
+      // Clean URL without reloading
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  }
+
+  // Initial session check + live updates after OAuth redirects
   (async () => {
+    handleOAuthRedirectError();
     const user = await getCurrentUser();
     if (user) showLoggedIn(user);
+    else if (toggleBtn && !isLoggedIn) toggleBtn.textContent = "Sign In";
+
+    if (typeof onAuthStateChange === "function") {
+      try {
+        await onAuthStateChange((event, session) => {
+          if (session && session.user) {
+            showLoggedIn(session.user);
+          } else if (event === "SIGNED_OUT") {
+            setLoggedOut();
+          }
+        });
+      } catch (e) {}
+    }
   })();
 })();

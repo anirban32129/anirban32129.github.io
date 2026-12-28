@@ -58,15 +58,30 @@ async function signIn(email, password) {
   return { data, error };
 }
 
-async function signInWithGoogle() {
+async function signInWithOAuthProvider(provider, extraQueryParams) {
   const supabase = await getSupabase();
+  const options = {
+    redirectTo: window.location.origin + window.location.pathname,
+  };
+  if (extraQueryParams) options.queryParams = extraQueryParams;
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + window.location.pathname,
-    },
+    provider,
+    options,
   });
   return { data, error };
+}
+
+async function signInWithGoogle() {
+  return signInWithOAuthProvider("google", { prompt: "select_account" });
+}
+
+async function signInWithGitHub() {
+  return signInWithOAuthProvider("github");
+}
+
+async function onAuthStateChange(callback) {
+  const supabase = await getSupabase();
+  return supabase.auth.onAuthStateChange(callback);
 }
 
 async function signOut() {
