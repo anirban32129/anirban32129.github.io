@@ -1,8 +1,8 @@
 /* ==========================================================================
    Interactive Math Lab — True Full-Viewport 3D Immersive HUD Mode
    Matches the edge-to-edge 3D look of field_lab_3d.html, optics_lab.html,
-   and kirchhoffs-laws-3d.html: NO bulky top banner, NO boxed controls window.
-   The 3D canvas fills 100vw x 100dvh; sleek glass HUD floats on top.
+   and kirchhoffs-laws-3d.html while keeping ALL sliders & tool controls
+   accessible inside a sleek translucent frosted-glass HUD drawer.
    ========================================================================== */
 
 body.mip-immersive {
@@ -93,10 +93,8 @@ body.mip-immersive .brightness-ctrl input[type="range"] {
   accent-color: var(--u-accent) !important;
 }
 
-/* Sleek floating top-left title badge (minimal, unique emblem + title) */
-.u-hud-title {
-  display: none;
-}
+/* Sleek floating top-left title badge */
+.u-hud-title { display: none; }
 body.mip-immersive .u-hud-title {
   position: fixed;
   top: 14px;
@@ -113,10 +111,10 @@ body.mip-immersive .u-hud-title {
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   color: #eef3f9;
-  max-width: min(360px, calc(100vw - 230px));
+  max-width: min(360px, calc(100vw - 240px));
 }
 :root[data-theme="light"] body.mip-immersive .u-hud-title {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   border-color: rgba(16, 32, 51, 0.14);
   color: #102033;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
@@ -135,12 +133,7 @@ body.mip-immersive .u-hud-title {
 }
 :root[data-theme="dark"] .u-hud-emblem { color: #08121d; }
 .u-hud-emblem svg { width: 19px; height: 19px; display: block; }
-.u-hud-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
-}
+.u-hud-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .u-hud-kicker {
   font-family: 'JetBrains Mono', monospace;
   font-size: 9.5px;
@@ -162,14 +155,12 @@ body.mip-immersive .u-hud-title {
 }
 
 /* Sleek floating top-right HUD action strip */
-.u-hud-actions {
-  display: none;
-}
+.u-hud-actions { display: none; }
 body.mip-immersive .u-hud-actions {
   position: fixed;
   top: 14px;
   right: 16px;
-  z-index: 35;
+  z-index: 36;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -182,7 +173,7 @@ body.mip-immersive .u-hud-actions {
   -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 :root[data-theme="light"] body.mip-immersive .u-hud-actions {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   border-color: rgba(16, 32, 51, 0.14);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
 }
@@ -201,12 +192,11 @@ body.mip-immersive .u-hud-actions {
   cursor: pointer;
   text-decoration: none !important;
   white-space: nowrap;
-  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, filter 0.14s ease;
 }
 :root[data-theme="light"] .u-hud-pill { color: #102033 !important; }
 .u-hud-pill:hover { background: rgba(255, 255, 255, 0.12); }
 :root[data-theme="light"] .u-hud-pill:hover { background: rgba(16, 32, 51, 0.08); }
-
 .u-hud-pill.u-hud-primary {
   background: linear-gradient(135deg, var(--u-accent), var(--u-accent-2));
   color: #ffffff !important;
@@ -214,73 +204,127 @@ body.mip-immersive .u-hud-actions {
 }
 :root[data-theme="dark"] .u-hud-pill.u-hud-primary { color: #08121d !important; }
 .u-hud-pill.u-hud-primary:hover { filter: brightness(1.08); }
+.u-hud-icon { width: 31px; height: 31px; padding: 0; justify-content: center; }
 
-.u-hud-icon {
-  width: 31px;
-  height: 31px;
-  padding: 0;
-  justify-content: center;
-}
-
-/* Collapsible frosted-glass Controls Drawer (slides smoothly from right edge) */
-body.mip-immersive .controls {
-  position: fixed !important;
-  top: 72px !important;
-  right: 16px !important;
-  bottom: auto !important;
-  max-height: calc(100dvh - 156px) !important;
-  width: min(318px, calc(100vw - 32px)) !important;
-  margin: 0 !important;
-  padding: 18px 18px 20px !important;
-  border-radius: 16px !important;
-  overflow-y: auto !important;
-  z-index: 34 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 12px !important;
-  background: rgba(12, 19, 31, 0.84) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 3px 0 0 var(--u-accent), 0 22px 54px rgba(0, 0, 0, 0.50) !important;
-  backdrop-filter: blur(20px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
-  color: #eef3f9 !important;
-  transform: translateX(calc(100% + 30px));
+/* Unified frosted-glass right-hand HUD Drawer holding BOTH .controls AND all active *StageControls sliders! */
+.mip-hud-drawer { display: none; }
+body.mip-immersive .mip-hud-drawer {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  max-height: calc(100dvh - 152px);
+  width: min(292px, calc(100vw - 32px));
+  padding: 15px 15px 17px;
+  border-radius: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 34;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(11, 18, 30, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 3px 0 0 var(--u-accent), 0 22px 54px rgba(0, 0, 0, 0.50);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  color: #eef3f9;
+  transform: translateX(calc(100% + 32px));
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.28, 1), opacity 0.18s ease !important;
+  transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.28, 1), opacity 0.18s ease;
 }
-:root[data-theme="light"] body.mip-immersive .controls {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border-color: rgba(16, 32, 51, 0.14) !important;
-  box-shadow: inset 0 3px 0 0 var(--u-accent), 0 20px 48px rgba(0, 0, 0, 0.28) !important;
-  color: #102033 !important;
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer {
+  background: rgba(13, 21, 35, 0.84);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 3px 0 0 var(--u-accent), 0 20px 48px rgba(0, 0, 0, 0.36);
+  color: #eef3f9;
 }
-body.mip-immersive.mip-controls-open .controls {
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls input[type="number"],
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls input[type="text"],
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls select,
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .csel-trigger {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #eef3f9 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls label,
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls p,
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls small,
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .controls .hint,
+:root[data-theme="light"] body.mip-immersive .mip-hud-drawer .ctrl-note {
+  color: #b9c8db !important;
+}
+body.mip-immersive.mip-controls-open .mip-hud-drawer {
   transform: translateX(0);
   opacity: 1;
   pointer-events: auto;
 }
-body.mip-immersive .controls .ctrl-group {
+
+/* Reset inner panels so they flow cleanly inside the single unified drawer */
+body.mip-immersive .mip-hud-drawer .controls,
+body.mip-immersive .mip-hud-drawer .angle-stage-controls,
+body.mip-immersive .mip-hud-drawer #triLabStageControls {
+  position: static !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
   width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  color: inherit !important;
 }
-body.mip-immersive .controls .csel-trigger {
-  width: 100% !important;
-  min-width: 0 !important;
+body.mip-immersive .mip-hud-drawer .angle-stage-controls,
+body.mip-immersive .mip-hud-drawer #triLabStageControls {
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
-body.mip-immersive .controls .btn {
-  width: 100% !important;
-  justify-content: center !important;
-}
-body.mip-immersive .controls .ctrl-note {
+
+/* Crisp readable labels, readouts & full-width sliders inside drawer */
+body.mip-immersive .mip-hud-drawer .ctrl-group { width: 100% !important; }
+body.mip-immersive .mip-hud-drawer .csel-trigger { width: 100% !important; min-width: 0 !important; }
+body.mip-immersive .mip-hud-drawer .btn { width: 100% !important; justify-content: center !important; }
+body.mip-immersive .mip-hud-drawer .ctrl-note {
   font-size: 11.5px !important;
   line-height: 1.48 !important;
   text-align: left !important;
   max-width: none !important;
   margin: 2px 0 0 !important;
 }
+body.mip-immersive .mip-hud-drawer input[type="range"] {
+  width: 100% !important;
+  accent-color: var(--u-accent) !important;
+  cursor: pointer;
+  margin: 4px 0;
+}
+body.mip-immersive .mip-hud-drawer .angle-readout,
+body.mip-immersive .mip-hud-drawer #clockReadout,
+body.mip-immersive .mip-hud-drawer #trigDegReadout,
+body.mip-immersive .mip-hud-drawer #trigRadReadout {
+  color: #eef3f9 !important;
+}
 
-/* Floating bottom-center quick actions (Combine / Split etc.) */
+/* Subtle divider label inside drawer separating sliders from general mode controls */
+.mip-drawer-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--u-accent);
+  margin: 0 0 2px;
+}
+
+/* Floating bottom-center quick actions (Combine / Split / Cut Tiles etc.) */
 body.mip-immersive .actions-row {
   position: fixed !important;
   bottom: 18px !important;
@@ -306,7 +350,7 @@ body.mip-immersive .actions-row .btn {
   white-space: nowrap !important;
 }
 
-/* Keep the digital clock overlay & modals crisp below the top-left badge */
+/* Keep digital clock overlay cleanly below top-left title badge */
 body.mip-immersive .clock-digital-overlay {
   top: 82px !important;
   left: 16px !important;
@@ -329,7 +373,7 @@ body.mip-immersive #aq-launcher {
   font-size: 19px !important;
 }
 
-/* Ensure custom select popup always floats ABOVE the right-hand controls drawer */
+/* Custom dropdown overlay must always float ABOVE the drawer */
 body.mip-immersive .csel-menu,
 body.mip-immersive .csel-panel,
 body.mip-immersive .csel-overlay {
@@ -348,9 +392,8 @@ body.mip-immersive .csel-overlay {
   .u-hud-kicker { display: none; }
   body.mip-immersive .u-hud-actions { top: 10px; right: 10px; gap: 3px; padding: 4px; }
   .u-hud-link-desktop { display: none !important; }
-  body.mip-immersive .actions-row {
-    bottom: 72px !important;
-  }
+  body.mip-immersive .actions-row { bottom: 72px !important; }
   body.mip-immersive .brightness-ctrl { bottom: 14px !important; left: 10px !important; }
   body.mip-immersive .lock-btn { bottom: 14px !important; left: 136px !important; }
+  body.mip-immersive .mip-hud-drawer { top: 60px; right: 10px; max-height: calc(100dvh - 140px); width: calc(100vw - 20px); }
 }
