@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
   var STORAGE_KEY = "mip.progress.v1";
-  var TOTAL_EST = 137;
+  var TOTAL_EST = 138;
 
   var NON_TOOL_PAGES = {
     "": 1,

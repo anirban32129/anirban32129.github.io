@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://mathintphys.com/ideal_gas_law.html">
+<meta name="description" content="Explore the Ideal Gas Law (PV = nRT) visually with a live kinetic particle piston chamber, draggable volume handle, pressure gauge, Boyle/Charles/Gay-Lussac graphs, Maxwell-Boltzmann speed curve, and practice quiz.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta name="google-adsense-account" content="ca-pub-8974374653448358">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('mip.theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="lab-theme.css">
+<title>Ideal Gas Law (PV = nRT) — Interactive Physics Lab</title>
+<style>
+  :root, :root[data-theme="light"] {
+    --g-p: #1d4ed8;       /* Pressure: Cobalt */
+    --g-p-soft: rgba(29, 78, 216, 0.11);
+    --g-v: #6d28d9;       /* Volume: Indigo */
+    --g-v-soft: rgba(109, 40, 217, 0.11);
+    --g-n: #047857;       /* Moles: Emerald */
+    --g-n-soft: rgba(4, 120, 87, 0.11);
+    --g-t: #ea580c;       /* Temperature: Flame Amber */
+    --g-t-soft: rgba(234, 88, 12, 0.12);
+    --g-bg: #f3f6fa;
+    --g-chamber: #f8fbff;
+    --g-wall: #2b3c54;
+  }
+  :root[data-theme="dark"] {
+    --g-p: #60a5fa;
+    --g-p-soft: rgba(96, 165, 250, 0.16);
+    --g-v: #a78bfa;
+    --g-v-soft: rgba(167, 139, 250, 0.16);
+    --g-n: #34d399;
+    --g-n-soft: rgba(52, 211, 153, 0.16);
+    --g-t: #fb923c;
+    --g-t-soft: rgba(251, 146, 60, 0.16);
+    --g-bg: #08101c;
+    --g-chamber: #0d1726;
+    --g-wall: #7388a6;
+  }
+  body { background: var(--g-bg); }
+
+  .gas-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px 68px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .gas-head {
+    text-align: center;
+    padding: 32px 12px 18px;
+  }
+  .gas-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--g-p);
+    background: var(--g-p-soft);
+    border: 1px solid color-mix(in srgb, var(--g-p) 25%, transparent);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .gas-head h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.05rem, 4.4vw, 3.05rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .gas-head h1 em { font-style: italic; color: var(--g-p); }
+  .gas-head p {
+    margin: 0 auto;
+    max-width: 60ch;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+
+  /* Law Mode Tabs */
+  .gas-tabs-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
+  .gas-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+  }
+  .gas-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+  .gas-tab:hover { color: var(--ink); background: var(--bg-subtle); }
+  .gas-tab.active {
+    background: var(--g-p);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  :root[data-theme="dark"] .gas-tab.active { color: #07111e; }
+
+  /* Main layout */
+  .gas-grid {
+    display: grid;
+    grid-template-columns: 332px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 940px) {
+    .gas-grid { grid-template-columns: 1fr; }
+  }
+
+  .g-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .g-card-accent {
+    box-shadow: inset 0 3px 0 0 var(--g-p), var(--shadow-md);
+  }
+  .g-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Equation Banner */
+  .eq-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .eq-formula {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .eq-formula .cp { color: var(--g-p); }
+  .eq-formula .cv { color: var(--g-v); }
+  .eq-formula .cn { color: var(--g-n); }
+  .eq-formula .ct { color: var(--g-t); }
+  .eq-formula .op { color: var(--ink-muted); font-weight: 400; margin: 0 2px; }
+  .eq-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .unit-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .unit-pill {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .unit-pill.active { background: var(--g-p-soft); color: var(--g-p); }
+
+  /* Variable Controls */
+  .var-row {
+    margin-bottom: 12px;
+    padding: 11px 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .var-row.is-solved {
+    border-color: color-mix(in srgb, var(--g-p) 45%, var(--border));
+    background: var(--g-p-soft);
+  }
+  .var-row.is-locked {
+    opacity: 0.72;
+  }
+  .var-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .var-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .var-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  :root[data-theme="dark"] .var-badge { color: #08101c; }
+  .var-val {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .var-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+  }
+  .g-slider {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+  }
+  .g-slider.p { accent-color: var(--g-p); }
+  .g-slider.v { accent-color: var(--g-v); }
+  .g-slider.n { accent-color: var(--g-n); }
+  .g-slider.t { accent-color: var(--g-t); }
+  .g-slider:disabled { cursor: not-allowed; opacity: 0.55; }
+
+  .g-mini-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+  .g-mini-btn:hover { border-color: var(--g-p); color: var(--g-p); }
+  .g-mini-btn.active { background: var(--g-p-soft); border-color: var(--g-p); color: var(--g-p); }
+
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .preset-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+  .preset-chip:hover { border-color: var(--g-p); color: var(--g-p); }
+
+  /* Visual stage split: Chamber + Live Plot */
+  .stage-split {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 720px) {
+    .stage-split { grid-template-columns: 1fr; }
+  }
+  .canvas-box {
+    position: relative;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--g-chamber);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .canvas-head .g-mini-btn { white-space: nowrap; }
+  #gasCanvas {
+    width: 100%;
+    height: 336px;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #gasCanvas.dragging { cursor: grabbing; }
+  #plotCanvas {
+    width: 100%;
+    height: 336px;
+    display: block;
+  }
+  .canvas-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .controls-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* Stat strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .stat-mini {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .stat-mini span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .stat-mini strong {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .g-explain {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .g-explain code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-subtle);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+
+  /* Quiz */
+  .quiz-card { margin-top: 18px; }
+  .quiz-q {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+  .quiz-opt {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .quiz-opt:hover { border-color: var(--g-p); background: var(--g-p-soft); }
+  .quiz-opt.correct { background: rgba(4, 120, 87, 0.16); border-color: var(--g-n); color: var(--g-n); }
+  .quiz-opt.wrong { background: rgba(190, 18, 60, 0.12); border-color: var(--danger); color: var(--danger); }
+  .quiz-fb { min-height: 20px; margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+  .gas-done-btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gas-done-btn.is-done {
+    background: var(--g-n-soft);
+    border-color: transparent;
+    color: var(--g-n);
+  }
+  .gas-mark {
+    background: linear-gradient(135deg, var(--g-p), var(--g-t)) !important;
+    color: #fff !important;
+    font-family: var(--font-display) !important;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Primary">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark gas-mark" aria-hidden="true">PV</span>
+      <span class="brand-text">Ideal <span>Gas Lab</span></span>
+    </a>
+    <div class="nav-links" id="primaryNav">
+      <a href="index.html">Home</a>
+      <a href="tools.html">All Tools</a>
+      <a href="learn.html">Learn</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="gas-done-btn" data-mark-done aria-pressed="false">Mark Done</button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">&#9790;</button>
+      <button type="button" class="mip-progress-nav-btn" data-progress-open>Progress <span class="mip-prog-count"></span></button>
+      <button type="button" class="nav-menu-btn" aria-label="Toggle menu" aria-controls="primaryNav" aria-expanded="false">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<main class="gas-shell">
+  <header class="gas-head">
+    <span class="gas-kicker">Thermodynamics &middot; Kinetic Theory</span>
+    <h1>Ideal Gas Law: <em>PV = nRT</em></h1>
+    <p>Drag the piston, heat or cool the chamber, and add gas molecules to see how pressure, volume, moles, and temperature lock together in real time.</p>
+  </header>
+
+  <div class="gas-tabs-wrap">
+    <div class="gas-tabs" role="tablist" aria-label="Gas law modes">
+      <button type="button" class="gas-tab active" data-mode="boyle" role="tab" aria-selected="true">Boyle (Hold T)</button>
+      <button type="button" class="gas-tab" data-mode="charles" role="tab" aria-selected="false">Charles (Hold P)</button>
+      <button type="button" class="gas-tab" data-mode="gaylussac" role="tab" aria-selected="false">Gay-Lussac (Hold V)</button>
+      <button type="button" class="gas-tab" data-mode="avogadro" role="tab" aria-selected="false">Avogadro (Hold P,T)</button>
+      <button type="button" class="gas-tab" data-mode="free" role="tab" aria-selected="false">Free Solve</button>
+    </div>
+  </div>
+
+  <div class="gas-grid">
+    <!-- Left Controls Card -->
+    <aside class="g-card g-card-accent">
+      <div class="g-label">
+        <span>State Variables</span>
+        <span id="lawLawHint" style="color:var(--g-p);font-weight:700;">PV = const</span>
+      </div>
+
+      <div class="var-row is-solved" id="rowP">
+        <div class="var-top">
+          <span class="var-name"><span class="var-badge" style="background:var(--g-p)">P</span>Pressure</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="var-tag" id="tagP">Output</span>
+            <span class="var-val" id="valP">1.00 atm</span>
+          </span>
+        </div>
+        <input type="range" class="g-slider p" id="sliderP" min="0.2" max="6.0" step="0.05" value="1.0">
+      </div>
+
+      <div class="var-row" id="rowV">
+        <div class="var-top">
+          <span class="var-name"><span class="var-badge" style="background:var(--g-v)">V</span>Volume</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="var-tag" id="tagV">Drag</span>
+            <span class="var-val" id="valV">24.47 L</span>
+          </span>
+        </div>
+        <input type="range" class="g-slider v" id="sliderV" min="5" max="60" step="0.5" value="24.5">
+      </div>
+
+      <div class="var-row" id="rowN">
+        <div class="var-top">
+          <span class="var-name"><span class="var-badge" style="background:var(--g-n)">n</span>Moles</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="var-tag" id="tagN">Amount</span>
+            <span class="var-val" id="valN">1.00 mol</span>
+          </span>
+        </div>
+        <input type="range" class="g-slider n" id="sliderN" min="0.2" max="3.0" step="0.05" value="1.0">
+      </div>
+
+      <div class="var-row" id="rowT">
+        <div class="var-top">
+          <span class="var-name"><span class="var-badge" style="background:var(--g-t)">T</span>Temperature</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="var-tag" id="tagT">Fixed</span>
+            <span class="var-val" id="valT">298 K</span>
+          </span>
+        </div>
+        <input type="range" class="g-slider t" id="sliderT" min="100" max="800" step="2" value="298">
+      </div>
+
+      <div class="g-label" style="margin-top:14px;"><span>Simulation Options</span></div>
+      <div class="controls-inline" style="margin-bottom:12px;">
+        <button type="button" class="g-mini-btn active" id="playBtn">Pause</button>
+        <button type="button" class="g-mini-btn" id="vecBtn">Vectors: Off</button>
+        <button type="button" class="g-mini-btn" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="g-label" style="margin-top:8px;"><span>Quick Presets</span></div>
+      <div class="preset-wrap">
+        <button type="button" class="preset-chip" data-preset="stp">STP (273 K)</button>
+        <button type="button" class="preset-chip" data-preset="room">Room (298 K)</button>
+        <button type="button" class="preset-chip" data-preset="hot">Hot (560 K)</button>
+        <button type="button" class="preset-chip" data-preset="compress">Squeeze (10 L)</button>
+        <button type="button" class="preset-chip" data-preset="cryo">Cryo (120 K)</button>
+        <button type="button" class="preset-chip" data-preset="double">2.0 mol</button>
+      </div>
+    </aside>
+
+    <!-- Right Visual Stage -->
+    <div>
+      <section class="g-card">
+        <div class="eq-banner">
+          <div>
+            <div class="eq-formula">
+              <span class="cp">P</span><span class="op">&middot;</span><span class="cv">V</span>
+              <span class="op">=</span>
+              <span class="cn">n</span><span class="op">&middot;</span><span>R</span><span class="op">&middot;</span><span class="ct">T</span>
+            </div>
+            <div class="eq-sub" id="eqSub">1.00 &times; 24.47 = 1.00 &times; 0.08206 &times; 298</div>
+          </div>
+          <div class="unit-pills" role="group" aria-label="Unit system">
+            <button type="button" class="unit-pill active" data-unit="atm">atm &middot; L</button>
+            <button type="button" class="unit-pill" data-unit="kpa">kPa &middot; L</button>
+            <button type="button" class="unit-pill" data-unit="si">Pa &middot; m&sup3;</button>
+          </div>
+        </div>
+
+        <div class="stage-split">
+          <!-- Piston & Particles Chamber -->
+          <div class="canvas-box">
+            <div class="canvas-head">
+              <span>Piston Chamber</span>
+              <span id="tempBadge" style="color:var(--g-t);">25 &deg;C</span>
+            </div>
+            <canvas id="gasCanvas" aria-label="Interactive ideal gas piston chamber with bouncing molecules"></canvas>
+            <div class="canvas-foot">
+              <span>Tip: drag the piston head up or down</span>
+              <span id="hitRate">Wall hits: 0/s</span>
+            </div>
+          </div>
+
+          <!-- Live Law Curve / Speed Distribution -->
+          <div class="canvas-box">
+            <div class="canvas-head">
+              <span id="plotTitle">P vs V (Isotherm)</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="g-mini-btn active" id="plotLawBtn" style="padding:2px 8px;font-size:10px;">Law Curve</button>
+                <button type="button" class="g-mini-btn" id="plotSpeedBtn" style="padding:2px 8px;font-size:10px;">Speeds</button>
+              </div>
+            </div>
+            <canvas id="plotCanvas" aria-label="Live gas law curve and molecular speed distribution graph"></canvas>
+            <div class="canvas-foot">
+              <span id="plotFootLeft">Hold T &amp; n constant</span>
+              <span id="plotFootRight">P &prop; 1/V</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-strip" id="statStrip"></div>
+        <p class="g-explain" id="gasExplain"></p>
+      </section>
+
+      <!-- Live Practice Check -->
+      <section class="g-card quiz-card">
+        <div class="g-label">
+          <span>Quick Practice Check</span>
+          <span id="quizScore">Score: 0 / 0</span>
+        </div>
+        <p class="quiz-q" id="quizQ"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <p class="quiz-fb" id="quizFb"></p>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button type="button" class="g-mini-btn" id="nextQuizBtn">Next Question &rarr;</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-nav">
+      <a href="index.html">Home</a>
+      <a href="tools.html">All Tools</a>
+      <a href="learn.html">Learn</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="disclaimer.html">Disclaimer</a>
+    </div>
+    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Free visual simulations saved right in your browser.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var R_ATM = 0.082057;   // L·atm/(mol·K)
+  var R_SI  = 8.31446;    // J/(mol·K) = L·kPa/(mol·K)
+  var M_AIR = 0.02897;    // kg/mol (representative diatomic air)
+  var V_MIN = 5, V_MAX = 60;
+  var T_MIN = 100, T_MAX = 800;
+  var N_MIN = 0.2, N_MAX = 3.0;
+  var P_MIN = 0.2, P_MAX = 8.0;
+
+  var state = {
+    mode: "boyle",    // boyle | charles | gaylussac | avogadro | free
+    unit: "atm",      // atm | kpa | si
+    plot: "law",      // law | speed
+    V: 24.47,         // L
+    n: 1.0,           // mol
+    T: 298,           // K
+    P: 1.0,           // atm (internal canonical unit!)
+    running: true,
+    showVectors: false
+  };
+
+  function recomputeP() {
+    state.P = (state.n * R_ATM * state.T) / state.V;
+  }
+  function recomputeV() {
+    state.V = Math.max(V_MIN, Math.min(V_MAX, (state.n * R_ATM * state.T) / state.P));
+    recomputeP(); // keep PV = nRT strictly consistent if clamped
+  }
+  recomputeP();
+
+  // DOM refs
+  var sliderP = document.getElementById("sliderP");
+  var sliderV = document.getElementById("sliderV");
+  var sliderN = document.getElementById("sliderN");
+  var sliderT = document.getElementById("sliderT");
+  var valP = document.getElementById("valP");
+  var valV = document.getElementById("valV");
+  var valN = document.getElementById("valN");
+  var valT = document.getElementById("valT");
+  var rowP = document.getElementById("rowP");
+  var rowV = document.getElementById("rowV");
+  var rowN = document.getElementById("rowN");
+  var rowT = document.getElementById("rowT");
+  var tagP = document.getElementById("tagP");
+  var tagV = document.getElementById("tagV");
+  var tagN = document.getElementById("tagN");
+  var tagT = document.getElementById("tagT");
+
+  var gasCanvas = document.getElementById("gasCanvas");
+  var gctx = gasCanvas.getContext("2d");
+  var plotCanvas = document.getElementById("plotCanvas");
+  var pctx = plotCanvas.getContext("2d");
+
+  function fmt(num, d) {
+    var f = Math.pow(10, d === undefined ? 2 : d);
+    return (Math.round(num * f) / f).toFixed(d === undefined ? 2 : d);
+  }
+  function isDark() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function formatUnits() {
+    if (state.unit === "kpa") {
+      return {
+        P: state.P * 101.325, pUnit: "kPa", pDec: 1,
+        V: state.V, vUnit: "L", vDec: 2,
+        R: R_SI, rStr: "8.314"
+      };
+    }
+    if (state.unit === "si") {
+      return {
+        P: state.P * 101325, pUnit: "Pa", pDec: 0,
+        V: state.V * 0.001, vUnit: "m\u00B3", vDec: 4,
+        R: R_SI, rStr: "8.314"
+      };
+    }
+    return {
+      P: state.P, pUnit: "atm", pDec: 2,
+      V: state.V, vUnit: "L", vDec: 2,
+      R: R_ATM, rStr: "0.08206"
+    };
+  }
+
+  function vRms(T) {
+    return Math.sqrt((3 * R_SI * T) / M_AIR); // m/s
+  }
+
+  function tempColor(T) {
+    // Smooth perceptual ramp: 100 K cyan-blue -> 300 K teal -> 520 K amber -> 800 K coral-red
+    var f = Math.max(0, Math.min(1, (T - 100) / 700));
+    var r, g, b;
+    if (f < 0.35) {
+      var u = f / 0.35;
+      r = Math.round(37 + (14 - 37) * u);
+      g = Math.round(99 + (165 - 99) * u);
+      b = Math.round(235 + (164 - 235) * u);
+    } else if (f < 0.7) {
+      var u2 = (f - 0.35) / 0.35;
+      r = Math.round(14 + (245 - 14) * u2);
+      g = Math.round(165 + (158 - 165) * u2);
+      b = Math.round(164 + (11 - 164) * u2);
+    } else {
+      var u3 = (f - 0.7) / 0.3;
+      r = Math.round(245 + (225 - 245) * u3);
+      g = Math.round(158 + (29 - 158) * u3);
+      b = Math.round(11 + (72 - 11) * u3);
+    }
+    return [r, g, b];
+  }
+
+  // Particle simulation state (normalized chamber coordinates: x in [0, 1], y in [0, 1] of active gas height)
+  var particles = [];
+  var targetSpeedPx = 120;
+  var wallFlashes = []; // { side: 'l'|'r'|'t'|'b', pos: 0..1, alpha: 0..1 }
+  var hitTimestamps = [];
+
+  function targetCount() {
+    return Math.max(10, Math.min(150, Math.round(state.n * 48)));
+  }
+
+  function spawnParticle() {
+    // Gaussian-like speed multiplier around ~1.0 (Box-Muller clamped)
+    var u1 = Math.max(1e-4, Math.random()), u2 = Math.random();
+    var z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    var spMul = Math.max(0.32, Math.min(2.15, 1.0 + z * 0.32));
+    var ang = Math.random() * Math.PI * 2;
+    return {
+      x: 0.08 + Math.random() * 0.84,
+      y: 0.08 + Math.random() * 0.84,
+      vx: Math.cos(ang) * spMul,
+      vy: Math.sin(ang) * spMul
+    };
+  }
+
+  function syncParticleCount() {
+    var tgt = targetCount();
+    while (particles.length < tgt) particles.push(spawnParticle());
+    if (particles.length > tgt) particles.length = tgt;
+  }
+  syncParticleCount();
+
+  // Canvas sizing (capped DPR for mobile smoothness)
+  var gW = 360, gH = 336, pW = 320, pH = 336;
+  function resizeCanvases() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var gr = gasCanvas.getBoundingClientRect();
+    gW = Math.max(240, Math.round(gr.width || 360));
+    gH = 336;
+    gasCanvas.width = Math.round(gW * dpr);
+    gasCanvas.height = Math.round(gH * dpr);
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var pr = plotCanvas.getBoundingClientRect();
+    pW = Math.max(220, Math.round(pr.width || 320));
+    pH = 336;
+    plotCanvas.width = Math.round(pW * dpr);
+    plotCanvas.height = Math.round(pH * dpr);
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvases);
+
+  // Chamber geometry helper
+  function getChamberRect() {
+    var x0 = Math.round(gW * 0.14);
+    var w  = Math.round(gW * 0.56);
+    var yBottom = gH - 46;
+    var maxH = gH - 110;
+    var minH = 44;
+    var frac = (state.V - V_MIN) / (V_MAX - V_MIN);
+    var gasH = minH + frac * (maxH - minH);
+    var yTop = yBottom - gasH;
+    var yMaxTop = yBottom - maxH;
+    return { x0: x0, w: w, yBottom: yBottom, yTop: yTop, gasH: gasH, yMaxTop: yMaxTop, maxH: maxH };
+  }
+
+  // Interactive Piston Dragging
+  var dragging = false;
+  function pointerYToVolume(clientY) {
+    var rect = gasCanvas.getBoundingClientRect();
+    var py = clientY - rect.top;
+    var ch = getChamberRect();
+    var gasH = Math.max(44, Math.min(ch.maxH, ch.yBottom - py));
+    var frac = (gasH - 44) / (ch.maxH - 44);
+    var newV = Math.max(V_MIN, Math.min(V_MAX, V_MIN + frac * (V_MAX - V_MIN)));
+    return Math.round(newV * 2) / 2;
+  }
+
+  gasCanvas.addEventListener("pointerdown", function (e) {
+    if (state.mode === "gaylussac" || state.mode === "charles" || state.mode === "avogadro") return;
+    var rect = gasCanvas.getBoundingClientRect();
+    var py = e.clientY - rect.top;
+    var ch = getChamberRect();
+    if (py >= ch.yTop - 26 && py <= ch.yTop + 26) {
+      dragging = true;
+      gasCanvas.classList.add("dragging");
+      if (gasCanvas.setPointerCapture) gasCanvas.setPointerCapture(e.pointerId);
+    }
+  });
+  gasCanvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    state.V = pointerYToVolume(e.clientY);
+    recomputeP();
+    syncUI();
+  });
+  function stopDrag() {
+    dragging = false;
+    gasCanvas.classList.remove("dragging");
+  }
+  gasCanvas.addEventListener("pointerup", stopDrag);
+  gasCanvas.addEventListener("pointercancel", stopDrag);
+
+  function drawChamber(now) {
+    var dark = isDark();
+    var ch = getChamberRect();
+    var tc = tempColor(state.T);
+    var bgFill = dark ? "#0d1726" : "#f8fbff";
+    var wallCol = dark ? "#8aa0bf" : "#2b3c54";
+    var ink = dark ? "#e8eff8" : "#102033";
+    var muted = dark ? "#8ea2bd" : "#56677d";
+
+    gctx.clearRect(0, 0, gW, gH);
+    gctx.fillStyle = bgFill;
+    gctx.fillRect(0, 0, gW, gH);
+
+    // Subtle gas temperature tint inside active cavity
+    var grad = gctx.createLinearGradient(0, ch.yBottom, 0, ch.yTop);
+    grad.addColorStop(0, "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + "," + (dark ? 0.22 : 0.16) + ")");
+    grad.addColorStop(1, "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + "," + (dark ? 0.04 : 0.03) + ")");
+    gctx.fillStyle = grad;
+    gctx.fillRect(ch.x0, ch.yTop, ch.w, ch.gasH);
+
+    // Subtle thermal coil / ice base under cylinder
+    var coilY = ch.yBottom + 13;
+    var hotness = Math.max(0, Math.min(1, (state.T - 298) / 500));
+    var coldness = Math.max(0, Math.min(1, (298 - state.T) / 198));
+    gctx.lineWidth = 3.2;
+    gctx.lineCap = "round";
+    gctx.strokeStyle = hotness > 0.08
+      ? "rgba(234,88,12," + (0.28 + hotness * 0.72) + ")"
+      : (coldness > 0.08 ? "rgba(37,99,235," + (0.28 + coldness * 0.72) + ")" : (dark ? "rgba(148,163,184,0.3)" : "rgba(71,85,105,0.28)"));
+    gctx.beginPath();
+    var segs = 12;
+    for (var i = 0; i <= segs; i++) {
+      var cx = ch.x0 + 12 + (i / segs) * (ch.w - 24);
+      var cy = coilY + (i % 2 === 0 ? -4 : 4);
+      if (i === 0) gctx.moveTo(cx, cy);
+      else gctx.lineTo(cx, cy);
+    }
+    gctx.stroke();
+
+    gctx.fillStyle = muted;
+    gctx.font = "600 10px 'JetBrains Mono', monospace";
+    gctx.textAlign = "center";
+    gctx.fillText(hotness > 0.1 ? "HEATING COIL" : (coldness > 0.1 ? "COOLING BASE" : "THERMAL BASE"), ch.x0 + ch.w / 2, coilY + 20);
+
+    // Ruler ticks on left of cylinder (Volume scale)
+    gctx.strokeStyle = dark ? "rgba(148,163,184,0.32)" : "rgba(51,65,85,0.25)";
+    gctx.lineWidth = 1;
+    gctx.fillStyle = muted;
+    gctx.font = "500 9.5px 'JetBrains Mono', monospace";
+    gctx.textAlign = "right";
+    [10, 20, 30, 40, 50, 60].forEach(function (vMark) {
+      var f = (vMark - V_MIN) / (V_MAX - V_MIN);
+      var ty = ch.yBottom - (44 + f * (ch.maxH - 44));
+      gctx.beginPath();
+      gctx.moveTo(ch.x0 - 8, ty);
+      gctx.lineTo(ch.x0 - 2, ty);
+      gctx.stroke();
+      gctx.fillText(vMark + "L", ch.x0 - 11, ty + 3);
+    });
+
+    // Wall hit flashes
+    for (var fi = wallFlashes.length - 1; fi >= 0; fi--) {
+      var fl = wallFlashes[fi];
+      fl.alpha -= 0.06;
+      if (fl.alpha <= 0) { wallFlashes.splice(fi, 1); continue; }
+      gctx.strokeStyle = "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + "," + fl.alpha.toFixed(2) + ")";
+      gctx.lineWidth = 4;
+      gctx.beginPath();
+      if (fl.side === "l") {
+        var wy = ch.yTop + fl.pos * ch.gasH;
+        gctx.moveTo(ch.x0, Math.max(ch.yTop, wy - 10));
+        gctx.lineTo(ch.x0, Math.min(ch.yBottom, wy + 10));
+      } else if (fl.side === "r") {
+        var wy2 = ch.yTop + fl.pos * ch.gasH;
+        gctx.moveTo(ch.x0 + ch.w, Math.max(ch.yTop, wy2 - 10));
+        gctx.lineTo(ch.x0 + ch.w, Math.min(ch.yBottom, wy2 + 10));
+      } else if (fl.side === "t") {
+        var wx = ch.x0 + fl.pos * ch.w;
+        gctx.moveTo(Math.max(ch.x0, wx - 10), ch.yTop);
+        gctx.lineTo(Math.min(ch.x0 + ch.w, wx + 10), ch.yTop);
+      } else {
+        var wx2 = ch.x0 + fl.pos * ch.w;
+        gctx.moveTo(Math.max(ch.x0, wx2 - 10), ch.yBottom);
+        gctx.lineTo(Math.min(ch.x0 + ch.w, wx2 + 10), ch.yBottom);
+      }
+      gctx.stroke();
+    }
+
+    // Gas particles
+    var pr = state.n > 2.2 ? 3.2 : (state.n > 1.2 ? 3.7 : 4.2);
+    var colStr = "rgb(" + tc[0] + "," + tc[1] + "," + tc[2] + ")";
+    gctx.fillStyle = colStr;
+    for (var pi = 0; pi < particles.length; pi++) {
+      var p = particles[pi];
+      var px = ch.x0 + pr + p.x * (ch.w - pr * 2);
+      var py = ch.yTop + pr + p.y * (ch.gasH - pr * 2);
+      if (state.showVectors) {
+        gctx.strokeStyle = "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + ",0.55)";
+        gctx.lineWidth = 1.2;
+        gctx.beginPath();
+        gctx.moveTo(px, py);
+        gctx.lineTo(px + p.vx * 11 * Math.sqrt(state.T / 298), py + p.vy * 11 * Math.sqrt(state.T / 298));
+        gctx.stroke();
+      }
+      gctx.beginPath();
+      gctx.arc(px, py, pr, 0, Math.PI * 2);
+      gctx.fill();
+      // Tiny highlight dot
+      gctx.fillStyle = "rgba(255,255,255,0.45)";
+      gctx.beginPath();
+      gctx.arc(px - pr * 0.3, py - pr * 0.3, pr * 0.28, 0, Math.PI * 2);
+      gctx.fill();
+      gctx.fillStyle = colStr;
+    }
+
+    // Cylinder outer walls (left, bottom, right)
+    gctx.strokeStyle = wallCol;
+    gctx.lineWidth = 3.5;
+    gctx.lineJoin = "round";
+    gctx.beginPath();
+    gctx.moveTo(ch.x0, ch.yMaxTop - 16);
+    gctx.lineTo(ch.x0, ch.yBottom);
+    gctx.lineTo(ch.x0 + ch.w, ch.yBottom);
+    gctx.lineTo(ch.x0 + ch.w, ch.yMaxTop - 16);
+    gctx.stroke();
+
+    // Piston head + rod
+    var pHeadH = 14;
+    var pGrad = gctx.createLinearGradient(ch.x0, ch.yTop - pHeadH, ch.x0, ch.yTop);
+    pGrad.addColorStop(0, dark ? "#94a3b8" : "#64748b");
+    pGrad.addColorStop(1, dark ? "#475569" : "#334155");
+    gctx.fillStyle = pGrad;
+    gctx.fillRect(ch.x0 + 2, ch.yTop - pHeadH, ch.w - 4, pHeadH);
+    gctx.strokeStyle = dark ? "#cbd5e1" : "#1e293b";
+    gctx.lineWidth = 1.5;
+    gctx.strokeRect(ch.x0 + 2, ch.yTop - pHeadH, ch.w - 4, pHeadH);
+
+    // Piston handle rod
+    var rodX = ch.x0 + ch.w / 2;
+    var canDrag = (state.mode === "boyle" || state.mode === "free");
+    gctx.fillStyle = dark ? "#64748b" : "#475569";
+    gctx.fillRect(rodX - 5, ch.yTop - pHeadH - 22, 10, 22);
+    gctx.beginPath();
+    gctx.roundRect ? gctx.roundRect(rodX - 24, ch.yTop - pHeadH - 30, 48, 10, 5) : gctx.rect(rodX - 24, ch.yTop - pHeadH - 30, 48, 10);
+    gctx.fillStyle = canDrag ? (dark ? "#a78bfa" : "#6d28d9") : (dark ? "#64748b" : "#475569");
+    gctx.fill();
+
+    // Pressure Dial Gauge on the right side
+    var gx = ch.x0 + ch.w + Math.max(46, (gW - (ch.x0 + ch.w)) * 0.54);
+    var gy = Math.min(ch.yBottom - 95, 130);
+    var gr = Math.min(34, (gW - (ch.x0 + ch.w)) * 0.36);
+
+    // Connector pipe
+    gctx.strokeStyle = wallCol;
+    gctx.lineWidth = 4;
+    gctx.beginPath();
+    gctx.moveTo(ch.x0 + ch.w, ch.yBottom - 26);
+    gctx.lineTo(gx, ch.yBottom - 26);
+    gctx.lineTo(gx, gy + gr);
+    gctx.stroke();
+
+    // Dial body
+    gctx.fillStyle = dark ? "#111e33" : "#ffffff";
+    gctx.strokeStyle = wallCol;
+    gctx.lineWidth = 3;
+    gctx.beginPath();
+    gctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.stroke();
+
+    // Danger red arc (> 4 atm)
+    gctx.strokeStyle = "rgba(225,29,72,0.55)";
+    gctx.lineWidth = 3.5;
+    gctx.beginPath();
+    gctx.arc(gx, gy, gr - 6, Math.PI * 0.75 + Math.PI * 1.5 * 0.66, Math.PI * 2.25);
+    gctx.stroke();
+
+    // Gauge needle (0 -> 6 atm maps across 270 deg)
+    var pFrac = Math.max(0, Math.min(1, state.P / 6.0));
+    var nAng = Math.PI * 0.75 + pFrac * Math.PI * 1.5;
+    gctx.strokeStyle = pFrac > 0.7 ? "#e11d48" : (dark ? "#60a5fa" : "#1d4ed8");
+    gctx.lineWidth = 2.5;
+    gctx.beginPath();
+    gctx.moveTo(gx, gy);
+    gctx.lineTo(gx + Math.cos(nAng) * (gr - 8), gy + Math.sin(nAng) * (gr - 8));
+    gctx.stroke();
+    gctx.fillStyle = ink;
+    gctx.beginPath();
+    gctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
+    gctx.fill();
+
+    // Gauge label (placed cleanly above the dial, clear of the bottom pipe)
+    var u = formatUnits();
+    gctx.fillStyle = muted;
+    gctx.font = "600 9px 'JetBrains Mono', monospace";
+    gctx.textAlign = "center";
+    gctx.fillText("PRESSURE", gx, gy - gr - 24);
+    gctx.fillStyle = dark ? "#60a5fa" : "#1d4ed8";
+    gctx.font = "700 11.5px 'JetBrains Mono', monospace";
+    gctx.fillText(fmt(u.P, u.pDec > 1 ? 2 : 0) + " " + u.pUnit, gx, gy - gr - 10);
+
+    // Hit rate calculation
+    var cutoff = now - 1000;
+    while (hitTimestamps.length && hitTimestamps[0] < cutoff) hitTimestamps.shift();
+    document.getElementById("hitRate").textContent = "Wall hits: " + hitTimestamps.length + "/s";
+  }
+
+  function stepPhysics(dt, now) {
+    if (!state.running) return;
+    var ch = getChamberRect();
+    // Speed scales with sqrt(T)
+    var speedScale = Math.sqrt(state.T / 298) * 125; // px/s
+    var vxFactor = speedScale / Math.max(40, ch.w);
+    var vyFactor = speedScale / Math.max(40, ch.gasH);
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.x += p.vx * vxFactor * dt;
+      p.y += p.vy * vyFactor * dt;
+      if (p.x < 0) {
+        p.x = -p.x; p.vx = Math.abs(p.vx);
+        hitTimestamps.push(now);
+        if (wallFlashes.length < 18) wallFlashes.push({ side: "l", pos: p.y, alpha: 0.75 });
+      } else if (p.x > 1) {
+        p.x = 2 - p.x; p.vx = -Math.abs(p.vx);
+        hitTimestamps.push(now);
+        if (wallFlashes.length < 18) wallFlashes.push({ side: "r", pos: p.y, alpha: 0.75 });
+      }
+      if (p.y < 0) {
+        p.y = -p.y; p.vy = Math.abs(p.vy);
+        hitTimestamps.push(now);
+        if (wallFlashes.length < 18) wallFlashes.push({ side: "t", pos: p.x, alpha: 0.8 });
+      } else if (p.y > 1) {
+        p.y = 2 - p.y; p.vy = -Math.abs(p.vy);
+        hitTimestamps.push(now);
+        if (wallFlashes.length < 18) wallFlashes.push({ side: "b", pos: p.x, alpha: 0.75 });
+      }
+    }
+  }
+
+  function drawPlot() {
+    var dark = isDark();
+    var bg = dark ? "#0d1726" : "#f8fbff";
+    var axis = dark ? "#64748b" : "#475569";
+    var grid = dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+    var ink = dark ? "#e8eff8" : "#102033";
+    var muted = dark ? "#94a3b8" : "#56677d";
+
+    pctx.clearRect(0, 0, pW, pH);
+    pctx.fillStyle = bg;
+    pctx.fillRect(0, 0, pW, pH);
+
+    var padL = 46, padR = 18, padT = 22, padB = 40;
+    var cw = pW - padL - padR;
+    var ch = pH - padT - padB;
+
+    // Grid
+    pctx.strokeStyle = grid;
+    pctx.lineWidth = 1;
+    for (var gi = 0; gi <= 4; gi++) {
+      var gx = padL + (gi / 4) * cw;
+      var gy = padT + (gi / 4) * ch;
+      pctx.beginPath(); pctx.moveTo(gx, padT); pctx.lineTo(gx, padT + ch); pctx.stroke();
+      pctx.beginPath(); pctx.moveTo(padL, gy); pctx.lineTo(padL + cw, gy); pctx.stroke();
+    }
+    // Axes
+    pctx.strokeStyle = axis;
+    pctx.lineWidth = 1.6;
+    pctx.beginPath();
+    pctx.moveTo(padL, padT);
+    pctx.lineTo(padL, padT + ch);
+    pctx.lineTo(padL + cw, padT + ch);
+    pctx.stroke();
+
+    if (state.plot === "speed") {
+      // Maxwell-Boltzmann speed distribution curve
+      document.getElementById("plotTitle").textContent = "Speed Curve (M-B)";
+      document.getElementById("plotFootLeft").textContent = "v_rms = " + Math.round(vRms(state.T)) + " m/s";
+      document.getElementById("plotFootRight").textContent = "T = " + state.T + " K";
+
+      var vMaxPlot = 1500; // m/s
+      var a = M_AIR / (2 * R_SI * state.T);
+      function mb(v) {
+        return 4 * Math.PI * Math.pow(a / Math.PI, 1.5) * v * v * Math.exp(-a * v * v);
+      }
+      var peakV = Math.sqrt(1 / a);
+      var maxY = mb(peakV) * 1.18;
+
+      var tc = tempColor(state.T);
+      // Shaded area
+      pctx.fillStyle = "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + ",0.18)";
+      pctx.beginPath();
+      pctx.moveTo(padL, padT + ch);
+      for (var s = 0; s <= 120; s++) {
+        var vv = (s / 120) * vMaxPlot;
+        var px = padL + (vv / vMaxPlot) * cw;
+        var py = padT + ch - (mb(vv) / maxY) * ch;
+        pctx.lineTo(px, py);
+      }
+      pctx.lineTo(padL + cw, padT + ch);
+      pctx.closePath();
+      pctx.fill();
+
+      // Curve line
+      pctx.strokeStyle = "rgb(" + tc[0] + "," + tc[1] + "," + tc[2] + ")";
+      pctx.lineWidth = 2.6;
+      pctx.beginPath();
+      for (var s2 = 0; s2 <= 120; s2++) {
+        var vv2 = (s2 / 120) * vMaxPlot;
+        var px2 = padL + (vv2 / vMaxPlot) * cw;
+        var py2 = padT + ch - (mb(vv2) / maxY) * ch;
+        if (s2 === 0) pctx.moveTo(px2, py2);
+        else pctx.lineTo(px2, py2);
+      }
+      pctx.stroke();
+
+      // v_rms marker
+      var vr = vRms(state.T);
+      if (vr <= vMaxPlot) {
+        var vx = padL + (vr / vMaxPlot) * cw;
+        pctx.setLineDash([4, 3]);
+        pctx.strokeStyle = ink;
+        pctx.lineWidth = 1.4;
+        pctx.beginPath(); pctx.moveTo(vx, padT); pctx.lineTo(vx, padT + ch); pctx.stroke();
+        pctx.setLineDash([]);
+        pctx.fillStyle = ink;
+        pctx.font = "600 10px 'JetBrains Mono', monospace";
+        pctx.textAlign = vr > 1100 ? "right" : "left";
+        pctx.fillText("v_rms", vx + (vr > 1100 ? -4 : 4), padT + 14);
+      }
+
+      pctx.fillStyle = muted;
+      pctx.font = "600 10px 'JetBrains Mono', monospace";
+      pctx.textAlign = "center";
+      pctx.fillText("Molecular Speed (m/s)", padL + cw / 2, pH - 10);
+      [0, 500, 1000, 1500].forEach(function (tk) {
+        pctx.fillText(String(tk), padL + (tk / vMaxPlot) * cw, padT + ch + 14);
+      });
+      pctx.save();
+      pctx.translate(15, padT + ch / 2);
+      pctx.rotate(-Math.PI / 2);
+      pctx.fillText("Probability Density", 0, 0);
+      pctx.restore();
+      return;
+    }
+
+    // Law curve mode
+    var mode = state.mode;
+    var xLabel = "", yLabel = "", xMin = 0, xMax = 60, yMin = 0, yMax = 6;
+    var fn = null, curX = 0, curY = 0, strokeCol = dark ? "#60a5fa" : "#1d4ed8";
+
+    if (mode === "charles") {
+      document.getElementById("plotTitle").textContent = "V vs T (Isobar)";
+      document.getElementById("plotFootLeft").textContent = "Hold P & n constant";
+      document.getElementById("plotFootRight").textContent = "V / T = const";
+      xLabel = "Temperature T (K)"; yLabel = "Volume V (L)";
+      xMin = 0; xMax = 800; yMin = 0; yMax = 60;
+      fn = function (T) { return (state.n * R_ATM * T) / state.P; };
+      curX = state.T; curY = state.V;
+      strokeCol = dark ? "#fb923c" : "#ea580c";
+    } else if (mode === "gaylussac") {
+      document.getElementById("plotTitle").textContent = "P vs T (Isochore)";
+      document.getElementById("plotFootLeft").textContent = "Hold V & n constant";
+      document.getElementById("plotFootRight").textContent = "P / T = const";
+      xLabel = "Temperature T (K)"; yLabel = "Pressure P (atm)";
+      xMin = 0; xMax = 800; yMin = 0; yMax = 6;
+      fn = function (T) { return (state.n * R_ATM * T) / state.V; };
+      curX = state.T; curY = state.P;
+      strokeCol = dark ? "#60a5fa" : "#1d4ed8";
+    } else if (mode === "avogadro") {
+      document.getElementById("plotTitle").textContent = "V vs n (Hold P, T)";
+      document.getElementById("plotFootLeft").textContent = "Hold P & T constant";
+      document.getElementById("plotFootRight").textContent = "V / n = const";
+      xLabel = "Moles n (mol)"; yLabel = "Volume V (L)";
+      xMin = 0; xMax = 3.0; yMin = 0; yMax = 60;
+      fn = function (n) { return (n * R_ATM * state.T) / state.P; };
+      curX = state.n; curY = state.V;
+      strokeCol = dark ? "#34d399" : "#047857";
+    } else {
+      document.getElementById("plotTitle").textContent = "P vs V (Isotherm)";
+      document.getElementById("plotFootLeft").textContent = "Hold T & n constant";
+      document.getElementById("plotFootRight").textContent = "P \u221D 1 / V";
+      xLabel = "Volume V (L)"; yLabel = "Pressure P (atm)";
+      xMin = 0; xMax = 60; yMin = 0; yMax = 6;
+      fn = function (V) { return (state.n * R_ATM * state.T) / Math.max(1, V); };
+      curX = state.V; curY = state.P;
+      strokeCol = dark ? "#a78bfa" : "#6d28d9";
+    }
+
+    // Plot curve
+    pctx.save();
+    pctx.beginPath(); pctx.rect(padL, padT, cw, ch); pctx.clip();
+    pctx.strokeStyle = strokeCol;
+    pctx.lineWidth = 2.6;
+    pctx.beginPath();
+    var started = false;
+    for (var k = 0; k <= 120; k++) {
+      var xv = xMin + (k / 120) * (xMax - xMin);
+      if (mode !== "charles" && mode !== "gaylussac" && mode !== "avogadro" && xv < 1.2) continue;
+      var yv = fn(xv);
+      var px = padL + ((xv - xMin) / (xMax - xMin)) * cw;
+      var py = padT + ch - ((yv - yMin) / (yMax - yMin)) * ch;
+      if (!started) { pctx.moveTo(px, py); started = true; }
+      else pctx.lineTo(px, py);
+    }
+    pctx.stroke();
+    pctx.restore();
+
+    // Live state marker
+    var mx = padL + ((curX - xMin) / (xMax - xMin)) * cw;
+    var my = padT + ch - ((Math.min(yMax, curY) - yMin) / (yMax - yMin)) * ch;
+    pctx.setLineDash([4, 3]);
+    pctx.strokeStyle = muted;
+    pctx.lineWidth = 1.2;
+    pctx.beginPath();
+    pctx.moveTo(mx, padT + ch); pctx.lineTo(mx, my);
+    pctx.lineTo(padL, my);
+    pctx.stroke();
+    pctx.setLineDash([]);
+
+    pctx.fillStyle = strokeCol;
+    pctx.beginPath(); pctx.arc(mx, my, 6.5, 0, Math.PI * 2); pctx.fill();
+    pctx.strokeStyle = dark ? "#0d1726" : "#ffffff";
+    pctx.lineWidth = 2.2;
+    pctx.stroke();
+
+    // Axis ticks & labels
+    pctx.fillStyle = muted;
+    pctx.font = "600 10px 'JetBrains Mono', monospace";
+    pctx.textAlign = "center";
+    for (var tx = 0; tx <= 4; tx++) {
+      var xv2 = xMin + (tx / 4) * (xMax - xMin);
+      pctx.fillText(xv2 % 1 === 0 ? String(xv2) : xv2.toFixed(1), padL + (tx / 4) * cw, padT + ch + 14);
+    }
+    pctx.fillText(xLabel, padL + cw / 2, pH - 10);
+
+    pctx.textAlign = "right";
+    for (var ty = 0; ty <= 4; ty++) {
+      var yv2 = yMin + (ty / 4) * (yMax - yMin);
+      pctx.fillText(yv2 % 1 === 0 ? String(yv2) : yv2.toFixed(1), padL - 6, padT + ch - (ty / 4) * ch + 3);
+    }
+    pctx.save();
+    pctx.translate(14, padT + ch / 2);
+    pctx.rotate(-Math.PI / 2);
+    pctx.textAlign = "center";
+    pctx.fillText(yLabel, 0, 0);
+    pctx.restore();
+  }
+
+  function applyModeUI() {
+    var m = state.mode;
+    // Configure which slider is output / fixed / editable
+    var cfg = {
+      boyle:     { hint: "PV = const",    P: "out", V: "on",  n: "lock", T: "lock", msg: "<strong>Boyle\u2019s Law:</strong> Hold temperature <code>T</code> and moles <code>n</code> fixed. Halving the volume doubles wall collision frequency, so pressure doubles (<code>P \u221D 1/V</code>)." },
+      charles:   { hint: "V/T = const",   P: "lock", V: "out", n: "lock", T: "on",   msg: "<strong>Charles\u2019s Law:</strong> Hold pressure <code>P</code> and moles <code>n</code> fixed. Heating speeds molecules up, so the piston expands linearly to keep pressure steady (<code>V \u221D T</code>)." },
+      gaylussac: { hint: "P/T = const",   P: "out", V: "lock", n: "lock", T: "on",   msg: "<strong>Gay-Lussac\u2019s Law:</strong> In a rigid container (fixed <code>V</code> and <code>n</code>), raising Kelvin temperature drives harder, faster wall strikes so pressure climbs linearly (<code>P \u221D T</code>)." },
+      avogadro:  { hint: "V/n = const",   P: "lock", V: "out", n: "on",   T: "lock", msg: "<strong>Avogadro\u2019s Law:</strong> At fixed <code>P</code> and <code>T</code>, equal moles of gas occupy equal volumes (at STP, <code>1 mol = 22.4 L</code>)." },
+      free:      { hint: "PV = nRT",      P: "out", V: "on",  n: "on",   T: "on",   msg: "<strong>Full Ideal Gas Law:</strong> Adjust volume <code>V</code> (or drag the piston), moles <code>n</code>, and temperature <code>T</code> freely to watch pressure <code>P = nRT/V</code> respond." }
+    }[m];
+
+    document.getElementById("lawLawHint").textContent = cfg.hint;
+    document.getElementById("gasExplain").innerHTML = cfg.msg;
+
+    [
+      { row: rowP, sl: sliderP, tag: tagP, mode: cfg.P },
+      { row: rowV, sl: sliderV, tag: tagV, mode: cfg.V },
+      { row: rowN, sl: sliderN, tag: tagN, mode: cfg.n },
+      { row: rowT, sl: sliderT, tag: tagT, mode: cfg.T }
+    ].forEach(function (item) {
+      item.row.classList.toggle("is-solved", item.mode === "out");
+      item.row.classList.toggle("is-locked", item.mode === "lock");
+      item.sl.disabled = (item.mode !== "on");
+      item.tag.textContent = item.mode === "out" ? "Output" : (item.mode === "lock" ? "Held" : "Slide");
+    });
+
+    document.querySelectorAll(".gas-tab").forEach(function (t) {
+      var act = t.dataset.mode === m;
+      t.classList.toggle("active", act);
+      t.setAttribute("aria-selected", act ? "true" : "false");
+    });
+  }
+
+  function syncUI() {
+    var u = formatUnits();
+    sliderP.value = Math.min(6, Math.max(0.2, state.P));
+    sliderV.value = state.V;
+    sliderN.value = state.n;
+    sliderT.value = state.T;
+
+    valP.textContent = fmt(u.P, u.pDec) + " " + u.pUnit;
+    valV.textContent = fmt(u.V, u.vDec) + " " + u.vUnit;
+    valN.textContent = fmt(state.n, 2) + " mol";
+    valT.textContent = Math.round(state.T) + " K";
+
+    var cDeg = Math.round(state.T - 273.15);
+    document.getElementById("tempBadge").textContent = cDeg + " \u00B0C (" + Math.round(state.T) + " K)";
+    document.getElementById("eqSub").textContent =
+      fmt(u.P, u.pDec) + " \u00D7 " + fmt(u.V, u.vDec) + " = " + fmt(state.n, 2) + " \u00D7 " + u.rStr + " \u00D7 " + Math.round(state.T);
+
+    // Derived kinetic theory readouts
+    var vrms = vRms(state.T);
+    var keAvg = 1.5 * R_SI * state.T / 1000; // kJ/mol
+    var molecules = state.n * 6.022;         // x 10^23
+    document.getElementById("statStrip").innerHTML =
+      '<div class="stat-mini"><span>RMS Speed</span><strong>' + Math.round(vrms) + ' m/s</strong></div>' +
+      '<div class="stat-mini"><span>Internal Energy</span><strong>' + fmt(keAvg * state.n, 2) + ' kJ</strong></div>' +
+      '<div class="stat-mini"><span>Molecules</span><strong>' + fmt(molecules, 2) + ' &times; 10&sup2;&sup3;</strong></div>' +
+      '<div class="stat-mini"><span>Density (Air)</span><strong>' + fmt((state.n * 28.97) / state.V, 2) + ' g/L</strong></div>';
+
+    syncParticleCount();
+    drawPlot();
+  }
+
+  // Event bindings
+  sliderV.addEventListener("input", function () {
+    state.V = parseFloat(sliderV.value);
+    recomputeP();
+    syncUI();
+  });
+  sliderN.addEventListener("input", function () {
+    state.n = parseFloat(sliderN.value);
+    if (state.mode === "avogadro") recomputeV();
+    else recomputeP();
+    syncUI();
+  });
+  sliderT.addEventListener("input", function () {
+    state.T = parseFloat(sliderT.value);
+    if (state.mode === "charles") recomputeV();
+    else recomputeP();
+    syncUI();
+  });
+
+  document.querySelectorAll(".gas-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.mode = tab.dataset.mode;
+      applyModeUI();
+      syncUI();
+    });
+  });
+
+  document.querySelectorAll(".unit-pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      state.unit = pill.dataset.unit;
+      document.querySelectorAll(".unit-pill").forEach(function (b) { b.classList.toggle("active", b === pill); });
+      syncUI();
+    });
+  });
+
+  document.getElementById("plotLawBtn").addEventListener("click", function () {
+    state.plot = "law";
+    this.classList.add("active");
+    document.getElementById("plotSpeedBtn").classList.remove("active");
+    drawPlot();
+  });
+  document.getElementById("plotSpeedBtn").addEventListener("click", function () {
+    state.plot = "speed";
+    this.classList.add("active");
+    document.getElementById("plotLawBtn").classList.remove("active");
+    drawPlot();
+  });
+
+  document.getElementById("playBtn").addEventListener("click", function () {
+    state.running = !state.running;
+    this.textContent = state.running ? "Pause" : "Play";
+    this.classList.toggle("active", state.running);
+  });
+  document.getElementById("vecBtn").addEventListener("click", function () {
+    state.showVectors = !state.showVectors;
+    this.textContent = state.showVectors ? "Vectors: On" : "Vectors: Off";
+    this.classList.toggle("active", state.showVectors);
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state.V = 24.47; state.n = 1.0; state.T = 298;
+    recomputeP(); syncUI();
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var k = chip.dataset.preset;
+      if (k === "stp")      { state.n = 1.0; state.T = 273; state.V = 22.4; }
+      if (k === "room")     { state.n = 1.0; state.T = 298; state.V = 24.5; }
+      if (k === "hot")      { state.T = 560; if (state.mode === "charles") recomputeV(); }
+      if (k === "compress") { state.V = 10; }
+      if (k === "cryo")     { state.T = 120; if (state.mode === "charles") recomputeV(); }
+      if (k === "double")   { state.n = 2.0; if (state.mode === "avogadro") recomputeV(); }
+      if (state.mode !== "charles" && state.mode !== "avogadro") recomputeP();
+      else recomputeV();
+      syncUI();
+    });
+  });
+
+  window.addEventListener("mip:themechange", function () { drawPlot(); });
+
+  // Main animation loop (automatically pauses in hidden tabs)
+  var lastT = performance.now();
+  function tick(now) {
+    if (!document.hidden) {
+      var dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      stepPhysics(dt, now);
+      drawChamber(now);
+    } else {
+      lastT = now;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Practice Quiz
+  var correctCount = 0, totalCount = 0, currentAns = "", lockedQ = false;
+  function randInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+
+  function newQuestion() {
+    lockedQ = false;
+    document.getElementById("quizFb").textContent = "";
+    var kind = randInt(1, 4);
+    var qText = "", correct = "", opts = [];
+
+    if (kind === 1) {
+      // Find P in atm
+      var n1 = randInt(1, 3), T1 = 300, V1 = [12, 15, 20, 24, 30][randInt(0, 4)];
+      var P1 = (n1 * R_ATM * T1) / V1;
+      qText = "A " + V1 + " L tank holds " + n1 + " mol of ideal gas at 300 K. Approximate pressure P (use R = 0.082)?";
+      correct = fmt(P1, 2) + " atm";
+      opts = [correct, fmt(P1 * 2, 2) + " atm", fmt(P1 / 2, 2) + " atm", fmt(P1 + 1.2, 2) + " atm"];
+    } else if (kind === 2) {
+      // Boyle's law doubling/halving
+      var p0 = randInt(1, 4), factor = randInt(2, 3);
+      qText = "At constant temperature and moles, a gas at " + p0 + " atm is compressed to 1/" + factor + " of its volume. New pressure?";
+      correct = (p0 * factor) + " atm";
+      opts = [correct, p0 + " atm", fmt(p0 / factor, 2) + " atm", (p0 + factor) + " atm"];
+    } else if (kind === 3) {
+      // Charles's law
+      var v0 = randInt(5, 15) * 2;
+      qText = "At constant pressure, " + v0 + " L of gas at 300 K is heated to 600 K. What is the new volume?";
+      correct = (v0 * 2) + " L";
+      opts = [correct, (v0 / 2) + " L", (v0 + 10) + " L", (v0 * 4) + " L"];
+    } else {
+      // Kelvin conceptual
+      qText = "In PV = nRT, which temperature unit MUST always be used?";
+      correct = "Kelvin (K)";
+      opts = [correct, "Celsius (\u00B0C)", "Fahrenheit (\u00B0F)", "Any unit works"];
+    }
+
+    var uniq = [];
+    opts.forEach(function (o) { if (uniq.indexOf(o) === -1) uniq.push(o); });
+    uniq.sort(function () { return Math.random() - 0.5; });
+    currentAns = correct;
+    document.getElementById("quizQ").textContent = qText;
+    document.getElementById("quizOpts").innerHTML = uniq.map(function (o) {
+      return '<button type="button" class="quiz-opt" data-opt="' + o + '">' + o + '</button>';
+    }).join("");
+    document.querySelectorAll(".quiz-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (lockedQ) return;
+        lockedQ = true;
+        totalCount++;
+        var ok = btn.dataset.opt === currentAns;
+        if (ok) correctCount++;
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (!ok) {
+          document.querySelectorAll(".quiz-opt").forEach(function (b) {
+            if (b.dataset.opt === currentAns) b.classList.add("correct");
+          });
+        }
+        document.getElementById("quizFb").textContent = ok
+          ? "Spot on! PV = nRT stays balanced."
+          : "Not quite \u2014 the right answer is " + currentAns + ".";
+        document.getElementById("quizScore").textContent = "Score: " + correctCount + " / " + totalCount;
+      });
+    });
+  }
+  document.getElementById("nextQuizBtn").addEventListener("click", newQuestion);
+
+  resizeCanvases();
+  applyModeUI();
+  syncUI();
+  newQuestion();
+  requestAnimationFrame(tick);
+})();
+</script>
+<script src="lab-theme.js"></script>
+</body>
+</html>
