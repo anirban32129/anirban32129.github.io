@@ -128,6 +128,8 @@
   transition: background-color 0.14s ease;
 }
 .mip-dock-btn:hover { background: rgba(96, 165, 250, 0.18); }
+.mip-dock-btn.is-done { color: #2dd4bf; font-weight: 700; }
+:root[data-theme="light"] .mip-dock-btn.is-done { color: #0f766e; }
 
 @media (max-width: 520px) {
   #mip-sim-dock { right: 76px; bottom: 18px; }

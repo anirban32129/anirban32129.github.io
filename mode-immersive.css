@@ -205,6 +205,14 @@ body.mip-immersive .u-hud-actions {
 :root[data-theme="dark"] .u-hud-pill.u-hud-primary { color: #08121d !important; }
 .u-hud-pill.u-hud-primary:hover { filter: brightness(1.08); }
 .u-hud-icon { width: 31px; height: 31px; padding: 0; justify-content: center; }
+.u-hud-done.is-done {
+  background: rgba(15, 118, 110, 0.22) !important;
+  color: #2dd4bf !important;
+}
+:root[data-theme="light"] .u-hud-done.is-done {
+  background: rgba(15, 118, 110, 0.14) !important;
+  color: #0f766e !important;
+}
 
 /* Unified frosted-glass right-hand HUD Drawer holding BOTH .controls AND all active *StageControls sliders! */
 .mip-hud-drawer { display: none; }

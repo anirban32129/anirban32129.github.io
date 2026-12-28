@@ -199,6 +199,7 @@
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>' +
           "<span>Controls</span>" +
         "</button>" +
+        '<button type="button" class="u-hud-pill u-hud-done" data-mark-done aria-pressed="false" title="Save this tool as completed">Mark Done</button>' +
         '<a href="index.html" class="u-hud-pill u-hud-link-desktop" title="Back to Lab Home">&larr; Lab</a>' +
         '<a href="tools.html" class="u-hud-pill u-hud-link-desktop" title="Browse all tools">Tools</a>' +
         '<button type="button" class="u-hud-pill u-hud-icon" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">&#9790;</button>';

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Interactive Math & Physics Lab — Shared Theme & Navigation Controller
+   Interactive Math & Physics Lab — Shared Theme, Nav & Progress Loader
    Persists light/dark theme in localStorage ("mip.theme"), defaults to light.
+   Automatically loads lab-progress.js for zero-login progress saving everywhere.
    ========================================================================== */
 (function () {
   var KEY = "mip.theme";
@@ -29,8 +30,18 @@
 
   applyTheme(getSavedTheme());
 
+  function loadProgressScript() {
+    if (window.MIPProgress || document.getElementById("mip-progress-script")) return;
+    var sc = document.createElement("script");
+    sc.id = "mip-progress-script";
+    sc.src = "lab-progress.js";
+    sc.defer = true;
+    document.head.appendChild(sc);
+  }
+
   function initUI() {
     applyTheme(getSavedTheme());
+    loadProgressScript();
 
     document.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-toggle]") : null;
@@ -75,6 +86,7 @@
           '<a href="index.html" class="mip-dock-link" title="Back to Math & Physics Lab Home">\u2190 Lab</a>' +
           '<span class="mip-dock-sep" aria-hidden="true"></span>' +
           '<a href="tools.html" class="mip-dock-link" title="Browse all tools">Tools</a>' +
+          '<button type="button" class="mip-dock-btn" data-mark-done data-compact="true" aria-label="Mark as completed" title="Mark as completed">\u25CB</button>' +
           '<button type="button" class="mip-dock-btn" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">\u263E</button>' +
         '</div>' +
         '<button type="button" class="mip-dock-toggle" aria-label="Open Lab navigation" title="Lab navigation">\u03C0</button>';
