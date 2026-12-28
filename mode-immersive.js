@@ -152,6 +152,8 @@
       }
     }
 
+    var lastImmersive = null;
+    var resizeTimer = 0;
     function syncImmersive() {
       var st = window.getComputedStyle(stage);
       var anyOtherStage = false;
@@ -165,8 +167,11 @@
       }
       var shouldImmersive = st.display !== "none" || anyOtherStage;
       document.body.classList.toggle("mip-immersive", shouldImmersive);
-      setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 40);
-      setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 220);
+      if (shouldImmersive !== lastImmersive) {
+        lastImmersive = shouldImmersive;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60);
+      }
     }
 
     // Grab unique emblem, kicker, and title
@@ -240,6 +245,7 @@
 
     if (genBtn) {
       genBtn.addEventListener("click", function () {
+        setTimeout(syncActionsRow, 120);
         if (window.innerWidth <= 820) {
           setTimeout(function () { setOpen(false); }, 120);
         }
@@ -283,13 +289,16 @@
       ar.style.pointerEvents = anyActive ? "" : "none";
     }
 
+    var arEl = document.querySelector(".actions-row");
+    if (arEl) {
+      arEl.addEventListener("click", function () { setTimeout(syncActionsRow, 120); });
+      new MutationObserver(syncActionsRow).observe(arEl, { subtree: true, attributes: true, attributeFilter: ["disabled", "style", "class"] });
+    }
+
     syncImmersive();
     applyRelevance();
     syncActionsRow();
-    setInterval(syncActionsRow, 800);
 
-    // Wait one tick after lockMode() dispatches change, then apply exact relevance
-    // and auto-open drawer on desktop when the tool has live sliders!
     setTimeout(function () {
       applyRelevance();
       syncActionsRow();

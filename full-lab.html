@@ -1044,13 +1044,14 @@ setVhAdj();
 
   let last = performance.now();
   function loop(now){
+    if (getComputedStyle(canvas).display === 'none' || document.hidden) return;
     const dt = Math.min(now-last, 48) / 16.67;
     last = now;
     step(dt);
     draw();
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  if (getComputedStyle(canvas).display !== 'none') requestAnimationFrame(loop);
 })();
 </script>
 

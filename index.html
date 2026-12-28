@@ -326,12 +326,38 @@
 })();
 </script>
 
-<!-- 3D science background: quantum vacuum fluctuations over a rippling spacetime grid -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- 3D science background: lazy-loaded only in dark mode for instant light-mode speed -->
 <script>
 (function(){
   const canvas = document.getElementById('bg3d');
-  if(!canvas || typeof THREE === 'undefined') return;
+  if(!canvas) return;
+  let started = false;
+  let loading = false;
+  let externalSync = null;
+
+  function boot() {
+    if (started) { if (externalSync) externalSync(); return; }
+    if (document.documentElement.getAttribute('data-theme') !== 'dark' || document.hidden) return;
+    if (typeof THREE === 'undefined') {
+      if (loading) return;
+      loading = true;
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      s.async = true;
+      s.onload = function(){ loading = false; boot(); };
+      s.onerror = function(){ loading = false; };
+      document.head.appendChild(s);
+      return;
+    }
+    started = true;
+    startBg3d(canvas, function(fn){ externalSync = fn; });
+  }
+
+  window.addEventListener('mip:themechange', boot);
+  document.addEventListener('visibilitychange', boot);
+  boot();
+
+  function startBg3d(canvas, registerSync){
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -355,7 +381,7 @@
   scene.fog = new THREE.Fog(0x05070a, 10, 52);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier(1.5, 2)));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier(1, 1.35)));
   renderer.setSize(window.innerWidth, window.innerHeight);
   // Filmic tone mapping lets the overbright glow/emissive shader colors (values > 1)
   // roll off softly instead of clipping to flat white — the single biggest lever
@@ -1438,42 +1464,31 @@
       // starfield: per-star twinkle now lives in the vertex shader; just feed it time
       starMat.uniforms.uTime.value = t;
     }
-    renderer.render(scene, camera);
-    requestAnimationFrame(animate);
-  }
-  animate();
-})();
-</script>
-
-<!-- 3D tilt interaction for tool cards -->
-<script>
-(function(){
-  const isTouch = matchMedia('(hover: none)').matches;
-  const cardEls = Array.from(document.querySelectorAll('main .card'));
-
-  function setTransform(card, rotX, rotY, lift){
-    card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(${lift}px)`;
-  }
-  function reset(card){
-    card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
-  }
-
-  cardEls.forEach(card => {
-    if (!isTouch){
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width - 0.5;
-        const py = (e.clientY - rect.top) / rect.height - 0.5;
-        setTransform(card, -py * 14, px * 14, 14);
-      });
-      card.addEventListener('mouseleave', () => reset(card));
+    if (document.documentElement.getAttribute('data-theme') === 'dark' && !document.hidden) {
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(animate);
     } else {
-      card.addEventListener('touchstart', () => setTransform(card, 5, -3, 10), { passive: true });
-      card.addEventListener('touchend', () => reset(card), { passive: true });
+      rafId = 0;
     }
-  });
+  }
+  let rafId = 0;
+  function syncBg3d() {
+    const active = document.documentElement.getAttribute('data-theme') === 'dark' && !document.hidden;
+    if (active && !rafId) {
+      clock.getDelta();
+      rafId = requestAnimationFrame(animate);
+    } else if (!active && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+  registerSync(syncBg3d);
+  syncBg3d();
+  }
 })();
 </script>
+
+
 
 <script src="lab-theme.js"></script>
 </body>

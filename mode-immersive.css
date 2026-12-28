@@ -204,7 +204,16 @@ body.mip-immersive .u-hud-actions {
 }
 :root[data-theme="dark"] .u-hud-pill.u-hud-primary { color: #08121d !important; }
 .u-hud-pill.u-hud-primary:hover { filter: brightness(1.08); }
-.u-hud-icon { width: 31px; height: 31px; padding: 0; justify-content: center; }
+.u-hud-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0 !important;
+  font-size: 15px;
+  line-height: 1;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
 .u-hud-done.is-done {
   background: rgba(15, 118, 110, 0.22) !important;
   color: #2dd4bf !important;
@@ -408,4 +417,23 @@ body.mip-immersive .csel-overlay {
   body.mip-immersive .brightness-ctrl { bottom: 14px !important; left: 10px !important; }
   body.mip-immersive .lock-btn { bottom: 14px !important; left: 136px !important; }
   body.mip-immersive .mip-hud-drawer { top: 60px; right: 10px; max-height: calc(100dvh - 140px); width: calc(100vw - 20px); }
+}
+
+/* Eliminate heavy WebGL-over-blur frame drops on tablets/phones */
+@media (max-width: 900px), (hover: none) {
+  body.mip-immersive .u-hud-title,
+  body.mip-immersive .u-hud-actions,
+  body.mip-immersive .mip-hud-drawer,
+  body.mip-immersive .actions-row,
+  body.mip-immersive .brightness-ctrl,
+  body.mip-immersive .lock-btn,
+  body.mip-immersive .clock-digital-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.mip-immersive .mip-hud-drawer { background: rgba(11, 18, 30, 0.96) !important; }
+  body.mip-immersive .u-hud-title,
+  body.mip-immersive .u-hud-actions { background: rgba(11, 18, 30, 0.92); }
+  :root[data-theme="light"] body.mip-immersive .u-hud-title,
+  :root[data-theme="light"] body.mip-immersive .u-hud-actions { background: rgba(255, 255, 255, 0.96); }
 }

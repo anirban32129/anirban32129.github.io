@@ -348,21 +348,184 @@
   .tile-cluster {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
     align-items: center;
   }
-  .tile {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    display: inline-block;
-    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.16);
+  .shape-item {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: transform 0.14s ease;
+    flex-shrink: 0;
   }
-  .tile:hover { transform: scale(1.18); }
-  .tile.ta { background: var(--r-a); }
-  .tile.tb { background: var(--r-b); }
-  .tile.tc { background: var(--r-c); }
+  .shape-item:hover { transform: scale(1.18); }
+  .shape-item svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .shape-mini {
+    width: 15px;
+    height: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .shape-mini svg { width: 100%; height: 100%; display: block; }
+  .groups-shape-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .groups-shape-legend .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Sidebar 2D Shape Picker */
+  .shape-picker-block {
+    margin: 12px 0 14px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .shape-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .shape-row[hidden] { display: none; }
+  .shape-row-lbl {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    min-width: 18px;
+  }
+  .shape-btns {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .shape-pick-btn {
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+  }
+  .shape-pick-btn:hover { border-color: var(--r-a); transform: translateY(-1px); }
+  .shape-pick-btn.active {
+    border-color: var(--r-a);
+    background: var(--r-a-soft);
+    box-shadow: 0 0 0 1px var(--r-a);
+  }
+  .shape-pick-btn svg { width: 18px; height: 18px; display: block; }
+
+  /* 2D Shape Scaling tab */
+  .geo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .geo-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .geo-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .geo-pill:hover { border-color: var(--r-a); color: var(--ink); }
+  .geo-pill.active {
+    background: var(--r-a);
+    border-color: var(--r-a);
+    color: #fff;
+  }
+  :root[data-theme="dark"] .geo-pill.active { color: #071514; }
+  .geo-stage {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--ink-muted) 22%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+    padding: 10px 8px 6px;
+    overflow: hidden;
+  }
+  .geo-stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 310px;
+  }
+  .geo-ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 640px) {
+    .geo-ratio-grid { grid-template-columns: 1fr; }
+  }
+  .geo-metric {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .geo-metric.is-area {
+    border-color: color-mix(in srgb, var(--r-b) 40%, var(--border));
+    background: var(--r-b-soft);
+  }
+  .geo-metric-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .geo-metric strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.15;
+    color: var(--ink);
+    display: block;
+  }
+  .geo-metric .geo-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    margin-top: 4px;
+    display: block;
+  }
 
   /* Tape / Bar Model view */
   .tape-stack { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
@@ -650,14 +813,15 @@
 
 <main class="ratio-shell">
   <header class="ratio-head">
-    <span class="ratio-kicker">Proportional Reasoning &middot; Visual Lab</span>
+    <span class="ratio-kicker">Proportional Reasoning &middot; 2D Visual Lab</span>
     <h1>Ratio &amp; <em>Proportion</em></h1>
-    <p>See ratios as grouped tiles, tape bars, scaling tables, and shared totals &mdash; adjust any part and watch the simplest form update live.</p>
+    <p>Explore ratios with crisp 2D geometric shapes, side-by-side area scaling, tape bars, scaling tables, and shared totals &mdash; adjust any part and watch every shape update live.</p>
   </header>
 
   <div class="ratio-tabs-wrap">
     <div class="ratio-tabs" role="tablist" aria-label="Ratio visualizers">
-      <button type="button" class="ratio-tab active" data-tab="groups" role="tab" aria-selected="true">Groups &amp; Tiles</button>
+      <button type="button" class="ratio-tab active" data-tab="groups" role="tab" aria-selected="true">2D Shapes &amp; Groups</button>
+      <button type="button" class="ratio-tab" data-tab="shapes" role="tab" aria-selected="false">2D Shape Scaling</button>
       <button type="button" class="ratio-tab" data-tab="bars" role="tab" aria-selected="false">Tape / Bar Model</button>
       <button type="button" class="ratio-tab" data-tab="scale" role="tab" aria-selected="false">Scale &amp; Table</button>
       <button type="button" class="ratio-tab" data-tab="share" role="tab" aria-selected="false">Share a Total</button>
@@ -674,7 +838,7 @@
 
       <div class="term-row">
         <div class="term-top">
-          <span class="term-name"><span class="term-dot" style="background:var(--r-a)"></span>Part A</span>
+          <span class="term-name"><span class="shape-mini" id="iconA"></span><span id="labelA">Part A</span></span>
           <span class="term-step">
             <button type="button" class="step-btn" data-step="a" data-delta="-1" aria-label="Decrease A">&minus;</button>
             <input type="number" class="term-num" id="numA" min="1" max="40" value="6">
@@ -686,7 +850,7 @@
 
       <div class="term-row">
         <div class="term-top">
-          <span class="term-name"><span class="term-dot" style="background:var(--r-b)"></span>Part B</span>
+          <span class="term-name"><span class="shape-mini" id="iconB"></span><span id="labelB">Part B</span></span>
           <span class="term-step">
             <button type="button" class="step-btn" data-step="b" data-delta="-1" aria-label="Decrease B">&minus;</button>
             <input type="number" class="term-num" id="numB" min="1" max="40" value="9">
@@ -698,7 +862,7 @@
 
       <div class="term-row" id="termCRow" hidden>
         <div class="term-top">
-          <span class="term-name"><span class="term-dot" style="background:var(--r-c)"></span>Part C</span>
+          <span class="term-name"><span class="shape-mini" id="iconC"></span><span id="labelC">Part C</span></span>
           <span class="term-step">
             <button type="button" class="step-btn" data-step="c" data-delta="-1" aria-label="Decrease C">&minus;</button>
             <input type="number" class="term-num" id="numC" min="1" max="40" value="3">
@@ -711,6 +875,27 @@
       <div class="r-toggle-row">
         <span>Quick action</span>
         <button type="button" class="r-mini-btn" id="simplifyBtn">Simplify (&divide; GCD)</button>
+      </div>
+
+      <div class="shape-picker-block">
+        <div class="r-section-label" style="margin-bottom:8px;"><span>2D Shapes</span></div>
+        <div class="presets" style="margin-top:0;margin-bottom:6px;">
+          <button type="button" class="preset-chip" data-shapepair="circle,triangle,hexagon">&#9679; : &#9650;</button>
+          <button type="button" class="preset-chip" data-shapepair="square,diamond,circle">&#9632; : &#9670;</button>
+          <button type="button" class="preset-chip" data-shapepair="hexagon,star,triangle">&#11041; : &#9733;</button>
+        </div>
+        <div class="shape-row">
+          <span class="shape-row-lbl" style="color:var(--r-a);">A</span>
+          <div class="shape-btns" id="pickA"></div>
+        </div>
+        <div class="shape-row">
+          <span class="shape-row-lbl" style="color:var(--r-b);">B</span>
+          <div class="shape-btns" id="pickB"></div>
+        </div>
+        <div class="shape-row" id="pickCRow" hidden>
+          <span class="shape-row-lbl" style="color:var(--r-c);">C</span>
+          <div class="shape-btns" id="pickC"></div>
+        </div>
       </div>
 
       <div class="r-section-label" style="margin-top:14px;"><span>Real-World Presets</span></div>
@@ -746,19 +931,39 @@
           </div>
         </div>
 
-        <!-- View 1: Groups & Tiles -->
+        <!-- View 1: 2D Shapes & Groups -->
         <div class="r-view active" id="view-groups">
+          <div class="groups-shape-legend" id="groupsLegend"></div>
           <div class="groups-grid" id="groupsGrid"></div>
           <p class="r-explain" id="groupsExplain"></p>
         </div>
 
-        <!-- View 2: Tape / Bar Model -->
+        <!-- View 2: 2D Shape Scaling -->
+        <div class="r-view" id="view-shapes">
+          <div class="geo-toolbar">
+            <div class="geo-pills" role="group" aria-label="2D shape selector">
+              <button type="button" class="geo-pill active" data-geoshape="square">Square</button>
+              <button type="button" class="geo-pill" data-geoshape="circle">Circle</button>
+              <button type="button" class="geo-pill" data-geoshape="triangle">Triangle</button>
+              <button type="button" class="geo-pill" data-geoshape="rectangle">Rectangle</button>
+              <button type="button" class="geo-pill" data-geoshape="hexagon">Hexagon</button>
+            </div>
+            <button type="button" class="r-mini-btn active" id="toggleGridBtn">Unit Grid: On</button>
+          </div>
+          <div class="geo-stage">
+            <svg id="shapeScaleSvg" viewBox="0 0 720 290" role="img" aria-label="Proportional 2D shapes scaled by ratio"></svg>
+          </div>
+          <div class="geo-ratio-grid" id="geoRatioGrid"></div>
+          <p class="r-explain" id="geoExplain"></p>
+        </div>
+
+        <!-- View 3: Tape / Bar Model -->
         <div class="r-view" id="view-bars">
           <div class="tape-stack" id="tapeStack"></div>
           <p class="r-explain" id="barsExplain"></p>
         </div>
 
-        <!-- View 3: Scale & Table -->
+        <!-- View 4: Scale & Table -->
         <div class="r-view" id="view-scale">
           <div class="scale-bar-box">
             <div class="r-section-label">
@@ -771,7 +976,7 @@
           <table class="scale-table" id="scaleTable"></table>
         </div>
 
-        <!-- View 4: Share a Total -->
+        <!-- View 5: Share a Total -->
         <div class="r-view" id="view-share">
           <div class="share-input-row">
             <label for="shareTotal">Total to Share</label>
@@ -825,7 +1030,66 @@
 
 <script>
 (function () {
-  var state = { a: 6, b: 9, c: 3, useC: false, k: 2, total: 120, tab: "groups" };
+  var SHAPE_KEYS = ["circle", "square", "triangle", "diamond", "hexagon", "star"];
+  var SHAPES = {
+    circle: {
+      name: "Circle", plural: "Circles",
+      draw: function (fill) {
+        return '<circle cx="14" cy="14" r="11" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.2"/>' +
+               '<circle cx="10.5" cy="10.5" r="2.6" fill="rgba(255,255,255,0.28)"/>';
+      }
+    },
+    square: {
+      name: "Square", plural: "Squares",
+      draw: function (fill) {
+        return '<rect x="3" y="3" width="22" height="22" rx="3.5" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.2"/>' +
+               '<rect x="6" y="5.5" width="9" height="3" rx="1.5" fill="rgba(255,255,255,0.26)"/>';
+      }
+    },
+    triangle: {
+      name: "Triangle", plural: "Triangles",
+      draw: function (fill) {
+        return '<polygon points="14,3 26,24 2,24" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.2" stroke-linejoin="round"/>' +
+               '<line x1="11.5" y1="10" x2="8" y2="17" stroke="rgba(255,255,255,0.32)" stroke-width="2" stroke-linecap="round"/>';
+      }
+    },
+    diamond: {
+      name: "Diamond", plural: "Diamonds",
+      draw: function (fill) {
+        return '<polygon points="14,2 26,14 14,26 2,14" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.2" stroke-linejoin="round"/>' +
+               '<polygon points="14,6 19,11 14,11 9,11" fill="rgba(255,255,255,0.24)"/>';
+      }
+    },
+    hexagon: {
+      name: "Hexagon", plural: "Hexagons",
+      draw: function (fill) {
+        return '<polygon points="14,2 24.5,8 24.5,20 14,26 3.5,20 3.5,8" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.2" stroke-linejoin="round"/>' +
+               '<polygon points="14,5.5 21,9.5 14,13 7,9.5" fill="rgba(255,255,255,0.2)"/>';
+      }
+    },
+    star: {
+      name: "Star", plural: "Stars",
+      draw: function (fill) {
+        return '<polygon points="14,2 17.6,9.5 26,10.6 19.9,16.4 21.4,24.8 14,20.8 6.6,24.8 8.1,16.4 2,10.6 10.4,9.5" fill="' + fill + '" stroke="rgba(0,0,0,0.16)" stroke-width="1.1" stroke-linejoin="round"/>';
+      }
+    }
+  };
+
+  function shapeSvg(key, colorVar) {
+    var def = SHAPES[key] || SHAPES.circle;
+    return '<svg viewBox="0 0 28 28" aria-hidden="true">' + def.draw(colorVar) + '</svg>';
+  }
+
+  var PART_COLORS = ["var(--r-a)", "var(--r-b)", "var(--r-c)"];
+  var PART_SOFT = ["var(--r-a-soft)", "var(--r-b-soft)", "var(--r-c-soft)"];
+  var PART_LETTERS = ["A", "B", "C"];
+
+  var state = {
+    a: 6, b: 9, c: 3, useC: false,
+    k: 2, total: 120, tab: "groups",
+    shapeA: "circle", shapeB: "triangle", shapeC: "hexagon",
+    geoShape: "square", showGrid: true
+  };
 
   var numA = document.getElementById("numA");
   var numB = document.getElementById("numB");
@@ -834,9 +1098,11 @@
   var rangeB = document.getElementById("rangeB");
   var rangeC = document.getElementById("rangeC");
   var termCRow = document.getElementById("termCRow");
+  var pickCRow = document.getElementById("pickCRow");
   var toggleThirdBtn = document.getElementById("toggleThirdBtn");
   var scaleSlider = document.getElementById("scaleSlider");
   var shareTotal = document.getElementById("shareTotal");
+  var toggleGridBtn = document.getElementById("toggleGridBtn");
 
   function gcd2(x, y) {
     x = Math.abs(Math.round(x));
@@ -855,13 +1121,242 @@
     if (isNaN(v)) return lo;
     return Math.max(lo, Math.min(hi, v));
   }
-
   function parts() {
     return state.useC ? [state.a, state.b, state.c] : [state.a, state.b];
+  }
+  function partShapes() {
+    return state.useC ? [state.shapeA, state.shapeB, state.shapeC] : [state.shapeA, state.shapeB];
+  }
+
+  function buildPickers() {
+    [
+      { id: "pickA", key: "shapeA", color: PART_COLORS[0] },
+      { id: "pickB", key: "shapeB", color: PART_COLORS[1] },
+      { id: "pickC", key: "shapeC", color: PART_COLORS[2] }
+    ].forEach(function (cfg) {
+      var host = document.getElementById(cfg.id);
+      if (!host) return;
+      host.innerHTML = SHAPE_KEYS.map(function (sk) {
+        return '<button type="button" class="shape-pick-btn' + (state[cfg.key] === sk ? " active" : "") + '" ' +
+          'data-target="' + cfg.key + '" data-shape="' + sk + '" title="' + SHAPES[sk].name + '" aria-label="Part ' + cfg.key.slice(-1) + ': ' + SHAPES[sk].name + '">' +
+          shapeSvg(sk, cfg.color) + '</button>';
+      }).join("");
+      host.querySelectorAll(".shape-pick-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state[btn.dataset.target] = btn.dataset.shape;
+          render();
+        });
+      });
+    });
+  }
+
+  function renderGeoScale(ps, simp) {
+    var svg = document.getElementById("shapeScaleSvg");
+    var gridOut = document.getElementById("geoRatioGrid");
+    var explain = document.getElementById("geoExplain");
+    if (!svg || !gridOut || !explain) return;
+
+    var W = 720, H = 290;
+    var baselineY = 228;
+    var maxDrawH = 148;
+    var maxV = Math.max.apply(null, ps);
+    var n = ps.length;
+    var padX = n === 3 ? 34 : 56;
+    var gap = n === 3 ? 28 : 48;
+    var slotW = (W - padX * 2 - gap * (n - 1)) / n;
+
+    var geo = state.geoShape;
+    var drawGrid = state.showGrid;
+    var maxDrawW = slotW - 22;
+
+    // Determine consistent linear pixel scale across all shapes so ratios stay strictly true!
+    var unitPx;
+    if (geo === "rectangle") {
+      unitPx = Math.min(maxDrawH / maxV, maxDrawW / (2 * maxV));
+    } else if (geo === "hexagon") {
+      // flat-top regular hexagon: width = 2*s, height = sqrt(3)*s
+      unitPx = Math.min(maxDrawH / (Math.sqrt(3) * maxV), maxDrawW / (2 * maxV));
+    } else {
+      unitPx = Math.min(maxDrawH / maxV, maxDrawW / maxV);
+    }
+
+    var markup = '<line x1="20" y1="' + baselineY + '" x2="' + (W - 20) + '" y2="' + baselineY + '" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="5 5"/>';
+    var perims = [];
+    var areas = [];
+    var dimWord = "Side";
+    var condensedNote = false;
+
+    ps.forEach(function (v, idx) {
+      var cx = padX + idx * (slotW + gap) + slotW / 2;
+      var color = PART_COLORS[idx];
+      var soft = PART_SOFT[idx];
+      var pText = "";
+      var areaVal = 0;
+      var perimVal = 0;
+      var topY = baselineY;
+      var dimBottomLabel = "";
+
+      if (geo === "square") {
+        dimWord = "Side";
+        var side = v * unitPx;
+        var x0 = cx - side / 2;
+        var y0 = baselineY - side;
+        topY = y0;
+        areaVal = v * v;
+        perimVal = 4 * v;
+        markup += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + side.toFixed(1) + '" height="' + side.toFixed(1) + '" fill="' + soft + '" stroke="' + color + '" stroke-width="2.4" rx="2"/>';
+        if (drawGrid && side >= 14) {
+          var steps = v <= 12 ? v : 6;
+          if (v > 12) condensedNote = true;
+          var cell = side / steps;
+          for (var gi = 1; gi < steps; gi++) {
+            markup += '<line x1="' + (x0 + gi * cell).toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + (x0 + gi * cell).toFixed(1) + '" y2="' + baselineY + '" stroke="' + color + '" stroke-opacity="0.3" stroke-width="1"/>';
+            markup += '<line x1="' + x0.toFixed(1) + '" y1="' + (y0 + gi * cell).toFixed(1) + '" x2="' + (x0 + side).toFixed(1) + '" y2="' + (y0 + gi * cell).toFixed(1) + '" stroke="' + color + '" stroke-opacity="0.3" stroke-width="1"/>';
+          }
+        }
+        dimBottomLabel = 'side = ' + v;
+        pText = 'A = ' + fmt(areaVal) + ' u\u00B2';
+      } else if (geo === "rectangle") {
+        dimWord = "Height (w=2h)";
+        var rh = v * unitPx;
+        var rw = 2 * rh;
+        var rx0 = cx - rw / 2;
+        var ry0 = baselineY - rh;
+        topY = ry0;
+        areaVal = 2 * v * v;
+        perimVal = 6 * v;
+        markup += '<rect x="' + rx0.toFixed(1) + '" y="' + ry0.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="' + soft + '" stroke="' + color + '" stroke-width="2.4" rx="2"/>';
+        if (drawGrid && rh >= 14) {
+          var rows = v <= 10 ? v : 5;
+          var cols = rows * 2;
+          if (v > 10) condensedNote = true;
+          var cw = rw / cols, ch = rh / rows;
+          for (var c = 1; c < cols; c++) {
+            markup += '<line x1="' + (rx0 + c * cw).toFixed(1) + '" y1="' + ry0.toFixed(1) + '" x2="' + (rx0 + c * cw).toFixed(1) + '" y2="' + baselineY + '" stroke="' + color + '" stroke-opacity="0.28" stroke-width="1"/>';
+          }
+          for (var r = 1; r < rows; r++) {
+            markup += '<line x1="' + rx0.toFixed(1) + '" y1="' + (ry0 + r * ch).toFixed(1) + '" x2="' + (rx0 + rw).toFixed(1) + '" y2="' + (ry0 + r * ch).toFixed(1) + '" stroke="' + color + '" stroke-opacity="0.28" stroke-width="1"/>';
+          }
+        }
+        dimBottomLabel = (2 * v) + ' \u00D7 ' + v;
+        pText = 'A = ' + fmt(areaVal) + ' u\u00B2';
+      } else if (geo === "circle") {
+        dimWord = "Radius";
+        var rad = (v * unitPx) / 2;
+        var cy = baselineY - rad;
+        topY = baselineY - 2 * rad;
+        areaVal = Math.PI * v * v;
+        perimVal = 2 * Math.PI * v;
+        markup += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + soft + '" stroke="' + color + '" stroke-width="2.4"/>';
+        if (drawGrid && rad >= 14) {
+          markup += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (rad * 0.66).toFixed(1) + '" fill="none" stroke="' + color + '" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 3"/>';
+          markup += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (rad * 0.33).toFixed(1) + '" fill="none" stroke="' + color + '" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 3"/>';
+          markup += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy - rad).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (cy + rad).toFixed(1) + '" stroke="' + color + '" stroke-opacity="0.22" stroke-width="1"/>';
+        }
+        markup += '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + (cx + rad).toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="' + color + '" stroke-width="2" stroke-dasharray="3 2"/>';
+        markup += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3" fill="' + color + '"/>';
+        dimBottomLabel = 'r = ' + v;
+        pText = 'A \u2248 ' + fmt(areaVal) + ' u\u00B2';
+      } else if (geo === "triangle") {
+        dimWord = "Base & Height";
+        var tb = v * unitPx;
+        var th = v * unitPx;
+        var ty0 = baselineY - th;
+        topY = ty0;
+        areaVal = 0.5 * v * v;
+        var hyp = Math.sqrt((v / 2) * (v / 2) + v * v);
+        perimVal = v + 2 * hyp;
+        var xL = cx - tb / 2, xR = cx + tb / 2;
+        markup += '<polygon points="' + cx.toFixed(1) + ',' + ty0.toFixed(1) + ' ' + xR.toFixed(1) + ',' + baselineY + ' ' + xL.toFixed(1) + ',' + baselineY + '" fill="' + soft + '" stroke="' + color + '" stroke-width="2.4" stroke-linejoin="round"/>';
+        if (drawGrid && th >= 18) {
+          var slices = v <= 10 ? v : 5;
+          if (v > 10) condensedNote = true;
+          for (var si = 1; si < slices; si++) {
+            var frac = si / slices;
+            var sy = ty0 + frac * th;
+            var halfW = (tb / 2) * frac;
+            markup += '<line x1="' + (cx - halfW).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (cx + halfW).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="' + color + '" stroke-opacity="0.28" stroke-width="1"/>';
+          }
+        }
+        markup += '<line x1="' + cx.toFixed(1) + '" y1="' + ty0.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + baselineY + '" stroke="' + color + '" stroke-width="1.6" stroke-dasharray="4 3"/>';
+        dimBottomLabel = 'b = ' + v + ', h = ' + v;
+        pText = 'A = ' + fmt(areaVal) + ' u\u00B2';
+      } else {
+        // regular hexagon of side v
+        dimWord = "Side";
+        var hs = v * unitPx;
+        var hcy = baselineY - (Math.sqrt(3) / 2) * hs;
+        topY = hcy - (Math.sqrt(3) / 2) * hs;
+        areaVal = (3 * Math.sqrt(3) / 2) * v * v;
+        perimVal = 6 * v;
+        var pts = [];
+        for (var hi = 0; hi < 6; hi++) {
+          var ang = (Math.PI / 3) * hi;
+          pts.push((cx + hs * Math.cos(ang)).toFixed(1) + ',' + (hcy + hs * Math.sin(ang)).toFixed(1));
+        }
+        markup += '<polygon points="' + pts.join(' ') + '" fill="' + soft + '" stroke="' + color + '" stroke-width="2.4" stroke-linejoin="round"/>';
+        if (drawGrid && hs >= 12) {
+          for (var sp = 0; sp < 6; sp++) {
+            var sa = (Math.PI / 3) * sp;
+            markup += '<line x1="' + cx.toFixed(1) + '" y1="' + hcy.toFixed(1) + '" x2="' + (cx + hs * Math.cos(sa)).toFixed(1) + '" y2="' + (hcy + hs * Math.sin(sa)).toFixed(1) + '" stroke="' + color + '" stroke-opacity="0.32" stroke-width="1"/>';
+          }
+        }
+        dimBottomLabel = 'side = ' + v;
+        pText = 'A \u2248 ' + fmt(areaVal) + ' u\u00B2';
+      }
+
+      areas.push(areaVal);
+      perims.push(perimVal);
+
+      // Shape title & area badge above shape
+      var badgeY = Math.max(24, topY - 26);
+      markup += '<text x="' + cx.toFixed(1) + '" y="' + badgeY.toFixed(1) + '" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="' + color + '">Shape ' + PART_LETTERS[idx] + '</text>';
+      markup += '<text x="' + cx.toFixed(1) + '" y="' + (badgeY + 16).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="var(--ink)">' + pText + '</text>';
+
+      // Dimension label below baseline
+      markup += '<text x="' + cx.toFixed(1) + '" y="' + (baselineY + 22) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="var(--ink-2)">' + dimBottomLabel + '</text>';
+      markup += '<text x="' + cx.toFixed(1) + '" y="' + (baselineY + 40) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">P ' + (geo === "circle" || geo === "triangle" ? "\u2248 " : "= ") + fmt(perimVal) + '</text>';
+    });
+
+    if (condensedNote) {
+      markup += '<text x="' + (W - 16) + '" y="20" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">grid condensed for large values</text>';
+    }
+
+    svg.innerHTML = markup;
+
+    var linRatio = simp.join(" : ");
+    var areaSimp = simp.map(function (x) { return x * x; });
+    var areaRatio = areaSimp.join(" : ");
+    var areaFactor = (ps[1] * ps[1]) / (ps[0] * ps[0]);
+
+    gridOut.innerHTML =
+      '<div class="geo-metric">' +
+        '<span class="geo-metric-lbl">' + dimWord + ' Ratio (1D)</span>' +
+        '<strong>' + linRatio + '</strong>' +
+        '<span class="geo-sub">Values: ' + ps.join(" : ") + '</span>' +
+      '</div>' +
+      '<div class="geo-metric">' +
+        '<span class="geo-metric-lbl">Perimeter Ratio (1D)</span>' +
+        '<strong>' + linRatio + '</strong>' +
+        '<span class="geo-sub">P: ' + perims.map(fmt).join(" : ") + '</span>' +
+      '</div>' +
+      '<div class="geo-metric is-area">' +
+        '<span class="geo-metric-lbl">Area Ratio (2D &middot; Squared)</span>' +
+        '<strong style="color:var(--r-b)">' + areaRatio + '</strong>' +
+        '<span class="geo-sub">A: ' + areas.map(fmt).join(" : ") + '</span>' +
+      '</div>';
+
+    var scaleMsg = ps[1] >= ps[0]
+      ? 'Shape B is <code>' + fmt(ps[1] / ps[0]) + '&times;</code> as wide as A, so its area is <code>' + fmt(ps[1] / ps[0]) + '&sup2; = ' + fmt(areaFactor) + '&times;</code> larger!'
+      : 'Shape B is <code>' + fmt(ps[1] / ps[0]) + '&times;</code> as wide as A, so its area is <code>' + fmt(ps[1] / ps[0]) + '&sup2; = ' + fmt(areaFactor) + '&times;</code> of A\u2019s area!';
+
+    explain.innerHTML =
+      '<strong>Square-Law Scaling:</strong> When similar 2D shapes have sides in the ratio <code>' + linRatio + '</code>, their <em>perimeters</em> stay in the ratio <code>' + linRatio + '</code>, while their <em>areas</em> square to <code>' + simp.map(function (x) { return x + '\u00B2'; }).join(' : ') + ' = ' + areaRatio + '</code>. ' + scaleMsg;
   }
 
   function render() {
     var ps = parts();
+    var shs = partShapes();
     var sum = ps.reduce(function (s, x) { return s + x; }, 0);
     var g = gcdAll(ps);
     var simp = ps.map(function (x) { return x / g; });
@@ -870,8 +1365,18 @@
     numB.value = state.b; rangeB.value = Math.min(24, state.b);
     numC.value = state.c; rangeC.value = Math.min(24, state.c);
     termCRow.hidden = !state.useC;
+    pickCRow.hidden = !state.useC;
     toggleThirdBtn.textContent = state.useC ? "Remove Part C" : "+ Add Part C";
     toggleThirdBtn.classList.toggle("active", state.useC);
+
+    // Sync mini shape icons & labels in sidebar
+    document.getElementById("iconA").innerHTML = shapeSvg(state.shapeA, PART_COLORS[0]);
+    document.getElementById("iconB").innerHTML = shapeSvg(state.shapeB, PART_COLORS[1]);
+    document.getElementById("iconC").innerHTML = shapeSvg(state.shapeC, PART_COLORS[2]);
+    document.getElementById("labelA").textContent = SHAPES[state.shapeA].plural;
+    document.getElementById("labelB").textContent = SHAPES[state.shapeB].plural;
+    document.getElementById("labelC").textContent = SHAPES[state.shapeC].plural;
+    buildPickers();
 
     // Banner
     var bigHtml = '<span class="va">' + state.a + '</span><span class="colon">:</span><span class="vb">' + state.b + '</span>';
@@ -882,28 +1387,33 @@
       ? "Already in simplest form (GCD = 1)"
       : "Divided by GCD = " + g + " (" + g + " equal groups)";
 
-    // Color blend preview (weighted average of Teal #0f766e, Terracotta #c2410c, Ochre #d97706)
+    // Color blend preview
     var ca = [15, 118, 110], cb = [194, 65, 12], cc = [217, 119, 6];
     var wa = state.a / sum, wb = state.b / sum, wc = state.useC ? state.c / sum : 0;
     var r = Math.round(ca[0]*wa + cb[0]*wb + cc[0]*wc);
     var gr = Math.round(ca[1]*wa + cb[1]*wb + cc[1]*wc);
     var bl = Math.round(ca[2]*wa + cb[2]*wb + cc[2]*wc);
     document.getElementById("blendSwatch").style.background = "rgb(" + r + "," + gr + "," + bl + ")";
-    var bLabel = Math.round(wa*100) + "% A \u00B7 " + Math.round(wb*100) + "% B";
-    if (state.useC) bLabel += " \u00B7 " + Math.round(wc*100) + "% C";
+    var bLabel = Math.round(wa*100) + "% " + SHAPES[state.shapeA].name + " \u00B7 " + Math.round(wb*100) + "% " + SHAPES[state.shapeB].name;
+    if (state.useC) bLabel += " \u00B7 " + Math.round(wc*100) + "% " + SHAPES[state.shapeC].name;
     document.getElementById("blendLabel").textContent = bLabel;
 
-    // View 1: Groups & Tiles
+    // View 1: 2D Shapes & Groups
+    document.getElementById("groupsLegend").innerHTML = simp.map(function (cnt, idx) {
+      var def = SHAPES[shs[idx]];
+      var word = cnt === 1 ? def.name : def.plural;
+      return '<span class="leg-item"><span class="shape-mini">' + shapeSvg(shs[idx], PART_COLORS[idx]) + '</span><span>' + cnt + ' ' + word + ' / group</span></span>';
+    }).join("");
+
     var groupsGrid = document.getElementById("groupsGrid");
     var maxShowGroups = Math.min(g, 8);
     var groupsHtml = "";
     for (var gi = 1; gi <= maxShowGroups; gi++) {
       var tiles = "";
-      var classes = ["ta", "tb", "tc"];
       simp.forEach(function (cnt, idx) {
         var cap = Math.min(cnt, 20);
         for (var k = 0; k < cap; k++) {
-          tiles += '<span class="tile ' + classes[idx] + '" title="Part ' + ["A","B","C"][idx] + '"></span>';
+          tiles += '<span class="shape-item" title="Part ' + PART_LETTERS[idx] + ' \u2014 ' + SHAPES[shs[idx]].name + '">' + shapeSvg(shs[idx], PART_COLORS[idx]) + '</span>';
         }
         if (cnt > 20) tiles += '<span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-muted)">+' + (cnt - 20) + '</span>';
       });
@@ -913,38 +1423,50 @@
       groupsHtml += '<div class="group-box" style="display:flex;align-items:center;justify-content:center;color:var(--ink-muted);font-family:var(--font-mono);font-size:12px;">+ ' + (g - 8) + ' more identical groups</div>';
     }
     groupsGrid.innerHTML = groupsHtml;
+    var partsDesc = ps.map(function (v, idx) { return v + ' ' + (v === 1 ? SHAPES[shs[idx]].name : SHAPES[shs[idx]].plural); }).join(', ');
     document.getElementById("groupsExplain").innerHTML =
-      "Every group holds the exact same mini-ratio <code>" + simp.join(" : ") + "</code>. Putting <code>" + g + "</code> identical groups together gives <code>" + ps.join(" : ") + "</code> &mdash; total <code>" + sum + "</code> tiles.";
+      "Every group holds the exact same mini-ratio <code>" + simp.join(" : ") + "</code>. Putting <code>" + g + "</code> identical groups together gives <code>" + partsDesc + "</code> &mdash; total <code>" + sum + "</code> 2D shapes.";
 
-    // View 2: Tape / Bar Model
+    // View 2: 2D Shape Scaling
+    renderGeoScale(ps, simp);
+    document.querySelectorAll(".geo-pill").forEach(function (pill) {
+      pill.classList.toggle("active", pill.dataset.geoshape === state.geoShape);
+    });
+    toggleGridBtn.classList.toggle("active", state.showGrid);
+    toggleGridBtn.textContent = state.showGrid ? "Unit Grid: On" : "Unit Grid: Off";
+
+    // View 3: Tape / Bar Model
     var pA = (state.a / sum) * 100;
     var pB = (state.b / sum) * 100;
     var pC = state.useC ? (state.c / sum) * 100 : 0;
+    var rowLabel = function (idx, txt) {
+      return '<span style="display:inline-flex;align-items:center;gap:6px;"><span class="shape-mini">' + shapeSvg(shs[idx], PART_COLORS[idx]) + '</span>' + txt + '</span>';
+    };
     var tapeHtml =
-      '<div><div class="tape-row-head"><span>Whole (Part-to-Whole)</span><span class="mono">' + sum + ' parts = 100%</span></div>' +
+      '<div><div class="tape-row-head"><span>Whole (Part-to-Whole)</span><span class="mono">' + sum + ' shapes = 100%</span></div>' +
       '<div class="tape-bar-bg">' +
         '<div class="tape-seg sa" style="width:' + pA + '%">' + (pA >= 11 ? "A: " + Math.round(pA) + "%" : "") + '</div>' +
         '<div class="tape-seg sb" style="width:' + pB + '%">' + (pB >= 11 ? "B: " + Math.round(pB) + "%" : "") + '</div>' +
         (state.useC ? '<div class="tape-seg sc" style="width:' + pC + '%">' + (pC >= 11 ? "C: " + Math.round(pC) + "%" : "") + '</div>' : '') +
       '</div></div>' +
-      '<div><div class="tape-row-head"><span>Part A vs Whole</span><span class="mono">' + state.a + '/' + sum + ' = ' + fmt(pA) + '%</span></div>' +
+      '<div><div class="tape-row-head">' + rowLabel(0, SHAPES[state.shapeA].plural + ' vs Whole') + '<span class="mono">' + state.a + '/' + sum + ' = ' + fmt(pA) + '%</span></div>' +
       '<div class="tape-bar-bg"><div class="tape-seg sa" style="width:' + pA + '%">' + state.a + '</div></div></div>' +
-      '<div><div class="tape-row-head"><span>Part B vs Whole</span><span class="mono">' + state.b + '/' + sum + ' = ' + fmt(pB) + '%</span></div>' +
+      '<div><div class="tape-row-head">' + rowLabel(1, SHAPES[state.shapeB].plural + ' vs Whole') + '<span class="mono">' + state.b + '/' + sum + ' = ' + fmt(pB) + '%</span></div>' +
       '<div class="tape-bar-bg"><div class="tape-seg sb" style="width:' + pB + '%">' + state.b + '</div></div></div>' +
-      (state.useC ? '<div><div class="tape-row-head"><span>Part C vs Whole</span><span class="mono">' + state.c + '/' + sum + ' = ' + fmt(pC) + '%</span></div>' +
+      (state.useC ? '<div><div class="tape-row-head">' + rowLabel(2, SHAPES[state.shapeC].plural + ' vs Whole') + '<span class="mono">' + state.c + '/' + sum + ' = ' + fmt(pC) + '%</span></div>' +
       '<div class="tape-bar-bg"><div class="tape-seg sc" style="width:' + pC + '%">' + state.c + '</div></div></div>' : '');
     document.getElementById("tapeStack").innerHTML = tapeHtml;
     document.getElementById("barsExplain").innerHTML =
       "Notice the difference between <strong>part-to-part</strong> (<code>A : B = " + state.a + " : " + state.b + "</code>) and <strong>part-to-whole</strong> (<code>A / Total = " + state.a + " / " + sum + "</code>).";
 
-    // View 3: Scale & Table
+    // View 4: Scale & Table
     var k = state.k;
     document.getElementById("scaleKVal").textContent = "\u00D7 " + fmt(k);
     var scaled = ps.map(function (x) { return fmt(x * k); });
     document.getElementById("scaleReadout").innerHTML =
       "Multiplying every term of <code>" + ps.join(" : ") + "</code> by <code>" + fmt(k) + "</code> keeps the ratio equivalent: <code>" + scaled.join(" : ") + "</code> (total <code>" + fmt(sum * k) + "</code>).";
 
-    var tbl = "<thead><tr><th>Scale</th><th>Part A</th><th>Part B</th>" + (state.useC ? "<th>Part C</th>" : "") + "<th>Total</th></tr></thead><tbody>";
+    var tbl = "<thead><tr><th>Scale</th><th>" + SHAPES[state.shapeA].plural + "</th><th>" + SHAPES[state.shapeB].plural + "</th>" + (state.useC ? "<th>" + SHAPES[state.shapeC].plural + "</th>" : "") + "<th>Total</th></tr></thead><tbody>";
     [1, 2, 3, 4, 5, 6].forEach(function (m) {
       tbl += '<tr class="' + (Math.abs(m - k) < 0.01 ? "is-active" : "") + '">' +
         "<td>&times;" + m + "</td>" +
@@ -956,7 +1478,7 @@
     tbl += "</tbody>";
     document.getElementById("scaleTable").innerHTML = tbl;
 
-    // View 4: Share a Total
+    // View 5: Share a Total
     var totalVal = Math.max(1, Number(state.total) || 120);
     var unit = totalVal / sum;
     var sBar =
@@ -965,11 +1487,9 @@
       (state.useC ? '<div class="tape-seg sc" style="width:' + pC + '%">' + (pC >= 12 ? fmt(state.c * unit) : "") + '</div>' : '');
     document.getElementById("shareBar").innerHTML = sBar;
 
-    var colors = ["var(--r-a)", "var(--r-b)", "var(--r-c)"];
-    var names = ["Part A", "Part B", "Part C"];
     document.getElementById("shareCards").innerHTML = ps.map(function (v, idx) {
-      return '<div class="share-card"><span class="s-lbl">' + names[idx] + ' (' + v + ' parts)</span>' +
-        '<strong style="color:' + colors[idx] + '">' + fmt(v * unit) + '</strong>' +
+      return '<div class="share-card"><span class="s-lbl" style="display:inline-flex;align-items:center;gap:5px;"><span class="shape-mini">' + shapeSvg(shs[idx], PART_COLORS[idx]) + '</span>' + SHAPES[shs[idx]].plural + ' (' + v + ')</span>' +
+        '<strong style="color:' + PART_COLORS[idx] + '">' + fmt(v * unit) + '</strong>' +
         '<div class="s-eq">' + v + ' &times; ' + fmt(unit) + '</div></div>';
     }).join("");
     document.getElementById("shareExplain").innerHTML =
@@ -977,10 +1497,10 @@
 
     // Bottom stat strip
     document.getElementById("statStrip").innerHTML =
-      '<div class="stat-mini"><span>Total Parts</span><strong>' + sum + '</strong></div>' +
+      '<div class="stat-mini"><span>Total Shapes</span><strong>' + sum + '</strong></div>' +
       '<div class="stat-mini"><span>A / B</span><strong>' + fmt(state.a / state.b) + '</strong></div>' +
-      '<div class="stat-mini"><span>A % of Total</span><strong>' + fmt(pA) + '%</strong></div>' +
-      '<div class="stat-mini"><span>B % of Total</span><strong>' + fmt(pB) + '%</strong></div>';
+      '<div class="stat-mini"><span>Area Ratio (a&sup2;:b&sup2;)</span><strong>' + (simp[0]*simp[0]) + ' : ' + (simp[1]*simp[1]) + '</strong></div>' +
+      '<div class="stat-mini"><span>A % of Total</span><strong>' + fmt(pA) + '%</strong></div>';
   }
 
   // Event wiring
@@ -1014,7 +1534,17 @@
     render();
   });
 
-  document.querySelectorAll(".preset-chip").forEach(function (chip) {
+  document.querySelectorAll("[data-shapepair]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var sp = chip.dataset.shapepair.split(",");
+      state.shapeA = sp[0];
+      state.shapeB = sp[1];
+      if (sp[2]) state.shapeC = sp[2];
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function (chip) {
     chip.addEventListener("click", function () {
       var nums = chip.dataset.preset.split(",").map(Number);
       state.a = nums[0];
@@ -1023,6 +1553,18 @@
       else { state.useC = false; }
       render();
     });
+  });
+
+  document.querySelectorAll(".geo-pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      state.geoShape = pill.dataset.geoshape;
+      render();
+    });
+  });
+
+  toggleGridBtn.addEventListener("click", function () {
+    state.showGrid = !state.showGrid;
+    render();
   });
 
   scaleSlider.addEventListener("input", function () {
@@ -1057,18 +1599,17 @@
     });
   });
 
-  // Quick practice generator
+  // Quick practice generator (includes 2D shape area scaling!)
   var correctCount = 0, totalCount = 0, currentAns = null, lockedQ = false;
   function randInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
 
   function newQuestion() {
     lockedQ = false;
     document.getElementById("quizFb").textContent = "";
-    var kind = randInt(1, 3);
+    var kind = randInt(1, 4);
     var qText = "", correct = "", opts = [];
 
     if (kind === 1) {
-      // Simplify
       var x = randInt(1, 5), y = randInt(2, 6);
       var g0 = gcd2(x, y); x /= g0; y /= g0;
       if (x === y) y++;
@@ -1077,7 +1618,6 @@
       correct = x + " : " + y;
       opts = [correct, (x+1) + " : " + y, x + " : " + (y+1), (x*m) + " : " + y];
     } else if (kind === 2) {
-      // Share total
       var p1 = randInt(1, 4), p2 = randInt(1, 5);
       if (p1 === p2) p2++;
       var unit = randInt(3, 12);
@@ -1085,20 +1625,27 @@
       qText = "Share " + tot + " in the ratio " + p1 + " : " + p2 + ". What is the FIRST share?";
       correct = String(p1 * unit);
       opts = [correct, String(p2 * unit), String(unit), String(Math.round(tot / 2))];
-    } else {
-      // Equivalent ratio missing number
+    } else if (kind === 3) {
       var a1 = randInt(2, 5), b1 = randInt(2, 7);
       if (a1 === b1) b1++;
       var mult = randInt(2, 6);
       qText = "If " + a1 + " : " + b1 + " = " + (a1 * mult) + " : ?, what is the missing number?";
       correct = String(b1 * mult);
       opts = [correct, String(b1 + mult), String(a1 * mult), String(b1 * (mult + 1))];
+    } else {
+      var s1 = randInt(1, 4), s2 = randInt(2, 5);
+      var gs = gcd2(s1, s2); s1 /= gs; s2 /= gs;
+      if (s1 === s2) s2++;
+      var shapesList = ["squares", "circles", "triangles", "hexagons"];
+      var shWord = shapesList[randInt(0, shapesList.length - 1)];
+      qText = "Two similar " + shWord + " have side lengths in the ratio " + s1 + " : " + s2 + ". What is the ratio of their AREAS?";
+      correct = (s1*s1) + " : " + (s2*s2);
+      opts = [correct, s1 + " : " + s2, (s1*2) + " : " + (s2*2), (s1*s2) + " : " + (s2*s2)];
     }
 
-    // Deduplicate & pad options
     var uniq = [];
     opts.forEach(function (o) { if (uniq.indexOf(o) === -1) uniq.push(o); });
-    while (uniq.length < 4) uniq.push(String(randInt(2, 40)));
+    while (uniq.length < 4) uniq.push(randInt(2, 16) + " : " + randInt(3, 25));
     uniq.sort(function () { return Math.random() - 0.5; });
 
     currentAns = correct;
@@ -1121,7 +1668,7 @@
         }
         document.getElementById("quizFb").textContent = ok
           ? "Spot on! Keep going."
-          : "Not quite — the correct answer is " + currentAns + ".";
+          : "Not quite \u2014 the correct answer is " + currentAns + ".";
         document.getElementById("quizScore").textContent = "Score: " + correctCount + " / " + totalCount;
       });
     });
