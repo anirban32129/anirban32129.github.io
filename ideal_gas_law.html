@@ -6,7 +6,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="canonical" href="https://mathintphys.com/ideal_gas_law.html">
-<meta name="description" content="Explore the Ideal Gas Law (PV = nRT) visually with a live kinetic particle piston chamber, draggable volume handle, pressure gauge, Boyle/Charles/Gay-Lussac graphs, Maxwell-Boltzmann speed curve, and practice quiz.">
+<meta name="description" content="Explore the Ideal Gas Law (PV = nRT) and animated thermodynamic processes (Isothermal, Adiabatic, Diabatic, Isobaric, Isochoric, and Cyclic Carnot/Rectangular/Stirling loops) with live piston chambers, P-V diagrams, shaded work area, and Q = dU + W readouts.">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
 <script>
@@ -479,6 +479,222 @@
     font-family: var(--font-display) !important;
     font-style: italic;
   }
+
+  /* ================================================================
+     Animated Thermodynamic Processes & Cycles Studio (#thermo-studio)
+     ================================================================ */
+  .tp-section {
+    margin-top: 26px;
+    scroll-margin-top: 76px;
+  }
+  .tp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .tp-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 600;
+    margin: 4px 0 4px;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .tp-head h2 em { font-style: italic; color: var(--g-t); }
+  .tp-head p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 62ch; }
+  .tp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tp-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .tp-pill:hover { border-color: var(--g-t); color: var(--ink); }
+  .tp-pill.active {
+    background: var(--g-t);
+    border-color: var(--g-t);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  :root[data-theme="dark"] .tp-pill.active { color: #08101c; }
+  .tp-pill.is-cyclic.active {
+    background: linear-gradient(135deg, var(--g-p), var(--g-v));
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .tp-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .tp-subbar[hidden] { display: none; }
+  .tp-sub-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .tp-sub-group[hidden] { display: none; }
+  .tp-sub-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+  .tp-sub-lbl .sym, .tp-e-card span .sym, #tpFormulaTag { text-transform: none; }
+  .g-explain code { white-space: nowrap; }
+
+  .tp-stage {
+    display: grid;
+    grid-template-columns: 0.96fr 1.04fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 780px) {
+    .tp-stage { grid-template-columns: 1fr; }
+  }
+  #tpChamberCanvas, #tpPvCanvas {
+    width: 100%;
+    height: 330px;
+    display: block;
+  }
+
+  .tp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .tp-scrubber {
+    flex: 1 1 180px;
+    height: 6px;
+    accent-color: var(--g-t);
+    cursor: pointer;
+  }
+  .tp-stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--g-t-soft);
+    color: var(--g-t);
+    white-space: nowrap;
+  }
+
+  /* First-Law energy cards (Q = dU + W) */
+  .tp-energy-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 700px) {
+    .tp-energy-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .tp-e-card {
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tp-e-card span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .tp-e-card strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.08rem;
+    margin-top: 3px;
+    color: var(--ink);
+  }
+  .tp-e-card small {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+  .tp-e-q strong { color: var(--g-t); }
+  .tp-e-w strong { color: var(--g-v); }
+  .tp-e-u strong { color: var(--g-n); }
+  .tp-e-law strong { color: var(--g-p); }
+
+  /* Quick comparison reference strip */
+  .tp-compare {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 12.5px;
+  }
+  .tp-compare-wrap { overflow-x: auto; margin-top: 12px; }
+  .tp-compare th, .tp-compare td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tp-compare th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--bg);
+  }
+  .tp-compare td code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--bg-subtle);
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  .tp-compare tr.is-active td {
+    background: var(--g-t-soft);
+    font-weight: 600;
+  }
+  .tp-compare tr { cursor: pointer; }
+  .tp-compare tr:hover td { background: var(--bg-subtle); }
+  .tp-jump-tab {
+    background: linear-gradient(135deg, var(--g-t), var(--g-p)) !important;
+    color: #fff !important;
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
@@ -518,6 +734,7 @@
       <button type="button" class="gas-tab" data-mode="gaylussac" role="tab" aria-selected="false">Gay-Lussac (Hold V)</button>
       <button type="button" class="gas-tab" data-mode="avogadro" role="tab" aria-selected="false">Avogadro (Hold P,T)</button>
       <button type="button" class="gas-tab" data-mode="free" role="tab" aria-selected="false">Free Solve</button>
+      <a href="#thermo-studio" class="gas-tab tp-jump-tab">Processes &amp; Cycles &darr;</a>
     </div>
   </div>
 
@@ -660,6 +877,123 @@
       </section>
     </div>
   </div>
+
+  <!-- ================================================================
+       ANIMATED THERMODYNAMIC PROCESSES & CYCLES STUDIO
+       ================================================================ -->
+  <section class="tp-section" id="thermo-studio" aria-label="Animated Thermodynamic Processes and Cycles">
+    <div class="g-card" style="box-shadow: inset 0 3px 0 0 var(--g-t), var(--shadow-md);">
+      <div class="tp-head">
+        <div>
+          <span class="gas-kicker" style="color:var(--g-t);background:var(--g-t-soft);border-color:color-mix(in srgb,var(--g-t) 26%,transparent);">Animated First Law &middot; Q = &Delta;U + W</span>
+          <h2>Thermodynamic <em>Processes &amp; Cycles</em></h2>
+          <p>Watch the piston move, walls insulate or lock, heat flow in and out, and the <strong style="white-space:nowrap;">P&ndash;V work area</strong> shade live for every thermodynamic process &mdash; plus full animated closed cycles.</p>
+        </div>
+        <span class="tp-stage-badge" id="tpStageBadge">Expansion &middot; Q = W</span>
+      </div>
+
+      <div class="tp-pills" role="tablist" aria-label="Thermodynamic process selector">
+        <button type="button" class="tp-pill active" data-tp="isothermal" role="tab" aria-selected="true">Isothermal (T = const)</button>
+        <button type="button" class="tp-pill" data-tp="adiabatic" role="tab" aria-selected="false">Adiabatic (Q = 0)</button>
+        <button type="button" class="tp-pill" data-tp="diabatic" role="tab" aria-selected="false">Diabatic (Q &ne; 0)</button>
+        <button type="button" class="tp-pill" data-tp="isobaric" role="tab" aria-selected="false">Isobaric (P = const)</button>
+        <button type="button" class="tp-pill" data-tp="isochoric" role="tab" aria-selected="false">Isochoric (V = const)</button>
+        <button type="button" class="tp-pill is-cyclic" data-tp="cyclic" role="tab" aria-selected="false">&#8635; Cyclic / Circular</button>
+      </div>
+
+      <!-- Context-sensitive options bar (Cycle selector, Polytropic k, Gas γ) -->
+      <div class="tp-subbar" id="tpSubbar">
+        <div class="tp-sub-group" id="tpCycleGroup" hidden>
+          <span class="tp-sub-lbl">Cycle</span>
+          <button type="button" class="g-mini-btn active" data-cycle="carnot">Carnot</button>
+          <button type="button" class="g-mini-btn" data-cycle="rect">Rectangular</button>
+          <button type="button" class="g-mini-btn" data-cycle="stirling">Stirling</button>
+          <button type="button" class="g-mini-btn" id="tpRevBtn">Direction: Engine (CW)</button>
+        </div>
+
+        <div class="tp-sub-group" id="tpPolyGroup" hidden>
+          <span class="tp-sub-lbl">Heat Exchange <span class="sym">(PV<sup>k</sup>)</span></span>
+          <input type="range" id="tpKSlider" min="0.6" max="1.8" step="0.05" value="1.15" style="width:130px;accent-color:var(--g-t);">
+          <strong id="tpKVal" style="font-family:var(--font-mono);font-size:12px;">k = 1.15</strong>
+        </div>
+
+        <div class="tp-sub-group">
+          <span class="tp-sub-lbl">Gas <span class="sym">(&gamma; = C<sub>p</sub>/C<sub>v</sub>)</span></span>
+          <button type="button" class="g-mini-btn active" data-gamma="1.4" data-cv="2.5">Diatomic (1.40)</button>
+          <button type="button" class="g-mini-btn" data-gamma="1.667" data-cv="1.5">Monatomic (1.67)</button>
+          <button type="button" class="g-mini-btn" data-gamma="1.333" data-cv="3.0">Polyatomic (1.33)</button>
+        </div>
+      </div>
+
+      <!-- Dual Animated Canvases: Kinetic Piston + Live P-V Diagram -->
+      <div class="tp-stage">
+        <div class="canvas-box">
+          <div class="canvas-head">
+            <span id="tpChamberHead">Animated Cylinder &middot; Conducting Wall</span>
+            <span id="tpTempRead" style="color:var(--g-t);">420 K</span>
+          </div>
+          <canvas id="tpChamberCanvas" aria-label="Animated thermodynamic process piston chamber"></canvas>
+          <div class="canvas-foot">
+            <span id="tpWallNote">Thermal bath keeps T constant</span>
+            <span id="tpLivePV">P = 2.87 atm &middot; V = 12.0 L</span>
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <div class="canvas-head">
+            <span id="tpPvHead">P&ndash;V Diagram &middot; Shaded Work Area</span>
+            <span id="tpFormulaTag" style="color:var(--g-v);">PV = const</span>
+          </div>
+          <canvas id="tpPvCanvas" aria-label="Live P-V diagram showing process path and work area"></canvas>
+          <div class="canvas-foot">
+            <span id="tpPvFootLeft">Dashed = reference isotherm</span>
+            <span id="tpPvFootRight">n = 1.00 mol</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playback & Scrubber Bar -->
+      <div class="tp-controls">
+        <button type="button" class="g-mini-btn active" id="tpPlayBtn">Pause</button>
+        <button type="button" class="g-mini-btn" id="tpRestartBtn">Restart</button>
+        <input type="range" class="tp-scrubber" id="tpScrubber" min="0" max="1" step="0.002" value="0" aria-label="Process animation progress">
+        <span id="tpPct" style="font-family:var(--font-mono);font-size:11.5px;min-width:36px;text-align:right;color:var(--ink-2);">0%</span>
+        <div class="controls-inline">
+          <button type="button" class="g-mini-btn" data-speed="0.5">0.5&times;</button>
+          <button type="button" class="g-mini-btn active" data-speed="1">1&times;</button>
+          <button type="button" class="g-mini-btn" data-speed="2">2&times;</button>
+        </div>
+      </div>
+
+      <!-- Live First Law Energy Readout -->
+      <div class="tp-energy-grid" id="tpEnergyGrid"></div>
+      <p class="g-explain" id="tpExplain"></p>
+
+      <!-- Clickable Process Comparison Table -->
+      <div class="tp-compare-wrap">
+        <table class="tp-compare" id="tpCompareTable">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>What stays constant</th>
+              <th>Wall type</th>
+              <th>Equation</th>
+              <th>Work W</th>
+              <th>Heat Q &amp; &Delta;U</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-tp="isothermal"><td><strong>Isothermal</strong></td><td>Temperature (<code>T</code>)</td><td>Conducting (bath)</td><td><code>PV = const</code></td><td><code>nRT ln(V<sub>2</sub>/V<sub>1</sub>)</code></td><td><code>&Delta;U = 0, Q = W</code></td></tr>
+            <tr data-tp="adiabatic"><td><strong>Adiabatic</strong></td><td>No heat (<code>Q = 0</code>)</td><td>Insulated</td><td><code>PV<sup>&gamma;</sup> = const</code></td><td><code>(P<sub>1</sub>V<sub>1</sub>&minus;P<sub>2</sub>V<sub>2</sub>)/(&gamma;&minus;1)</code></td><td><code>Q = 0, &Delta;U = &minus;W</code></td></tr>
+            <tr data-tp="diabatic"><td><strong>Diabatic</strong></td><td>Heat flows (<code>Q &ne; 0</code>)</td><td>Conducting / partial</td><td><code>PV<sup>k</sup> = const</code></td><td><code>(P<sub>1</sub>V<sub>1</sub>&minus;P<sub>2</sub>V<sub>2</sub>)/(k&minus;1)</code></td><td><code>Q = &Delta;U + W &ne; 0</code></td></tr>
+            <tr data-tp="isobaric"><td><strong>Isobaric</strong></td><td>Pressure (<code>P</code>)</td><td>Movable weight</td><td><code>V / T = const</code></td><td><code>P(V<sub>2</sub> &minus; V<sub>1</sub>)</code></td><td><code>Q = nC<sub>p</sub>&Delta;T</code></td></tr>
+            <tr data-tp="isochoric"><td><strong>Isochoric</strong></td><td>Volume (<code>V</code>)</td><td>Locked / rigid</td><td><code>P / T = const</code></td><td><code>W = 0</code></td><td><code>Q = &Delta;U = nC<sub>v</sub>&Delta;T</code></td></tr>
+            <tr data-tp="cyclic"><td><strong>Cyclic (Loop)</strong></td><td>Returns to start</td><td>Alternates each leg</td><td><code>&Delta;U<sub>cycle</sub> = 0</code></td><td><code>W = Loop area</code></td><td><code>Q<sub>net</sub> = W<sub>net</sub></code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -1569,6 +1903,753 @@
   syncUI();
   newQuestion();
   requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(function () {
+  var R_ATM = 0.082057;
+  var R_SI  = 8.31446;
+  var N_MOL = 1.0;
+
+  var chCanvas = document.getElementById("tpChamberCanvas");
+  var pvCanvas = document.getElementById("tpPvCanvas");
+  if (!chCanvas || !pvCanvas) return;
+  var cctx = chCanvas.getContext("2d");
+  var vctx = pvCanvas.getContext("2d");
+
+  var tp = {
+    proc: "isothermal",   // isothermal | adiabatic | diabatic | isobaric | isochoric | cyclic
+    cycle: "carnot",      // carnot | rect | stirling
+    reverse: false,       // false = CW (engine), true = CCW (refrigerator)
+    gamma: 1.4,
+    cvFactor: 2.5,        // Cv = cvFactor * R
+    polyK: 1.15,          // Diabatic polytropic exponent
+    progress: 0.0,        // 0..1 along process / cycle
+    dir: 1,               // +1 forward, -1 reverse ping-pong on single processes
+    playing: true,
+    speed: 1.0,
+    inView: true
+  };
+
+  function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+  function fmt(x, d) {
+    var f = Math.pow(10, d === undefined ? 2 : d);
+    return (Math.round(x * f) / f).toFixed(d === undefined ? 2 : d);
+  }
+  function tempColor(T) {
+    var f = Math.max(0, Math.min(1, (T - 120) / 560));
+    var r, g, b;
+    if (f < 0.35) {
+      var u = f / 0.35;
+      r = Math.round(37 + (14 - 37) * u); g = Math.round(99 + (165 - 99) * u); b = Math.round(235 + (164 - 235) * u);
+    } else if (f < 0.7) {
+      var u2 = (f - 0.35) / 0.35;
+      r = Math.round(14 + (245 - 14) * u2); g = Math.round(165 + (158 - 165) * u2); b = Math.round(164 + (11 - 164) * u2);
+    } else {
+      var u3 = (f - 0.7) / 0.3;
+      r = Math.round(245 + (225 - 245) * u3); g = Math.round(158 + (29 - 158) * u3); b = Math.round(11 + (72 - 11) * u3);
+    }
+    return [r, g, b];
+  }
+
+  // Exact physics evaluator: returns { P, V, T, Q, W, dU, wall, label, heatSign, weight, locked, leg }
+  function evalSingle(proc, s) {
+    var Cv = tp.cvFactor * R_SI;
+    var Cp = Cv + R_SI;
+    var V1, V2, V, P1, P, T1, T, W, dU, Q;
+
+    if (proc === "isothermal") {
+      V1 = 12; V2 = 38; T1 = 420;
+      V = V1 + (V2 - V1) * s;
+      T = T1;
+      P = (N_MOL * R_ATM * T) / V;
+      W = (N_MOL * R_SI * T * Math.log(V / V1)) / 1000; // kJ
+      dU = 0;
+      Q = W;
+      return { P: P, V: V, T: T, Q: Q, W: W, dU: dU, wall: "bath-warm", heatSign: tp.dir, label: tp.dir > 0 ? "Isothermal Expansion · Q = W" : "Isothermal Compression · Q = W" };
+    }
+    if (proc === "adiabatic") {
+      V1 = 12; V2 = 38; T1 = 540;
+      P1 = (N_MOL * R_ATM * T1) / V1;
+      V = V1 + (V2 - V1) * s;
+      P = P1 * Math.pow(V1 / V, tp.gamma);
+      T = T1 * Math.pow(V1 / V, tp.gamma - 1);
+      dU = (N_MOL * Cv * (T - T1)) / 1000;
+      Q = 0;
+      W = -dU;
+      return { P: P, V: V, T: T, Q: Q, W: W, dU: dU, wall: "insulated", heatSign: 0, label: tp.dir > 0 ? "Adiabatic Expansion · Q = 0 (cools)" : "Adiabatic Compression · Q = 0 (heats)" };
+    }
+    if (proc === "diabatic") {
+      var k = tp.polyK;
+      V1 = 12; V2 = 38; T1 = 480;
+      P1 = (N_MOL * R_ATM * T1) / V1;
+      V = V1 + (V2 - V1) * s;
+      P = P1 * Math.pow(V1 / V, k);
+      T = T1 * Math.pow(V1 / V, k - 1);
+      dU = (N_MOL * Cv * (T - T1)) / 1000;
+      if (Math.abs(k - 1) < 0.02) {
+        W = (N_MOL * R_SI * T1 * Math.log(V / V1)) / 1000;
+      } else {
+        W = (N_MOL * R_SI * (T1 - T)) / ((k - 1) * 1000);
+      }
+      Q = dU + W;
+      var hs = Math.abs(Q) < 0.04 ? 0 : (Q * tp.dir > 0 ? 1 : -1);
+      return { P: P, V: V, T: T, Q: Q, W: W, dU: dU, wall: "conducting", heatSign: hs, label: "Diabatic (PV^" + fmt(k, 2) + ") · Q ≠ 0" };
+    }
+    if (proc === "isobaric") {
+      V1 = 12; V2 = 38; P = 1.65;
+      T1 = (P * V1) / (N_MOL * R_ATM);
+      V = V1 + (V2 - V1) * s;
+      T = (P * V) / (N_MOL * R_ATM);
+      W = (N_MOL * R_SI * (T - T1)) / 1000;
+      dU = (N_MOL * Cv * (T - T1)) / 1000;
+      Q = (N_MOL * Cp * (T - T1)) / 1000;
+      return { P: P, V: V, T: T, Q: Q, W: W, dU: dU, wall: "conducting", heatSign: tp.dir, weight: true, label: tp.dir > 0 ? "Isobaric Expansion · P = const" : "Isobaric Cooling · P = const" };
+    }
+    // isochoric
+    V = 22; T1 = 210;
+    var T2 = 600;
+    T = T1 + (T2 - T1) * s;
+    P = (N_MOL * R_ATM * T) / V;
+    W = 0;
+    dU = (N_MOL * Cv * (T - T1)) / 1000;
+    Q = dU;
+    return { P: P, V: V, T: T, Q: Q, W: W, dU: dU, wall: "conducting", heatSign: tp.dir, locked: true, label: tp.dir > 0 ? "Isochoric Heating · V = const" : "Isochoric Cooling · V = const" };
+  }
+
+  // Exact closed cycle builder (4 legs, returns corners, sample fn, Wnet, Qin, efficiency)
+  function getCycleSpec() {
+    var Cv = tp.cvFactor * R_SI;
+    var g = tp.gamma;
+    var sgn = tp.reverse ? -1 : 1;
+
+    if (tp.cycle === "carnot") {
+      var TH = 560, TC = 280;
+      var V1 = 10, V2 = 20;
+      var V3 = V2 * Math.pow(TH / TC, 1 / (g - 1));
+      var V4 = V1 * Math.pow(TH / TC, 1 / (g - 1));
+      var P1 = N_MOL * R_ATM * TH / V1;
+      var P2 = N_MOL * R_ATM * TH / V2;
+      var P3 = N_MOL * R_ATM * TC / V3;
+      var P4 = N_MOL * R_ATM * TC / V4;
+      var Qin = (N_MOL * R_SI * TH * Math.log(V2 / V1)) / 1000;
+      var Qout = (N_MOL * R_SI * TC * Math.log(V3 / V4)) / 1000;
+      var Wnet = (Qin - Qout) * sgn;
+      var eff = (1 - TC / TH) * 100;
+      var maxV = Math.max(46, Math.ceil(V3 / 5) * 5 + 4);
+      var maxP = Math.max(5.2, Math.ceil(P1 + 0.5));
+      return {
+        name: "Carnot Cycle",
+        eq: "η = 1 − T꜀/Tₕ = " + fmt(eff, 1) + "%",
+        corners: [{ P: P1, V: V1 }, { P: P2, V: V2 }, { P: P3, V: V3 }, { P: P4, V: V4 }],
+        Wnet: Wnet, Qin: sgn > 0 ? Qin : Qout, eff: eff, maxV: maxV, maxP: maxP,
+        sample: function (u) {
+          var uu = tp.reverse ? (1 - u) : u;
+          var leg = Math.min(3, Math.floor(uu * 4));
+          var t = uu * 4 - leg;
+          var V, P, T, wall, hs, lbl;
+          if (leg === 0) {
+            V = V1 + (V2 - V1) * t; T = TH; P = N_MOL * R_ATM * T / V;
+            wall = "bath-hot"; hs = sgn; lbl = sgn > 0 ? "1→2 Isothermal Expansion (Hot Bath)" : "2→1 Isothermal Compression (Heat Out)";
+          } else if (leg === 1) {
+            V = V2 + (V3 - V2) * t; P = P2 * Math.pow(V2 / V, g); T = TH * Math.pow(V2 / V, g - 1);
+            wall = "insulated"; hs = 0; lbl = sgn > 0 ? "2→3 Adiabatic Expansion (Q = 0)" : "3→2 Adiabatic Compression (Q = 0)";
+          } else if (leg === 2) {
+            V = V3 + (V4 - V3) * t; T = TC; P = N_MOL * R_ATM * T / V;
+            wall = "bath-cold"; hs = -sgn; lbl = sgn > 0 ? "3→4 Isothermal Compression (Cold Bath)" : "4→3 Isothermal Expansion (Heat In)";
+          } else {
+            V = V4 + (V1 - V4) * t; P = P4 * Math.pow(V4 / V, g); T = TC * Math.pow(V4 / V, g - 1);
+            wall = "insulated"; hs = 0; lbl = sgn > 0 ? "4→1 Adiabatic Compression (Q = 0)" : "1→4 Adiabatic Expansion (Q = 0)";
+          }
+          return { P: P, V: V, T: T, wall: wall, heatSign: hs, label: lbl, leg: leg };
+        }
+      };
+    }
+
+    if (tp.cycle === "rect") {
+      var rV1 = 12, rV2 = 34, rPL = 1.1, rPH = 2.9;
+      var T1 = rPH * rV1 / (N_MOL * R_ATM);
+      var T2 = rPH * rV2 / (N_MOL * R_ATM);
+      var T3 = rPL * rV2 / (N_MOL * R_ATM);
+      var T4 = rPL * rV1 / (N_MOL * R_ATM);
+      var WnetR = (rPH - rPL) * 101.325 * (rV2 - rV1) / 1000 * sgn;
+      var QinR = ((N_MOL * (Cv + R_SI) * (T2 - T1)) + (N_MOL * Cv * (T1 - T4))) / 1000;
+      var effR = Math.abs(WnetR / QinR) * 100;
+      return {
+        name: "Rectangular Cycle",
+        eq: "W = (Pₕ − Pₗ)(V₂ − V₁)",
+        corners: [{ P: rPH, V: rV1 }, { P: rPH, V: rV2 }, { P: rPL, V: rV2 }, { P: rPL, V: rV1 }],
+        Wnet: WnetR, Qin: QinR, eff: effR, maxV: 42, maxP: 4.0,
+        sample: function (u) {
+          var uu = tp.reverse ? (1 - u) : u;
+          var leg = Math.min(3, Math.floor(uu * 4));
+          var t = uu * 4 - leg;
+          var V, P, T, hs, lbl, wt = false, lk = false;
+          if (leg === 0) { V = rV1 + (rV2 - rV1) * t; P = rPH; wt = true; hs = sgn; lbl = sgn > 0 ? "1→2 Isobaric Expansion (Heat In)" : "2→1 Isobaric Compression (Heat Out)"; }
+          else if (leg === 1) { V = rV2; P = rPH + (rPL - rPH) * t; lk = true; hs = -sgn; lbl = sgn > 0 ? "2→3 Isochoric Cooling (Locked)" : "3→2 Isochoric Heating (Locked)"; }
+          else if (leg === 2) { V = rV2 + (rV1 - rV2) * t; P = rPL; wt = true; hs = -sgn; lbl = sgn > 0 ? "3→4 Isobaric Compression (Heat Out)" : "4→3 Isobaric Expansion (Heat In)"; }
+          else { V = rV1; P = rPL + (rPH - rPL) * t; lk = true; hs = sgn; lbl = sgn > 0 ? "4→1 Isochoric Heating (Locked)" : "1→4 Isochoric Cooling (Locked)"; }
+          T = P * V / (N_MOL * R_ATM);
+          return { P: P, V: V, T: T, wall: "conducting", heatSign: hs, weight: wt, locked: lk, label: lbl, leg: leg };
+        }
+      };
+    }
+
+    // Stirling cycle
+    var sTH = 540, sTC = 260, sV1 = 12, sV2 = 34;
+    var sP1 = N_MOL * R_ATM * sTH / sV1;
+    var sP2 = N_MOL * R_ATM * sTH / sV2;
+    var sP3 = N_MOL * R_ATM * sTC / sV2;
+    var sP4 = N_MOL * R_ATM * sTC / sV1;
+    var sW = (N_MOL * R_SI * (sTH - sTC) * Math.log(sV2 / sV1)) / 1000 * sgn;
+    var sQin = (N_MOL * R_SI * sTH * Math.log(sV2 / sV1) + N_MOL * Cv * (sTH - sTC)) / 1000;
+    var sEff = (1 - sTC / sTH) * 100;
+    return {
+      name: "Stirling Cycle",
+      eq: "2 Isotherms + 2 Isochores",
+      corners: [{ P: sP1, V: sV1 }, { P: sP2, V: sV2 }, { P: sP3, V: sV2 }, { P: sP4, V: sV1 }],
+      Wnet: sW, Qin: sQin, eff: sEff, maxV: 42, maxP: Math.max(4.5, Math.ceil(sP1 + 0.5)),
+      sample: function (u) {
+        var uu = tp.reverse ? (1 - u) : u;
+        var leg = Math.min(3, Math.floor(uu * 4));
+        var t = uu * 4 - leg;
+        var V, P, T, hs, lbl, lk = false, wall = "conducting";
+        if (leg === 0) { V = sV1 + (sV2 - sV1) * t; T = sTH; P = N_MOL * R_ATM * T / V; wall = "bath-hot"; hs = sgn; lbl = sgn > 0 ? "1→2 Isothermal Expansion (Hot Bath)" : "2→1 Isothermal Compression (Heat Out)"; }
+        else if (leg === 1) { V = sV2; T = sTH + (sTC - sTH) * t; P = N_MOL * R_ATM * T / V; lk = true; hs = -sgn; lbl = sgn > 0 ? "2→3 Isochoric Cooling (Regenerator)" : "3→2 Isochoric Heating (Regenerator)"; }
+        else if (leg === 2) { V = sV2 + (sV1 - sV2) * t; T = sTC; P = N_MOL * R_ATM * T / V; wall = "bath-cold"; hs = -sgn; lbl = sgn > 0 ? "3→4 Isothermal Compression (Cold Bath)" : "4→3 Isothermal Expansion (Heat In)"; }
+        else { V = sV1; T = sTC + (sTH - sTC) * t; P = N_MOL * R_ATM * T / V; lk = true; hs = sgn; lbl = sgn > 0 ? "4→1 Isochoric Heating (Regenerator)" : "1→4 Isochoric Cooling (Regenerator)"; }
+        return { P: P, V: V, T: T, wall: wall, heatSign: hs, locked: lk, label: lbl, leg: leg };
+      }
+    };
+  }
+
+  // Particles inside the animated process cylinder
+  var pts = [];
+  for (var i = 0; i < 44; i++) {
+    var ang = Math.random() * Math.PI * 2;
+    var sp = 0.65 + Math.random() * 0.7;
+    pts.push({ x: 0.08 + Math.random() * 0.84, y: 0.08 + Math.random() * 0.84, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp });
+  }
+
+  var cw = 360, chH = 330, vw = 380, vh = 330;
+  function sizeTP() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var r1 = chCanvas.getBoundingClientRect();
+    cw = Math.max(240, Math.round(r1.width || 360));
+    chCanvas.width = Math.round(cw * dpr);
+    chCanvas.height = Math.round(chH * dpr);
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var r2 = pvCanvas.getBoundingClientRect();
+    vw = Math.max(240, Math.round(r2.width || 380));
+    pvCanvas.width = Math.round(vw * dpr);
+    pvCanvas.height = Math.round(vh * dpr);
+    vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", sizeTP);
+
+  function drawHeatArrows(x0, w, yBot, heatSign, phase) {
+    if (!heatSign) return;
+    var col = heatSign > 0 ? "#ea580c" : "#2563eb";
+    var up = heatSign > 0;
+    cctx.save();
+    cctx.strokeStyle = col;
+    cctx.fillStyle = col;
+    cctx.lineWidth = 2.4;
+    cctx.lineCap = "round";
+    for (var k = 0; k < 3; k++) {
+      var ax = x0 + w * (0.25 + k * 0.25);
+      var off = ((phase * 1.4 + k * 0.3) % 1) * 8 * (up ? -1 : 1);
+      var y1 = yBot + 24 + off;
+      var y2 = yBot + 8 + off;
+      if (!up) { var tmp = y1; y1 = y2; y2 = tmp; }
+      cctx.beginPath(); cctx.moveTo(ax, y1); cctx.lineTo(ax, y2); cctx.stroke();
+      cctx.beginPath();
+      cctx.moveTo(ax, y2 + (up ? -3 : 3));
+      cctx.lineTo(ax - 4, y2 + (up ? 3 : -3));
+      cctx.lineTo(ax + 4, y2 + (up ? 3 : -3));
+      cctx.closePath();
+      cctx.fill();
+    }
+    cctx.font = "700 10px 'JetBrains Mono', monospace";
+    cctx.textAlign = "center";
+    cctx.fillText(up ? "Q IN (+)" : "Q OUT (−)", x0 + w / 2, yBot + 38);
+    cctx.restore();
+  }
+
+  function drawTPChamber(cur, maxV, now) {
+    var dark = isDark();
+    var tc = tempColor(cur.T);
+    cctx.clearRect(0, 0, cw, chH);
+    cctx.fillStyle = dark ? "#0d1726" : "#f8fbff";
+    cctx.fillRect(0, 0, cw, chH);
+
+    var x0 = Math.round(cw * 0.22);
+    var w = Math.round(cw * 0.56);
+    var yBot = chH - 52;
+    var maxH = chH - 120;
+    var minH = 44;
+    var vMinDraw = 6;
+    var frac = Math.max(0, Math.min(1, (cur.V - vMinDraw) / (maxV - vMinDraw)));
+    var gasH = minH + frac * (maxH - minH);
+    var yTop = yBot - gasH;
+    var yMaxTop = yBot - maxH;
+
+    // Insulation jacket for adiabatic!
+    if (cur.wall === "insulated") {
+      cctx.save();
+      cctx.fillStyle = dark ? "rgba(251,146,60,0.18)" : "rgba(234,88,12,0.14)";
+      cctx.strokeStyle = dark ? "#fb923c" : "#d97706";
+      cctx.lineWidth = 2;
+      // Left jacket
+      cctx.fillRect(x0 - 13, yMaxTop - 10, 12, yBot - yMaxTop + 23);
+      cctx.strokeRect(x0 - 13, yMaxTop - 10, 12, yBot - yMaxTop + 23);
+      // Right jacket
+      cctx.fillRect(x0 + w + 1, yMaxTop - 10, 12, yBot - yMaxTop + 23);
+      cctx.strokeRect(x0 + w + 1, yMaxTop - 10, 12, yBot - yMaxTop + 23);
+      // Bottom jacket
+      cctx.fillRect(x0 - 13, yBot + 1, w + 26, 12);
+      cctx.strokeRect(x0 - 13, yBot + 1, w + 26, 12);
+      cctx.fillStyle = dark ? "#fbbf24" : "#b45309";
+      cctx.font = "700 10px 'JetBrains Mono', monospace";
+      cctx.textAlign = "center";
+      cctx.fillText("INSULATED · Q = 0", x0 + w / 2, yBot + 31);
+      cctx.restore();
+    } else if (cur.wall === "bath-hot" || cur.wall === "bath-cold" || cur.wall === "bath-warm") {
+      var bCol = cur.wall === "bath-cold" ? "#2563eb" : "#ea580c";
+      cctx.fillStyle = cur.wall === "bath-cold" ? "rgba(37,99,235,0.2)" : "rgba(234,88,12,0.2)";
+      cctx.fillRect(x0, yBot + 2, w, 10);
+      cctx.strokeStyle = bCol;
+      cctx.lineWidth = 1.6;
+      cctx.strokeRect(x0, yBot + 2, w, 10);
+      drawHeatArrows(x0, w, yBot, cur.heatSign, now / 1000);
+    } else {
+      drawHeatArrows(x0, w, yBot, cur.heatSign, now / 1000);
+    }
+
+    // Gas temperature tint
+    var grad = cctx.createLinearGradient(0, yBot, 0, yTop);
+    grad.addColorStop(0, "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + "," + (dark ? 0.28 : 0.2) + ")");
+    grad.addColorStop(1, "rgba(" + tc[0] + "," + tc[1] + "," + tc[2] + ",0.04)");
+    cctx.fillStyle = grad;
+    cctx.fillRect(x0, yTop, w, gasH);
+
+    // Particles
+    var pCol = "rgb(" + tc[0] + "," + tc[1] + "," + tc[2] + ")";
+    cctx.fillStyle = pCol;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var px = x0 + 5 + p.x * (w - 10);
+      var py = yTop + 5 + p.y * (gasH - 10);
+      cctx.beginPath();
+      cctx.arc(px, py, 3.8, 0, Math.PI * 2);
+      cctx.fill();
+    }
+
+    // Cylinder walls
+    cctx.strokeStyle = cur.wall === "insulated" ? (dark ? "#fbbf24" : "#b45309") : (dark ? "#8aa0bf" : "#2b3c54");
+    cctx.lineWidth = 3.2;
+    cctx.beginPath();
+    cctx.moveTo(x0, yMaxTop - 12);
+    cctx.lineTo(x0, yBot);
+    cctx.lineTo(x0 + w, yBot);
+    cctx.lineTo(x0 + w, yMaxTop - 12);
+    cctx.stroke();
+
+    // Piston head
+    var pg = cctx.createLinearGradient(x0, yTop - 14, x0, yTop);
+    pg.addColorStop(0, dark ? "#94a3b8" : "#64748b");
+    pg.addColorStop(1, dark ? "#475569" : "#334155");
+    cctx.fillStyle = pg;
+    cctx.fillRect(x0 + 2, yTop - 14, w - 4, 14);
+    cctx.fillStyle = dark ? "#64748b" : "#475569";
+    cctx.fillRect(x0 + w / 2 - 4, yTop - 32, 8, 18);
+
+    // Isobaric constant weight on piston
+    if (cur.weight) {
+      cctx.fillStyle = dark ? "#a78bfa" : "#6d28d9";
+      cctx.strokeStyle = dark ? "#ede9fe" : "#4c1d95";
+      cctx.lineWidth = 1.6;
+      cctx.fillRect(x0 + w / 2 - 34, yTop - 52, 68, 20);
+      cctx.strokeRect(x0 + w / 2 - 34, yTop - 52, 68, 20);
+      cctx.fillStyle = "#fff";
+      cctx.font = "700 9.5px 'JetBrains Mono', monospace";
+      cctx.textAlign = "center";
+      cctx.fillText("P = CONST", x0 + w / 2, yTop - 39);
+    }
+
+    // Isochoric steel lock pins
+    if (cur.locked) {
+      cctx.fillStyle = "#e11d48";
+      cctx.fillRect(x0 - 18, yTop - 10, 22, 6);
+      cctx.fillRect(x0 + w - 4, yTop - 10, 22, 6);
+      cctx.font = "700 9.5px 'JetBrains Mono', monospace";
+      cctx.textAlign = "center";
+      cctx.fillText("LOCKED · W = 0", x0 + w / 2, yTop - 38);
+    }
+
+    // Compact live volume indicator on left, pressure readout clear of jacket/pins on right
+    cctx.fillStyle = dark ? "#94a3b8" : "#475569";
+    cctx.font = "600 10px 'JetBrains Mono', monospace";
+    cctx.textAlign = "right";
+    cctx.fillText(fmt(cur.V, 1) + " L", x0 - 20, yTop + 4);
+    cctx.textAlign = "left";
+    cctx.fillText(fmt(cur.P, 2) + " atm", x0 + w + 20, yTop + 4);
+  }
+
+  function drawTPPlot(cur, spec) {
+    var dark = isDark();
+    vctx.clearRect(0, 0, vw, vh);
+    vctx.fillStyle = dark ? "#0d1726" : "#f8fbff";
+    vctx.fillRect(0, 0, vw, vh);
+
+    var padL = 46, padR = 18, padT = 22, padB = 40;
+    var gw = vw - padL - padR, gh = vh - padT - padB;
+    var maxV = spec ? spec.maxV : 44;
+    var maxP = spec ? spec.maxP : 4.2;
+
+    function sx(V) { return padL + (V / maxV) * gw; }
+    function sy(P) { return padT + gh - (Math.min(maxP, P) / maxP) * gh; }
+
+    // Grid
+    vctx.strokeStyle = dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+    vctx.lineWidth = 1;
+    for (var gi = 0; gi <= 4; gi++) {
+      var gx = padL + (gi / 4) * gw;
+      var gy = padT + (gi / 4) * gh;
+      vctx.beginPath(); vctx.moveTo(gx, padT); vctx.lineTo(gx, padT + gh); vctx.stroke();
+      vctx.beginPath(); vctx.moveTo(padL, gy); vctx.lineTo(padL + gw, gy); vctx.stroke();
+    }
+
+    if (tp.proc === "cyclic" && spec) {
+      // Closed shaded loop area
+      vctx.beginPath();
+      for (var s = 0; s <= 160; s++) {
+        var pt = spec.sample(s / 160);
+        if (s === 0) vctx.moveTo(sx(pt.V), sy(pt.P));
+        else vctx.lineTo(sx(pt.V), sy(pt.P));
+      }
+      vctx.closePath();
+      vctx.fillStyle = tp.reverse ? "rgba(37,99,235,0.16)" : "rgba(234,88,12,0.16)";
+      vctx.fill();
+
+      // Faint full loop outline
+      vctx.strokeStyle = dark ? "rgba(167,139,250,0.45)" : "rgba(109,40,217,0.35)";
+      vctx.lineWidth = 2;
+      vctx.stroke();
+
+      // Highlight active progress trace
+      var steps = Math.max(2, Math.floor(tp.progress * 160));
+      vctx.beginPath();
+      for (var s2 = 0; s2 <= steps; s2++) {
+        var pt2 = spec.sample(s2 / 160);
+        if (s2 === 0) vctx.moveTo(sx(pt2.V), sy(pt2.P));
+        else vctx.lineTo(sx(pt2.V), sy(pt2.P));
+      }
+      vctx.strokeStyle = tp.reverse ? (dark ? "#60a5fa" : "#1d4ed8") : (dark ? "#fb923c" : "#ea580c");
+      vctx.lineWidth = 3;
+      vctx.stroke();
+
+      // Corner markers 1..4
+      spec.corners.forEach(function (c, idx) {
+        vctx.fillStyle = dark ? "#e8eff8" : "#102033";
+        vctx.beginPath(); vctx.arc(sx(c.V), sy(c.P), 3.6, 0, Math.PI * 2); vctx.fill();
+        vctx.font = "700 10px 'JetBrains Mono', monospace";
+        vctx.textAlign = "left";
+        vctx.fillText(String(idx + 1), sx(c.V) + 5, sy(c.P) - 4);
+      });
+
+      // Center W_net label
+      var avgV = spec.corners.reduce(function (a, c) { return a + c.V; }, 0) / 4;
+      var avgP = spec.corners.reduce(function (a, c) { return a + c.P; }, 0) / 4;
+      vctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
+      vctx.font = "700 10.5px 'JetBrains Mono', monospace";
+      vctx.textAlign = "center";
+      vctx.fillText("W = " + fmt(spec.Wnet, 2) + " kJ", sx(avgV), sy(avgP) + 4);
+    } else {
+      // Single process reference isotherm (dashed) for Adiabatic & Diabatic
+      if (tp.proc === "adiabatic" || tp.proc === "diabatic") {
+        var T0 = tp.proc === "adiabatic" ? 540 : 480;
+        vctx.save();
+        vctx.setLineDash([4, 4]);
+        vctx.strokeStyle = dark ? "rgba(148,163,184,0.45)" : "rgba(71,85,105,0.4)";
+        vctx.lineWidth = 1.6;
+        vctx.beginPath();
+        for (var r = 0; r <= 60; r++) {
+          var rv = 12 + (r / 60) * 26;
+          var rp = N_MOL * R_ATM * T0 / rv;
+          if (r === 0) vctx.moveTo(sx(rv), sy(rp));
+          else vctx.lineTo(sx(rv), sy(rp));
+        }
+        vctx.stroke();
+        vctx.restore();
+      }
+
+      // Shaded work area under traced curve (0 -> progress)
+      if (tp.proc !== "isochoric" && tp.progress > 0.01) {
+        var first = evalSingle(tp.proc, 0);
+        vctx.beginPath();
+        vctx.moveTo(sx(first.V), sy(0));
+        var nSeg = 60;
+        for (var k = 0; k <= nSeg; k++) {
+          var ptS = evalSingle(tp.proc, (k / nSeg) * tp.progress);
+          vctx.lineTo(sx(ptS.V), sy(ptS.P));
+        }
+        vctx.lineTo(sx(cur.V), sy(0));
+        vctx.closePath();
+        vctx.fillStyle = dark ? "rgba(167,139,250,0.22)" : "rgba(109,40,217,0.16)";
+        vctx.fill();
+      }
+
+      // Full faint path
+      vctx.beginPath();
+      for (var k2 = 0; k2 <= 80; k2++) {
+        var ptF = evalSingle(tp.proc, k2 / 80);
+        if (k2 === 0) vctx.moveTo(sx(ptF.V), sy(ptF.P));
+        else vctx.lineTo(sx(ptF.V), sy(ptF.P));
+      }
+      vctx.strokeStyle = dark ? "rgba(148,163,184,0.32)" : "rgba(100,116,139,0.28)";
+      vctx.lineWidth = 2;
+      vctx.stroke();
+
+      // Active traced curve
+      vctx.beginPath();
+      for (var k3 = 0; k3 <= 60; k3++) {
+        var ptA = evalSingle(tp.proc, (k3 / 60) * tp.progress);
+        if (k3 === 0) vctx.moveTo(sx(ptA.V), sy(ptA.P));
+        else vctx.lineTo(sx(ptA.V), sy(ptA.P));
+      }
+      var lineCol = tp.proc === "adiabatic" ? (dark ? "#fbbf24" : "#d97706") : (tp.proc === "isobaric" ? (dark ? "#a78bfa" : "#6d28d9") : (tp.proc === "isochoric" ? "#e11d48" : (dark ? "#fb923c" : "#ea580c")));
+      vctx.strokeStyle = lineCol;
+      vctx.lineWidth = 3;
+      vctx.stroke();
+    }
+
+    // Axes
+    vctx.strokeStyle = dark ? "#64748b" : "#475569";
+    vctx.lineWidth = 1.6;
+    vctx.beginPath();
+    vctx.moveTo(padL, padT);
+    vctx.lineTo(padL, padT + gh);
+    vctx.lineTo(padL + gw, padT + gh);
+    vctx.stroke();
+
+    // Moving state marker dot
+    var mx = sx(cur.V), my = sy(cur.P);
+    vctx.fillStyle = dark ? "#fb923c" : "#ea580c";
+    vctx.beginPath(); vctx.arc(mx, my, 6.5, 0, Math.PI * 2); vctx.fill();
+    vctx.strokeStyle = dark ? "#0d1726" : "#fff";
+    vctx.lineWidth = 2.2;
+    vctx.stroke();
+
+    // Axis ticks & labels
+    var muted = dark ? "#94a3b8" : "#56677d";
+    vctx.fillStyle = muted;
+    vctx.font = "600 10px 'JetBrains Mono', monospace";
+    vctx.textAlign = "center";
+    for (var tx = 0; tx <= 4; tx++) {
+      var xv = (tx / 4) * maxV;
+      vctx.fillText(Math.round(xv), padL + (tx / 4) * gw, padT + gh + 14);
+    }
+    vctx.fillText("Volume V (L)", padL + gw / 2, vh - 10);
+
+    vctx.textAlign = "right";
+    for (var ty = 0; ty <= 4; ty++) {
+      var yv = (ty / 4) * maxP;
+      vctx.fillText(yv.toFixed(1), padL - 6, padT + gh - (ty / 4) * gh + 3);
+    }
+    vctx.save();
+    vctx.translate(14, padT + gh / 2);
+    vctx.rotate(-Math.PI / 2);
+    vctx.textAlign = "center";
+    vctx.fillText("Pressure P (atm)", 0, 0);
+    vctx.restore();
+  }
+
+  function updateTPUI(cur, spec) {
+    document.getElementById("tpCycleGroup").hidden = (tp.proc !== "cyclic");
+    document.getElementById("tpPolyGroup").hidden = (tp.proc !== "diabatic");
+    document.getElementById("tpStageBadge").textContent = cur.label;
+    document.getElementById("tpTempRead").textContent = Math.round(cur.T) + " K (" + Math.round(cur.T - 273.15) + " °C)";
+    document.getElementById("tpLivePV").textContent = "P = " + fmt(cur.P, 2) + " atm · V = " + fmt(cur.V, 1) + " L";
+    document.getElementById("tpScrubber").value = tp.progress.toFixed(3);
+    document.getElementById("tpPct").textContent = Math.round(tp.progress * 100) + "%";
+
+    var wallLabel = cur.wall === "insulated" ? "Insulated Wall (Q = 0)" : (cur.locked ? "Rigid Locked Cylinder" : (cur.weight ? "Movable Weighted Piston" : "Conducting Thermal Wall"));
+    document.getElementById("tpChamberHead").textContent = "Cylinder · " + wallLabel;
+    document.getElementById("tpWallNote").textContent = cur.wall === "insulated" ? "Zero heat crosses insulated wall" : (cur.locked ? "Volume locked so W = 0" : (cur.weight ? "Weight holds P constant" : "Heat flows freely with surroundings"));
+
+    var formulaMap = {
+      isothermal: "PV = const (T fixed)",
+      adiabatic: "PV^" + fmt(tp.gamma, 2) + " = const (Q = 0)",
+      diabatic: "PV^" + fmt(tp.polyK, 2) + " = const (Q ≠ 0)",
+      isobaric: "V / T = const (P fixed)",
+      isochoric: "P / T = const (V fixed)",
+      cyclic: spec ? spec.eq : "ΔU_cycle = 0"
+    };
+    document.getElementById("tpFormulaTag").textContent = formulaMap[tp.proc];
+    document.getElementById("tpPvFootLeft").textContent = tp.proc === "cyclic" ? "Shaded loop = Net work" : ((tp.proc === "adiabatic" || tp.proc === "diabatic") ? "Dashed = reference isotherm" : "Shaded area = Work W");
+
+    var eg = document.getElementById("tpEnergyGrid");
+    if (tp.proc === "cyclic" && spec) {
+      eg.innerHTML =
+        '<div class="tp-e-card tp-e-w"><span>Net Work (W_net)</span><strong>' + (spec.Wnet >= 0 ? "+" : "") + fmt(spec.Wnet, 2) + ' kJ</strong><small>' + (tp.reverse ? "Work done ON gas" : "Work done BY gas") + '</small></div>' +
+        '<div class="tp-e-card tp-e-q"><span>Heat Absorbed (Q_in)</span><strong>' + fmt(spec.Qin, 2) + ' kJ</strong><small>From hot reservoir</small></div>' +
+        '<div class="tp-e-card tp-e-u"><span>ΔU (Full Cycle)</span><strong>0.00 kJ</strong><small>Returns to start state</small></div>' +
+        '<div class="tp-e-card tp-e-law"><span>' + (tp.reverse ? "Direction" : 'Efficiency <span class="sym">η</span>') + '</span><strong>' + (tp.reverse ? "Refrigerator" : fmt(spec.eff, 1) + "%") + '</strong><small>' + spec.name + '</small></div>';
+    } else {
+      eg.innerHTML =
+        '<div class="tp-e-card tp-e-q"><span>Heat Flow (Q)</span><strong>' + (cur.Q >= 0 ? "+" : "") + fmt(cur.Q, 2) + ' kJ</strong><small>' + (cur.Q === 0 ? "No heat exchanged" : (cur.Q > 0 ? "Heat enters gas" : "Heat leaves gas")) + '</small></div>' +
+        '<div class="tp-e-card tp-e-w"><span>Work Done (W)</span><strong>' + (cur.W >= 0 ? "+" : "") + fmt(cur.W, 2) + ' kJ</strong><small>' + (cur.W === 0 ? "No volume change" : (cur.W > 0 ? "Expansion work" : "Compression work")) + '</small></div>' +
+        '<div class="tp-e-card tp-e-u"><span>Internal Energy (ΔU)</span><strong>' + (cur.dU >= 0 ? "+" : "") + fmt(cur.dU, 2) + ' kJ</strong><small>Tracks ΔT directly</small></div>' +
+        '<div class="tp-e-card tp-e-law"><span>First Law Check</span><strong>Q = ΔU + W</strong><small>' + fmt(cur.Q, 2) + " = " + fmt(cur.dU, 2) + " + " + fmt(cur.W, 2) + '</small></div>';
+    }
+
+    var notes = {
+      isothermal: "<strong>Isothermal (T constant):</strong> The cylinder sits on a thermal bath. Expanding slowly pulls heat <code>Q</code> in so temperature never drops — every joule of heat turns directly into work (<code>Q = W</code>, <code>ΔU = 0</code>).",
+      adiabatic: "<strong>Adiabatic (Q = 0, insulated):</strong> Thick insulation blocks all heat transfer. Notice how the solid curve drops <em>steeper</em> than the dashed isotherm — expansion work drains internal energy so the gas visibly cools!",
+      diabatic: "<strong>Diabatic (Q ≠ 0, heat exchanged):</strong> Unlike adiabatic walls, a <em>diabatic</em> boundary lets heat cross between gas and surroundings. Slide <code>k</code> to move smoothly between isothermal (<code>k = 1</code>) and adiabatic (<code>k = γ</code>).",
+      isobaric: "<strong>Isobaric (P constant):</strong> A constant weight rests on the piston. Heating expands the volume linearly while pressure holds steady, sweeping out a crisp rectangle of work <code>W = PΔV</code>.",
+      isochoric: "<strong>Isochoric (V constant):</strong> Steel pins lock the piston rigid. Zero volume change means zero work (<code>W = 0</code>), so all supplied heat raises internal energy and pressure (<code>Q = ΔU</code>).",
+      cyclic: "<strong>Cyclic / Circular Process:</strong> The gas returns to State 1 at the end of every loop, so <code>ΔU = 0</code> over a full cycle and the <strong>enclosed area</strong> equals net work <code>W_net = Q_net</code>. Flip Direction to compare a Heat Engine (CW) vs Refrigerator (CCW)!"
+    };
+    document.getElementById("tpExplain").innerHTML = notes[tp.proc];
+
+    document.querySelectorAll(".tp-pill").forEach(function (b) {
+      var act = b.dataset.tp === tp.proc;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    document.querySelectorAll("#tpCompareTable tbody tr").forEach(function (tr) {
+      tr.classList.toggle("is-active", tr.dataset.tp === tp.proc);
+    });
+  }
+
+  // Event bindings
+  document.querySelectorAll("[data-tp]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      tp.proc = el.dataset.tp;
+      tp.progress = 0;
+      tp.dir = 1;
+      var spec = tp.proc === "cyclic" ? getCycleSpec() : null;
+      var cur = spec ? spec.sample(tp.progress) : evalSingle(tp.proc, tp.progress);
+      updateTPUI(cur, spec);
+      drawTPPlot(cur, spec);
+    });
+  });
+
+  document.querySelectorAll("[data-cycle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tp.cycle = btn.dataset.cycle;
+      tp.progress = 0;
+      document.querySelectorAll("[data-cycle]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    });
+  });
+
+  document.getElementById("tpRevBtn").addEventListener("click", function () {
+    tp.reverse = !tp.reverse;
+    this.textContent = tp.reverse ? "Direction: Fridge (CCW)" : "Direction: Engine (CW)";
+    this.classList.toggle("active", tp.reverse);
+  });
+
+  document.getElementById("tpKSlider").addEventListener("input", function () {
+    tp.polyK = parseFloat(this.value) || 1.15;
+    document.getElementById("tpKVal").textContent = "k = " + fmt(tp.polyK, 2);
+  });
+
+  document.querySelectorAll("[data-gamma]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tp.gamma = parseFloat(btn.dataset.gamma);
+      tp.cvFactor = parseFloat(btn.dataset.cv);
+      document.querySelectorAll("[data-gamma]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    });
+  });
+
+  document.getElementById("tpPlayBtn").addEventListener("click", function () {
+    tp.playing = !tp.playing;
+    this.textContent = tp.playing ? "Pause" : "Play";
+    this.classList.toggle("active", tp.playing);
+  });
+
+  document.getElementById("tpRestartBtn").addEventListener("click", function () {
+    tp.progress = 0; tp.dir = 1;
+  });
+
+  document.getElementById("tpScrubber").addEventListener("input", function () {
+    tp.progress = parseFloat(this.value) || 0;
+    var spec = tp.proc === "cyclic" ? getCycleSpec() : null;
+    var cur = spec ? spec.sample(tp.progress) : evalSingle(tp.proc, tp.progress);
+    updateTPUI(cur, spec);
+    drawTPChamber(cur, spec ? spec.maxV : 44, performance.now());
+    drawTPPlot(cur, spec);
+  });
+
+  document.querySelectorAll("[data-speed]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tp.speed = parseFloat(btn.dataset.speed) || 1;
+      document.querySelectorAll("[data-speed]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    });
+  });
+
+  // Pause animation automatically when scrolled offscreen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      tp.inView = entries[0].isIntersecting;
+    }, { threshold: 0.05 }).observe(document.getElementById("thermo-studio"));
+  }
+
+  var lastTime = performance.now();
+  var lastUiUpdate = 0;
+  function tpLoop(now) {
+    var dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (tp.inView && !document.hidden) {
+      if (tp.playing) {
+        if (tp.proc === "cyclic") {
+          tp.progress = (tp.progress + dt * 0.14 * tp.speed) % 1;
+          tp.dir = 1;
+        } else {
+          tp.progress += tp.dir * dt * 0.24 * tp.speed;
+          if (tp.progress >= 1) { tp.progress = 1; tp.dir = -1; }
+          else if (tp.progress <= 0) { tp.progress = 0; tp.dir = 1; }
+        }
+      }
+
+      var spec = tp.proc === "cyclic" ? getCycleSpec() : null;
+      var cur = spec ? spec.sample(tp.progress) : evalSingle(tp.proc, tp.progress);
+
+      // Step particles smoothly scaled with sqrt(T)
+      if (tp.playing) {
+        var sp = Math.sqrt(cur.T / 300) * 0.55;
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.x += p.vx * sp * dt;
+          p.y += p.vy * sp * dt;
+          if (p.x < 0) { p.x = -p.x; p.vx = Math.abs(p.vx); }
+          if (p.x > 1) { p.x = 2 - p.x; p.vx = -Math.abs(p.vx); }
+          if (p.y < 0) { p.y = -p.y; p.vy = Math.abs(p.vy); }
+          if (p.y > 1) { p.y = 2 - p.y; p.vy = -Math.abs(p.vy); }
+        }
+      }
+
+      drawTPChamber(cur, spec ? spec.maxV : 44, now);
+      drawTPPlot(cur, spec);
+
+      if (now - lastUiUpdate > 85) {
+        lastUiUpdate = now;
+        updateTPUI(cur, spec);
+      }
+    }
+    requestAnimationFrame(tpLoop);
+  }
+
+  sizeTP();
+  var initCur = evalSingle(tp.proc, 0);
+  updateTPUI(initCur, null);
+  drawTPChamber(initCur, 44, performance.now());
+  drawTPPlot(initCur, null);
+  requestAnimationFrame(tpLoop);
 })();
 </script>
 <script src="lab-theme.js"></script>
