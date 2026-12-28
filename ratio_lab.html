@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://mathintphys.com/ratio_lab.html">
+<meta name="description" content="Explore ratios and proportions visually with interactive tile groups, tape bar models, scaling tables, share-a-total breakdowns, and live practice challenges.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR0SHJL6VJ');
+</script>
+<meta name="google-adsense-account" content="ca-pub-8974374653448358">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('mip.theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="lab-theme.css">
+<title>Ratio Studio — Interactive Math &amp; Physics Lab</title>
+<style>
+  /* Unique Mineral Teal + Terracotta + Ochre palette for Ratio Studio */
+  :root, :root[data-theme="light"] {
+    --r-a: #0f766e;
+    --r-a-soft: rgba(15, 118, 110, 0.12);
+    --r-b: #c2410c;
+    --r-b-soft: rgba(194, 65, 12, 0.12);
+    --r-c: #b45309;
+    --r-c-soft: rgba(180, 83, 9, 0.12);
+    --r-bg-tint: #f2f7f6;
+  }
+  :root[data-theme="dark"] {
+    --r-a: #2dd4bf;
+    --r-a-soft: rgba(45, 212, 191, 0.16);
+    --r-b: #fb923c;
+    --r-b-soft: rgba(251, 146, 60, 0.16);
+    --r-c: #facc15;
+    --r-c-soft: rgba(250, 204, 21, 0.16);
+    --r-bg-tint: #091316;
+  }
+  body { background: var(--r-bg-tint); }
+
+  .ratio-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 68px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ratio-head {
+    text-align: center;
+    padding: 34px 12px 22px;
+  }
+  .ratio-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--r-a);
+    background: var(--r-a-soft);
+    border: 1px solid color-mix(in srgb, var(--r-a) 24%, transparent);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .ratio-head h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .ratio-head h1 em { font-style: italic; color: var(--r-a); }
+  .ratio-head p {
+    margin: 0 auto;
+    max-width: 56ch;
+    color: var(--ink-2);
+    font-size: 15.5px;
+  }
+
+  /* Segmented view tabs */
+  .ratio-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+    margin: 0 auto 22px;
+  }
+  .ratio-tabs-wrap { display: flex; justify-content: center; }
+  .ratio-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .ratio-tab:hover { color: var(--ink); background: var(--bg-subtle); }
+  .ratio-tab.active {
+    background: var(--r-a);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  :root[data-theme="dark"] .ratio-tab.active { color: #071514; }
+
+  /* Two-column main workspace */
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .ratio-grid { grid-template-columns: 1fr; }
+  }
+
+  .r-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-md);
+  }
+  .r-card-accent {
+    box-shadow: inset 0 3px 0 0 var(--r-a), var(--shadow-md);
+  }
+  .r-section-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Controls */
+  .term-row {
+    margin-bottom: 14px;
+    padding: 12px 13px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .term-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .term-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .term-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .term-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .step-btn:hover { border-color: var(--r-a); color: var(--r-a); }
+  .term-num {
+    width: 52px;
+    text-align: center;
+    padding: 4px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .r-slider {
+    width: 100%;
+    cursor: pointer;
+    height: 6px;
+  }
+  .r-slider.a { accent-color: var(--r-a); }
+  .r-slider.b { accent-color: var(--r-b); }
+  .r-slider.c { accent-color: var(--r-c); }
+
+  .r-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 6px 0 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .r-mini-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .r-mini-btn:hover { border-color: var(--r-a); color: var(--r-a); }
+  .r-mini-btn.active {
+    background: var(--r-a-soft);
+    border-color: var(--r-a);
+    color: var(--r-a);
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .preset-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .preset-chip:hover { border-color: var(--r-a); color: var(--r-a); }
+
+  /* Readout hero strip inside stage */
+  .ratio-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .ratio-big {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ratio-big .va { color: var(--r-a); }
+  .ratio-big .vb { color: var(--r-b); }
+  .ratio-big .vc { color: var(--r-c); }
+  .ratio-big .colon { color: var(--ink-muted); font-weight: 400; }
+  .ratio-simp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+  @media (max-width: 560px) { .ratio-simp { align-items: flex-start; text-align: left; } }
+  .ratio-simp-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .ratio-simp-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ratio-gcd-note {
+    font-size: 12px;
+    color: var(--r-a);
+    font-weight: 500;
+  }
+
+  /* Tile Groups view */
+  .groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .group-box {
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    background: var(--bg);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .group-box:hover { border-color: var(--r-a); transform: translateY(-1px); }
+  .group-box-head {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+  .tile-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .tile {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: inline-block;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.16);
+    transition: transform 0.14s ease;
+  }
+  .tile:hover { transform: scale(1.18); }
+  .tile.ta { background: var(--r-a); }
+  .tile.tb { background: var(--r-b); }
+  .tile.tc { background: var(--r-c); }
+
+  /* Tape / Bar Model view */
+  .tape-stack { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+  .tape-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .tape-row-head span.mono { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .tape-bar-bg {
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+  }
+  .tape-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    transition: width 0.25s cubic-bezier(.22,.8,.28,1);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :root[data-theme="dark"] .tape-seg { color: #071514; }
+  .tape-seg.sa { background: var(--r-a); }
+  .tape-seg.sb { background: var(--r-b); }
+  .tape-seg.sc { background: var(--r-c); }
+  .tape-seg + .tape-seg { border-left: 2px solid var(--bg-elev); }
+
+  /* Scale & Table view */
+  .scale-bar-box {
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+  }
+  .scale-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .scale-table th, .scale-table td {
+    padding: 9px 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .scale-table th {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--bg);
+  }
+  .scale-table tr.is-active td {
+    background: var(--r-a-soft);
+    font-weight: 700;
+  }
+  .scale-table td.ca { color: var(--r-a); }
+  .scale-table td.cb { color: var(--r-b); }
+  .scale-table td.cc { color: var(--r-c); }
+
+  /* Share Total view */
+  .share-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .share-input-row label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .share-input-row input[type="number"] {
+    width: 120px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .share-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .share-card {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .share-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+  .share-card .s-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .share-card .s-eq {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+
+  /* Blend swatch */
+  .blend-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .blend-swatch {
+    width: 64px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+    transition: background-color 0.25s ease;
+  }
+
+  /* Stat cards strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .stat-mini {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .stat-mini span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .stat-mini strong {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* Quiz panel */
+  .quiz-card {
+    margin-top: 18px;
+  }
+  .quiz-q {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .quiz-opt {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .quiz-opt:hover { border-color: var(--r-a); background: var(--r-a-soft); }
+  .quiz-opt.correct { background: rgba(15, 118, 110, 0.18); border-color: var(--r-a); color: var(--r-a); }
+  .quiz-opt.wrong { background: rgba(190, 18, 60, 0.12); border-color: var(--danger); color: var(--danger); }
+  .quiz-fb {
+    min-height: 20px;
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  .r-view { display: none; }
+  .r-view.active { display: block; }
+  .r-explain {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .r-explain code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-subtle);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+  .ratio-done-btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ratio-done-btn.is-done {
+    background: var(--r-a-soft);
+    border-color: transparent;
+    color: var(--r-a);
+  }
+  .ratio-mark {
+    background: linear-gradient(135deg, var(--r-a), var(--r-b)) !important;
+    color: #fff !important;
+  }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Primary">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark ratio-mark" aria-hidden="true">:</span>
+      <span class="brand-text">Ratio <span>Studio</span></span>
+    </a>
+    <div class="nav-links" id="primaryNav">
+      <a href="index.html">Home</a>
+      <a href="tools.html">All Tools</a>
+      <a href="learn.html">Learn</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="ratio-done-btn" data-mark-done aria-pressed="false">Mark Done</button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">&#9790;</button>
+      <button type="button" class="mip-progress-nav-btn" data-progress-open>Progress <span class="mip-prog-count"></span></button>
+      <button type="button" class="nav-menu-btn" aria-label="Toggle menu" aria-controls="primaryNav" aria-expanded="false">&#9776;</button>
+    </div>
+  </div>
+</nav>
+
+<main class="ratio-shell">
+  <header class="ratio-head">
+    <span class="ratio-kicker">Proportional Reasoning &middot; Visual Lab</span>
+    <h1>Ratio &amp; <em>Proportion</em></h1>
+    <p>See ratios as grouped tiles, tape bars, scaling tables, and shared totals &mdash; adjust any part and watch the simplest form update live.</p>
+  </header>
+
+  <div class="ratio-tabs-wrap">
+    <div class="ratio-tabs" role="tablist" aria-label="Ratio visualizers">
+      <button type="button" class="ratio-tab active" data-tab="groups" role="tab" aria-selected="true">Groups &amp; Tiles</button>
+      <button type="button" class="ratio-tab" data-tab="bars" role="tab" aria-selected="false">Tape / Bar Model</button>
+      <button type="button" class="ratio-tab" data-tab="scale" role="tab" aria-selected="false">Scale &amp; Table</button>
+      <button type="button" class="ratio-tab" data-tab="share" role="tab" aria-selected="false">Share a Total</button>
+    </div>
+  </div>
+
+  <div class="ratio-grid">
+    <!-- Left Controls Card -->
+    <aside class="r-card r-card-accent">
+      <div class="r-section-label">
+        <span>Ratio Parts</span>
+        <button type="button" class="r-mini-btn" id="toggleThirdBtn">+ Add Part C</button>
+      </div>
+
+      <div class="term-row">
+        <div class="term-top">
+          <span class="term-name"><span class="term-dot" style="background:var(--r-a)"></span>Part A</span>
+          <span class="term-step">
+            <button type="button" class="step-btn" data-step="a" data-delta="-1" aria-label="Decrease A">&minus;</button>
+            <input type="number" class="term-num" id="numA" min="1" max="40" value="6">
+            <button type="button" class="step-btn" data-step="a" data-delta="1" aria-label="Increase A">+</button>
+          </span>
+        </div>
+        <input type="range" class="r-slider a" id="rangeA" min="1" max="24" value="6">
+      </div>
+
+      <div class="term-row">
+        <div class="term-top">
+          <span class="term-name"><span class="term-dot" style="background:var(--r-b)"></span>Part B</span>
+          <span class="term-step">
+            <button type="button" class="step-btn" data-step="b" data-delta="-1" aria-label="Decrease B">&minus;</button>
+            <input type="number" class="term-num" id="numB" min="1" max="40" value="9">
+            <button type="button" class="step-btn" data-step="b" data-delta="1" aria-label="Increase B">+</button>
+          </span>
+        </div>
+        <input type="range" class="r-slider b" id="rangeB" min="1" max="24" value="9">
+      </div>
+
+      <div class="term-row" id="termCRow" hidden>
+        <div class="term-top">
+          <span class="term-name"><span class="term-dot" style="background:var(--r-c)"></span>Part C</span>
+          <span class="term-step">
+            <button type="button" class="step-btn" data-step="c" data-delta="-1" aria-label="Decrease C">&minus;</button>
+            <input type="number" class="term-num" id="numC" min="1" max="40" value="3">
+            <button type="button" class="step-btn" data-step="c" data-delta="1" aria-label="Increase C">+</button>
+          </span>
+        </div>
+        <input type="range" class="r-slider c" id="rangeC" min="1" max="24" value="3">
+      </div>
+
+      <div class="r-toggle-row">
+        <span>Quick action</span>
+        <button type="button" class="r-mini-btn" id="simplifyBtn">Simplify (&divide; GCD)</button>
+      </div>
+
+      <div class="r-section-label" style="margin-top:14px;"><span>Real-World Presets</span></div>
+      <div class="presets">
+        <button type="button" class="preset-chip" data-preset="2,3">Paint 2:3</button>
+        <button type="button" class="preset-chip" data-preset="1,4">Lemonade 1:4</button>
+        <button type="button" class="preset-chip" data-preset="6,9">Simplify 6:9</button>
+        <button type="button" class="preset-chip" data-preset="16,9">Screen 16:9</button>
+        <button type="button" class="preset-chip" data-preset="2,3,5">Mix 2:3:5</button>
+        <button type="button" class="preset-chip" data-preset="5,8">Golden 5:8</button>
+      </div>
+
+      <div class="blend-strip">
+        <div>
+          <strong style="display:block;color:var(--ink);">Color Blend Preview</strong>
+          <span id="blendLabel">40% Teal &middot; 60% Terracotta</span>
+        </div>
+        <div class="blend-swatch" id="blendSwatch"></div>
+      </div>
+    </aside>
+
+    <!-- Right Interactive Visual Stage -->
+    <div>
+      <section class="r-card">
+        <div class="ratio-banner">
+          <div class="ratio-big" id="ratioBig">
+            <span class="va">6</span><span class="colon">:</span><span class="vb">9</span>
+          </div>
+          <div class="ratio-simp">
+            <span class="ratio-simp-label">Simplest Form</span>
+            <span class="ratio-simp-val" id="ratioSimp">2 : 3</span>
+            <span class="ratio-gcd-note" id="gcdNote">Divided by GCD = 3 (3 equal groups)</span>
+          </div>
+        </div>
+
+        <!-- View 1: Groups & Tiles -->
+        <div class="r-view active" id="view-groups">
+          <div class="groups-grid" id="groupsGrid"></div>
+          <p class="r-explain" id="groupsExplain"></p>
+        </div>
+
+        <!-- View 2: Tape / Bar Model -->
+        <div class="r-view" id="view-bars">
+          <div class="tape-stack" id="tapeStack"></div>
+          <p class="r-explain" id="barsExplain"></p>
+        </div>
+
+        <!-- View 3: Scale & Table -->
+        <div class="r-view" id="view-scale">
+          <div class="scale-bar-box">
+            <div class="r-section-label">
+              <span>Scale Multiplier (k)</span>
+              <strong id="scaleKVal" style="color:var(--r-a);font-size:13px;">&times; 2</strong>
+            </div>
+            <input type="range" class="r-slider a" id="scaleSlider" min="0.5" max="6" step="0.5" value="2">
+            <p class="r-explain" id="scaleReadout" style="margin-top:8px;"></p>
+          </div>
+          <table class="scale-table" id="scaleTable"></table>
+        </div>
+
+        <!-- View 4: Share a Total -->
+        <div class="r-view" id="view-share">
+          <div class="share-input-row">
+            <label for="shareTotal">Total to Share</label>
+            <input type="number" id="shareTotal" min="1" max="100000" value="120">
+            <button type="button" class="r-mini-btn" data-total="60">60</button>
+            <button type="button" class="r-mini-btn" data-total="100">100</button>
+            <button type="button" class="r-mini-btn" data-total="120">120</button>
+            <button type="button" class="r-mini-btn" data-total="240">240</button>
+          </div>
+          <div class="tape-bar-bg" id="shareBar"></div>
+          <div class="share-cards" id="shareCards"></div>
+          <p class="r-explain" id="shareExplain"></p>
+        </div>
+
+        <div class="stat-strip" id="statStrip"></div>
+      </section>
+
+      <!-- Live Practice Check -->
+      <section class="r-card quiz-card">
+        <div class="r-section-label">
+          <span>Quick Practice Check</span>
+          <span id="quizScore">Score: 0 / 0</span>
+        </div>
+        <p class="quiz-q" id="quizQ"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <p class="quiz-fb" id="quizFb"></p>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button type="button" class="r-mini-btn" id="nextQuizBtn">Next Question &rarr;</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-nav">
+      <a href="index.html">Home</a>
+      <a href="tools.html">All Tools</a>
+      <a href="learn.html">Learn</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy-policy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="disclaimer.html">Disclaimer</a>
+    </div>
+    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Free visual simulations saved right in your browser.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var state = { a: 6, b: 9, c: 3, useC: false, k: 2, total: 120, tab: "groups" };
+
+  var numA = document.getElementById("numA");
+  var numB = document.getElementById("numB");
+  var numC = document.getElementById("numC");
+  var rangeA = document.getElementById("rangeA");
+  var rangeB = document.getElementById("rangeB");
+  var rangeC = document.getElementById("rangeC");
+  var termCRow = document.getElementById("termCRow");
+  var toggleThirdBtn = document.getElementById("toggleThirdBtn");
+  var scaleSlider = document.getElementById("scaleSlider");
+  var shareTotal = document.getElementById("shareTotal");
+
+  function gcd2(x, y) {
+    x = Math.abs(Math.round(x));
+    y = Math.abs(Math.round(y));
+    while (y) { var t = y; y = x % y; x = t; }
+    return x || 1;
+  }
+  function gcdAll(arr) {
+    return arr.reduce(function (acc, n) { return gcd2(acc, n); });
+  }
+  function fmt(n) {
+    return Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toString();
+  }
+  function clamp(v, lo, hi) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return lo;
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function parts() {
+    return state.useC ? [state.a, state.b, state.c] : [state.a, state.b];
+  }
+
+  function render() {
+    var ps = parts();
+    var sum = ps.reduce(function (s, x) { return s + x; }, 0);
+    var g = gcdAll(ps);
+    var simp = ps.map(function (x) { return x / g; });
+
+    numA.value = state.a; rangeA.value = Math.min(24, state.a);
+    numB.value = state.b; rangeB.value = Math.min(24, state.b);
+    numC.value = state.c; rangeC.value = Math.min(24, state.c);
+    termCRow.hidden = !state.useC;
+    toggleThirdBtn.textContent = state.useC ? "Remove Part C" : "+ Add Part C";
+    toggleThirdBtn.classList.toggle("active", state.useC);
+
+    // Banner
+    var bigHtml = '<span class="va">' + state.a + '</span><span class="colon">:</span><span class="vb">' + state.b + '</span>';
+    if (state.useC) bigHtml += '<span class="colon">:</span><span class="vc">' + state.c + '</span>';
+    document.getElementById("ratioBig").innerHTML = bigHtml;
+    document.getElementById("ratioSimp").textContent = simp.join(" : ");
+    document.getElementById("gcdNote").textContent = g === 1
+      ? "Already in simplest form (GCD = 1)"
+      : "Divided by GCD = " + g + " (" + g + " equal groups)";
+
+    // Color blend preview (weighted average of Teal #0f766e, Terracotta #c2410c, Ochre #d97706)
+    var ca = [15, 118, 110], cb = [194, 65, 12], cc = [217, 119, 6];
+    var wa = state.a / sum, wb = state.b / sum, wc = state.useC ? state.c / sum : 0;
+    var r = Math.round(ca[0]*wa + cb[0]*wb + cc[0]*wc);
+    var gr = Math.round(ca[1]*wa + cb[1]*wb + cc[1]*wc);
+    var bl = Math.round(ca[2]*wa + cb[2]*wb + cc[2]*wc);
+    document.getElementById("blendSwatch").style.background = "rgb(" + r + "," + gr + "," + bl + ")";
+    var bLabel = Math.round(wa*100) + "% A \u00B7 " + Math.round(wb*100) + "% B";
+    if (state.useC) bLabel += " \u00B7 " + Math.round(wc*100) + "% C";
+    document.getElementById("blendLabel").textContent = bLabel;
+
+    // View 1: Groups & Tiles
+    var groupsGrid = document.getElementById("groupsGrid");
+    var maxShowGroups = Math.min(g, 8);
+    var groupsHtml = "";
+    for (var gi = 1; gi <= maxShowGroups; gi++) {
+      var tiles = "";
+      var classes = ["ta", "tb", "tc"];
+      simp.forEach(function (cnt, idx) {
+        var cap = Math.min(cnt, 20);
+        for (var k = 0; k < cap; k++) {
+          tiles += '<span class="tile ' + classes[idx] + '" title="Part ' + ["A","B","C"][idx] + '"></span>';
+        }
+        if (cnt > 20) tiles += '<span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-muted)">+' + (cnt - 20) + '</span>';
+      });
+      groupsHtml += '<div class="group-box"><div class="group-box-head">Group ' + gi + ' (' + simp.join(":") + ')</div><div class="tile-cluster">' + tiles + '</div></div>';
+    }
+    if (g > 8) {
+      groupsHtml += '<div class="group-box" style="display:flex;align-items:center;justify-content:center;color:var(--ink-muted);font-family:var(--font-mono);font-size:12px;">+ ' + (g - 8) + ' more identical groups</div>';
+    }
+    groupsGrid.innerHTML = groupsHtml;
+    document.getElementById("groupsExplain").innerHTML =
+      "Every group holds the exact same mini-ratio <code>" + simp.join(" : ") + "</code>. Putting <code>" + g + "</code> identical groups together gives <code>" + ps.join(" : ") + "</code> &mdash; total <code>" + sum + "</code> tiles.";
+
+    // View 2: Tape / Bar Model
+    var pA = (state.a / sum) * 100;
+    var pB = (state.b / sum) * 100;
+    var pC = state.useC ? (state.c / sum) * 100 : 0;
+    var tapeHtml =
+      '<div><div class="tape-row-head"><span>Whole (Part-to-Whole)</span><span class="mono">' + sum + ' parts = 100%</span></div>' +
+      '<div class="tape-bar-bg">' +
+        '<div class="tape-seg sa" style="width:' + pA + '%">' + (pA >= 11 ? "A: " + Math.round(pA) + "%" : "") + '</div>' +
+        '<div class="tape-seg sb" style="width:' + pB + '%">' + (pB >= 11 ? "B: " + Math.round(pB) + "%" : "") + '</div>' +
+        (state.useC ? '<div class="tape-seg sc" style="width:' + pC + '%">' + (pC >= 11 ? "C: " + Math.round(pC) + "%" : "") + '</div>' : '') +
+      '</div></div>' +
+      '<div><div class="tape-row-head"><span>Part A vs Whole</span><span class="mono">' + state.a + '/' + sum + ' = ' + fmt(pA) + '%</span></div>' +
+      '<div class="tape-bar-bg"><div class="tape-seg sa" style="width:' + pA + '%">' + state.a + '</div></div></div>' +
+      '<div><div class="tape-row-head"><span>Part B vs Whole</span><span class="mono">' + state.b + '/' + sum + ' = ' + fmt(pB) + '%</span></div>' +
+      '<div class="tape-bar-bg"><div class="tape-seg sb" style="width:' + pB + '%">' + state.b + '</div></div></div>' +
+      (state.useC ? '<div><div class="tape-row-head"><span>Part C vs Whole</span><span class="mono">' + state.c + '/' + sum + ' = ' + fmt(pC) + '%</span></div>' +
+      '<div class="tape-bar-bg"><div class="tape-seg sc" style="width:' + pC + '%">' + state.c + '</div></div></div>' : '');
+    document.getElementById("tapeStack").innerHTML = tapeHtml;
+    document.getElementById("barsExplain").innerHTML =
+      "Notice the difference between <strong>part-to-part</strong> (<code>A : B = " + state.a + " : " + state.b + "</code>) and <strong>part-to-whole</strong> (<code>A / Total = " + state.a + " / " + sum + "</code>).";
+
+    // View 3: Scale & Table
+    var k = state.k;
+    document.getElementById("scaleKVal").textContent = "\u00D7 " + fmt(k);
+    var scaled = ps.map(function (x) { return fmt(x * k); });
+    document.getElementById("scaleReadout").innerHTML =
+      "Multiplying every term of <code>" + ps.join(" : ") + "</code> by <code>" + fmt(k) + "</code> keeps the ratio equivalent: <code>" + scaled.join(" : ") + "</code> (total <code>" + fmt(sum * k) + "</code>).";
+
+    var tbl = "<thead><tr><th>Scale</th><th>Part A</th><th>Part B</th>" + (state.useC ? "<th>Part C</th>" : "") + "<th>Total</th></tr></thead><tbody>";
+    [1, 2, 3, 4, 5, 6].forEach(function (m) {
+      tbl += '<tr class="' + (Math.abs(m - k) < 0.01 ? "is-active" : "") + '">' +
+        "<td>&times;" + m + "</td>" +
+        '<td class="ca">' + (simp[0] * m) + "</td>" +
+        '<td class="cb">' + (simp[1] * m) + "</td>" +
+        (state.useC ? '<td class="cc">' + (simp[2] * m) + "</td>" : "") +
+        "<td>" + (simp.reduce(function (s,x){return s+x;}, 0) * m) + "</td></tr>";
+    });
+    tbl += "</tbody>";
+    document.getElementById("scaleTable").innerHTML = tbl;
+
+    // View 4: Share a Total
+    var totalVal = Math.max(1, Number(state.total) || 120);
+    var unit = totalVal / sum;
+    var sBar =
+      '<div class="tape-seg sa" style="width:' + pA + '%">' + (pA >= 12 ? fmt(state.a * unit) : "") + '</div>' +
+      '<div class="tape-seg sb" style="width:' + pB + '%">' + (pB >= 12 ? fmt(state.b * unit) : "") + '</div>' +
+      (state.useC ? '<div class="tape-seg sc" style="width:' + pC + '%">' + (pC >= 12 ? fmt(state.c * unit) : "") + '</div>' : '');
+    document.getElementById("shareBar").innerHTML = sBar;
+
+    var colors = ["var(--r-a)", "var(--r-b)", "var(--r-c)"];
+    var names = ["Part A", "Part B", "Part C"];
+    document.getElementById("shareCards").innerHTML = ps.map(function (v, idx) {
+      return '<div class="share-card"><span class="s-lbl">' + names[idx] + ' (' + v + ' parts)</span>' +
+        '<strong style="color:' + colors[idx] + '">' + fmt(v * unit) + '</strong>' +
+        '<div class="s-eq">' + v + ' &times; ' + fmt(unit) + '</div></div>';
+    }).join("");
+    document.getElementById("shareExplain").innerHTML =
+      "Step 1: Total parts = <code>" + ps.join(" + ") + " = " + sum + "</code>. &nbsp;Step 2: 1 part = <code>" + fmt(totalVal) + " &divide; " + sum + " = " + fmt(unit) + "</code>. &nbsp;Step 3: Multiply each ratio term by <code>" + fmt(unit) + "</code>.";
+
+    // Bottom stat strip
+    document.getElementById("statStrip").innerHTML =
+      '<div class="stat-mini"><span>Total Parts</span><strong>' + sum + '</strong></div>' +
+      '<div class="stat-mini"><span>A / B</span><strong>' + fmt(state.a / state.b) + '</strong></div>' +
+      '<div class="stat-mini"><span>A % of Total</span><strong>' + fmt(pA) + '%</strong></div>' +
+      '<div class="stat-mini"><span>B % of Total</span><strong>' + fmt(pB) + '%</strong></div>';
+  }
+
+  // Event wiring
+  function bindTerm(key, numEl, rangeEl) {
+    numEl.addEventListener("input", function () { state[key] = clamp(numEl.value, 1, 40); render(); });
+    rangeEl.addEventListener("input", function () { state[key] = clamp(rangeEl.value, 1, 40); render(); });
+  }
+  bindTerm("a", numA, rangeA);
+  bindTerm("b", numB, rangeB);
+  bindTerm("c", numC, rangeC);
+
+  document.querySelectorAll(".step-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var k = btn.dataset.step;
+      state[k] = clamp(state[k] + parseInt(btn.dataset.delta, 10), 1, 40);
+      render();
+    });
+  });
+
+  toggleThirdBtn.addEventListener("click", function () {
+    state.useC = !state.useC;
+    render();
+  });
+
+  document.getElementById("simplifyBtn").addEventListener("click", function () {
+    var ps = parts();
+    var g = gcdAll(ps);
+    state.a = Math.round(state.a / g);
+    state.b = Math.round(state.b / g);
+    if (state.useC) state.c = Math.round(state.c / g);
+    render();
+  });
+
+  document.querySelectorAll(".preset-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var nums = chip.dataset.preset.split(",").map(Number);
+      state.a = nums[0];
+      state.b = nums[1];
+      if (nums.length === 3) { state.useC = true; state.c = nums[2]; }
+      else { state.useC = false; }
+      render();
+    });
+  });
+
+  scaleSlider.addEventListener("input", function () {
+    state.k = parseFloat(scaleSlider.value) || 1;
+    render();
+  });
+
+  shareTotal.addEventListener("input", function () {
+    state.total = Math.max(1, parseFloat(shareTotal.value) || 1);
+    render();
+  });
+  document.querySelectorAll("[data-total]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.total = parseInt(btn.dataset.total, 10);
+      shareTotal.value = state.total;
+      render();
+    });
+  });
+
+  // View tabs
+  document.querySelectorAll(".ratio-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.tab = tab.dataset.tab;
+      document.querySelectorAll(".ratio-tab").forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".r-view").forEach(function (v) {
+        v.classList.toggle("active", v.id === "view-" + state.tab);
+      });
+    });
+  });
+
+  // Quick practice generator
+  var correctCount = 0, totalCount = 0, currentAns = null, lockedQ = false;
+  function randInt(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+
+  function newQuestion() {
+    lockedQ = false;
+    document.getElementById("quizFb").textContent = "";
+    var kind = randInt(1, 3);
+    var qText = "", correct = "", opts = [];
+
+    if (kind === 1) {
+      // Simplify
+      var x = randInt(1, 5), y = randInt(2, 6);
+      var g0 = gcd2(x, y); x /= g0; y /= g0;
+      if (x === y) y++;
+      var m = randInt(2, 5);
+      qText = "Simplify the ratio " + (x*m) + " : " + (y*m) + " to its lowest form.";
+      correct = x + " : " + y;
+      opts = [correct, (x+1) + " : " + y, x + " : " + (y+1), (x*m) + " : " + y];
+    } else if (kind === 2) {
+      // Share total
+      var p1 = randInt(1, 4), p2 = randInt(1, 5);
+      if (p1 === p2) p2++;
+      var unit = randInt(3, 12);
+      var tot = (p1 + p2) * unit;
+      qText = "Share " + tot + " in the ratio " + p1 + " : " + p2 + ". What is the FIRST share?";
+      correct = String(p1 * unit);
+      opts = [correct, String(p2 * unit), String(unit), String(Math.round(tot / 2))];
+    } else {
+      // Equivalent ratio missing number
+      var a1 = randInt(2, 5), b1 = randInt(2, 7);
+      if (a1 === b1) b1++;
+      var mult = randInt(2, 6);
+      qText = "If " + a1 + " : " + b1 + " = " + (a1 * mult) + " : ?, what is the missing number?";
+      correct = String(b1 * mult);
+      opts = [correct, String(b1 + mult), String(a1 * mult), String(b1 * (mult + 1))];
+    }
+
+    // Deduplicate & pad options
+    var uniq = [];
+    opts.forEach(function (o) { if (uniq.indexOf(o) === -1) uniq.push(o); });
+    while (uniq.length < 4) uniq.push(String(randInt(2, 40)));
+    uniq.sort(function () { return Math.random() - 0.5; });
+
+    currentAns = correct;
+    document.getElementById("quizQ").textContent = qText;
+    document.getElementById("quizOpts").innerHTML = uniq.map(function (o) {
+      return '<button type="button" class="quiz-opt" data-opt="' + o + '">' + o + '</button>';
+    }).join("");
+    document.querySelectorAll(".quiz-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (lockedQ) return;
+        lockedQ = true;
+        totalCount++;
+        var ok = btn.dataset.opt === currentAns;
+        if (ok) correctCount++;
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (!ok) {
+          document.querySelectorAll(".quiz-opt").forEach(function (b) {
+            if (b.dataset.opt === currentAns) b.classList.add("correct");
+          });
+        }
+        document.getElementById("quizFb").textContent = ok
+          ? "Spot on! Keep going."
+          : "Not quite — the correct answer is " + currentAns + ".";
+        document.getElementById("quizScore").textContent = "Score: " + correctCount + " / " + totalCount;
+      });
+    });
+  }
+
+  document.getElementById("nextQuizBtn").addEventListener("click", newQuestion);
+
+  render();
+  newQuestion();
+})();
+</script>
+<script src="lab-theme.js"></script>
+</body>
+</html>
