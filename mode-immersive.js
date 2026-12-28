@@ -1,17 +1,59 @@
 /* ==========================================================================
    Interactive Math Lab — Full-Viewport 3D Immersive HUD Controller
-   Moves .controls AND every tool-specific *StageControls slider panel into
-   one sleek translucent frosted-glass drawer (#mipHudDrawer) preserving 100%
-   of DOM IDs, inline toggles, and event listeners.
-   Auto-opens on desktop when a page has active sliders so they're never hidden.
+   Shows ONLY the controls actually relevant to the current tool/file:
+   - Hides the redundant Operation dropdown (#modeSelect) on standalone mode_*.html pages
+   - Hides #genBtn ("Generate Groups") and generic #ctrlNote on live/slider modes
+     that have no inputs inside .controls
+   - Renames #genBtn accurately per mode when it IS needed
+   - Strips "tap a person for details" on non-people modes
+   - Docks all active *StageControls slider panels into #mipHudDrawer
    ========================================================================== */
 (function () {
+  var GEN_LABELS = {
+    add: "Generate Groups",
+    subtract: "Generate Groups",
+    multiply: "Generate Groups",
+    divide: "Generate Groups",
+    hcf: "Generate Groups",
+    lcm: "Generate Groups",
+    factors: "Generate Factor Groups",
+    multiples: "Generate Multiples",
+    fraction: "Build Fraction",
+    fracmul: "Build Fractions",
+    fracdiv: "Build Fractions",
+    percentage: "Show Percentage",
+    placevalue: "Build Place Value",
+    natline: "Update Number Line",
+    wholeline: "Update Number Line",
+    intline: "Update Number Line",
+    perimeter: "Build Shape",
+    area: "Build Shape",
+    volume: "Build 3D Solid",
+    net: "Build 3D Net",
+    unitconv: "Convert Units"
+  };
+
+  var PEOPLE_MODES = {
+    add: 1, subtract: 1, multiply: 1, divide: 1,
+    hcf: 1, lcm: 1, factors: 1, multiples: 1, percentage: 1
+  };
+
+  function isStandaloneModePage() {
+    return /\/mode_[^/]+\.html$/i.test(window.location.pathname || "");
+  }
+
   function init() {
     var stage = document.getElementById("popStage");
     var controls = document.querySelector(".controls");
     if (!stage || !controls) return;
 
-    // 1. Build unified HUD drawer and dock .controls + all *StageControls inside it
+    var modeSelect = document.getElementById("modeSelect");
+    var modeGroup = modeSelect ? modeSelect.closest(".ctrl-group") : null;
+    var genBtn = document.getElementById("genBtn");
+    var ctrlNote = document.getElementById("ctrlNote");
+    var standalone = isStandaloneModePage();
+
+    // Build unified frosted-glass drawer
     var drawer = document.getElementById("mipHudDrawer");
     if (!drawer) {
       drawer = document.createElement("aside");
@@ -24,16 +66,15 @@
     var stageCtrlPanels = Array.prototype.slice.call(
       document.querySelectorAll(".angle-stage-controls, #triLabStageControls")
     );
-
-    // Move real DOM nodes (keeps all event listeners & JS references intact!)
-    // Put active sliders/stage controls FIRST so they're front-and-center at the top of the drawer!
-    if (stageCtrlPanels.length) {
-      stageCtrlPanels.forEach(function (el) {
-        if (el.parentNode !== drawer) drawer.appendChild(el);
-      });
-    }
+    stageCtrlPanels.forEach(function (el) {
+      if (el.parentNode !== drawer) drawer.appendChild(el);
+    });
     if (controls.parentNode !== drawer) {
       drawer.appendChild(controls);
+    }
+
+    function currentMode() {
+      return modeSelect ? String(modeSelect.value || "").trim() : "";
     }
 
     function hasVisibleSliders() {
@@ -46,6 +87,69 @@
         }
       }
       return false;
+    }
+
+    // Dynamically inspect whether .controls has ANY real visible input group
+    // besides the Operation dropdown, Generate button, and note.
+    function hasRelevantControlInputs() {
+      var children = controls.children;
+      for (var i = 0; i < children.length; i++) {
+        var ch = children[i];
+        if (ch === modeGroup || ch === genBtn || ch === ctrlNote) continue;
+        var cs = window.getComputedStyle(ch);
+        if (cs.display !== "none" && cs.visibility !== "hidden") {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function applyRelevance() {
+      var mode = currentMode();
+      var hasStage = hasVisibleSliders();
+      var hasInputs = hasRelevantControlInputs();
+
+      // 1. Hide redundant Operation dropdown on standalone mode_*.html pages
+      if (modeGroup) {
+        modeGroup.style.display = standalone ? "none" : "";
+      }
+
+      // 2. Show #genBtn ONLY when the mode actually needs it, with the right label
+      var genLabel = GEN_LABELS[mode];
+      var showGen = Boolean(hasInputs || genLabel);
+      if (mode && !(mode in GEN_LABELS) && hasStage) {
+        showGen = false;
+      }
+      if (genBtn) {
+        genBtn.style.display = showGen ? "" : "none";
+        if (genLabel) genBtn.textContent = genLabel;
+      }
+
+      // 3. Hide redundant generic ctrlNote when the mode already has its own stage panel
+      //    and no control inputs inside .controls
+      if (ctrlNote) {
+        ctrlNote.style.display = (hasStage && !hasInputs && !showGen) ? "none" : "";
+      }
+
+      // 4. Hide the entire .controls block on standalone pages when nothing inside it is relevant
+      var showControlsBlock = !standalone || hasInputs || showGen;
+      controls.style.display = showControlsBlock ? "" : "none";
+
+      // Divider only when BOTH a stage slider panel AND relevant .controls are shown
+      drawer.classList.toggle("mip-has-both", hasStage && showControlsBlock);
+
+      // 5. Clean up stale "tap a person for details" orbit hint on non-people modes
+      var hintEl = stage.querySelector(".stage-hint, .hint");
+      if (hintEl) {
+        if (!hintEl.dataset.mipOrigHint) hintEl.dataset.mipOrigHint = hintEl.textContent;
+        if (mode && !PEOPLE_MODES[mode]) {
+          hintEl.textContent = hintEl.dataset.mipOrigHint
+            .replace(/\s*[·•\-]\s*tap a person for details/i, "")
+            .trim();
+        } else {
+          hintEl.textContent = hintEl.dataset.mipOrigHint;
+        }
+      }
     }
 
     function syncImmersive() {
@@ -73,7 +177,6 @@
     var kickerTxt = kickerEl ? kickerEl.textContent : "Math Lab";
     var nameTxt = nameEl ? nameEl.textContent : document.title.replace(/\s*—.*$/, "");
 
-    // Build minimal floating top-left title badge
     if (!document.getElementById("mipHudTitle")) {
       var badge = document.createElement("div");
       badge.id = "mipHudTitle";
@@ -87,7 +190,6 @@
       document.body.appendChild(badge);
     }
 
-    // Build minimal floating top-right HUD action strip
     if (!document.getElementById("mipHudActions")) {
       var bar = document.createElement("div");
       bar.id = "mipHudActions";
@@ -95,7 +197,7 @@
       bar.innerHTML =
         '<button type="button" class="u-hud-pill u-hud-primary" id="mipControlsToggle" aria-expanded="false" aria-controls="mipHudDrawer">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>' +
-          "<span>Sliders</span>" +
+          "<span>Controls</span>" +
         "</button>" +
         '<a href="index.html" class="u-hud-pill u-hud-link-desktop" title="Back to Lab Home">&larr; Lab</a>' +
         '<a href="tools.html" class="u-hud-pill u-hud-link-desktop" title="Browse all tools">Tools</a>' +
@@ -135,7 +237,6 @@
       }
     });
 
-    var genBtn = document.getElementById("genBtn");
     if (genBtn) {
       genBtn.addEventListener("click", function () {
         if (window.innerWidth <= 820) {
@@ -144,9 +245,20 @@
       });
     }
 
-    // Watch mode switches so full-lab & locked modes update cleanly
+    // Re-evaluate relevance when mode changes (especially for full-lab.html)
+    if (modeSelect) {
+      modeSelect.addEventListener("change", function () {
+        setTimeout(function () {
+          applyRelevance();
+          syncImmersive();
+          syncActionsRow();
+        }, 60);
+      });
+    }
+
     var obs = new MutationObserver(function () {
       syncImmersive();
+      applyRelevance();
       if (!document.body.classList.contains("mip-controls-open")) {
         var span = toggleBtn && toggleBtn.querySelector("span");
         if (span) span.textContent = getClosedLabel();
@@ -157,7 +269,6 @@
       obs.observe(el, { attributes: true, attributeFilter: ["style", "class"] });
     });
 
-    // Hide empty or all-disabled .actions-row pill (e.g. non-arithmetic modes like Clock)
     function syncActionsRow() {
       var ar = document.querySelector(".actions-row");
       if (!ar) return;
@@ -172,12 +283,15 @@
     }
 
     syncImmersive();
+    applyRelevance();
     syncActionsRow();
     setInterval(syncActionsRow, 800);
 
-    // Wait one tick after lockMode() dispatches its change event, then auto-open
-    // the translucent drawer on desktop when the page has interactive sliders!
+    // Wait one tick after lockMode() dispatches change, then apply exact relevance
+    // and auto-open drawer on desktop when the tool has live sliders!
     setTimeout(function () {
+      applyRelevance();
+      syncActionsRow();
       if (window.innerWidth >= 900 && hasVisibleSliders()) {
         setOpen(true);
       } else {

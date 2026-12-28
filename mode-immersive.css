@@ -285,8 +285,12 @@ body.mip-immersive .mip-hud-drawer #triLabStageControls {
 }
 body.mip-immersive .mip-hud-drawer .angle-stage-controls,
 body.mip-immersive .mip-hud-drawer #triLabStageControls {
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+body.mip-immersive .mip-hud-drawer.mip-has-both .controls {
   padding-top: 12px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Crisp readable labels, readouts & full-width sliders inside drawer */
