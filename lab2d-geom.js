@@ -70,85 +70,168 @@
     }
   });
 
-  /* 2. TRIGONOMETRY — UNIT CIRCLE + LIVE WAVE */
+  /* 2. TRIGONOMETRY — UNIT CIRCLE (ALL 6 LENGTHS) + LIVE WAVE */
   L.register('trig', {
     continuous: true,
     liveInfo: true,
+    autoPlay: false,
+    pauseOnPreset: true,
+    resetElapsedOnEdit: true,
     controls: [
       { id: 'deg', label: 'Angle (θ)', type: 'range', min: 0, max: 360, step: 1, value: 45, unit: '°' },
-      { id: 'wave', label: 'Show Graph', type: 'seg', value: 'sin', options: [{ v: 'sin', label: 'sin θ' }, { v: 'cos', label: 'cos θ' }, { v: 'tan', label: 'tan θ' }] }
+      { id: 'wave', label: 'Show Graph', type: 'seg', value: 'sin', options: [{ v: 'sin', label: 'sin θ' }, { v: 'cos', label: 'cos θ' }, { v: 'tan', label: 'tan θ' }] },
+      { id: 'segs', label: 'Show Lengths', type: 'seg', value: 'all', options: [{ v: 'all', label: 'All 6' }, { v: 'sc', label: 'sin/cos' }, { v: 'ts', label: 'tan/sec' }, { v: 'cc', label: 'cot/csc' }] }
     ],
     presets: [
-      { label: '30°', values: { deg: 30, wave: 'sin' } },
-      { label: '45°', values: { deg: 45, wave: 'sin' } },
-      { label: '60°', values: { deg: 60, wave: 'cos' } },
-      { label: '120°', values: { deg: 120, wave: 'sin' } }
+      { label: '30°', values: { deg: 30, wave: 'sin', segs: 'all' } },
+      { label: '45°', values: { deg: 45, wave: 'sin', segs: 'all' } },
+      { label: '60°', values: { deg: 60, wave: 'cos', segs: 'ts' } },
+      { label: '120°', values: { deg: 120, wave: 'sin', segs: 'all' } }
     ],
     info: function (s, _, el) {
-      var cur = (s.deg + el * 28) % 360;
+      var cur = (s.deg + el * 22) % 360;
       var rad = cur * Math.PI / 180;
-      var si = Math.sin(rad), co = Math.cos(rad), ta = Math.abs(co) < 0.03 ? NaN : si / co;
+      var si = Math.sin(rad), co = Math.cos(rad);
+      var ta = Math.abs(co) < 0.04 ? NaN : si / co;
+      var se = Math.abs(co) < 0.04 ? NaN : 1 / co;
+      var cs = Math.abs(si) < 0.04 ? NaN : 1 / si;
+      var ct = Math.abs(si) < 0.04 ? NaN : co / si;
+      var f = function (v) { return isNaN(v) ? '∞' : D.fmt(v, 2); };
       return {
-        formula: 'θ = ' + Math.round(cur) + '°  |  sin = ' + D.fmt(si, 2) + '  ·  cos = ' + D.fmt(co, 2) + '  ·  tan = ' + (isNaN(ta) ? '∞' : D.fmt(ta, 2)),
-        sub: 'Live unit circle projecting directly onto the scrolling trig wave',
-        stats: [['sin θ', D.fmt(si, 3)], ['cos θ', D.fmt(co, 3)], ['tan θ', isNaN(ta) ? 'undef' : D.fmt(ta, 3)], ['csc/sec', (Math.abs(si) < 0.05 ? '∞' : D.fmt(1 / si, 2)) + ' / ' + (Math.abs(co) < 0.05 ? '∞' : D.fmt(1 / co, 2))]],
+        formula: 'θ = ' + Math.round(cur) + '°  |  sin=' + f(si) + ' · cos=' + f(co) + ' · tan=' + f(ta) + ' · cot=' + f(ct) + ' · sec=' + f(se) + ' · csc=' + f(cs),
+        sub: 'Live geometric lengths of all 6 trig functions on a unit circle (r = 1)',
+        stats: [
+          ['sin θ', f(si)],
+          ['cos θ', f(co)],
+          ['tan θ', f(ta)],
+          ['cot θ', f(ct)],
+          ['sec θ', f(se)],
+          ['csc θ', f(cs)]
+        ],
         steps: [
-          'The point on the unit circle has coordinates <code>(cos θ, sin θ)</code>.',
-          'Vertical segment = <code>sin θ</code>; horizontal segment = <code>cos θ</code>.',
-          '<code>sec = 1/cos</code>, <code>csc = 1/sin</code>, <code>cot = cos/sin</code>.'
+          '<strong>sin θ</strong> = vertical leg from x-axis to P; <strong>cos θ</strong> = horizontal leg from origin to P.',
+          'Draw the tangent line at P to meet the axes: x-axis intercept T gives <strong>tan θ</strong> (PT) and <strong>sec θ</strong> (OT).',
+          'y-axis intercept C gives <strong>cot θ</strong> (PC) and <strong>csc θ</strong> (OC). Hit <strong>▶ Play</strong> to animate or click any preset!'
         ]
       };
     },
     draw: function (ctx, w, h, s, _, el, pal, D) {
       D.dotGrid(ctx, w, h, 24, pal.grid);
-      var cur = (s.deg + el * 28) % 360;
+      var cur = (s.deg + el * 22) % 360;
       var rad = cur * Math.PI / 180;
-      var r = Math.min(w * 0.21, h * 0.34, 112);
-      var cx = r + 42, cy = h / 2;
+      var si = Math.sin(rad), co = Math.cos(rad);
+      var r = Math.min(w * 0.175, h * 0.28, 96);
+      var cx = Math.max(r + 82, w * 0.27), cy = h * 0.53;
+
+      var showSC = s.segs === 'all' || s.segs === 'sc';
+      var showTS = s.segs === 'all' || s.segs === 'ts';
+      var showCC = s.segs === 'all' || s.segs === 'cc';
+
+      var safe = function (v) { return Math.abs(v) > 0.08; };
+      var tanVal = safe(co) ? si / co : NaN;
+      var secVal = safe(co) ? 1 / co : NaN;
+      var cotVal = safe(si) ? co / si : NaN;
+      var cscVal = safe(si) ? 1 / si : NaN;
 
       // Unit circle axes & circle
       ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(cx - r - 18, cy); ctx.lineTo(w - 24, cy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx, cy - r - 22); ctx.lineTo(cx, cy + r + 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r - 64, cy); ctx.lineTo(cx + r + 76, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - r - 60); ctx.lineTo(cx, cy + r + 60); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.8; ctx.stroke();
 
-      var px = cx + Math.cos(rad) * r, py = cy - Math.sin(rad) * r;
-      // Projections
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.strokeStyle = pal.accent2; ctx.lineWidth = 3; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.strokeStyle = pal.rose; ctx.lineWidth = 3; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.6; ctx.stroke();
-      D.dot(ctx, px, py, 6.5, pal.amber, pal.card, 2);
+      var px = cx + co * r, py = cy - si * r;
+
+      // Angle arc
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, -rad, 0, false);
+      ctx.strokeStyle = D.alpha(pal.amber, 0.85); ctx.lineWidth = 2; ctx.stroke();
+      D.text(ctx, Math.round(cur) + '°', cx + Math.cos(rad / 2) * 34, cy - Math.sin(rad / 2) * 34, pal.amber, '700 10px "JetBrains Mono", monospace');
+
+      // Radius (length = 1)
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.4; ctx.stroke();
+
+      // 1) sin & cos segments
+      if (showSC) {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.strokeStyle = pal.accent2; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.strokeStyle = pal.rose; ctx.lineWidth = 3.2; ctx.stroke();
+        var cosOff = Math.abs(co) < 0.3 ? (co >= 0 ? 30 : -30) : 0;
+        D.pillLabel(ctx, 'cos=' + D.fmt(co, 2), (cx + px) / 2 + cosOff, cy + (si >= 0 ? 18 : -18), D.alpha(pal.accent2, 0.16), pal.accent2);
+        D.pillLabel(ctx, 'sin=' + D.fmt(si, 2), px + (co >= 0 ? 40 : -40), (cy + py) / 2, D.alpha(pal.rose, 0.16), pal.rose);
+      }
+
+      // 2) tan & sec segments via tangent line to x-axis intercept T(sec θ, 0)
+      if (showTS && !isNaN(secVal) && Math.abs(secVal) <= 2.35) {
+        var tx = cx + secVal * r, ty = cy;
+        var secY = cy + (si >= 0 ? 36 : -36);
+        ctx.beginPath(); ctx.moveTo(cx, secY); ctx.lineTo(tx, secY);
+        ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, secY); ctx.moveTo(tx, cy); ctx.lineTo(tx, secY);
+        ctx.strokeStyle = D.alpha('#7c3aed', 0.45); ctx.lineWidth = 1.2; ctx.stroke();
+        D.pillLabel(ctx, 'sec=' + D.fmt(secVal, 2), (cx + tx) / 2, secY + (si >= 0 ? 15 : -15), D.alpha('#7c3aed', 0.15), '#7c3aed');
+
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty);
+        ctx.strokeStyle = pal.amber; ctx.lineWidth = 3.0; ctx.stroke();
+        D.dot(ctx, tx, ty, 4.5, pal.amber, pal.card, 1.5);
+        D.pillLabel(ctx, 'tan=' + D.fmt(tanVal, 2), (px + tx) / 2 + (co >= 0 ? 36 : -36), (py + ty) / 2 - (si >= 0 ? 12 : -12), D.alpha(pal.amber, 0.18), pal.amber);
+      } else if (showTS) {
+        D.pillLabel(ctx, 'tan/sec → ∞', cx, cy + r + 38, D.alpha('#7c3aed', 0.15), '#7c3aed');
+      }
+
+      // 3) cot & csc segments via tangent line to y-axis intercept C(0, csc θ)
+      if (showCC && !isNaN(cscVal) && Math.abs(cscVal) <= 2.35) {
+        var cyInt = cy - cscVal * r, cxInt = cx;
+        var cscX = cx + (co >= 0 ? -42 : 42);
+        ctx.beginPath(); ctx.moveTo(cscX, cy); ctx.lineTo(cscX, cyInt);
+        ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cscX, cy); ctx.moveTo(cx, cyInt); ctx.lineTo(cscX, cyInt);
+        ctx.strokeStyle = D.alpha('#0f766e', 0.45); ctx.lineWidth = 1.2; ctx.stroke();
+        D.pillLabel(ctx, 'csc=' + D.fmt(cscVal, 2), cscX + (co >= 0 ? -36 : 36), (cy + cyInt) / 2, D.alpha('#0f766e', 0.16), '#0f766e');
+
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cxInt, cyInt);
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3.0; ctx.stroke();
+        D.dot(ctx, cxInt, cyInt, 4.5, '#0284c7', pal.card, 1.5);
+        D.pillLabel(ctx, 'cot=' + D.fmt(cotVal, 2), (px + cxInt) / 2 + (co >= 0 ? 12 : -12), (py + cyInt) / 2 + (si >= 0 ? -20 : 20), D.alpha('#0284c7', 0.16), '#0284c7');
+      } else if (showCC) {
+        D.pillLabel(ctx, 'cot/csc → ∞', cx - r - 24, cy - 26, D.alpha('#0f766e', 0.16), '#0f766e');
+      }
+
+      D.dot(ctx, px, py, 6.2, pal.amber, pal.card, 2);
 
       // Wave graph on right
-      var gx = cx + r + 36, gw = Math.max(120, w - gx - 24);
-      ctx.strokeStyle = pal.border; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(gx, cy - r); ctx.lineTo(gx, cy + r); ctx.stroke();
-      ctx.beginPath();
-      var started = false;
-      for (var i = 0; i <= 140; i++) {
-        var u = i / 140;
-        var a = u * Math.PI * 2;
-        var yVal = s.wave === 'sin' ? Math.sin(a) : (s.wave === 'cos' ? Math.cos(a) : Math.tan(a));
-        if (s.wave === 'tan' && Math.abs(yVal) > 2.8) { started = false; continue; }
-        var wx = gx + u * gw, wy = cy - D.clamp(yVal, -2.5, 2.5) * r * (s.wave === 'tan' ? 0.38 : 1);
-        if (!started) { ctx.moveTo(wx, wy); started = true; } else ctx.lineTo(wx, wy);
-      }
-      ctx.strokeStyle = s.wave === 'sin' ? pal.rose : (s.wave === 'cos' ? pal.accent2 : pal.amber);
-      ctx.lineWidth = 2.6; ctx.stroke();
+      var gx = cx + r + 88, gw = Math.max(96, w - gx - 20);
+      if (gw >= 96) {
+        ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(gx + gw, cy); ctx.stroke();
+        ctx.strokeStyle = pal.border; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(gx, cy - r); ctx.lineTo(gx, cy + r); ctx.stroke();
+        ctx.beginPath();
+        var started = false;
+        for (var i = 0; i <= 140; i++) {
+          var u = i / 140;
+          var a = u * Math.PI * 2;
+          var yVal = s.wave === 'sin' ? Math.sin(a) : (s.wave === 'cos' ? Math.cos(a) : Math.tan(a));
+          if (s.wave === 'tan' && Math.abs(yVal) > 2.8) { started = false; continue; }
+          var wx = gx + u * gw, wy = cy - D.clamp(yVal, -2.5, 2.5) * r * (s.wave === 'tan' ? 0.38 : 1);
+          if (!started) { ctx.moveTo(wx, wy); started = true; } else ctx.lineTo(wx, wy);
+        }
+        ctx.strokeStyle = s.wave === 'sin' ? pal.rose : (s.wave === 'cos' ? pal.accent2 : pal.amber);
+        ctx.lineWidth = 2.6; ctx.stroke();
 
-      var markU = (cur % 360) / 360;
-      var myVal = s.wave === 'sin' ? Math.sin(rad) : (s.wave === 'cos' ? Math.cos(rad) : D.clamp(Math.tan(rad), -2.5, 2.5));
-      var mx = gx + markU * gw, my = cy - myVal * r * (s.wave === 'tan' ? 0.38 : 1);
-      if (s.wave === 'sin') {
-        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = D.alpha(pal.rose, 0.5); ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(mx, my); ctx.stroke(); ctx.restore();
+        var markU = (cur % 360) / 360;
+        var myVal = s.wave === 'sin' ? si : (s.wave === 'cos' ? co : D.clamp(isNaN(tanVal) ? 2.5 : tanVal, -2.5, 2.5));
+        var mx = gx + markU * gw, my = cy - myVal * r * (s.wave === 'tan' ? 0.38 : 1);
+        if (s.wave === 'sin') {
+          ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = D.alpha(pal.rose, 0.45); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(mx, my); ctx.stroke(); ctx.restore();
+        }
+        D.dot(ctx, mx, my, 5.8, pal.amber, pal.card, 2);
+        D.text(ctx, s.wave + ' θ', gx + gw - 20, cy - r - 12, pal.muted, '700 11.5px "JetBrains Mono", monospace');
       }
-      D.dot(ctx, mx, my, 6, pal.amber, pal.card, 2);
-      D.text(ctx, s.wave + ' θ', gx + gw - 20, cy - r - 12, pal.muted, '700 12px "JetBrains Mono", monospace');
-      var cosOff = Math.abs(Math.cos(rad)) < 0.3 ? (Math.cos(rad) >= 0 ? 22 : -22) : 0;
-      D.pillLabel(ctx, 'cos', (cx + px) / 2 + cosOff, cy + (Math.sin(rad) >= 0 ? 18 : -18), D.alpha(pal.accent2, 0.14), pal.accent2);
-      D.pillLabel(ctx, 'sin', px + (Math.cos(rad) >= 0 ? 24 : -24), (cy + py) / 2, D.alpha(pal.rose, 0.14), pal.rose);
+
+      // Live legend bar pinned cleanly at top-left showing all 6 numerical lengths
+      var fStr = function (v) { return isNaN(v) ? '∞' : D.fmt(v, 2); };
+      D.pillLabel(ctx, 'r=1  sin=' + fStr(si) + '  cos=' + fStr(co) + '  tan=' + fStr(tanVal) + '  cot=' + fStr(cotVal) + '  sec=' + fStr(secVal) + '  csc=' + fStr(cscVal), w / 2, 22, D.alpha(pal.card, 0.92), pal.ink, D.alpha(pal.border, 0.8));
     }
   });
 

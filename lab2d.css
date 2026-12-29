@@ -435,7 +435,7 @@ body.lab2d-body {
 /* Readout stat row */
 .lab2d-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
   gap: 9px;
 }
 

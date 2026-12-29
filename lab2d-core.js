@@ -334,6 +334,7 @@
               state[c.id] = nv;
               if (valEls[c.id]) valEls[c.id].textContent = formatVal(c, nv);
               if (typeof def.onChange === 'function') def.onChange(state, c.id);
+              if (def.resetElapsedOnEdit) elapsed = 0;
               if (!continuous && !playing && c.scrubOnEdit !== false) animT = 1;
               updateReadoutUI();
               drawFrame();
@@ -359,8 +360,9 @@
             Object.keys(p.values).forEach(function (k) {
               setControlValue(k, p.values[k], false);
             });
+            elapsed = 0;
             if (!continuous) animT = 0;
-            playing = true;
+            playing = def.pauseOnPreset ? false : true;
             syncPlayBtn();
             updateReadoutUI();
             drawFrame();
