@@ -6,7 +6,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="canonical" href="https://mathintphys.com/mode_area.html">
-<meta name="description" content="Measure rectangles, triangles, and circles visually on a live unit square grid.">
+<meta name="description" content="Explore Area visually by tiling 6 shapes (Square, Rectangle, Triangle, Hexagon, Circle, Irregular L-Shape) with 1x1, 2x2, or custom rational m x n blocks.">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
 <script>
@@ -18,7 +18,7 @@
 <meta name="google-adsense-account" content="ca-pub-8974374653448358">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('mip.theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <link rel="stylesheet" href="lab-theme.css">
 <link rel="stylesheet" href="lab2d.css">
@@ -32,10 +32,47 @@
   }
   :root[data-theme="dark"] {
     --lab-accent: #34d399;
-    --lab-accent-2: #f59e0b;
+    --lab-accent-2: #fbbf24;
     --lab-accent-soft: color-mix(in srgb, #34d399 16%, transparent);
     --lab-bg-tint: #081611;
   }
+  .ar-select, .ar-num {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .ar-num { font-family: var(--font-mono); font-weight: 600; }
+  .ar-dims-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ar-dims-grid[hidden] { display: none; }
+  .ar-mini-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .ar-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .ar-check input { width: 15px; height: 15px; accent-color: var(--lab-accent-2); cursor: pointer; }
+  .ar-note { font-size: 11.5px; color: var(--ink-muted); margin: 0; line-height: 1.45; }
 </style>
 </head>
 <body class="lab2d-body">
@@ -64,23 +101,90 @@
 
 <main class="lab2d-shell">
   <header class="lab2d-head">
-    <span class="lab2d-kicker">Measurement · 2D Lab</span>
+    <span class="lab2d-kicker">Measurement · Block Tiling Lab</span>
     <h1>Area</h1>
-    <p>Measure rectangles, triangles, and circles visually on a live unit square grid.</p>
+    <p>Fill all 6 shapes — including irregular L-shapes — with animated 1×1, 2×2, or custom rational (m×n) tile blocks and watch exact shoelace area vs whole &amp; partial tiles.</p>
   </header>
 
-  <section class="lab2d-layout" aria-label="Interactive 2D simulation">
-    <aside class="lab2d-card lab2d-controls" id="labControls"></aside>
+  <section class="lab2d-layout" aria-label="Interactive area block tiling lab">
+    <aside class="lab2d-card lab2d-controls">
+      <h2 class="lab2d-section-label"><span>Controls</span><span>Full Shapes</span></h2>
+
+      <div class="lab2d-field">
+        <label for="arShape">Shape</label>
+        <select id="arShape" class="ar-select">
+          <option value="square">Square (standard)</option>
+          <option value="rectangle" selected>Rectangle (standard)</option>
+          <option value="triangle">Equilateral Triangle</option>
+          <option value="hexagon">Regular Hexagon</option>
+          <option value="circle">Circle (curved)</option>
+          <option value="irregular">Irregular L-Shape (non-standard)</option>
+        </select>
+      </div>
+
+      <div class="lab2d-field" id="arDimAWrap">
+        <div class="lab2d-field-top"><label id="arDimALabel" for="arDimA">Length</label><span class="lab2d-val" id="arDimAVal">8</span></div>
+        <input type="range" id="arDimA" min="2" max="14" step="0.5" value="8">
+      </div>
+
+      <div class="lab2d-field" id="arDimBWrap">
+        <div class="lab2d-field-top"><label id="arDimBLabel" for="arDimB">Width</label><span class="lab2d-val" id="arDimBVal">5</span></div>
+        <input type="range" id="arDimB" min="2" max="12" step="0.5" value="5">
+      </div>
+
+      <div class="lab2d-field" id="arNotchWrap" hidden>
+        <div class="ar-dims-grid">
+          <div>
+            <span class="ar-mini-label">Notch Width</span>
+            <input type="number" id="arNotchW" class="ar-num" min="1" max="10" step="0.5" value="3">
+          </div>
+          <div>
+            <span class="ar-mini-label">Notch Height</span>
+            <input type="number" id="arNotchH" class="ar-num" min="1" max="10" step="0.5" value="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="lab2d-field">
+        <label for="arFitPreset">Tile / Block Size</label>
+        <select id="arFitPreset" class="ar-select">
+          <option value="1x1">1 × 1 unit square</option>
+          <option value="2x2">2 × 2 block</option>
+          <option value="custom">Custom (m × n)</option>
+        </select>
+      </div>
+
+      <div class="ar-dims-grid" id="arCustomDims" hidden>
+        <div>
+          <span class="ar-mini-label">Tile Width (m)</span>
+          <input type="number" id="arTileM" class="ar-num" min="0.1" max="20" step="0.05" value="1">
+        </div>
+        <div>
+          <span class="ar-mini-label">Tile Height (n)</span>
+          <input type="number" id="arTileN" class="ar-num" min="0.1" max="20" step="0.05" value="1">
+        </div>
+      </div>
+      <p class="ar-note">m and n can be rational (e.g. 0.5, 1.25, 1.5) — tiles don’t have to be whole squares.</p>
+
+      <label class="ar-check">
+        <input type="checkbox" id="arRemoveBorder" checked>
+        <span>Remove Border When Filled</span>
+      </label>
+
+      <div class="lab2d-transport">
+        <button type="button" class="lab2d-btn lab2d-btn-primary" id="arFillBtn">↻ Fill Tiles</button>
+        <button type="button" class="lab2d-btn" id="arResetBtn">↺ Reset</button>
+      </div>
+    </aside>
 
     <div class="lab2d-card lab2d-stage-card">
       <div class="lab2d-formula-bar">
-        <div class="lab2d-formula-main" id="formulaMain">—</div>
-        <div class="lab2d-formula-sub" id="formulaSub"></div>
+        <div class="lab2d-formula-main" id="formulaMain">Area = 40 unit²</div>
+        <div class="lab2d-formula-sub" id="formulaSub">Rectangle tiled by 1×1 blocks</div>
       </div>
 
       <div class="lab2d-canvas-wrap">
-        <canvas id="labCanvas" aria-label="Area interactive 2D animation"></canvas>
-        <div class="lab2d-canvas-hint" id="canvasHint" hidden></div>
+        <canvas id="arCanvas" aria-label="Area block tiling visualizer"></canvas>
       </div>
 
       <div class="lab2d-stats" id="labStats"></div>
@@ -106,13 +210,270 @@
       <a href="terms.html">Terms</a>
       <a href="disclaimer.html">Disclaimer</a>
     </div>
-    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Instant 2D simulations saved right in your browser.</p>
+    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Instant 2D block tiling lab saved right in your browser.</p>
   </div>
 </footer>
 
 <script src="lab-theme.js"></script>
-<script src="lab2d-core.js"></script>
-<script src="lab2d-geom.js"></script>
-<script>Lab2D.boot("area");</script>
+<script>
+(function () {
+  var shapeEl = document.getElementById('arShape');
+  var dimAWrap = document.getElementById('arDimAWrap');
+  var dimALabel = document.getElementById('arDimALabel');
+  var dimA = document.getElementById('arDimA');
+  var dimAVal = document.getElementById('arDimAVal');
+  var dimBWrap = document.getElementById('arDimBWrap');
+  var dimBLabel = document.getElementById('arDimBLabel');
+  var dimB = document.getElementById('arDimB');
+  var dimBVal = document.getElementById('arDimBVal');
+  var notchWrap = document.getElementById('arNotchWrap');
+  var notchW = document.getElementById('arNotchW');
+  var notchH = document.getElementById('arNotchH');
+  var presetEl = document.getElementById('arFitPreset');
+  var customDims = document.getElementById('arCustomDims');
+  var tileMEl = document.getElementById('arTileM');
+  var tileNEl = document.getElementById('arTileN');
+  var rmBorder = document.getElementById('arRemoveBorder');
+  var fillBtn = document.getElementById('arFillBtn');
+  var resetBtn = document.getElementById('arResetBtn');
+  var formulaMain = document.getElementById('formulaMain');
+  var formulaSub = document.getElementById('formulaSub');
+  var statsEl = document.getElementById('labStats');
+  var stepsEl = document.getElementById('labSteps');
+  var canvas = document.getElementById('arCanvas');
+  var ctx = canvas.getContext('2d');
+
+  var animT = 0, lastTs = 0, width = 640, height = 400;
+
+  function getTileSize() {
+    var p = presetEl.value;
+    if (p === '1x1') return { tw: 1, th: 1 };
+    if (p === '2x2') return { tw: 2, th: 2 };
+    var m = parseFloat(tileMEl.value), n = parseFloat(tileNEl.value);
+    return {
+      tw: (isFinite(m) && m > 0) ? Math.min(20, m) : 1,
+      th: (isFinite(n) && n > 0) ? Math.min(20, n) : 1
+    };
+  }
+
+  function getVerts() {
+    var sh = shapeEl.value;
+    var a = parseFloat(dimA.value), b = parseFloat(dimB.value);
+    if (sh === 'square') return [{x:0,y:0},{x:a,y:0},{x:a,y:a},{x:0,y:a}];
+    if (sh === 'rectangle') return [{x:0,y:0},{x:a,y:0},{x:a,y:b},{x:0,y:b}];
+    if (sh === 'triangle') {
+      var h = a * Math.sqrt(3) / 2;
+      return [{x:0,y:h},{x:a,y:h},{x:a/2,y:0}];
+    }
+    if (sh === 'hexagon') {
+      var vs = [];
+      for (var i = 0; i < 6; i++) {
+        var ang = -Math.PI / 2 + i * (Math.PI / 3);
+        vs.push({ x: a + a * Math.cos(ang), y: a + a * Math.sin(ang) });
+      }
+      return vs;
+    }
+    if (sh === 'circle') {
+      var cs = [], N = 48;
+      for (var j = 0; j < N; j++) {
+        var ca = (j / N) * Math.PI * 2;
+        cs.push({ x: a + a * Math.cos(ca), y: a + a * Math.sin(ca) });
+      }
+      return cs;
+    }
+    // Irregular L-shape
+    var W = a, H = b;
+    var nw = Math.max(0.5, Math.min(parseFloat(notchW.value) || 2, W - 0.5));
+    var nh = Math.max(0.5, Math.min(parseFloat(notchH.value) || 2, H - 0.5));
+    return [{x:0,y:0},{x:W-nw,y:0},{x:W-nw,y:nh},{x:W,y:nh},{x:W,y:H},{x:0,y:H}];
+  }
+
+  function shoelace(vs) {
+    var s = 0;
+    for (var i = 0; i < vs.length; i++) {
+      var p1 = vs[i], p2 = vs[(i + 1) % vs.length];
+      s += p1.x * p2.y - p2.x * p1.y;
+    }
+    return Math.abs(s) / 2;
+  }
+
+  function insidePoly(px, py, vs) {
+    var inside = false;
+    for (var i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+      var xi = vs[i].x, yi = vs[i].y, xj = vs[j].x, yj = vs[j].y;
+      var inter = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-12) + xi);
+      if (inter) inside = !inside;
+    }
+    return inside;
+  }
+
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  function syncLabels() {
+    var sh = shapeEl.value;
+    dimBWrap.hidden = !(sh === 'rectangle' || sh === 'irregular');
+    notchWrap.hidden = sh !== 'irregular';
+    customDims.hidden = presetEl.value !== 'custom';
+    if (sh === 'square') dimALabel.textContent = 'Side Length';
+    else if (sh === 'rectangle') { dimALabel.textContent = 'Length'; dimBLabel.textContent = 'Width'; }
+    else if (sh === 'triangle') dimALabel.textContent = 'Side Length';
+    else if (sh === 'hexagon') dimALabel.textContent = 'Radius / Side';
+    else if (sh === 'circle') dimALabel.textContent = 'Radius (r)';
+    else { dimALabel.textContent = 'Outer Width'; dimBLabel.textContent = 'Outer Height'; }
+    dimAVal.textContent = dimA.value;
+    dimBVal.textContent = dimB.value;
+    updateReadout();
+  }
+
+  function updateReadout() {
+    var vs = getVerts();
+    var area = shoelace(vs);
+    var ts = getTileSize();
+    var tileArea = ts.tw * ts.th;
+    var tileCount = area / tileArea;
+    var sh = shapeEl.value;
+    var labelMap = { square:'Square', rectangle:'Rectangle', triangle:'Equilateral Triangle', hexagon:'Regular Hexagon', circle:'Circle', irregular:'Irregular L-Shape' };
+    formulaMain.textContent = 'Area = ' + fmt(area) + ' unit²  ≈  ' + fmt(tileCount) + ' tiles';
+    formulaSub.textContent = labelMap[sh] + ' filled with ' + fmt(ts.tw) + ' × ' + fmt(ts.th) + ' blocks';
+
+    // Compute whole vs partial tile counts
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    vs.forEach(function (v) { minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y); });
+    var whole = 0, partial = 0;
+    for (var y = minY; y < maxY - 1e-6; y += ts.th) {
+      for (var x = minX; x < maxX - 1e-6; x += ts.tw) {
+        var c0 = insidePoly(x + 0.01, y + 0.01, vs);
+        var c1 = insidePoly(x + ts.tw - 0.01, y + 0.01, vs);
+        var c2 = insidePoly(x + ts.tw - 0.01, y + ts.th - 0.01, vs);
+        var c3 = insidePoly(x + 0.01, y + ts.th - 0.01, vs);
+        var hits = (c0 ? 1 : 0) + (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+        if (hits === 4) whole++;
+        else if (hits > 0 || insidePoly(x + ts.tw / 2, y + ts.th / 2, vs)) partial++;
+      }
+    }
+
+    statsEl.innerHTML = [
+      ['Exact Area', fmt(area) + ' u²'],
+      ['Tile Area', fmt(tileArea) + ' u²'],
+      ['Exact Tiles', fmt(tileCount)],
+      ['Whole / Partial', whole + ' / ' + partial]
+    ].map(function (st) {
+      return '<div class="lab2d-stat"><div class="lab2d-stat-k">' + st[0] + '</div><div class="lab2d-stat-v">' + st[1] + '</div></div>';
+    }).join('');
+
+    stepsEl.innerHTML = [
+      'Shape boundary is drawn using its exact vertices (total shoelace area = <code>' + fmt(area) + ' unit²</code>).',
+      'Each block measures <code>' + fmt(ts.tw) + ' × ' + fmt(ts.th) + ' = ' + fmt(tileArea) + ' unit²</code>.',
+      'Dividing shape area by block area gives <code>' + fmt(area) + ' ÷ ' + fmt(tileArea) + ' = ' + fmt(tileCount) + '</code> blocks (' + whole + ' full inside, ' + partial + ' cut along the edge).'
+    ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+
+  function draw() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = dark ? '#0b1420' : '#f8fbf9';
+    ctx.fillRect(0, 0, width, height);
+
+    var vs = getVerts();
+    var ts = getTileSize();
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    vs.forEach(function (v) { minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y); });
+    var bw = maxX - minX, bh = maxY - minY;
+    var sc = Math.min((width - 104) / bw, (height - 84) / bh);
+    var ox = width / 2 - (bw * sc) / 2;
+    var oy = height / 2 - (bh * sc) / 2;
+    var sx = function (x) { return ox + (x - minX) * sc; };
+    var sy = function (y) { return oy + (y - minY) * sc; };
+
+    // Build tile list inside bounding box
+    var tiles = [];
+    for (var y = minY; y < maxY - 1e-6; y += ts.th) {
+      for (var x = minX; x < maxX - 1e-6; x += ts.tw) {
+        if (tiles.length > 1600) break;
+        tiles.push({ x: x, y: y });
+      }
+    }
+
+    // Clip to exact polygon shape and draw animated checkerboard blocks
+    ctx.save();
+    ctx.beginPath();
+    vs.forEach(function (v, i) { if (i === 0) ctx.moveTo(sx(v.x), sy(v.y)); else ctx.lineTo(sx(v.x), sy(v.y)); });
+    ctx.closePath();
+    ctx.fillStyle = dark ? 'rgba(251,191,36,0.12)' : 'rgba(217,154,27,0.16)';
+    ctx.fill();
+    ctx.clip();
+
+    var limit = Math.ceil(Math.min(1, animT) * tiles.length);
+    for (var i = 0; i < limit; i++) {
+      var tl = tiles[i];
+      var colIdx = Math.round((tl.x - minX) / ts.tw);
+      var rowIdx = Math.round((tl.y - minY) / ts.th);
+      var isLight = (rowIdx + colIdx) % 2 === 0;
+      ctx.fillStyle = dark
+        ? (isLight ? 'rgba(52,211,153,0.42)' : 'rgba(15,118,110,0.46)')
+        : (isLight ? 'rgba(4,120,87,0.28)' : 'rgba(217,154,27,0.30)');
+      var px = sx(tl.x), py = sy(tl.y), pw = ts.tw * sc, ph = ts.th * sc;
+      ctx.fillRect(px + 0.8, py + 0.8, Math.max(1, pw - 1.6), Math.max(1, ph - 1.6));
+      ctx.strokeStyle = dark ? 'rgba(251,191,36,0.55)' : 'rgba(16,32,51,0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.8, py + 0.8, Math.max(1, pw - 1.6), Math.max(1, ph - 1.6));
+    }
+    ctx.restore();
+
+    // Polygon border (fades if "Remove Border When Filled" checked & anim finished)
+    var borderAlpha = (rmBorder.checked && animT > 0.35) ? Math.max(0.18, 1 - (animT - 0.35) * 1.2) : 1;
+    ctx.save();
+    ctx.globalAlpha = borderAlpha;
+    ctx.beginPath();
+    vs.forEach(function (v, i) { if (i === 0) ctx.moveTo(sx(v.x), sy(v.y)); else ctx.lineTo(sx(v.x), sy(v.y)); });
+    ctx.closePath();
+    ctx.strokeStyle = dark ? '#fbbf24' : '#b45309';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function replay() { animT = 0; syncLabels(); }
+  function resize() {
+    var r = canvas.parentElement.getBoundingClientRect();
+    width = Math.max(260, Math.floor(r.width));
+    height = Math.max(240, Math.floor(r.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (document.hidden || animT >= 1) return;
+    animT = Math.min(1, animT + dt * 0.85);
+    draw();
+  }
+
+  [shapeEl, presetEl, rmBorder].forEach(function (el) { el.addEventListener('change', replay); });
+  [dimA, dimB, notchW, notchH, tileMEl, tileNEl].forEach(function (el) { el.addEventListener('input', function () { animT = 1; syncLabels(); draw(); }); });
+  fillBtn.addEventListener('click', replay);
+  resetBtn.addEventListener('click', function () {
+    shapeEl.value = 'rectangle'; dimA.value = 8; dimB.value = 5;
+    notchW.value = 3; notchH.value = 2; presetEl.value = '1x1';
+    tileMEl.value = 1; tileNEl.value = 1; rmBorder.checked = true;
+    replay();
+  });
+
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas.parentElement);
+  else window.addEventListener('resize', resize);
+  window.addEventListener('mip:themechange', draw);
+
+  syncLabels();
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>

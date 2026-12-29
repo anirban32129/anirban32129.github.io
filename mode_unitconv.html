@@ -6,7 +6,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="canonical" href="https://mathintphys.com/mode_unitconv.html">
-<meta name="description" content="Compare metric lengths, masses, and side-by-side temperature scales live.">
+<meta name="description" content="Convert Length, Mass, Volume, Time, Indian Rupees, and Calendar Months visually with animated subdividing unit blocks, blinking fractional pieces, and proportional bars.">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8974374653448358" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR0SHJL6VJ"></script>
 <script>
@@ -18,7 +18,7 @@
 <meta name="google-adsense-account" content="ca-pub-8974374653448358">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('mip.theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <link rel="stylesheet" href="lab-theme.css">
 <link rel="stylesheet" href="lab2d.css">
@@ -26,16 +26,122 @@
 <style>
   :root, :root[data-theme="light"] {
     --lab-accent: #047857;
-    --lab-accent-2: #c2410c;
+    --lab-accent-2: #b45309;
     --lab-accent-soft: color-mix(in srgb, #047857 12%, transparent);
     --lab-bg-tint: #f1f8f5;
   }
   :root[data-theme="dark"] {
     --lab-accent: #34d399;
-    --lab-accent-2: #fb923c;
+    --lab-accent-2: #fbbf24;
     --lab-accent-soft: color-mix(in srgb, #34d399 16%, transparent);
     --lab-bg-tint: #081611;
   }
+  .uc-select, .uc-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .uc-input { font-family: var(--font-mono); font-weight: 600; }
+  .uc-convert-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .uc-convert-row select { flex: 1; min-width: 0; }
+  .uc-swap-btn {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 17px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.14s ease;
+  }
+  .uc-swap-btn:hover {
+    border-color: var(--lab-accent);
+    background: var(--lab-accent-soft);
+    color: var(--lab-accent);
+  }
+  .uc-note {
+    font-size: 12px;
+    line-height: 1.48;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .uc-cal-note {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--lab-accent-2);
+    background: color-mix(in srgb, var(--lab-accent-2) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--lab-accent-2) 28%, transparent);
+    padding: 7px 10px;
+    border-radius: 9px;
+    margin: 0;
+  }
+  .uc-cal-note[hidden] { display: none; }
+  .uc-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .uc-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--lab-accent-2);
+    cursor: pointer;
+  }
+  .uc-canvas-wrap {
+    aspect-ratio: 16 / 10;
+    min-height: 340px;
+    max-height: 510px;
+  }
+  .uc-ladder-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .uc-rung {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.13s ease;
+  }
+  .uc-rung.is-from {
+    border-color: var(--lab-accent);
+    background: var(--lab-accent-soft);
+    color: var(--lab-accent);
+    font-weight: 700;
+  }
+  .uc-rung.is-to {
+    border-color: var(--lab-accent-2);
+    background: color-mix(in srgb, var(--lab-accent-2) 14%, transparent);
+    color: var(--lab-accent-2);
+    font-weight: 700;
+  }
+  .uc-arrow { font-size: 11px; color: var(--ink-muted); opacity: 0.65; }
 </style>
 </head>
 <body class="lab2d-body">
@@ -64,23 +170,78 @@
 
 <main class="lab2d-shell">
   <header class="lab2d-head">
-    <span class="lab2d-kicker">Measurement · 2D Lab</span>
+    <span class="lab2d-kicker">Measurement · Block Subdivision Lab</span>
     <h1>Unit Conversion</h1>
-    <p>Compare metric lengths, masses, and side-by-side temperature scales live.</p>
+    <p>Every step down the ladder subdivides the gold-bordered square into real checkerboard blocks; stepping up blinks one fractional red piece — covering Length, Mass, Volume, Time, Indian Rupees &amp; Calendar Months.</p>
   </header>
 
-  <section class="lab2d-layout" aria-label="Interactive 2D simulation">
-    <aside class="lab2d-card lab2d-controls" id="labControls"></aside>
+  <section class="lab2d-layout" aria-label="Interactive unit conversion block visualizer">
+    <aside class="lab2d-card lab2d-controls">
+      <h2 class="lab2d-section-label"><span>Controls</span><span>Full Ladder</span></h2>
+
+      <div class="lab2d-field">
+        <label for="ucCategory">Category</label>
+        <select id="ucCategory" class="uc-select">
+          <option value="length">Length (km → mm)</option>
+          <option value="mass">Mass (kg → mg)</option>
+          <option value="volume">Volume (kL → mL)</option>
+          <option value="time">Time (sec → year)</option>
+          <option value="money">Money (Indian Rupee — ₹)</option>
+          <option value="calendar">Calendar (Months &amp; Year)</option>
+        </select>
+      </div>
+
+      <div class="lab2d-field">
+        <label for="ucValue">Quantity</label>
+        <input type="number" id="ucValue" class="uc-input" min="0.01" max="100000" step="0.01" value="1">
+      </div>
+
+      <div class="lab2d-field">
+        <label>Convert</label>
+        <div class="uc-convert-row">
+          <select id="ucFrom" class="uc-select" aria-label="From unit"></select>
+          <button type="button" id="ucSwapBtn" class="uc-swap-btn" title="Swap units" aria-label="Swap From and To units">&#8646;</button>
+          <select id="ucTo" class="uc-select" aria-label="To unit"></select>
+        </div>
+      </div>
+
+      <p id="ucHelperNote" class="uc-note">Converting to a smaller unit subdivides the square into little boxes; converting to a larger unit highlights one blinking fractional piece.</p>
+      <p id="ucCalendarNote" class="uc-cal-note" hidden></p>
+
+      <label class="uc-check">
+        <input type="checkbox" id="ucRemoveBorderToggle" checked>
+        <span>Remove Border When Revealed</span>
+      </label>
+
+      <div class="lab2d-transport">
+        <button type="button" class="lab2d-btn lab2d-btn-primary" id="ucRevealBtn">Reveal Subdivision</button>
+        <button type="button" class="lab2d-btn" id="ucResetBtn">↺ Reset</button>
+      </div>
+
+      <div class="lab2d-field">
+        <div class="lab2d-field-top"><label>Quick Examples</label></div>
+        <div class="lab2d-presets">
+          <button type="button" class="lab2d-preset" data-ex="length:m:cm:1">1 m → cm</button>
+          <button type="button" class="lab2d-preset" data-ex="length:cm:m:1">1 cm → m</button>
+          <button type="button" class="lab2d-preset" data-ex="time:min:sec:1">1 min → sec</button>
+          <button type="button" class="lab2d-preset" data-ex="time:day:hr:1">1 day → hr</button>
+          <button type="button" class="lab2d-preset" data-ex="money:rupee:paise:1">₹1 → paise</button>
+          <button type="button" class="lab2d-preset" data-ex="money:lakh:thousand:1">1 lakh → ₹1k</button>
+          <button type="button" class="lab2d-preset" data-ex="calendar:jan:day:1">Jan → days</button>
+        </div>
+      </div>
+    </aside>
 
     <div class="lab2d-card lab2d-stage-card">
       <div class="lab2d-formula-bar">
-        <div class="lab2d-formula-main" id="formulaMain">—</div>
-        <div class="lab2d-formula-sub" id="formulaSub"></div>
+        <div class="lab2d-formula-main" id="formulaMain">1 m = ? cm</div>
+        <div class="lab2d-formula-sub" id="formulaSub">Click "Reveal Subdivision" to split into blocks</div>
       </div>
 
-      <div class="lab2d-canvas-wrap">
-        <canvas id="labCanvas" aria-label="Unit Conversion interactive 2D animation"></canvas>
-        <div class="lab2d-canvas-hint" id="canvasHint" hidden></div>
+      <div class="uc-ladder-strip" id="ucLadder" aria-label="Unit ladder"></div>
+
+      <div class="lab2d-canvas-wrap uc-canvas-wrap">
+        <canvas id="ucCanvas" aria-label="Unit conversion animated block grid"></canvas>
       </div>
 
       <div class="lab2d-stats" id="labStats"></div>
@@ -106,13 +267,411 @@
       <a href="terms.html">Terms</a>
       <a href="disclaimer.html">Disclaimer</a>
     </div>
-    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Instant 2D simulations saved right in your browser.</p>
+    <p class="footer-copy">Interactive Math &amp; Physics Lab &middot; mathintphys.com &mdash; Instant 2D block visualizer saved right in your browser.</p>
   </div>
 </footer>
 
 <script src="lab-theme.js"></script>
-<script src="lab2d-core.js"></script>
-<script src="lab2d-frac.js"></script>
-<script>Lab2D.boot("unitconv");</script>
+<script>
+(function () {
+  var UC_LADDERS = {
+    length: [ {u:'km',factor:1000}, {u:'hm',factor:100}, {u:'dam',factor:10}, {u:'m',factor:1}, {u:'dm',factor:0.1}, {u:'cm',factor:0.01}, {u:'mm',factor:0.001} ],
+    mass:   [ {u:'kg',factor:1000}, {u:'hg',factor:100}, {u:'dag',factor:10}, {u:'g',factor:1}, {u:'dg',factor:0.1}, {u:'cg',factor:0.01}, {u:'mg',factor:0.001} ],
+    volume: [ {u:'kL',factor:1000}, {u:'hL',factor:100}, {u:'daL',factor:10}, {u:'L',factor:1}, {u:'dL',factor:0.1}, {u:'cL',factor:0.01}, {u:'mL',factor:0.001} ],
+    time:   [ {u:'sec',factor:1}, {u:'min',factor:60}, {u:'hr',factor:3600}, {u:'day',factor:86400}, {u:'week',factor:604800}, {u:'year',factor:31536000} ],
+    money:  [ {u:'paise',factor:1}, {u:'rupee',factor:100}, {u:'thousand',factor:100000}, {u:'lakh',factor:10000000}, {u:'crore',factor:1000000000} ]
+  };
+  var UC_NAMES = {
+    km:'Kilometre', hm:'Hectometre', dam:'Decametre', m:'Metre', dm:'Decimetre', cm:'Centimetre', mm:'Millimetre',
+    kg:'Kilogram', hg:'Hectogram', dag:'Decagram', g:'Gram', dg:'Decigram', cg:'Centigram', mg:'Milligram',
+    kL:'Kilolitre', hL:'Hectolitre', daL:'Decalitre', L:'Litre', dL:'Decilitre', cL:'Centilitre', mL:'Millilitre',
+    sec:'Second', min:'Minute', hr:'Hour', day:'Day', week:'Week', year:'Year',
+    paise:'Paise', rupee:'Rupee (₹)', thousand:'Thousand (₹1,000)', lakh:'Lakh (₹1,00,000)', crore:'Crore (₹1,00,00,000)',
+    jan:'January', feb:'February', mar:'March', apr:'April', may:'May', jun:'June',
+    jul:'July', aug:'August', sep:'September', oct:'October', nov:'November', dec:'December'
+  };
+  var UC_DEFAULT_IDX = { length:[3,5], mass:[0,3], volume:[0,3], time:[3,2], money:[1,0] };
+  var MONTH_KEYS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+
+  function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function getLadder(cat) {
+    if (cat !== 'calendar') return UC_LADDERS[cat];
+    var year = new Date().getFullYear();
+    var ladder = [{ u:'day', factor:1 }, { u:'week', factor:7 }];
+    for (var m = 0; m < 12; m++) ladder.push({ u: MONTH_KEYS[m], factor: new Date(year, m + 1, 0).getDate() });
+    ladder.push({ u:'year', factor: isLeapYear(year) ? 366 : 365 });
+    return ladder;
+  }
+  function ucMagnitude(fromE, toE) {
+    var ratio = fromE.factor / toE.factor;
+    var goingDown = ratio >= 1;
+    return { ratio: ratio, goingDown: goingDown, magnitude: goingDown ? ratio : 1 / ratio };
+  }
+  function bestFactorPair(n) {
+    n = Math.max(1, Math.round(n));
+    var best = { rows: 1, cols: n }, bestDiff = n - 1;
+    for (var d = 1; d * d <= n; d++) {
+      if (n % d === 0) {
+        var other = n / d;
+        if (other - d < bestDiff) { bestDiff = other - d; best = { rows: d, cols: other }; }
+      }
+    }
+    return best;
+  }
+  function fmtNum(n) {
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n) >= 1000 || n === Math.round(n)) return n.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    if (Math.abs(n) < 0.0001 && n !== 0) return n.toExponential(3);
+    return Number(n.toFixed(6)).toString();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  var catEl = document.getElementById('ucCategory');
+  var valEl = document.getElementById('ucValue');
+  var fromEl = document.getElementById('ucFrom');
+  var toEl = document.getElementById('ucTo');
+  var swapBtn = document.getElementById('ucSwapBtn');
+  var rmBorderEl = document.getElementById('ucRemoveBorderToggle');
+  var calNoteEl = document.getElementById('ucCalendarNote');
+  var ladderEl = document.getElementById('ucLadder');
+  var revealBtn = document.getElementById('ucRevealBtn');
+  var resetBtn = document.getElementById('ucResetBtn');
+  var formulaMainEl = document.getElementById('formulaMain');
+  var formulaSubEl = document.getElementById('formulaSub');
+  var statsEl = document.getElementById('labStats');
+  var stepsEl = document.getElementById('labSteps');
+  var canvas = document.getElementById('ucCanvas');
+  var ctx = canvas.getContext('2d');
+
+  var revealed = true;
+  var animProgress = 0; // 0..1
+  var blinkPhase = 0;
+  var width = 640, height = 400;
+  var lastTs = 0;
+
+  function clampedVal() {
+    return Math.max(0.01, Math.min(100000, parseFloat(valEl.value) || 1));
+  }
+
+  function populateSelects(keepFrom, keepTo) {
+    var cat = catEl.value;
+    var ladder = getLadder(cat);
+    var opts = ladder.map(function (l) {
+      return '<option value="' + l.u + '">' + (UC_NAMES[l.u] || l.u) + ' (' + l.u + ')</option>';
+    }).join('');
+    fromEl.innerHTML = opts;
+    toEl.innerHTML = opts;
+    if (keepFrom && keepTo) {
+      fromEl.value = keepFrom;
+      toEl.value = keepTo;
+    } else if (cat === 'calendar') {
+      fromEl.selectedIndex = 2 + new Date().getMonth();
+      toEl.selectedIndex = 0;
+    } else {
+      var def = UC_DEFAULT_IDX[cat] || [0, Math.min(3, ladder.length - 1)];
+      fromEl.selectedIndex = Math.min(def[0], ladder.length - 1);
+      toEl.selectedIndex = Math.min(def[1], ladder.length - 1);
+    }
+    updateMeta();
+  }
+
+  function updateMeta() {
+    var cat = catEl.value;
+    var ladder = getLadder(cat);
+    var fromU = fromEl.value, toU = toEl.value;
+    var fromE = ladder.find(function (l) { return l.u === fromU; }) || ladder[0];
+    var toE = ladder.find(function (l) { return l.u === toU; }) || ladder[0];
+    var info = ucMagnitude(fromE, toE);
+    var qty = clampedVal();
+    var result = info.goingDown ? qty * info.magnitude : qty / info.magnitude;
+    var isExactInt = Math.abs(info.magnitude - Math.round(info.magnitude)) < 1e-6;
+    var magInt = Math.round(info.magnitude);
+    var dims = bestFactorPair(magInt);
+
+    // Calendar helper
+    if (cat === 'calendar') {
+      var yr = new Date().getFullYear();
+      calNoteEl.hidden = false;
+      calNoteEl.textContent = 'Using ' + yr + ' (' + (isLeapYear(yr) ? 'Leap year — Feb = 29 days, Year = 366 days' : 'Standard year — Feb = 28 days, Year = 365 days') + ').';
+    } else {
+      calNoteEl.hidden = true;
+    }
+
+    // Ladder strip
+    ladderEl.innerHTML = ladder.map(function (l, i) {
+      var cls = 'uc-rung' + (l.u === fromU ? ' is-from' : '') + (l.u === toU ? ' is-to' : '');
+      return '<button type="button" class="' + cls + '" data-rung="' + l.u + '" title="Click to set To unit (Shift+click for From)">' + l.u + '</button>' +
+        (i < ladder.length - 1 ? '<span class="uc-arrow">›</span>' : '');
+    }).join('');
+    ladderEl.querySelectorAll('[data-rung]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        if (ev.shiftKey) fromEl.value = b.dataset.rung;
+        else toEl.value = b.dataset.rung;
+        startReveal();
+      });
+    });
+
+    // Formula & stats
+    formulaMainEl.textContent = fmtNum(qty) + ' ' + fromU + ' = ' + (revealed ? fmtNum(result) : '?') + ' ' + toU;
+    formulaSubEl.textContent = info.goingDown
+      ? (UC_NAMES[fromU] || fromU) + ' → smaller unit (multiply by ' + fmtNum(info.magnitude) + ')'
+      : (UC_NAMES[fromU] || fromU) + ' → larger unit (divide by ' + fmtNum(info.magnitude) + ')';
+
+    statsEl.innerHTML = [
+      ['Operation', info.goingDown ? ('× ' + fmtNum(info.magnitude)) : ('÷ ' + fmtNum(info.magnitude))],
+      ['Block Grid', isExactInt ? (dims.rows + ' × ' + dims.cols + ' = ' + magInt.toLocaleString()) : 'Proportional Bar'],
+      ['Direction', info.goingDown ? 'Down (subdivide)' : 'Up (1 blinking part)'],
+      ['Result', fmtNum(result) + ' ' + toU]
+    ].map(function (st) {
+      return '<div class="lab2d-stat"><div class="lab2d-stat-k">' + st[0] + '</div><div class="lab2d-stat-v">' + st[1] + '</div></div>';
+    }).join('');
+
+    stepsEl.innerHTML = [
+      'Start with <code>1 ' + (UC_NAMES[fromU] || fromU) + '</code> drawn inside the gold-bordered unit square.',
+      isExactInt
+        ? (info.goingDown
+          ? 'Because <code>1 ' + fromU + ' = ' + magInt.toLocaleString() + ' ' + toU + '</code>, the square splits into a <code>' + dims.rows + ' × ' + dims.cols + '</code> checkerboard of <strong>' + magInt.toLocaleString() + '</strong> equal blocks!'
+          : 'Because <code>' + magInt.toLocaleString() + ' ' + fromU + ' = 1 ' + toU + '</code>, the square splits into <strong>' + magInt.toLocaleString() + '</strong> blocks and <strong>1 blinking red block</strong> shows the fraction <code>1/' + magInt.toLocaleString() + '</code>.')
+        : 'Since the ratio <code>' + fmtNum(info.magnitude) + '</code> is not a whole number, a proportional bar illustrates the exact fraction.',
+      'For <code>' + fmtNum(qty) + ' ' + fromU + '</code>: <code>' + fmtNum(qty) + (info.goingDown ? ' × ' : ' ÷ ') + fmtNum(info.magnitude) + ' = ' + fmtNum(result) + ' ' + toU + '</code>.'
+    ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+
+  function startReveal() {
+    revealed = true;
+    animProgress = 0;
+    revealBtn.textContent = '↻ Replay Reveal';
+    updateMeta();
+  }
+
+  function draw() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = dark ? '#0b1420' : '#f8fbf9';
+    ctx.fillRect(0, 0, width, height);
+
+    var ladder = getLadder(catEl.value);
+    var fromU = fromEl.value, toU = toEl.value;
+    var fromE = ladder.find(function (l) { return l.u === fromU; }) || ladder[0];
+    var toE = ladder.find(function (l) { return l.u === toU; }) || ladder[0];
+    var info = ucMagnitude(fromE, toE);
+    var mag = info.magnitude;
+    var isExactInt = Math.abs(mag - Math.round(mag)) < 1e-6;
+    var magInt = Math.round(mag);
+    var dims = bestFactorPair(magInt);
+    var removeBorder = rmBorderEl.checked && revealed && animProgress > 0.2;
+
+    // Layout square in center
+    var size = Math.min(width - 96, height - 76, 360);
+    var ox = width / 2 - size / 2;
+    var oy = height / 2 - size / 2 - 4;
+    var innerBg = dark ? '#0f1b24' : '#ffffff';
+
+    roundRect(ctx, ox, oy, size, size, 16);
+    ctx.fillStyle = innerBg;
+    ctx.fill();
+
+    // Gold border (fades when "Remove Border When Revealed" is enabled)
+    var borderAlpha = removeBorder ? Math.max(0.08, 1 - animProgress * 1.4) : 0.95;
+    ctx.save();
+    ctx.globalAlpha = borderAlpha;
+    roundRect(ctx, ox, oy, size, size, 14);
+    ctx.strokeStyle = '#d99a1b';
+    ctx.lineWidth = removeBorder ? 4 * borderAlpha : 8;
+    ctx.stroke();
+    ctx.restore();
+
+    var pad = 16;
+    var gw = size - pad * 2, gh = size - pad * 2;
+    var gx = ox + pad, gy = oy + pad;
+    var blinkOn = Math.sin(blinkPhase * 5.2) > -0.1;
+
+    if (!revealed) {
+      ctx.fillStyle = dark ? '#d7e3f0' : '#102033';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 26px "JetBrains Mono", monospace';
+      ctx.fillText('1 ' + fromU, ox + size / 2, oy + size / 2 - 10);
+      ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = dark ? '#8ea3be' : '#5d7086';
+      ctx.fillText('Tap "Reveal Subdivision" to split into blocks', ox + size / 2, oy + size / 2 + 22);
+    } else if (magInt === 1 && isExactInt) {
+      roundRect(ctx, gx, gy, gw, gh, 10);
+      ctx.fillStyle = dark ? 'rgba(52,211,153,0.28)' : 'rgba(4,120,87,0.18)';
+      ctx.fill();
+      ctx.strokeStyle = dark ? '#34d399' : '#047857';
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = dark ? '#eef3f9' : '#102033';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.fillText('1 ' + fromU + ' = 1 ' + toU, ox + size / 2, oy + size / 2);
+    } else if (isExactInt && dims.rows <= 40 && dims.cols <= 40) {
+      // Exact checkerboard block subdivision!
+      var total = dims.rows * dims.cols;
+      var filledLimit = Math.ceil(Math.min(1, animProgress) * total);
+      var cw = gw / dims.cols, ch = gh / dims.rows;
+      var gap = Math.max(1.2, Math.min(cw, ch) * 0.08);
+      var r = Math.max(1.2, Math.min(cw, ch) * 0.1);
+      var fillMode = info.goingDown ? 'all' : 'one';
+      var idx = 0;
+
+      for (var row = 0; row < dims.rows; row++) {
+        for (var col = 0; col < dims.cols; col++) {
+          var isHighlight = (fillMode === 'one' && row === 0 && col === 0);
+          if (!isHighlight && idx >= filledLimit) { idx++; continue; }
+          idx++;
+          var x = gx + col * cw + gap / 2;
+          var y = gy + row * ch + gap / 2;
+          var wCell = cw - gap, hCell = ch - gap;
+          roundRect(ctx, x, y, wCell, hCell, r);
+          if (isHighlight) {
+            ctx.fillStyle = blinkOn ? 'rgba(225, 29, 72, 0.94)' : 'rgba(225, 29, 72, 0.28)';
+            ctx.fill();
+            ctx.strokeStyle = blinkOn ? '#fda4af' : 'rgba(225, 29, 72, 0.5)';
+            ctx.lineWidth = 2.4; ctx.stroke();
+          } else {
+            var isLight = (row + col) % 2 === 0;
+            if (dark) {
+              ctx.fillStyle = isLight ? '#e8eef5' : '#1b2735';
+            } else {
+              ctx.fillStyle = isLight ? '#e2f1ea' : '#1f3640';
+            }
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(217, 154, 27, 0.45)';
+            ctx.lineWidth = 1; ctx.stroke();
+          }
+          if (wCell >= 28 && hCell >= 22 && total <= 64) {
+            ctx.fillStyle = isHighlight ? '#fff' : (isLight ? '#102033' : '#f1f5f9');
+            ctx.font = '600 ' + Math.min(13, Math.round(Math.min(wCell, hCell) * 0.36)) + 'px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(idx), x + wCell / 2, y + hCell / 2);
+          }
+        }
+      }
+      // Subtle legend pill underneath
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = dark ? '#fbbf24' : '#92400e';
+      var leg = info.goingDown
+        ? (dims.rows + ' × ' + dims.cols + ' = ' + total.toLocaleString() + ' ' + toU + ' blocks inside 1 ' + fromU)
+        : ('1 blinking red block = 1/' + total.toLocaleString() + ' ' + toU + ' (out of ' + total.toLocaleString() + ' ' + fromU + ' blocks)');
+      ctx.fillText(leg, width / 2, oy + size + 24);
+    } else if (isExactInt) {
+      // Very fine grid (e.g., 1 km -> 1,000,000 mm): draw zoomed representative block texture + exact count!
+      var rep = 20, rcs = gw / rep, rch = gh / rep;
+      for (var rr = 0; rr < rep; rr++) {
+        for (var cc = 0; cc < rep; cc++) {
+          ctx.fillStyle = (rr + cc) % 2 === 0
+            ? (dark ? 'rgba(232,238,245,0.2)' : 'rgba(4,120,87,0.12)')
+            : (dark ? 'rgba(27,39,53,0.45)' : 'rgba(31,54,64,0.18)');
+          ctx.fillRect(gx + cc * rcs + 1, gy + rr * rch + 1, rcs - 2, rch - 2);
+        }
+      }
+      if (!info.goingDown) {
+        ctx.fillStyle = blinkOn ? 'rgba(225,29,72,0.95)' : 'rgba(225,29,72,0.3)';
+        ctx.fillRect(gx + 1, gy + 1, rcs * 1.4, rch * 1.4);
+      }
+      roundRect(ctx, ox + size * 0.12, oy + size * 0.36, size * 0.76, size * 0.28, 14);
+      ctx.fillStyle = dark ? 'rgba(8,22,17,0.9)' : 'rgba(255,255,255,0.93)';
+      ctx.fill();
+      ctx.strokeStyle = '#d99a1b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = dark ? '#fbbf24' : '#b45309';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 28px "JetBrains Mono", monospace';
+      ctx.fillText(magInt.toLocaleString() + ' blocks', ox + size / 2, oy + size / 2 - 10);
+      ctx.font = '500 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = dark ? '#9fb3c8' : '#4b5e73';
+      ctx.fillText(dims.rows.toLocaleString() + ' × ' + dims.cols.toLocaleString() + ' grid (too fine to draw individually)', ox + size / 2, oy + size / 2 + 20);
+    } else {
+      // Proportional bar for non-integer ratios (e.g. week <-> year, Jan <-> Feb)
+      var bw = gw - 16, bh = 58, bx = gx + 8, by = oy + size / 2 - bh / 2;
+      ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Non-integer ratio — proportional bar', ox + size / 2, by - 28);
+      roundRect(ctx, bx, by, bw, bh, 12);
+      ctx.fillStyle = dark ? 'rgba(148,179,219,0.14)' : 'rgba(16,32,51,0.08)';
+      ctx.fill();
+      var frac = Math.min(1, 1 / Math.max(1, mag));
+      var fillW = Math.max(10, bw * (info.goingDown ? animProgress : frac * animProgress));
+      roundRect(ctx, bx, by, fillW, bh, 12);
+      ctx.fillStyle = info.goingDown ? '#0f766e' : (blinkOn ? '#e11d48' : 'rgba(225,29,72,0.45)');
+      ctx.fill();
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillStyle = dark ? '#fbbf24' : '#b45309';
+      ctx.fillText('1 ' + fromU + ' ≈ ' + fmtNum(info.goingDown ? mag : 1 / mag) + ' ' + toU, ox + size / 2, by + bh + 34);
+    }
+  }
+
+  function resize() {
+    var r = canvas.parentElement.getBoundingClientRect();
+    width = Math.max(260, Math.floor(r.width));
+    height = Math.max(260, Math.floor(r.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (document.hidden) return;
+    blinkPhase += dt;
+    if (revealed && animProgress < 1) {
+      animProgress = Math.min(1, animProgress + dt * 0.72);
+    }
+    draw();
+  }
+
+  catEl.addEventListener('change', function () { populateSelects(); startReveal(); });
+  fromEl.addEventListener('change', startReveal);
+  toEl.addEventListener('change', startReveal);
+  valEl.addEventListener('input', updateMeta);
+  rmBorderEl.addEventListener('change', draw);
+  swapBtn.addEventListener('click', function () {
+    var tmp = fromEl.value; fromEl.value = toEl.value; toEl.value = tmp; startReveal();
+  });
+  revealBtn.addEventListener('click', startReveal);
+  resetBtn.addEventListener('click', function () {
+    catEl.value = 'length';
+    valEl.value = '1';
+    rmBorderEl.checked = true;
+    populateSelects();
+    startReveal();
+  });
+  document.querySelectorAll('[data-ex]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var parts = b.dataset.ex.split(':');
+      catEl.value = parts[0];
+      populateSelects(parts[1], parts[2]);
+      valEl.value = parts[3];
+      startReveal();
+    });
+  });
+
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas.parentElement);
+  else window.addEventListener('resize', resize);
+  window.addEventListener('mip:themechange', draw);
+
+  populateSelects();
+  resize();
+  startReveal();
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
