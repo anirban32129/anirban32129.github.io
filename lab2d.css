@@ -1,0 +1,542 @@
+/* ==========================================================================
+   Interactive Math & Physics Lab — Shared Instant 2D Canvas Lab System
+   Warm editorial light default + Dark Observatory mode (lab-theme.css tokens)
+   Zero WebGL, zero external 3D engine, zero loading screen.
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --lab-accent: #1d4ed8;
+  --lab-accent-2: #0f766e;
+  --lab-accent-soft: rgba(29, 78, 216, 0.11);
+  --lab-accent-2-soft: rgba(15, 118, 110, 0.11);
+  --lab-bg-tint: #f6f4ee;
+  --lab-canvas-bg: #fcfbf8;
+  --lab-canvas-grid: rgba(16, 32, 51, 0.065);
+  --lab-canvas-axis: rgba(16, 32, 51, 0.42);
+  --lab-canvas-ink: #102033;
+  --lab-canvas-muted: #5d7086;
+  --lab-canvas-card: #ffffff;
+  --lab-canvas-border: rgba(16, 32, 51, 0.13);
+}
+
+:root[data-theme="dark"] {
+  --lab-accent: #60a5fa;
+  --lab-accent-2: #2dd4bf;
+  --lab-accent-soft: rgba(96, 165, 250, 0.16);
+  --lab-accent-2-soft: rgba(45, 212, 191, 0.16);
+  --lab-bg-tint: #0a1220;
+  --lab-canvas-bg: #0f1a2d;
+  --lab-canvas-grid: rgba(148, 179, 219, 0.085);
+  --lab-canvas-axis: rgba(185, 200, 219, 0.48);
+  --lab-canvas-ink: #eef3f9;
+  --lab-canvas-muted: #8ea3be;
+  --lab-canvas-card: #15233a;
+  --lab-canvas-border: rgba(148, 179, 219, 0.22);
+}
+
+body.lab2d-body {
+  background: var(--lab-bg-tint);
+  overflow-x: hidden;
+}
+
+.lab2d-body::before {
+  background:
+    radial-gradient(ellipse 72% 40% at 14% 0%, color-mix(in srgb, var(--lab-accent) 10%, transparent), transparent 65%),
+    radial-gradient(ellipse 64% 36% at 86% 4%, color-mix(in srgb, var(--lab-accent-2) 8%, transparent), transparent 62%);
+}
+
+/* Brand mark tint */
+.brand-mark.lab2d-mark {
+  background: var(--lab-accent);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+:root[data-theme="dark"] .brand-mark.lab2d-mark {
+  color: #07131e;
+}
+
+.lab2d-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.lab2d-done-btn:hover {
+  border-color: var(--lab-accent);
+  color: var(--ink);
+}
+.lab2d-done-btn[aria-pressed="true"] {
+  background: var(--teal-soft);
+  border-color: color-mix(in srgb, var(--teal) 45%, transparent);
+  color: var(--teal);
+}
+
+/* Page shell */
+.lab2d-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+  position: relative;
+  z-index: 1;
+}
+
+.lab2d-head {
+  text-align: center;
+  padding: 28px 12px 20px;
+}
+
+.lab2d-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--lab-accent) 26%, transparent);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.lab2d-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 4.1vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.lab2d-head h1 em {
+  font-style: italic;
+  color: var(--lab-accent);
+}
+
+.lab2d-head p {
+  margin: 0 auto;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* Main 2-column lab workspace */
+.lab2d-layout {
+  display: grid;
+  grid-template-columns: 316px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lab2d-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* Controls sidebar */
+.lab2d-controls {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.lab2d-section-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab2d-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lab2d-field[hidden] {
+  display: none;
+}
+
+.lab2d-field-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lab2d-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lab2d-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.lab2d-controls input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  outline: none;
+  cursor: pointer;
+}
+
+.lab2d-controls input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lab-accent);
+  border: 2.5px solid var(--bg-elev);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+.lab2d-controls input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.lab2d-controls input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lab-accent);
+  border: 2.5px solid var(--bg-elev);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+}
+
+.lab2d-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab2d-seg-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12.2px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lab2d-seg-btn:hover {
+  border-color: var(--lab-accent);
+  color: var(--ink);
+}
+
+.lab2d-seg-btn.active {
+  background: var(--lab-accent);
+  border-color: var(--lab-accent);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .lab2d-seg-btn.active {
+  color: #07131e;
+}
+
+.lab2d-transport {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.lab2d-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.lab2d-btn:hover {
+  border-color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+}
+
+.lab2d-btn-primary {
+  background: var(--lab-accent);
+  border-color: var(--lab-accent);
+  color: #fff;
+}
+
+.lab2d-btn-primary:hover {
+  background: color-mix(in srgb, var(--lab-accent) 88%, #000);
+  border-color: color-mix(in srgb, var(--lab-accent) 88%, #000);
+}
+
+:root[data-theme="dark"] .lab2d-btn-primary {
+  color: #07131e;
+}
+
+/* Preset chips */
+.lab2d-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab2d-preset {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.lab2d-preset:hover {
+  border-color: var(--lab-accent);
+  color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+}
+
+/* Stage column */
+.lab2d-stage-card {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lab2d-formula-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.lab2d-formula-main {
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 2vw, 17px);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.lab2d-formula-sub {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.lab2d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 310px;
+  max-height: 500px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--lab-canvas-bg);
+  overflow: hidden;
+}
+
+.lab2d-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+.lab2d-canvas-hint {
+  position: absolute;
+  bottom: 9px;
+  right: 11px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--lab-canvas-muted);
+  background: color-mix(in srgb, var(--lab-canvas-card) 86%, transparent);
+  border: 1px solid var(--lab-canvas-border);
+  padding: 3px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lab2d-canvas-hint[hidden] {
+  display: none;
+}
+
+/* Readout stat row */
+.lab2d-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 9px;
+}
+
+.lab2d-stat {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.lab2d-stat-k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.lab2d-stat-v {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* Worked steps card */
+.lab2d-steps {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--lab-accent-soft) 55%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--lab-accent) 22%, transparent);
+}
+
+.lab2d-steps-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lab-accent);
+  margin: 0 0 6px;
+}
+
+.lab2d-steps ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.lab2d-steps code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .lab2d-layout {
+    grid-template-columns: 1fr;
+  }
+  .lab2d-stage-card {
+    order: -1;
+  }
+  .lab2d-canvas-wrap {
+    aspect-ratio: 4 / 3;
+    min-height: 270px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lab2d-shell {
+    padding: 0 12px 52px;
+  }
+  .lab2d-head {
+    padding: 20px 6px 14px;
+  }
+  .lab2d-card {
+    border-radius: 14px;
+  }
+  .lab2d-controls,
+  .lab2d-stage-card {
+    padding: 14px;
+  }
+  .lab2d-done-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .lab2d-canvas-wrap {
+    aspect-ratio: 4 / 3.4;
+    min-height: 245px;
+  }
+}
