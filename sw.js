@@ -1,5 +1,5 @@
 /* Interactive Math & Physics Lab — Service Worker (App Shell + Offline Cache) */
-const CACHE_NAME = "mip-app-v2";
+const CACHE_NAME = "mip-app-v3";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -46,7 +46,7 @@ self.addEventListener("fetch", (event) => {
   // Never intercept media streams
   if (req.headers.has("range") || /\.(mp4|mp3|webm|m4a)(\?|$)/i.test(url.pathname)) return;
 
-  // Network-first for HTML documents
+  // Network-first for HTML documents (ignore query strings when matching cache)
   if (req.mode === "navigate" || req.destination === "document") {
     event.respondWith(
       fetch(req)
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match("/index.html")))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
