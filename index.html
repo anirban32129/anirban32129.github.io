@@ -337,6 +337,7 @@
   let externalSync = null;
 
   function boot() {
+    if (/MathIntPhysApp\//i.test(navigator.userAgent || "")) return;
     if (started) { if (externalSync) externalSync(); return; }
     if (document.documentElement.getAttribute('data-theme') !== 'dark' || document.hidden) return;
     if (typeof THREE === 'undefined') {
@@ -351,7 +352,7 @@
       return;
     }
     started = true;
-    startBg3d(canvas, function(fn){ externalSync = fn; });
+    try { startBg3d(canvas, function(fn){ externalSync = fn; }); } catch (e) {}
   }
 
   window.addEventListener('mip:themechange', boot);
