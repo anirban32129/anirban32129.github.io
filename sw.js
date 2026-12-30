@@ -1,5 +1,5 @@
 /* Interactive Math & Physics Lab — Service Worker (App Shell + Offline Cache) */
-const CACHE_NAME = "mip-app-v1";
+const CACHE_NAME = "mip-app-v2";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   "/learn.html",
   "/lab-theme.css",
   "/lab-theme.js",
-  "/lab-ai.js?v=2",
+  "/lab-ai.js?v=3",
   "/lab-progress.js",
   "/lab2d.css",
   "/lab2d-core.js",

@@ -90,7 +90,7 @@
     if (/\/404\.html$/i.test(location.pathname || "")) return;
     var sc = document.createElement("script");
     sc.id = "mip-ai-script";
-    sc.src = "lab-ai.js?v=2";
+    sc.src = "lab-ai.js?v=3";
     sc.defer = true;
     document.head.appendChild(sc);
   }
