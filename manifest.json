@@ -1,12 +1,57 @@
 {
+  "id": "/",
   "name": "Interactive Math & Physics Lab",
   "short_name": "Math Physics Lab",
-  "start_url": "/",
+  "description": "Free interactive 2D & 3D simulations for arithmetic, geometry, algebra, trigonometry, calculus, thermodynamics, and physics with a live AI Tutor.",
+  "lang": "en",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f6f4ee",
+  "theme_color": "#102033",
+  "categories": ["education", "utilities"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All Tools",
+      "short_name": "Tools",
+      "url": "/tools.html"
+    },
+    {
+      "name": "Trigonometry Lab",
+      "short_name": "Trig",
+      "url": "/mode_trig.html"
+    },
+    {
+      "name": "Ideal Gas Law (PV=nRT)",
+      "short_name": "PV=nRT",
+      "url": "/ideal_gas_law.html"
+    },
+    {
+      "name": "Ratio Lab",
+      "short_name": "Ratio",
+      "url": "/ratio_lab.html"
+    }
   ]
 }

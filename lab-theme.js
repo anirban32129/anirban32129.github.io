@@ -39,18 +39,65 @@
     document.head.appendChild(sc);
   }
 
+  function setupPWA() {
+    var head = document.head || document.getElementsByTagName("head")[0];
+    if (head) {
+      if (!document.querySelector('link[rel="manifest"]')) {
+        var ml = document.createElement("link");
+        ml.rel = "manifest";
+        ml.href = "/manifest.json";
+        head.appendChild(ml);
+      }
+      if (!document.querySelector('meta[name="theme-color"]')) {
+        var tc = document.createElement("meta");
+        tc.name = "theme-color";
+        tc.content = "#102033";
+        head.appendChild(tc);
+      }
+      if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+        var ati = document.createElement("link");
+        ati.rel = "apple-touch-icon";
+        ati.href = "/icon-192.png";
+        head.appendChild(ati);
+      }
+      if (!document.querySelector('meta[name="apple-mobile-web-app-capable"]')) {
+        var cap = document.createElement("meta");
+        cap.name = "apple-mobile-web-app-capable";
+        cap.content = "yes";
+        head.appendChild(cap);
+      }
+    }
+    try {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        if (!/^\/Grammar-context-lab\//i.test(location.pathname || "")) {
+          navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+        }
+      }
+    } catch (e) {}
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__MIP_INSTALL_PROMPT__ = e;
+      try { window.dispatchEvent(new CustomEvent("mip:installready")); } catch (err) {}
+    });
+    window.addEventListener("appinstalled", function () {
+      window.__MIP_INSTALL_PROMPT__ = null;
+      try { window.dispatchEvent(new CustomEvent("mip:installed")); } catch (err) {}
+    });
+  }
+
   function loadAIScript() {
     if (window.__MIP_AI_LOADED__ || document.getElementById("mip-ai-script")) return;
     if (/\/404\.html$/i.test(location.pathname || "")) return;
     var sc = document.createElement("script");
     sc.id = "mip-ai-script";
-    sc.src = "lab-ai.js?v=1";
+    sc.src = "lab-ai.js?v=2";
     sc.defer = true;
     document.head.appendChild(sc);
   }
 
   function initUI() {
     applyTheme(getSavedTheme());
+    setupPWA();
     loadProgressScript();
     loadAIScript();
 

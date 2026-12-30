@@ -41,7 +41,19 @@
       micNoSpeech: "I didn't hear anything — tap the mic and speak clearly.",
       micError: "Could not start the microphone. Please try again.",
       showOrig: "Show English original",
-      clearBtn: "Clear"
+      clearBtn: "Clear",
+      installApp: "Install",
+      openChrome: "Open in Chrome",
+      copyLink: "Copy link",
+      copied: "Link copied!",
+      retryMic: "Retry mic",
+      micInAppAndroid: "You opened this inside an in-app browser (such as WhatsApp, Instagram, Telegram, or Google App), which blocks microphone access. Tap 'Open in Chrome' below or install Math & Physics Lab as an app so the mic works!",
+      micInAppIOS: "This in-app browser blocks the microphone. Tap ⋯ or Share → 'Open in Safari', then tap Share → 'Add to Home Screen' to use it as an app.",
+      micInsecure: "The microphone requires HTTPS or an installed app. Open https://mathintphys.com/ in Chrome or Safari.",
+      micStandaloneDenied: "Microphone is turned off in this app's permissions. Open Phone Settings → Apps → Math Physics Lab → Permissions → Microphone → Allow, then tap Retry mic.",
+      iosInstallGuide: "To install Math & Physics Lab as an app on iPhone/iPad: open in Safari, tap Share (↑), then 'Add to Home Screen'.",
+      manualInstallGuide: "To install as an app: tap your browser menu (⋮) and choose 'Install app' or 'Add to Home screen'.",
+      installedMsg: "Math & Physics Lab is installed! Open it from your home screen anytime."
     },
     bn: {
       fab: "AI শিক্ষক",
@@ -62,7 +74,19 @@
       micNoSpeech: "কিছু শোনা যায়নি — মাইকে ট্যাপ করে পরিষ্কারভাবে বলুন।",
       micError: "মাইক্রোফোন চালু করা যায়নি। আবার চেষ্টা করুন।",
       showOrig: "মূল ইংরেজি উত্তর দেখুন",
-      clearBtn: "মুছুন"
+      clearBtn: "মুছুন",
+      installApp: "ইনস্টল",
+      openChrome: "Chrome-এ খুলুন",
+      copyLink: "লিংক কপি",
+      copied: "লিংক কপি হয়েছে!",
+      retryMic: "আবার চেষ্টা",
+      micInAppAndroid: "আপনি এটি WhatsApp, Instagram বা Google-এর মিনি-ব্রাউজারে খুলেছেন, যা মাইক্রোফোন বন্ধ করে দেয়। নিচের 'Chrome-এ খুলুন' ট্যাপ করুন অথবা অ্যাপ হিসেবে ইনস্টল করুন!",
+      micInAppIOS: "এই ইন-অ্যাপ ব্রাউজার মাইক্রোফোন বন্ধ রাখে। ⋯ বা Share → 'Open in Safari' চাপুন, তারপর 'Add to Home Screen' দিয়ে অ্যাপ বানিয়ে নিন।",
+      micInsecure: "মাইক্রোফোন শুধু নিরাপদ HTTPS লিংক বা ইনস্টল করা অ্যাপে কাজ করে।",
+      micStandaloneDenied: "অ্যাপ সেটিংসে মাইক্রোফোন বন্ধ আছে। Phone Settings → Apps → Math Physics Lab → Permissions → Microphone → Allow করুন।",
+      iosInstallGuide: "iPhone/iPad-এ অ্যাপ ইনস্টল করতে: Safari-তে Share (↑) → 'Add to Home Screen' ট্যাপ করুন।",
+      manualInstallGuide: "অ্যাপ হিসেবে ইনস্টল করতে: ব্রাউজার মেনু (⋮) খুলে 'Install app' বা 'Add to Home screen' চাপুন।",
+      installedMsg: "Math & Physics Lab ইনস্টল হয়ে গেছে! হোম স্ক্রিন থেকে সরাসরি খুলুন।"
     },
     hi: {
       fab: "AI शिक्षक",
@@ -83,7 +107,19 @@
       micNoSpeech: "कुछ सुनाई नहीं दिया — माइक पर टैप करके साफ़ बोलें।",
       micError: "माइक्रोफ़ोन शुरू नहीं हो सका। कृपया फिर से प्रयास करें।",
       showOrig: "मूल अंग्रेज़ी उत्तर देखें",
-      clearBtn: "साफ़ करें"
+      clearBtn: "साफ़ करें",
+      installApp: "इंस्टॉल",
+      openChrome: "Chrome में खोलें",
+      copyLink: "लिंक कॉपी",
+      copied: "लिंक कॉपी हो गया!",
+      retryMic: "फिर कोशिश करें",
+      micInAppAndroid: "आपने यह पेज WhatsApp, Instagram या Google के मिनी-ब्राउज़र में खोला है, जो माइक ब्लॉक कर देता है। नीचे 'Chrome में खोलें' टैप करें या ऐप की तरह इंस्टॉल करें!",
+      micInAppIOS: "यह इन-ऐप ब्राउज़र माइक ब्लॉक करता है। ⋯ या Share → 'Open in Safari' टैप करें, फिर 'Add to Home Screen' से ऐप बनाएँ।",
+      micInsecure: "माइक्रोफ़ोन केवल सुरक्षित HTTPS लिंक या इंस्टॉल किए गए ऐप में काम करता है।",
+      micStandaloneDenied: "ऐप सेटिंग्स में माइक बंद है। Phone Settings → Apps → Math Physics Lab → Permissions → Microphone → Allow करें।",
+      iosInstallGuide: "iPhone/iPad पर ऐप इंस्टॉल करने के लिए: Safari में Share (↑) → 'Add to Home Screen' टैप करें।",
+      manualInstallGuide: "ऐप की तरह इंस्टॉल करने के लिए: ब्राउज़र मेनू (⋮) → 'Install app' या 'Add to Home screen' दबाएँ।",
+      installedMsg: "Math & Physics Lab इंस्टॉल हो गया! अब होम स्क्रीन से सीधे खोलें।"
     }
   };
 
@@ -169,7 +205,16 @@
       + ".mip-ai-head h3{margin:0;font-size:16.5px;font-weight:700;line-height:1.2}"
       + ".mip-ai-head p{margin:2px 0 0;font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.88}"
       + ".mip-ai-hbtns{display:flex;align-items:center;gap:6px}"
-      + ".mip-ai-clear,.mip-ai-close{background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:999px;cursor:pointer;font-size:11px;font-family:'JetBrains Mono',monospace;padding:4px 9px;line-height:1.2}"
+      + ".mip-ai-clear,.mip-ai-close,.mip-install-btn{background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:999px;cursor:pointer;font-size:11px;font-family:'JetBrains Mono',monospace;padding:4px 9px;line-height:1.2;white-space:nowrap}"
+      + ".mip-install-btn{background:#38bdf8;color:#0f172a;font-weight:700}"
+      + ".mip-install-btn:hover{background:#7dd3fc}"
+      + ".mip-install-btn.hidden{display:none}"
+      + ".mip-help-card{align-self:stretch;background:rgba(254,243,199,0.95);border:1px solid rgba(180,83,9,0.34);border-radius:12px;padding:10px 12px;font-size:12.8px;line-height:1.45;color:#78350f}"
+      + ":root[data-theme='dark'] .mip-help-card{background:rgba(120,53,15,0.32);border-color:rgba(251,191,36,0.42);color:#fde68a}"
+      + ".mip-help-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}"
+      + ".mip-help-btn{font-family:'JetBrains Mono',monospace;font-size:10.8px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid rgba(29,78,216,0.28);background:#fff;color:#102033;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}"
+      + ":root[data-theme='dark'] .mip-help-btn{background:#18253c;border-color:rgba(148,179,219,0.34);color:#eef3f9}"
+      + ".mip-help-btn.primary,:root[data-theme='dark'] .mip-help-btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}"
       + ".mip-ai-close{width:28px;height:28px;padding:0;font-size:16px}"
       + ".mip-ai-langs{display:flex;gap:6px;padding:9px 14px;background:var(--bg-subtle,rgba(29,78,216,0.06));border-bottom:1px solid var(--border,rgba(16,32,51,0.11))}"
       + ".mip-ai-langs button{flex:1;padding:6px 8px;border-radius:999px;border:1px solid var(--border-strong,rgba(16,32,51,0.2));"
@@ -292,9 +337,129 @@
     setMicUI(false);
   }
 
+  function isStandaloneApp() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  function detectBrowserEnv() {
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var isKnownInApp = /(FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|Line\/|GSA\/|MicroMessenger|Twitter|Snapchat|LinkedInApp|TikTok|BytedanceWebview)/i.test(ua);
+    var isAndroidWV = isAndroid && /; wv\)/i.test(ua);
+    var isIOSWV = isIOS && !/Safari/i.test(ua);
+    return {
+      isAndroid: isAndroid,
+      isIOS: isIOS,
+      isInApp: isKnownInApp || isAndroidWV || isIOSWV,
+      isStandalone: isStandaloneApp()
+    };
+  }
+
+  function chromeIntentUrl() {
+    var href = location.href.replace(/^https?:\/\//i, "");
+    return "intent://" + href + "#Intent;scheme=https;package=com.android.chrome;end";
+  }
+
+  function triggerInstallApp() {
+    var u = UI[currentLang];
+    var dp = window.__MIP_INSTALL_PROMPT__;
+    if (dp) {
+      dp.prompt();
+      dp.userChoice.then(function (res) {
+        if (res && res.outcome === "accepted") appendNotice(u.installedMsg);
+        window.__MIP_INSTALL_PROMPT__ = null;
+        var b = document.getElementById("mipInstallBtn");
+        if (b && isStandaloneApp()) b.classList.add("hidden");
+      }).catch(function () {});
+      return;
+    }
+    var env = detectBrowserEnv();
+    if (env.isIOS) appendNotice(u.iosInstallGuide);
+    else if (env.isAndroid && env.isInApp) appendMicHelpCard("inapp-android");
+    else appendNotice(u.manualInstallGuide);
+  }
+  window.mipInstallApp = triggerInstallApp;
+
+  function appendMicHelpCard(kind) {
+    var box = document.getElementById("mipAiMsgs");
+    if (!box) return;
+    var u = UI[currentLang];
+    var env = detectBrowserEnv();
+    var msg = u.micDenied;
+    if (kind === "inapp-android") msg = u.micInAppAndroid;
+    else if (kind === "inapp-ios") msg = u.micInAppIOS;
+    else if (kind === "insecure") msg = u.micInsecure;
+    else if (kind === "standalone") msg = u.micStandaloneDenied;
+    else if (kind === "unsupported") msg = u.micUnsupported;
+
+    var card = document.createElement("div");
+    card.className = "mip-help-card";
+    var textEl = document.createElement("div");
+    textEl.textContent = msg;
+    card.appendChild(textEl);
+
+    var actions = document.createElement("div");
+    actions.className = "mip-help-actions";
+
+    if (env.isAndroid && (kind === "inapp-android" || kind === "unsupported" || kind === "denied")) {
+      var openA = document.createElement("a");
+      openA.className = "mip-help-btn primary";
+      openA.href = chromeIntentUrl();
+      openA.textContent = "🌐 " + u.openChrome;
+      actions.appendChild(openA);
+    }
+
+    if (!env.isStandalone && kind !== "standalone") {
+      var inst = document.createElement("button");
+      inst.type = "button";
+      inst.className = "mip-help-btn" + (env.isAndroid && kind === "inapp-android" ? "" : " primary");
+      inst.textContent = "📲 " + u.installApp;
+      inst.addEventListener("click", triggerInstallApp);
+      actions.appendChild(inst);
+    }
+
+    var copyB = document.createElement("button");
+    copyB.type = "button";
+    copyB.className = "mip-help-btn";
+    copyB.textContent = "📋 " + u.copyLink;
+    copyB.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(function () {
+          copyB.textContent = "✓ " + u.copied;
+        }).catch(function () {});
+      }
+    });
+    actions.appendChild(copyB);
+
+    if (kind !== "unsupported" && kind !== "insecure") {
+      var retryB = document.createElement("button");
+      retryB.type = "button";
+      retryB.className = "mip-help-btn";
+      retryB.textContent = "🎤 " + u.retryMic;
+      retryB.addEventListener("click", startMic);
+      actions.appendChild(retryB);
+    }
+
+    card.appendChild(actions);
+    box.appendChild(card);
+    scrollBottom();
+  }
+
   function startMic() {
+    var env = detectBrowserEnv();
+    if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      appendMicHelpCard("insecure");
+      return;
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { appendNotice(UI[currentLang].micUnsupported); return; }
+    if (!SR) {
+      appendMicHelpCard(env.isInApp ? (env.isAndroid ? "inapp-android" : "inapp-ios") : "unsupported");
+      return;
+    }
     if (isListening) { stopMic(); return; }
     if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
 
@@ -320,8 +485,11 @@
     rec.onerror = function (ev) {
       hadError = true;
       var code = ev && ev.error;
-      if (code === "not-allowed" || code === "service-not-allowed") appendNotice(UI[currentLang].micDenied);
-      else if (code === "no-speech") appendNotice(UI[currentLang].micNoSpeech);
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        if (env.isStandalone) appendMicHelpCard("standalone");
+        else if (env.isInApp) appendMicHelpCard(env.isAndroid ? "inapp-android" : "inapp-ios");
+        else appendMicHelpCard("denied");
+      } else if (code === "no-speech") appendNotice(UI[currentLang].micNoSpeech);
       else if (code !== "aborted") appendNotice(UI[currentLang].micError);
     };
     rec.onend = function () {
@@ -410,6 +578,8 @@
     document.getElementById("mipAiInput").placeholder = u.placeholder;
     document.getElementById("mipAiSend").textContent = u.send;
     document.getElementById("mipAiClear").textContent = u.clearBtn;
+    var ib = document.getElementById("mipInstallBtn");
+    if (ib) ib.textContent = "📲 " + u.installApp;
     var wel = document.getElementById("mipAiWelcome");
     if (wel) wel.textContent = u.welcome;
     setMicUI(isListening);
@@ -435,6 +605,7 @@
       '<div class="mip-ai-head">' +
         '<div><h3 id="mipAiTitle"></h3><p id="mipAiSub"></p></div>' +
         '<div class="mip-ai-hbtns">' +
+          '<button type="button" class="mip-install-btn' + (isStandaloneApp() ? ' hidden' : '') + '" id="mipInstallBtn"></button>' +
           '<button type="button" class="mip-ai-clear" id="mipAiClear"></button>' +
           '<button type="button" class="mip-ai-close" id="mipAiClose" aria-label="Close">×</button>' +
         '</div>' +
@@ -480,6 +651,17 @@
     });
     document.getElementById("mipAiClose").addEventListener("click", function () {
       stopMic(); panel.classList.remove("open");
+    });
+    var instBtn = document.getElementById("mipInstallBtn");
+    if (instBtn) instBtn.addEventListener("click", triggerInstallApp);
+    window.addEventListener("mip:installready", function () {
+      var b = document.getElementById("mipInstallBtn");
+      if (b) b.classList.remove("hidden");
+    });
+    window.addEventListener("mip:installed", function () {
+      var b = document.getElementById("mipInstallBtn");
+      if (b) b.classList.add("hidden");
+      appendNotice(UI[currentLang].installedMsg);
     });
     document.getElementById("mipAiClear").addEventListener("click", function () {
       chatHistory = [];
