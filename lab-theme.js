@@ -39,9 +39,20 @@
     document.head.appendChild(sc);
   }
 
+  function loadAIScript() {
+    if (window.__MIP_AI_LOADED__ || document.getElementById("mip-ai-script")) return;
+    if (/\/404\.html$/i.test(location.pathname || "")) return;
+    var sc = document.createElement("script");
+    sc.id = "mip-ai-script";
+    sc.src = "lab-ai.js?v=1";
+    sc.defer = true;
+    document.head.appendChild(sc);
+  }
+
   function initUI() {
     applyTheme(getSavedTheme());
     loadProgressScript();
+    loadAIScript();
 
     document.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-toggle]") : null;
